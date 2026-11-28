@@ -4819,6 +4819,10 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
         <source>Height is from the floor to the top surface. Modesty panel and pedestal need end panels. Knee space below 600 mm is a rule-of-thumb warning, not a standard.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Desk / table</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::InteriorEditor</name>

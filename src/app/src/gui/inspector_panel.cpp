@@ -107,7 +107,11 @@ bool InspectorPanel::run(const project::Command& command, QLabel* errorLabel) {
 
 void InspectorPanel::buildNameEditor(QVBoxLayout* layout, const std::string& itemId) {
     const project::Item* item = session_.project().findItem(itemId);
-    auto* box = new QGroupBox(item->isCabinet() ? tr("Cabinet") : tr("Panel"), layout->parentWidget());
+    const auto* cab = item->cabinet();
+    const QString heading = !item->isCabinet()   ? tr("Panel")
+                            : cab && cab->desk   ? tr("Desk / table")
+                                                 : tr("Cabinet");
+    auto* box = new QGroupBox(heading, layout->parentWidget());
     auto* form = new QFormLayout(box);
     auto* name = new QLineEdit(QString::fromStdString(item->name()), box);
     name->setObjectName(QStringLiteral("itemName"));
