@@ -127,6 +127,12 @@ plugins 35 · project 33 · viewport 16 + 2 (OpenGL) · app 27 + GUI smoke · cl
 | T-079 | Workshop offcut stock (`.fosremnants`, `fos remnants`), usable offcuts from guillotine plans | Done | cutting/project/cli tests |
 | T-080 | SVG outline import for shaped panels (`fos import-svg`), hardened parser | Done (no Béziers) | 13 formats + 2 project + 3 cli tests |
 | T-081 | Desktop: inner drawers editor, isometric/exploded drawing views, Export job pack | Done | app core tests |
+| T-082 | Release pipeline: version 0.1.0, per-user Windows installer (Inno Setup), release workflow with checksums and update.json | Done (not yet run on a tag) | workflow lint |
+| T-083 | In-app updates: opt-in check, verified download, safe apply with rollback | Done (apply untested on Windows) | 23 app core tests |
+| T-084 | Free modelling: multi-selection, add panel, move/rotate, mirror, array, align, distribute, copy/paste | Done | 17 app core + GUI tests |
+| T-085 | Language change relaunches the app; first-run Welcome dialog with sample projects | Done | relaunch + samples tests |
+| T-086 | User guide in English and Ukrainian | Done | link check |
+| T-087 | QA walkthrough GUI test over every workspace and dialog; fixes found by it | Done | 1539 tests pass |
 
 ## Independent review 2026-11-12 (calculation-critical modules)
 
