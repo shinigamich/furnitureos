@@ -68,6 +68,10 @@ Start the desktop application with `./build/src/app/furnitureos`, or use the com
 `./build/src/cli/fos new kitchen.fosp --template base --width 800`. Headless build without Qt:
 add `-DFOS_BUILD_GUI=OFF`. See [`docs/user-guide/getting-started.md`](docs/user-guide/getting-started.md).
 
+User guide: [English](docs/user-guide/en/README.md) · [Українською](docs/user-guide/uk/README.md).
+Installing on Windows: [`docs/user-guide/installing-windows.md`](docs/user-guide/installing-windows.md).
+Changes per version: [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Documentation
 
 * [`ARCHITECTURE.md`](ARCHITECTURE.md) — modules, dependency rules, units, coordinate systems, conventions.
