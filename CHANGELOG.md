@@ -8,6 +8,17 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
+### Fixed
+- Sliding-door recessed grips are generated with the correct winding; the wardrobe sample has handles again.
+- Template size dialog labels the height correctly for wall cabinets, shelving, desks and tables.
+- Cabinet names were hidden in the project browser by long size descriptions.
+- Unit suffixes and quote notes are translated in Ukrainian mode.
+- The inspector heading reads "Desk / table" for desks and tables.
+
+### Added
+- A generic 4 mm clear float glass material in the default library of new projects.
+- A GUI walkthrough test that opens every sample, template, workspace and dialog in English and Ukrainian.
+
 ## [0.1.0] - 2026-11-27
 
 First test release. **This is a preview for trying the program, not a production tool**: nothing has
