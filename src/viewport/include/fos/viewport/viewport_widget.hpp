@@ -169,6 +169,10 @@ public:
     /// palettes give a dark background); an invalid QColor returns to the palette colour.
     void setBackgroundColor(const QColor& color);
     void setGridColors(const QColor& minor, const QColor& major);
+    /// Vertical background gradient (top edge -> bottom edge). Invalid colours, or a call with
+    /// two invalid colours, return to the flat backgroundColor(). Hidden-line fill and the grid
+    /// contrast use the mean of both colours.
+    void setBackgroundGradient(const QColor& top, const QColor& bottom);
     QColor backgroundColor() const;
     /// Face labels of the view cube in the order Front, Back, Left, Right, Top, Bottom
     /// (the app passes translations; default English).

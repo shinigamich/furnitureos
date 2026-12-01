@@ -319,4 +319,12 @@ TEST(ViewportGl, DisplayModesAndOverlays) {
     const QImage img = render(w);
     EXPECT_LT(colourDistance(img.pixelColor(5, 5), QColor(30, 30, 40)), 12);
     EXPECT_GT(colourDistance(img.pixelColor(735, 65), QColor(30, 30, 40)), 40);
+
+    // Gradient: red at the top edge, blue at the bottom edge (corners show no geometry; the
+    // grid may cross them, hence the tolerance).
+    w.setBackgroundGradient(QColor(200, 0, 0), QColor(0, 0, 200));
+    const QImage g = render(w);
+    EXPECT_GT(g.pixelColor(5, 1).red(), 150);
+    EXPECT_GT(g.pixelColor(5, g.height() - 2).blue(), 150);
+    EXPECT_LT(g.pixelColor(5, g.height() - 2).red(), 40);
 }

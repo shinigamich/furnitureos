@@ -63,6 +63,7 @@ struct ViewportWidget::Impl {
     DisplayOptions display;
     std::optional<std::size_t> hoveredPart;
     std::optional<QColor> background, gridMinor, gridMajor; ///< Explicit colours (else palette).
+    std::optional<std::pair<QColor, QColor>> gradient;       ///< Background top/bottom.
     QStringList cubeLabels{QStringLiteral("Front"), QStringLiteral("Back"), QStringLiteral("Left"),
                            QStringLiteral("Right"), QStringLiteral("Top"),  QStringLiteral("Bottom")};
     GridSpacing gridSpacing;

@@ -35,6 +35,7 @@ geometry::Aabb ViewportWidget::Impl::selectedBounds() const {
 }
 
 QColor ViewportWidget::Impl::backgroundColor(const QPalette& palette) const {
+    if (gradient) return mix(gradient->first, gradient->second, 0.5);
     if (background && background->isValid()) return *background;
     // Light palettes keep the established light grey; dark palettes use their base colour.
     const QColor base = palette.color(QPalette::Base);
@@ -54,6 +55,11 @@ detail::RenderStyle ViewportWidget::Impl::renderStyle(const QPalette& palette) c
     detail::RenderStyle s;
     const QColor bg = backgroundColor(palette);
     s.background = toVec(bg);
+    if (gradient) {
+        s.backgroundTop = toVec(gradient->first);
+        s.backgroundBottom = toVec(gradient->second);
+        s.gradient = true;
+    }
     if (isDark(bg)) {
         s.wireEdge = QVector3D(0.82f, 0.84f, 0.88f);
         s.edge = QVector3D(0.12f, 0.11f, 0.10f);
@@ -218,6 +224,13 @@ void ViewportWidget::setBackgroundColor(const QColor& color) {
 void ViewportWidget::setGridColors(const QColor& minor, const QColor& major) {
     d->gridMinor = minor.isValid() ? std::optional<QColor>(minor) : std::nullopt;
     d->gridMajor = major.isValid() ? std::optional<QColor>(major) : std::nullopt;
+    d->gridDirty = true;
+    update();
+}
+
+void ViewportWidget::setBackgroundGradient(const QColor& top, const QColor& bottom) {
+    if (top.isValid() && bottom.isValid()) d->gradient = std::pair{top, bottom};
+    else d->gradient.reset();
     d->gridDirty = true;
     update();
 }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "view_navigation.hpp"
 
+#include "theme_manager.hpp"
+
 #include "fos/app/session.hpp"
 #include "fos/app/view_visibility.hpp"
 #include "fos/viewport/viewport_widget.hpp"
@@ -57,6 +59,13 @@ void installViewNavigation(QMainWindow& window, viewport::ViewportWidget& vp, Se
     auto* vis = new ViewVisibility; // owned by the guard object below
     auto* owner = new QObject(&window);
     QObject::connect(owner, &QObject::destroyed, [vis] { delete vis; });
+    // Background gradient from the theme (ThemeColors::viewTop / viewBottom), live on changes.
+    auto applyTheme = [&vp] {
+        const auto& c = ThemeManager::instance().colors();
+        vp.setBackgroundGradient(c.viewTop, c.viewBottom);
+    };
+    applyTheme();
+    QObject::connect(&ThemeManager::instance(), &ThemeManager::changed, owner, applyTheme);
     vp.setViewCubeLabels({QObject::tr("Front"), QObject::tr("Back"), QObject::tr("Left"), QObject::tr("Right"),
                           QObject::tr("Top"), QObject::tr("Bottom")});
 

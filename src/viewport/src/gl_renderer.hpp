@@ -32,6 +32,8 @@ inline constexpr int kBackgroundR = 236, kBackgroundG = 238, kBackgroundB = 242;
 /// Per-frame style of render() (colours 0..1 sRGB).
 struct RenderStyle {
     QVector3D background{kBackgroundR / 255.f, kBackgroundG / 255.f, kBackgroundB / 255.f};
+    bool gradient = false;                    ///< Vertical gradient instead of a flat clear.
+    QVector3D backgroundTop, backgroundBottom;
     QVector3D edge{0.25f, 0.22f, 0.18f};      ///< Feature edges (shaded-with-edges).
     QVector3D wireEdge{0.2f, 0.22f, 0.26f};   ///< Wireframe and hidden-line edges.
     QVector3D hover{0.35f, 0.62f, 1.0f};      ///< Tint of the hovered part.
@@ -94,6 +96,7 @@ private:
     geometry::Aabb bounds_; // all parts, for the cap quad
     bool capsDrawn_ = false;
     int stencilBits();
+    void drawGradient(const RenderStyle& style);
     void drawShadow(const QMatrix4x4& viewProj);
     void drawCaps(const SectionPlane& section, const QMatrix4x4& viewProj);
     GLuint stateTexture_ = 0;

@@ -222,6 +222,7 @@ void GlRenderer::render(const Camera& camera, DisplayMode mode, int dw, int dh, 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     capsDrawn_ = false;
     if (!ready_) return;
+    if (style.gradient) drawGradient(style);
     QVector4D clip(0, 0, 0, 1); // always >= 0: nothing clipped
     if (section) {
         const auto e = section->equation();
@@ -353,6 +354,26 @@ void GlRenderer::render(const Camera& camera, DisplayMode mode, int dw, int dh, 
     triadVao_.release();
     colorProgram_.release();
     glViewport(0, 0, dw, dh);
+}
+
+void GlRenderer::drawGradient(const RenderStyle& style) {
+    // Full-screen quad in clip space (identity matrix), no depth test or writes.
+    const QVector3D t = style.backgroundTop, b = style.backgroundBottom;
+    const ColorVertex quad[6] = {{-1, -1, 0, b.x(), b.y(), b.z()}, {1, -1, 0, b.x(), b.y(), b.z()},
+                                 {1, 1, 0, t.x(), t.y(), t.z()},   {-1, -1, 0, b.x(), b.y(), b.z()},
+                                 {1, 1, 0, t.x(), t.y(), t.z()},   {-1, 1, 0, t.x(), t.y(), t.z()}};
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+    colorProgram_.bind();
+    colorProgram_.setUniformValue("uMvp", QMatrix4x4());
+    capVao_.bind();
+    capVbo_.bind();
+    capVbo_.allocate(quad, sizeof(quad));
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    capVbo_.release();
+    capVao_.release();
+    colorProgram_.release();
+    glDepthMask(GL_TRUE);
 }
 
 void GlRenderer::drawShadow(const QMatrix4x4& viewProj) {
