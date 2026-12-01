@@ -8,7 +8,11 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
-## [0.1.0-beta.1] - 2026-12-01
+## [0.1.0-beta.2] - 2026-12-01
+
+Fixes the Windows build of beta.1 (a test used a non-portable constant; GUI tests now use Qt file dialogs on every OS). Same features as beta.1.
+
+## [0.1.0-beta.1] - 2026-12-01 (not published: Windows build failed)
 
 First test version for workshop testing. Everything in 0.1.0 below, plus the CAD core:
 free modelling in 3D (draw panel, move/rotate with snapping, push/pull), connecting panels

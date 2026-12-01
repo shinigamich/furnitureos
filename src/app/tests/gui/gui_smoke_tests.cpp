@@ -446,6 +446,9 @@ int main(int argc, char** argv) {
         return 77;
     }
 #endif
+    // Qt's own file dialog everywhere: native dialogs (Windows, macOS) cannot be driven by the
+    // walkthrough test, which answers QFileDialog widgets. The real app keeps native dialogs.
+    QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication app(argc, argv);
     // Isolated settings so the test never touches the user's preferences or recent files.
     QTemporaryDir settingsDir;

@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 using namespace fos;
 using geometry::Vec3;
@@ -110,7 +111,7 @@ TEST(Navigation, RayFromScreenCentreAndCornerHitsTheFloorWhereExpected) {
     c.setViewportSize(800, 600);
     c.setTarget({400, 300, 0});
     c.setDistance(1000);
-    const double hh = 1000 * std::tan(15.0 * M_PI / 180.0);
+    const double hh = 1000 * std::tan(15.0 * std::numbers::pi / 180.0);
     auto floor = [&](double px, double py) {
         auto r = c.rayThroughPixel(px, py);
         r.origin = r.origin - r.direction * 1e5;
@@ -124,7 +125,7 @@ TEST(Navigation, RayFromScreenCentreAndCornerHitsTheFloorWhereExpected) {
 TEST(Grid, AdaptiveSpacing) {
     using viewport::adaptiveGridSpacing;
     // 0.37321 px/mm (distance 3000, 600 px): 8 px = 21.4 mm -> 100 mm minor, 1 m major.
-    EXPECT_EQ(adaptiveGridSpacing(600 / (2 * 3000 * std::tan(15.0 * M_PI / 180.0))), (viewport::GridSpacing{100, 1000}));
+    EXPECT_EQ(adaptiveGridSpacing(600 / (2 * 3000 * std::tan(15.0 * std::numbers::pi / 180.0))), (viewport::GridSpacing{100, 1000}));
     EXPECT_EQ(adaptiveGridSpacing(1.0), (viewport::GridSpacing{10, 100}));    // 8 mm -> 10
     EXPECT_EQ(adaptiveGridSpacing(8.0), (viewport::GridSpacing{1, 10}));      // exactly 1 mm
     EXPECT_EQ(adaptiveGridSpacing(100.0), (viewport::GridSpacing{1, 10}));    // never below 1 mm
