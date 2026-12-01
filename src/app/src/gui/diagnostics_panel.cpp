@@ -3,6 +3,7 @@
 
 #include "enum_text.hpp"
 #include "fos/app/session.hpp"
+#include "theme_manager.hpp"
 
 #include <QHeaderView>
 
@@ -13,11 +14,12 @@ constexpr int kItemRole = Qt::UserRole + 1;
 
 QColor severityColor(core::Severity s) {
     switch (s) {
-    case core::Severity::Error: return QColor(0xb0, 0x00, 0x20);
-    case core::Severity::Warning: return QColor(0x9a, 0x67, 0x00);
-    case core::Severity::Info: return QColor(0x40, 0x40, 0x40);
+    // Readable in light and dark themes (ThemeManager status colours).
+    case core::Severity::Error: return ThemeManager::instance().errorText();
+    case core::Severity::Warning: return ThemeManager::instance().warningText();
+    case core::Severity::Info: break;
     }
-    return {};
+    return ThemeManager::instance().colors().text;
 }
 } // namespace
 

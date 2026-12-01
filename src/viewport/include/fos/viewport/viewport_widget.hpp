@@ -4,8 +4,12 @@
 #include "fos/viewport/manipulator.hpp"
 #include "fos/viewport/section.hpp"
 #include "fos/viewport/snap.hpp"
+#include "fos/viewport/view_options.hpp"
 
 #include <QOpenGLWidget>
+
+#include <QColor>
+#include <QStringList>
 
 #include <memory>
 #include <string>
@@ -22,16 +26,20 @@
 /// * Selection is identified by part id strings (domain::PartId::str()). The widget
 ///   emits requests; the application owns the selection state and pushes it back with
 ///   setSelection().
+class QPainter;
+
 namespace fos::viewport {
 
 class Camera;
+class ViewportTool;
 
 enum class ViewPreset { Front, Back, Left, Right, Top, Bottom, Isometric };
 enum class Projection { Perspective, Orthographic };
 /// Realistic (phase 20): material colour with procedural wood grain along Part::grain for
 /// materials with `hasGrain`, Material::texture images when readable, edge-band colours on
 /// banded edges and a particleboard-like core colour on raw edges; no feature lines.
-enum class DisplayMode { Shaded, ShadedWithEdges, Wireframe, Realistic };
+/// HiddenLine: faces filled with the background colour, only visible feature edges drawn.
+enum class DisplayMode { Shaded, ShadedWithEdges, Wireframe, Realistic, HiddenLine };
 
 class ViewportWidget : public QOpenGLWidget {
     Q_OBJECT
@@ -124,6 +132,58 @@ public:
     /// Cancels a running handle drag (no signal); also done by Esc.
     void cancelResizeDrag();
 
+
+    // --- Navigation and display (camera/navigation phase; display only) -------------------
+    /// Interactive tool (fos/viewport/viewport_tool.hpp); non-owning, nullptr = none. The old
+    /// tool gets deactivated(), the new one activated(); activeToolChanged() is emitted.
+    /// Navigation (middle/right drag, wheel) keeps working while a tool is active.
+    void setActiveTool(ViewportTool* tool);
+    ViewportTool* activeTool() const;
+    /// Display scene (parts, ids, visibility, meshes) for tools and tests.
+    const Scene& scene() const;
+
+    /// Animated camera transition to `target` (duration animationDuration(); 0 = instant).
+    void animateTo(const Camera& target);
+    /// Standard view with a smooth transition, framing the visible parts.
+    void animateViewPreset(ViewPreset preset);
+    /// Looks along -towardViewer (e.g. a view-cube corner (1,-1,1)), framing the visible
+    /// parts, animated. A zero vector is ignored.
+    void animateViewDirection(geometry::Vec3 towardViewer);
+    /// Zoom extents (Home): frames all visible parts, animated.
+    void zoomExtents();
+    /// Zoom to selection (F): frames the selected visible parts; zoomExtents() without one.
+    void zoomToSelection();
+    /// Transition length in ms (default 250; 0 = instant). Also used by the view cube.
+    void setAnimationDuration(int ms);
+    int animationDuration() const;
+    /// True while an animated transition runs.
+    bool isAnimating() const;
+
+    /// Navigation behaviour (orbit pivot, wheel factor, ...), see view_options.hpp.
+    void setNavigationOptions(const NavigationOptions& options);
+    NavigationOptions navigationOptions() const;
+    /// Overlays and render options (grid, view cube, X-ray, shadow, colours).
+    void setDisplayOptions(const DisplayOptions& options);
+    DisplayOptions displayOptions() const;
+    /// Background / grid colours. Until set explicitly they follow the widget palette (dark
+    /// palettes give a dark background); an invalid QColor returns to the palette colour.
+    void setBackgroundColor(const QColor& color);
+    void setGridColors(const QColor& minor, const QColor& major);
+    QColor backgroundColor() const;
+    /// Face labels of the view cube in the order Front, Back, Left, Right, Top, Bottom
+    /// (the app passes translations; default English).
+    void setViewCubeLabels(const QStringList& labels);
+    /// Grid spacing used in the last frame (adaptive to the zoom), mm.
+    GridSpacing gridSpacing() const;
+
+    /// Part under the cursor highlighted on hover (empty = none). Hover highlight is active
+    /// when DisplayOptions::hoverHighlight is on and no drag runs.
+    std::string hoveredPart() const;
+    /// Simulates a hover at `position` (as a mouse move without buttons; for tests).
+    void updateHover(const QPoint& position);
+    /// View-cube region under `position` (nullopt when outside the cube or the cube is off).
+    std::optional<ViewCubeRegion> viewCubeAt(const QPoint& position) const;
+
 signals:
     /// Left click on a part (empty id = click on empty space). `additive` = Ctrl/Shift held.
     void partClicked(const QString& partId, bool additive);
@@ -137,6 +197,11 @@ signals:
     /// target's item. The application decides (e.g. runs an undoable parameter command).
     void resizeRequested(const QString& itemId, fos::viewport::HandleAxis axis, bool negative, double newValue);
 
+    /// The active tool changed (also when Esc deactivates it).
+    void activeToolChanged(fos::viewport::ViewportTool* tool);
+    /// The part under the cursor changed (hover highlight; empty = none).
+    void hoveredPartChanged(const QString& partId);
+
 protected:
     void initializeGL() override;
     void resizeGL(int w, int h) override;
@@ -148,8 +213,18 @@ protected:
     void wheelEvent(QWheelEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
     void leaveEvent(QEvent* event) override;
+    void changeEvent(QEvent* event) override;
 
 private:
+    void initNavigation();
+    void restoreCursor();
+    void updateGrid();
+    void paintNavigationOverlays(QPainter& painter);
+    void stopAnimation();
+    std::optional<geometry::Vec3> orbitPivotAt(QPointF position) const;
+    void hoverMove(QMouseEvent* event);
+    void setHoveredPart(std::optional<std::size_t> index);
+
     struct Impl;
     std::unique_ptr<Impl> d;
 };

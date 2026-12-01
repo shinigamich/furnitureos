@@ -43,6 +43,11 @@ core::Result<furniture::ContourSpec> contourFromJson(const formats::Json& json, 
 formats::Json toJson(const ProjectCuttingSettings& settings);
 core::Result<ProjectCuttingSettings> projectCuttingSettingsFromJson(const formats::Json& json, std::string_view path);
 core::Result<Item> itemFromJson(const formats::Json& json, std::string_view path);
+/// Group object (README 2.10): id, name, members, parameters, constraints, bindings, extra keys.
+formats::Json toJson(const Group& group);
+/// Strict decode of one group object (extensible: unknown keys go to Group::extra). The
+/// group rules across the project (members exist, no cycles, ...) are checked by checkGroups().
+core::Result<Group> groupFromJson(const formats::Json& json, std::string_view path);
 
 /// The whole payload of a `.fosp` file.
 formats::Json projectToJson(const Project& project);

@@ -40,8 +40,16 @@ class PreferencesDialog : public QDialog {
 public:
     explicit PreferencesDialog(const Preferences& current, QWidget* parent = nullptr);
     Preferences preferences() const;
+    /// OK applies the chosen theme (ThemeManager::apply); Cancel undoes its live preview.
+    void done(int result) override;
 
 private:
+    QWidget* buildAppearancePage(const Preferences& current);
+    void fillCustomThemes(const QString& select);
+    void previewTheme();
+
+    QComboBox* theme_;
+    QComboBox* customTheme_;
     QComboBox* language_;
     QSpinBox* autosave_;
     QListWidget* componentFolders_; ///< Empty list = default per-user folder.

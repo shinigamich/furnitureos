@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "plan_canvas.hpp"
 
+#include "fos/app/theme.hpp"
+
 #include <QFileInfo>
 #include <QKeyEvent>
 #include <QMouseEvent>
@@ -138,6 +140,13 @@ void PlanCanvas::render(QPainter& p, double scale, QPointF origin, double textPi
     const QTransform world(scale, 0, 0, -scale, origin.x(), origin.y());
     auto map = [&](double x, double y) { return world.map(QPointF(x, y)); };
     p.setRenderHint(QPainter::Antialiasing, true);
+    // On screen in a dark theme the plan uses light ink on the dark field colour; exports and
+    // light themes keep the printed colours.
+    const QColor field = palette().color(QPalette::Base);
+    const bool dark = interactive && relativeLuminance(field) < 0.4;
+    const auto ink = [dark, &field](QColor light, double onDark) {
+        return dark ? mixColors(QColor(235, 235, 235), field, onDark) : light;
+    };
     QFont font = p.font();
     font.setPixelSize(std::max(1, static_cast<int>(std::lround(textPixels))));
     p.setFont(font);
@@ -161,8 +170,8 @@ void PlanCanvas::render(QPainter& p, double scale, QPointF origin, double textPi
         walls.addRect(outer);
         walls.addRect(inner);
         walls.setFillRule(Qt::OddEvenFill);
-        p.setPen(QPen(QColor(60, 60, 60), 1.2));
-        p.setBrush(QBrush(QColor(150, 150, 150), Qt::BDiagPattern));
+        p.setPen(QPen(ink(QColor(60, 60, 60), 0.2), 1.2));
+        p.setBrush(QBrush(ink(QColor(150, 150, 150), 0.55), Qt::BDiagPattern));
         p.drawPath(walls);
         p.setBrush(Qt::NoBrush);
         p.drawRect(inner);
@@ -173,8 +182,10 @@ void PlanCanvas::render(QPainter& p, double scale, QPointF origin, double textPi
         const bool selected = isSelected(shown[i].itemId);
         QPainterPath path = paths_[i];
         if (shown[i].itemId == dragItem_ || (selected && isSelected(dragItem_))) path.translate(moveBy.x, moveBy.y);
-        p.setPen(QPen(selected ? QColor(20, 90, 200) : QColor(40, 40, 40), selected ? 2.2 : 1.2));
-        p.setBrush(selected ? QColor(200, 220, 250) : QColor(235, 225, 205));
+        p.setPen(QPen(selected ? (dark ? QColor(110, 170, 255) : QColor(20, 90, 200)) : ink(QColor(40, 40, 40), 0.1),
+                      selected ? 2.2 : 1.2));
+        p.setBrush(dark ? mixColors(selected ? QColor(60, 110, 190) : QColor(150, 130, 100), field, 0.35)
+                        : (selected ? QColor(200, 220, 250) : QColor(235, 225, 205)));
         p.drawPath(world.map(path));
     }
     p.setBrush(Qt::NoBrush);
@@ -193,7 +204,7 @@ void PlanCanvas::render(QPainter& p, double scale, QPointF origin, double textPi
     }
 
     // Names and sizes at the centre of each footprint.
-    p.setPen(QColor(20, 20, 20));
+    p.setPen(ink(QColor(20, 20, 20), 0.0));
     for (const auto& f : shown) {
         if (f.bounds.empty()) continue;
         const QPointF c = map(f.bounds.center().x, f.bounds.center().y);
@@ -205,14 +216,14 @@ void PlanCanvas::render(QPainter& p, double scale, QPointF origin, double textPi
 
     // Gaps along X.
     const double tick = textPixels * 0.4;
-    p.setPen(QPen(QColor(0, 120, 60), 1));
+    p.setPen(QPen(dark ? QColor(110, 210, 150) : QColor(0, 120, 60), 1));
     for (const auto& g : planGapsX(shown, room_))
         dimension(p, map(g.fromX, g.y), map(g.toX, g.y), planLengthText(g.gap()), tick);
 
     // Overall dimensions of all items: width below, depth on the left.
     const geometry::Rect2 ext = planExtents(shown);
     if (!ext.empty()) {
-        p.setPen(QPen(QColor(60, 60, 140), 1));
+        p.setPen(QPen(dark ? QColor(160, 160, 240) : QColor(60, 60, 140), 1));
         const double off = textPixels * 2.2;
         const QPointF bl = map(ext.min.x, ext.min.y), br = map(ext.max.x, ext.min.y), tl = map(ext.min.x, ext.max.y);
         dimension(p, bl + QPointF(0, off), br + QPointF(0, off), planLengthText(ext.width()), tick);
@@ -222,10 +233,10 @@ void PlanCanvas::render(QPainter& p, double scale, QPointF origin, double textPi
 
 void PlanCanvas::paintEvent(QPaintEvent*) {
     QPainter p(this);
-    p.fillRect(rect(), Qt::white);
+    p.fillRect(rect(), palette().color(QPalette::Base));
     render(p, scale_, origin_, std::max(9.0, font().pointSizeF() * 1.3), true);
     if (footprints_.empty()) {
-        p.setPen(QColor(120, 120, 120));
+        p.setPen(palette().color(QPalette::PlaceholderText));
         p.drawText(rect(), Qt::AlignCenter, tr("No generated items to show."));
     }
 }

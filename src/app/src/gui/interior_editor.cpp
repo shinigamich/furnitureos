@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "interior_editor.hpp"
+#include "theme_manager.hpp"
 
 #include "form_widgets.hpp"
 #include "fos/app/session.hpp"
@@ -30,7 +31,7 @@ constexpr int kPathRole = Qt::UserRole;
 QLabel* hintLabel(const QString& text, QWidget* parent) {
     auto* l = new QLabel(text, parent);
     l->setWordWrap(true);
-    l->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setTextRole(l, TextRole::Muted);
     return l;
 }
 
@@ -229,7 +230,7 @@ InteriorEditor::InteriorEditor(Session& session, std::string itemId, std::string
     glassWarning_ = new QLabel(frontBox);
     glassWarning_->setObjectName(QStringLiteral("glassWarning"));
     glassWarning_->setWordWrap(true);
-    glassWarning_->setStyleSheet(QStringLiteral("color: #b36b00;"));
+    setTextRole(glassWarning_, TextRole::Warning);
     glassWarning_->hide();
     applyFront_ = new QPushButton(tr("Apply front"), frontBox);
     applyFront_->setObjectName(QStringLiteral("applyFront"));

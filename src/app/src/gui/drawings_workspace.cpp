@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "drawings_workspace.hpp"
+#include "theme_manager.hpp"
 
 #include "drawing_annotations.hpp"
 
@@ -241,13 +242,13 @@ void DrawingsWorkspace::regenerate() {
     auto result = generateDrawing(session_.project(), *resolved, *req);
     if (!result) {
         status_->setText(tr("The drawing cannot be generated: %1").arg(QString::fromStdString(result.error().message)));
-        status_->setStyleSheet(QStringLiteral("color: #b00020;"));
+        setTextRole(status_, TextRole::Error);
         sheet_->clear();
         renderSheet();
         return;
     }
     drawing_ = std::move(result).value();
-    status_->setStyleSheet({});
+    setTextRole(status_, TextRole::Normal);
     const int keep = sheet_->currentIndex();
     sheet_->clear();
     for (std::size_t i = 0; i < drawing_->sheets.size(); ++i)

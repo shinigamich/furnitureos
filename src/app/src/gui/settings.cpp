@@ -26,6 +26,8 @@ Preferences Preferences::load() {
     p.componentFolders.removeAll(QString());
     p.updateConsent = updateConsentFromKey(s.value(QStringLiteral("updates/startupCheck")).toString());
     p.includePrereleases = s.value(QStringLiteral("updates/includePrereleases"), false).toBool();
+    p.theme = themeModeFromKey(s.value(QStringLiteral("ui/theme")).toString());
+    p.customTheme = s.value(QStringLiteral("ui/customTheme")).toString();
     return p;
 }
 
@@ -36,6 +38,8 @@ void Preferences::save() const {
     s.setValue(QStringLiteral("components/folders"), componentFolders);
     s.setValue(QStringLiteral("updates/startupCheck"), updateConsentKey(updateConsent));
     s.setValue(QStringLiteral("updates/includePrereleases"), includePrereleases);
+    s.setValue(QStringLiteral("ui/theme"), themeModeKey(theme));
+    s.setValue(QStringLiteral("ui/customTheme"), customTheme);
 }
 
 LabelBarcodeSettings loadLabelBarcodeSettings() {
@@ -84,10 +88,6 @@ void applyLanguage(const QString& language) {
         delete qt;
     }
 }
-
-bool welcomeShown() { return QSettings().value(QStringLiteral("ui/welcomeShown"), false).toBool(); }
-
-void setWelcomeShown() { QSettings().setValue(QStringLiteral("ui/welcomeShown"), true); }
 
 std::vector<std::filesystem::path> effectiveComponentFolders(const Preferences& preferences) {
     std::vector<std::filesystem::path> out;

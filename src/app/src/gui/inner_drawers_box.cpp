@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "inner_drawers_box.hpp"
+#include "theme_manager.hpp"
 
 #include "form_widgets.hpp"
 #include "fos/app/inner_drawer_rows.hpp"
@@ -40,7 +41,7 @@ InnerDrawersBox::InnerDrawersBox(Session& session, std::string itemId, QWidget* 
     apply_->setObjectName(QStringLiteral("applyInnerDrawers"));
     hint_ = new QLabel(this);
     hint_->setWordWrap(true);
-    hint_->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setTextRole(hint_, TextRole::Muted);
     error_ = makeErrorLabel(this);
     error_->setObjectName(QStringLiteral("innerDrawersError"));
     findings_ = makeErrorLabel(this);

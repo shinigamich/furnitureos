@@ -3,6 +3,7 @@
 /// \file
 /// Persistent user preferences (QSettings, organisation/application "FurnitureOS").
 #include "fos/app/label_export.hpp"
+#include "fos/app/theme.hpp"
 #include "fos/app/update_plan.hpp"
 
 #include <QString>
@@ -24,6 +25,10 @@ struct Preferences {
     UpdateConsent updateConsent = UpdateConsent::NotAsked;
     /// Update channel ("updates/includePrereleases"): false = stable releases only.
     bool includePrereleases = false;
+    /// Preferences > Appearance ("ui/theme": system / light / dark / custom).
+    ThemeMode theme = ThemeMode::System;
+    /// Name of the custom theme used when `theme` is Custom ("ui/customTheme").
+    QString customTheme;
 
     static Preferences load();
     void save() const;
@@ -45,10 +50,6 @@ QString effectiveLanguage(const Preferences& preferences);
 /// that retranslate in changeEvent() (WelcomeDialog) switch at once; most windows build their
 /// texts once, which is why a language change otherwise needs a restart.
 void applyLanguage(const QString& language);
-
-/// Whether the Welcome dialog was already shown at start-up (QSettings "ui/welcomeShown").
-bool welcomeShown();
-void setWelcomeShown();
 
 /// The folders the component browser scans: the stored list, or the default per-user
 /// folder (created on first use) when the list is empty.

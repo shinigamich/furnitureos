@@ -2,7 +2,9 @@
 #include "fos/project/resolve.hpp"
 
 #include "fos/furniture/generate.hpp"
+#include "fos/project/group.hpp"
 #include "fos/project/limits.hpp"
+#include "fos/project/panel_ops.hpp"
 
 #include <set>
 
@@ -38,6 +40,7 @@ core::Result<domain::Assembly> generateOne(const Item& item, const furniture::Li
     const PanelItem& p = *item.panel();
     auto gen = furniture::generatePanel(p.panel, libs);
     if (!gen) return gen.error();
+    if (auto user = applyPanelUserData(p, gen.value().part); !user) return user.error(); // grain + user operations
     domain::Assembly a;
     a.id = p.id;
     a.name = p.panel.name;
@@ -68,7 +71,7 @@ core::Result<void> validateStructure(const Project& project) {
             return core::makeError(core::ErrorCode::InvalidArgument,
                                    "Panel item \"" + item.id() + "\" has an empty part id.", item.id());
     }
-    return {};
+    return checkGroups(project);
 }
 
 core::Result<domain::Assembly> generateItem(const Project& project, const std::string& itemId,
@@ -113,6 +116,7 @@ core::Result<Resolved> resolve(const Project& project) {
                                         "Part id \"" + part.id.str() + "\" occurs more than once (again in item \"" +
                                             a.id.str() + "\"); part drawings and labels cannot tell the parts apart.",
                                         part.id.str()});
+    for (auto& d : groupDiagnostics(project)) projectLevel.push_back(std::move(d));
     out.diagnostics.insert(out.diagnostics.end(), projectLevel.begin(), projectLevel.end());
     return out;
 }

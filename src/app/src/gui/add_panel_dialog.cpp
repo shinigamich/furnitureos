@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "add_panel_dialog.hpp"
+#include "theme_manager.hpp"
 
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
@@ -158,11 +159,11 @@ void AddPanelDialog::updatePreview() {
     okButton_->setEnabled(plan.ok());
     if (!plan) {
         preview_->setText(QString::fromStdString(plan.error().message));
-        preview_->setStyleSheet(QStringLiteral("color: #b00020;"));
+        setTextRole(preview_, TextRole::Error);
         return;
     }
     const auto& p = plan.value();
-    preview_->setStyleSheet(QString());
+    setTextRole(preview_, TextRole::Normal);
     preview_->setText(tr("Panel %1 × %2 × %3 mm, minimum corner at (%4, %5, %6) mm.")
                           .arg(mmText(p.length), mmText(p.width), mmText(p.thickness), mmText(p.minCorner.x),
                                mmText(p.minCorner.y), mmText(p.minCorner.z)));

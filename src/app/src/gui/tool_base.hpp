@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#pragma once
+/// \file
+/// Common base of the interactive 3D modelling tools (Move, Rotate, Draw panel, Panel between,
+/// Push/pull): typed numeric entry, snap tolerance in mm at the cursor depth, overlay painting
+/// helpers and status-bar hints. The tools only build commands with fos::app (tools3d_edit.hpp)
+/// and execute them on the Session (one undo step per action); the viewport only displays.
+#include "fos/app/tools3d_entry.hpp"
+#include "fos/app/tools3d_snap.hpp"
+#include "fos/viewport/viewport_tool.hpp"
+
+#include <QObject>
+#include <QString>
+
+#include <string>
+#include <vector>
+
+namespace fos::app {
+class Session;
+}
+
+namespace fos::app::gui {
+
+/// Settings shared by all tools (toolbar "3D tools").
+struct ToolSettings {
+    std::string materialId;  ///< Material of new panels (thickness from the library).
+    double grid = 10;        ///< Grid step, mm (0 = off).
+    bool snap = true;        ///< Snap to parts (Alt held while dragging = off for that drag).
+};
+
+class ModelingTool : public QObject, public viewport::ViewportTool {
+    Q_OBJECT
+public:
+    ModelingTool(Session& session, ToolSettings& settings, QObject* parent = nullptr);
+
+    /// Status-bar hint for the current state of the tool.
+    virtual QString hint() const = 0;
+    /// Drops any half-finished operation (also called on deactivation and project changes).
+    virtual void reset() = 0;
+
+    void deactivated(viewport::ToolContext&) override { reset(); }
+
+signals:
+    /// The hint changed (state change).
+    void hintChanged();
+    /// A result or refusal for the status bar.
+    void message(const QString& text);
+
+protected:
+    /// Items the tool acts on: the selected items, else the items of the selected parts.
+    std::vector<std::string> selectedItems() const;
+    /// Item of a scene part index (empty when unknown).
+    std::string itemOfPart(viewport::ToolContext& ctx, std::size_t index) const;
+    /// Size of one logical pixel in mm at world point `at` (perspective: at its view depth).
+    static double mmPerPixel(const viewport::ToolContext& ctx, geometry::Vec3 at);
+    /// Snap settings for a drag near `at` (tolerance = 12 px in mm; none with Alt / snap off).
+    SnapSettings snapSettings(const viewport::ToolContext& ctx, geometry::Vec3 at, Qt::KeyboardModifiers mods) const;
+    /// Feeds a key into the typed entry: characters, Backspace. True when consumed.
+    bool feedEntry(QKeyEvent& event, bool allowSize);
+    /// Reports a refusal / result.
+    void report(const QString& text) { emit message(text); }
+    void reportError(const core::Error& error);
+
+    // --- overlay painting (logical pixels) ---
+    static void paintSnapMarker(QPainter& p, QPointF at, SnapType type);
+    static void paintLabel(QPainter& p, QPointF at, const QString& text);
+    /// Box edges of `box` projected (wireframe preview).
+    static void paintBox(QPainter& p, const viewport::ToolContext& ctx, const geometry::Aabb& box);
+    /// Closed polygon through world points.
+    static void paintPolygon(QPainter& p, const viewport::ToolContext& ctx, const std::vector<geometry::Vec3>& points);
+    /// The typed-entry box at the bottom centre ("Length: 450_").
+    void paintEntry(QPainter& p, const viewport::ToolContext& ctx, const QString& caption) const;
+
+    Session& session_;
+    ToolSettings& settings_;
+    TypedEntry entry_;
+};
+
+/// Point on the line (origin, axis) closest to `ray` (for dragging along an axis); nullopt when
+/// the ray is parallel to the line.
+std::optional<geometry::Vec3> closestPointOnLine(const geometry::Ray3& ray, geometry::Vec3 origin, geometry::Vec3 axis);
+
+/// "600.0" with one decimal, locale-independent (as the measure tool).
+QString mmText(double v);
+
+} // namespace fos::app::gui

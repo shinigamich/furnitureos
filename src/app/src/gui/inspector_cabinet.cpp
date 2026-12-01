@@ -2,6 +2,7 @@
 // Cabinet sections of the inspector: tabs, construction options, materials by role, hardware,
 // and the per-part override editor.
 #include "enum_text.hpp"
+#include "theme_manager.hpp"
 #include "form_widgets.hpp"
 #include "fos/app/cabinet_parts.hpp"
 #include "fos/app/corner_rows.hpp"
@@ -159,7 +160,7 @@ void InspectorPanel::buildCorner(QVBoxLayout* layout, const std::string& itemId)
                                 : tr("Width and depth are those of leg A (rear wall); leg B runs along the left wall."),
                             box);
     note->setWordWrap(true);
-    note->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setTextRole(note, TextRole::Muted);
     form->addRow(note);
     layout->addWidget(box);
 }
@@ -196,11 +197,11 @@ void InspectorPanel::buildHardware(QVBoxLayout* layout, const std::string& itemI
     auto* hint = new QLabel(hangerHint(project.libraries, current), box);
     hint->setObjectName(QStringLiteral("hangerHint"));
     hint->setWordWrap(true);
-    hint->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setTextRole(hint, TextRole::Muted);
     form->addRow(hint);
     auto* note = new QLabel(tr("Only fittings of the matching kind from the project's hardware library are offered."), box);
     note->setWordWrap(true);
-    note->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setTextRole(note, TextRole::Muted);
     form->addRow(note);
     layout->addWidget(box);
 }

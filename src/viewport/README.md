@@ -10,6 +10,38 @@ authoritative geometry.
 | `camera.hpp` | Qt-free orbit camera: presets, perspective/orthographic, matrices, pixel ⇄ ray |
 | `scene.hpp` | Qt-free display scene: flattened parts, hidden/isolated/selected state, CPU picking, vertex arrays, Realistic-mode surface attributes |
 
+## Tool extension point (`viewport_tool.hpp`) — for interactive 3D tools
+
+```cpp
+class MyTool : public fos::viewport::ViewportTool {
+    bool mousePress(ToolContext& ctx, const ToolMouseEvent& e) override;   // left button only
+    bool mouseMove(ToolContext& ctx, const ToolMouseEvent& e) override;    // drag AND hover
+    bool mouseRelease(ToolContext& ctx, const ToolMouseEvent& e) override;
+    bool mouseDoubleClick(ToolContext& ctx, const ToolMouseEvent& e) override;
+    bool keyPress(ToolContext& ctx, QKeyEvent& e) override;
+    void paintOverlay(ToolContext& ctx, QPainter& p) override;              // after each frame
+    void activated(ToolContext&) / deactivated(ToolContext&) / hoverLeft(ToolContext&);
+    QCursor cursor() const override;                                        // default cross
+};
+viewport->setActiveTool(&tool);   // non-owning; nullptr = none; emits activeToolChanged(tool*)
+viewport->activeTool();
+```
+
+* Handlers return `true` to consume the event; `false` = default behaviour (left drag orbits, left
+  click emits `partClicked`). Navigation is handled by the widget first and never reaches the
+  tool: middle drag = pan, right drag = orbit (Shift+right = pan), wheel = zoom to cursor.
+* An Esc that the tool does not consume deactivates it. Mouse tracking is on while a tool is
+  active (hover = `mouseMove` with `buttons == NoButton`). Measure mode and resize handles are
+  inactive while a tool is active.
+* `ToolContext` (valid during the callback): `camera()`, `scene()` (parts, ids, world
+  transforms, meshes), `ray(pos)`, `pick(pos)` -> `Scene::PickHit{index, t, point}`,
+  `partId(index)`, `snap(pos, radiusPx)` -> `SnapPoint{point, kind, part}` (measure-tool rules),
+  `snapCandidates(part)`, `intersectPlane(pos, origin, normal)`, `floorPoint(pos)` (z = 0),
+  `toScreen(world)`, `update()`, `widget()`.
+* `ToolMouseEvent{pos, button, buttons, modifiers, ray}`; pixels are widget-local logical
+  pixels, world = project frame, mm.
+* Tools never touch the model; they emit their own requests to the application.
+
 ## Controls
 
 | Input | Action |

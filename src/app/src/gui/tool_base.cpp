@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#include "tool_base.hpp"
+
+#include "fos/app/session.hpp"
+
+#include <QKeyEvent>
+#include <QPainter>
+#include <QPainterPath>
+
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+
+namespace fos::app::gui {
+
+ModelingTool::ModelingTool(Session& session, ToolSettings& settings, QObject* parent)
+    : QObject(parent), session_(session), settings_(settings) {}
+
+std::vector<std::string> ModelingTool::selectedItems() const {
+    auto items = session_.selection().allItems();
+    if (!items.empty()) return items;
+    for (const auto& part : session_.selection().partIds) {
+        const auto item = session_.itemOfPart(part);
+        if (!item.empty() && std::find(items.begin(), items.end(), item) == items.end()) items.push_back(item);
+    }
+    return items;
+}
+
+std::string ModelingTool::itemOfPart(viewport::ToolContext& ctx, std::size_t index) const {
+    const auto id = ctx.partId(index);
+    return id.empty() ? std::string{} : session_.itemOfPart(id);
+}
+
+double ModelingTool::mmPerPixel(const viewport::ToolContext& ctx, geometry::Vec3 at) {
+    const auto& cam = ctx.camera();
+    const double h = std::max(1, cam.viewportHeight());
+    const double tanHalf = std::tan(viewport::Camera::kFovYDeg / 2 * std::numbers::pi / 180.0);
+    if (cam.projection() == viewport::CameraProjection::Orthographic) return 2 * cam.halfHeightAtTarget() / h;
+    const double depth = std::max(1.0, geometry::dot(at - cam.eye(), cam.viewDirection()));
+    return 2 * depth * tanHalf / h;
+}
+
+SnapSettings ModelingTool::snapSettings(const viewport::ToolContext& ctx, geometry::Vec3 at,
+                                        Qt::KeyboardModifiers mods) const {
+    SnapSettings s;
+    const bool off = !settings_.snap || (mods & Qt::AltModifier);
+    s.tolerance = off ? 0.0 : viewport::kSnapRadiusPx * mmPerPixel(ctx, at);
+    s.grid = off ? 0.0 : settings_.grid;
+    return s;
+}
+
+bool ModelingTool::feedEntry(QKeyEvent& event, bool allowSize) {
+    if (event.key() == Qt::Key_Backspace) {
+        if (!entry_.backspace()) return false;
+        emit hintChanged();
+        return true;
+    }
+    if (event.modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)) return false;
+    const QString text = event.text();
+    if (text.size() != 1) return false;
+    if (!entry_.feed(text.front(), allowSize)) return false;
+    emit hintChanged();
+    return true;
+}
+
+void ModelingTool::reportError(const core::Error& error) { report(QString::fromStdString(error.message)); }
+
+void ModelingTool::paintSnapMarker(QPainter& p, QPointF at, SnapType type) {
+    if (type == SnapType::None) return;
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing);
+    const QColor c = type == SnapType::Grid ? QColor(120, 120, 120) : QColor(0, 160, 255);
+    p.setPen(QPen(c, 2));
+    p.setBrush(Qt::NoBrush);
+    const double r = 6;
+    switch (type) {
+    case SnapType::Corner: p.drawRect(QRectF(at.x() - r, at.y() - r, 2 * r, 2 * r)); break;
+    case SnapType::Midpoint: {
+        QPainterPath tri;
+        tri.moveTo(at.x(), at.y() - r);
+        tri.lineTo(at.x() + r, at.y() + r);
+        tri.lineTo(at.x() - r, at.y() + r);
+        tri.closeSubpath();
+        p.drawPath(tri);
+        break;
+    }
+    case SnapType::Edge: p.drawLine(QPointF(at.x() - r, at.y() + r), QPointF(at.x() + r, at.y() - r)); break;
+    case SnapType::Face: p.drawEllipse(at, r, r); break;
+    default: p.drawLine(QPointF(at.x() - r, at.y()), QPointF(at.x() + r, at.y()));
+             p.drawLine(QPointF(at.x(), at.y() - r), QPointF(at.x(), at.y() + r));
+    }
+    p.restore();
+}
+
+void ModelingTool::paintLabel(QPainter& p, QPointF at, const QString& text) {
+    if (text.isEmpty()) return;
+    p.save();
+    const QFontMetricsF fm(p.font());
+    QRectF r = fm.boundingRect(text).adjusted(-4, -2, 4, 2);
+    r.moveTopLeft(at + QPointF(10, 10));
+    p.setPen(Qt::NoPen);
+    p.setBrush(QColor(255, 255, 220, 230));
+    p.drawRoundedRect(r, 3, 3);
+    p.setPen(Qt::black);
+    p.drawText(r, Qt::AlignCenter, text);
+    p.restore();
+}
+
+void ModelingTool::paintBox(QPainter& p, const viewport::ToolContext& ctx, const geometry::Aabb& box) {
+    if (box.empty()) return;
+    auto corner = [&](int i) {
+        return geometry::Vec3{(i & 1) ? box.max.x : box.min.x, (i & 2) ? box.max.y : box.min.y,
+                              (i & 4) ? box.max.z : box.min.z};
+    };
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(QColor(0, 160, 255), 1.5, Qt::DashLine));
+    for (int i = 0; i < 8; ++i)
+        for (int bit : {1, 2, 4}) {
+            if (i & bit) continue;
+            const auto a = ctx.toScreen(corner(i));
+            const auto b = ctx.toScreen(corner(i | bit));
+            if (a && b) p.drawLine(*a, *b);
+        }
+    p.restore();
+}
+
+void ModelingTool::paintPolygon(QPainter& p, const viewport::ToolContext& ctx, const std::vector<geometry::Vec3>& points) {
+    QPolygonF poly;
+    for (const auto& w : points)
+        if (const auto s = ctx.toScreen(w)) poly << *s;
+    if (poly.size() < 2) return;
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(QColor(0, 160, 255), 2));
+    p.setBrush(QColor(0, 160, 255, 40));
+    p.drawPolygon(poly);
+    p.restore();
+}
+
+void ModelingTool::paintEntry(QPainter& p, const viewport::ToolContext& ctx, const QString& caption) const {
+    const QString text = caption + QStringLiteral(": ") + entry_.text() + QStringLiteral("_");
+    p.save();
+    const QFontMetricsF fm(p.font());
+    QRectF r = fm.boundingRect(text).adjusted(-8, -4, 8, 4);
+    r.moveCenter(QPointF(ctx.camera().viewportWidth() / 2.0, ctx.camera().viewportHeight() - 30.0));
+    p.setPen(QPen(QColor(0, 120, 215), 1));
+    p.setBrush(QColor(255, 255, 255, 235));
+    p.drawRoundedRect(r, 4, 4);
+    p.setPen(entry_.empty() ? QColor(110, 110, 110) : QColor(0, 0, 0));
+    p.drawText(r, Qt::AlignCenter, text);
+    p.restore();
+}
+
+std::optional<geometry::Vec3> closestPointOnLine(const geometry::Ray3& ray, geometry::Vec3 origin, geometry::Vec3 axis) {
+    // Minimise |origin + s*axis - (ray.origin + t*dir)|: standard closest points of two lines.
+    const geometry::Vec3 d = ray.direction;
+    const geometry::Vec3 w = origin - ray.origin;
+    const double a = geometry::dot(axis, axis), b = geometry::dot(axis, d), c = geometry::dot(d, d);
+    const double dd = geometry::dot(axis, w), e = geometry::dot(d, w);
+    const double den = a * c - b * b;
+    if (std::abs(den) < 1e-12 * a * c) return std::nullopt;
+    const double s = (b * e - c * dd) / den;
+    return origin + axis * s;
+}
+
+QString mmText(double v) { return QString::number(v, 'f', 1); }
+
+} // namespace fos::app::gui

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "shape_editor.hpp"
+#include "theme_manager.hpp"
 
 #include "form_widgets.hpp"
 #include "fos/app/session.hpp"
@@ -160,7 +161,7 @@ ShapeEditor::ShapeEditor(Session& session, ContourTarget target, QWidget* parent
                                "contour.width, contour.thickness."),
                             this);
     note->setWordWrap(true);
-    note->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setTextRole(note, TextRole::Muted);
     layout->addWidget(note);
 
     error_ = makeErrorLabel(this);

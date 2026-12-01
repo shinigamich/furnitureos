@@ -6,6 +6,7 @@
 #include "dialogs.hpp"
 #include "enum_text.hpp"
 #include "fos/core/units.hpp"
+#include "theme_manager.hpp"
 
 #include <QApplication>
 #include <QDir>
@@ -33,11 +34,12 @@ QString metres(double v) { return QString::fromStdString(core::formatLength(v, 2
 
 QColor severityColor(core::Severity s) {
     switch (s) {
-    case core::Severity::Error: return QColor(0xb0, 0x00, 0x20);
-    case core::Severity::Warning: return QColor(0x9a, 0x67, 0x00);
+    // Readable in light and dark themes (ThemeManager status colours).
+    case core::Severity::Error: return ThemeManager::instance().errorText();
+    case core::Severity::Warning: return ThemeManager::instance().warningText();
     case core::Severity::Info: break;
     }
-    return QColor(0x40, 0x40, 0x40);
+    return ThemeManager::instance().colors().text;
 }
 
 QTableWidgetItem* cell(const QString& text) {
@@ -63,7 +65,8 @@ QWidget* BatchWindow::buildSummaryTab() {
     incomplete_ = new QLabel(page);
     incomplete_->setObjectName(QStringLiteral("batchIncomplete"));
     incomplete_->setWordWrap(true);
-    incomplete_->setStyleSheet(QStringLiteral("color: #b00020; font-weight: bold;"));
+    incomplete_->setStyleSheet(QStringLiteral("font-weight: bold;"));
+    setTextRole(incomplete_, TextRole::Error);
     incomplete_->hide();
 
     summary_ = readOnlyTable(9, page);

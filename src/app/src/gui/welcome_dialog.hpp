@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 /// \file
-/// Welcome dialog: shown on the first start and from Help > Welcome. Language choice, a note
+/// Welcome dialog (Help > Welcome; not shown at start-up). Language choice, a note
 /// on units (mm) and the ways to begin: new from template, open a sample project, open a file.
 #include "fos/app/samples.hpp"
 #include "fos/app/templates.hpp"
@@ -27,7 +27,7 @@ class WelcomeDialog : public QDialog {
     Q_OBJECT
 public:
     /// `initialLanguage`: "en" or "uk", pre-selected. `liveLanguage`: a language change is announced
-    /// at once with languageChanged() (start-up, before the main window exists; the receiver
+    /// at once with languageChanged() (no main window to retranslate yet; the receiver
     /// installs the translators and this dialog retranslates itself); otherwise the dialog
     /// notes that the main window changes language after a restart.
     WelcomeDialog(const QString& initialLanguage, bool liveLanguage, QWidget* parent = nullptr);

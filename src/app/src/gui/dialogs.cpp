@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "dialogs.hpp"
 
+#include "theme_editor.hpp"
+#include "theme_manager.hpp"
+
 #include "fos/app/autosave.hpp"
 #include "fos/app/component_browser.hpp"
 
@@ -18,6 +21,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QSpinBox>
+#include <QTabWidget>
 #include <QTableWidget>
 #include <QVBoxLayout>
 
@@ -183,14 +187,96 @@ PreferencesDialog::PreferencesDialog(const Preferences& current, QWidget* parent
     form->addRow(tr("Updates:"), checkUpdates_);
     form->addRow(tr("Update channel:"), updateChannel_);
 
-    auto* layout = new QVBoxLayout(this);
-    layout->addLayout(form);
+    auto* general = new QWidget(this);
+    auto* generalLayout = new QVBoxLayout(general);
+    generalLayout->addLayout(form);
     auto* note = new QLabel(tr("A new language is used after the application restarts; you are asked whether to restart now. "
                                "Messages from the engineering core (diagnostics) are always in English."),
-                            this);
+                            general);
     note->setWordWrap(true);
-    layout->addWidget(note);
+    generalLayout->addWidget(note);
+    generalLayout->addStretch(1);
+
+    auto* pages = new QTabWidget(this);
+    pages->setObjectName(QStringLiteral("preferencesPages"));
+    pages->addTab(general, tr("General"));
+    pages->addTab(buildAppearancePage(current), tr("Appearance"));
+    auto* layout = new QVBoxLayout(this);
+    layout->addWidget(pages);
     layout->addWidget(okCancel(this));
+}
+
+QWidget* PreferencesDialog::buildAppearancePage(const Preferences& current) {
+    auto* page = new QWidget(this);
+    theme_ = new QComboBox(page);
+    theme_->setObjectName(QStringLiteral("theme"));
+    theme_->addItem(tr("System"), static_cast<int>(ThemeMode::System));
+    theme_->addItem(tr("Light"), static_cast<int>(ThemeMode::Light));
+    theme_->addItem(tr("Dark"), static_cast<int>(ThemeMode::Dark));
+    theme_->addItem(tr("Custom"), static_cast<int>(ThemeMode::Custom));
+    theme_->setCurrentIndex(std::max(0, theme_->findData(static_cast<int>(current.theme))));
+    customTheme_ = new QComboBox(page);
+    customTheme_->setObjectName(QStringLiteral("customTheme"));
+    fillCustomThemes(current.customTheme);
+    auto* edit = new QPushButton(tr("Edit custom themes…"), page);
+    edit->setObjectName(QStringLiteral("editThemes"));
+    connect(edit, &QPushButton::clicked, this, [this] {
+        ThemeEditorDialog editor(customTheme_->currentText(), this);
+        const bool accepted = editor.exec() == QDialog::Accepted;
+        fillCustomThemes(accepted ? editor.selectedTheme() : customTheme_->currentText());
+        if (accepted && !editor.selectedTheme().isEmpty())
+            theme_->setCurrentIndex(theme_->findData(static_cast<int>(ThemeMode::Custom)));
+        previewTheme();
+    });
+    auto* customRow = new QHBoxLayout;
+    customRow->addWidget(customTheme_, 1);
+    customRow->addWidget(edit);
+    auto* form = new QFormLayout;
+    form->addRow(tr("Theme:"), theme_);
+    form->addRow(tr("Custom theme:"), customRow);
+    auto* note = new QLabel(tr("System uses the look of your operating system. Light, Dark and Custom use the same "
+                               "look on every system with the chosen colours. Changes are shown at once; Cancel "
+                               "undoes them."),
+                            page);
+    note->setWordWrap(true);
+    setTextRole(note, TextRole::Muted);
+    auto* layout = new QVBoxLayout(page);
+    layout->addLayout(form);
+    layout->addWidget(note);
+    layout->addStretch(1);
+    connect(theme_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] {
+        if (static_cast<ThemeMode>(theme_->currentData().toInt()) == ThemeMode::Custom && customTheme_->count() == 0) {
+            ThemeEditorDialog editor(QString(), this);
+            if (editor.exec() == QDialog::Accepted) fillCustomThemes(editor.selectedTheme());
+        }
+        previewTheme();
+    });
+    connect(customTheme_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { previewTheme(); });
+    customTheme_->setEnabled(static_cast<ThemeMode>(theme_->currentData().toInt()) == ThemeMode::Custom);
+    return page;
+}
+
+void PreferencesDialog::fillCustomThemes(const QString& select) {
+    const QSignalBlocker block(customTheme_);
+    customTheme_->clear();
+    for (const Theme& t : ThemeManager::instance().customThemes()) customTheme_->addItem(t.name);
+    customTheme_->setCurrentIndex(std::max(0, customTheme_->findText(select)));
+}
+
+void PreferencesDialog::previewTheme() {
+    const auto mode = static_cast<ThemeMode>(theme_->currentData().toInt());
+    customTheme_->setEnabled(mode == ThemeMode::Custom);
+    ThemeManager::instance().previewMode(mode, customTheme_->currentText());
+}
+
+void PreferencesDialog::done(int result) {
+    if (result == QDialog::Accepted) {
+        const Preferences p = preferences();
+        ThemeManager::instance().apply(p.theme, p.customTheme);
+    } else {
+        ThemeManager::instance().restore();
+    }
+    QDialog::done(result);
 }
 
 Preferences PreferencesDialog::preferences() const {
@@ -203,6 +289,8 @@ Preferences PreferencesDialog::preferences() const {
                           ? initialConsent_
                           : (checkUpdates_->isChecked() ? UpdateConsent::Allowed : UpdateConsent::Declined);
     p.includePrereleases = updateChannel_->currentData().toBool();
+    p.theme = static_cast<ThemeMode>(theme_->currentData().toInt());
+    p.customTheme = p.theme == ThemeMode::Custom ? customTheme_->currentText() : QString();
     return p;
 }
 

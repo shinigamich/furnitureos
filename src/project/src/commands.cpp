@@ -5,6 +5,7 @@
 #include "fos/furniture/edit.hpp"
 #include "fos/furniture/panel.hpp"
 #include "fos/project/limits.hpp"
+#include "fos/project/group.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -329,6 +330,7 @@ Command removeItem(std::string itemId) {
         const auto it = std::find_if(p.items.begin(), p.items.end(), [&](const Item& i) { return i.id() == itemId; });
         if (it == p.items.end()) return noItem(itemId);
         p.items.erase(it);
+        detachFromGroups(p, itemId); // group membership and bindings of the item (group.hpp)
         Affected a = items({itemId});
         const std::string drawing = assemblyDrawingId(itemId);
         if (p.drawingEdits.erase(drawing) != 0) a.drawings.push_back(drawing);

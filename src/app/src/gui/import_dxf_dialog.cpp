@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "import_dxf_dialog.hpp"
+#include "theme_manager.hpp"
 
 #include "fos/core/units.hpp"
 #include "main_window.hpp"
@@ -51,7 +52,7 @@ ImportDxfDialog::ImportDxfDialog(const furniture::Libraries& libraries, const QS
     skipCutouts_->setObjectName(QStringLiteral("dxfSkipCutouts"));
     error_ = new QLabel(this);
     error_->setWordWrap(true);
-    error_->setStyleSheet(QStringLiteral("color: #b00020;"));
+    setTextRole(error_, TextRole::Error);
     error_->hide();
     form->addRow(tr("Name:"), name_);
     form->addRow(tr("Material:"), material_);

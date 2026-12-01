@@ -49,8 +49,8 @@
 ///    bolt_hole_depth            34
 ///    bolt_anchor_diameter       5     hole in the face of the other panel for the bolt thread
 ///    bolt_anchor_depth          11.5
-///    (Typical values for this family of connectors; unverified. Data only: no placement
-///     rule for cam connectors is implemented.)
+///    (Typical values for this family of connectors; unverified. Placement rule: connectCam,
+///     cam_joint.hpp.)
 ///
 ///  hw.handle_bar_128    kind Handle       "Bar handle, 128 mm hole spacing (generic)"
 ///    hole_spacing               128   centre distance of the two fixing holes

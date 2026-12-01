@@ -187,3 +187,43 @@ void Camera::fit(const geometry::Aabb& boxIn) noexcept {
 }
 
 } // namespace fos::viewport
+
+namespace fos::viewport {
+
+void Camera::orbitAbout(Vec3 pivot, double dxPixels, double dyPixels, double degPerPixel) noexcept {
+    const auto before = basis();
+    // Offset of the target from the pivot in the old view frame.
+    const Vec3 rel = target_ - pivot;
+    const double r = dot(rel, before.right), u = dot(rel, before.up), t = dot(rel, before.towardViewer);
+    orbit(dxPixels, dyPixels, degPerPixel);
+    const auto after = basis();
+    target_ = pivot + after.right * r + after.up * u + after.towardViewer * t;
+}
+
+double Camera::pixelsPerMm() const noexcept { return height_ / (2.0 * halfHeightAtTarget()); }
+
+Camera Camera::interpolate(const Camera& a, const Camera& b, double t) noexcept {
+    t = std::clamp(std::isfinite(t) ? t : 1.0, 0.0, 1.0);
+    Camera c = b;
+    const double dyaw = std::remainder(b.yaw_ - a.yaw_, 360.0);
+    c.setOrientation(a.yaw_ + dyaw * t, a.pitch_ + (b.pitch_ - a.pitch_) * t);
+    c.target_ = a.target_ + (b.target_ - a.target_) * t;
+    c.setDistance(std::exp(std::log(a.distance_) * (1.0 - t) + std::log(b.distance_) * t));
+    return c;
+}
+
+double easeInOut(double t) noexcept {
+    t = std::clamp(std::isfinite(t) ? t : 1.0, 0.0, 1.0);
+    return t * t * (3.0 - 2.0 * t);
+}
+
+std::optional<Vec3> intersectRayPlane(const geometry::Ray3& ray, Vec3 origin, Vec3 normal) noexcept {
+    const double dn = dot(ray.direction, normal);
+    const double scale = length(ray.direction) * length(normal);
+    if (!std::isfinite(dn) || !std::isfinite(scale) || scale == 0 || std::abs(dn) <= 1e-12 * scale) return std::nullopt;
+    const double t = dot(origin - ray.origin, normal) / dn;
+    if (!std::isfinite(t) || t < 0) return std::nullopt;
+    return ray.at(t);
+}
+
+} // namespace fos::viewport

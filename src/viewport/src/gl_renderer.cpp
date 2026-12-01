@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gl_renderer.hpp"
 
+#include "gl_shaders.hpp"
+
 #include <QOpenGLContext>
 
 #include <algorithm>
@@ -11,171 +13,6 @@ namespace fos::viewport::detail {
 namespace {
 
 constexpr int kStateTexWidth = 1024;
-
-// Per-part state lives in an RGBA8 texture (texel i = part i): rgb = material colour,
-// a = flags (bit 0 visible, bit 1 selected). Geometry never changes on selection.
-const char* kMeshVs = R"(#version 330 core
-layout(location = 0) in vec3 aPos;
-layout(location = 1) in vec3 aNormal;
-layout(location = 2) in float aPart;
-layout(location = 3) in vec3 aSurfColor;
-layout(location = 4) in vec2 aUv;
-layout(location = 5) in vec3 aGrain;
-layout(location = 6) in float aKind;
-layout(location = 7) in float aTex;
-uniform mat4 uView;
-uniform mat4 uProj;
-uniform sampler2D uState;
-uniform vec3 uHighlight;
-uniform vec4 uClip;
-uniform int uRealistic;
-out vec3 vNormal;
-out vec3 vColor;
-out vec3 vViewPos;
-out vec2 vUv;
-out vec3 vGrain;
-flat out int vSel;
-flat out int vKind;
-flat out int vTex;
-void main() {
-    int i = int(aPart + 0.5);
-    vec4 s = texelFetch(uState, ivec2(i % 1024, i / 1024), 0);
-    int flags = int(s.a * 255.0 + 0.5);
-    vSel = (flags >> 1) & 1;
-    vColor = vSel == 1 ? uHighlight : (uRealistic == 1 ? aSurfColor : s.rgb);
-    vNormal = mat3(uView) * aNormal;
-    vGrain = mat3(uView) * aGrain;
-    // Per-part offset so neighbouring boards do not show identical grain.
-    float seed = fract(float(i) * 0.6180339887) * 100.0;
-    vUv = aUv + vec2(seed * 7.0, seed * 3.0);
-    vKind = int(aKind + 0.5);
-    vTex = int(floor(aTex + 0.5));
-    vec4 vp = uView * vec4(aPos, 1.0);
-    vViewPos = vp.xyz;
-    if ((flags & 1) == 0) { gl_ClipDistance[0] = 1.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-    gl_ClipDistance[0] = dot(vec4(aPos, 1.0), uClip);
-    gl_Position = uProj * vp;
-}
-)";
-
-// Realistic mode: procedural wood grain (value noise, bands across the grain direction u),
-// particleboard speckle on raw edges, optional image texture. Every procedural term fades out
-// as its period approaches the pixel footprint (fwidth, in mm) so distant boards show no moire.
-const char* kMeshFs = R"(#version 330 core
-in vec3 vNormal;
-in vec3 vColor;
-in vec3 vViewPos;
-in vec2 vUv;
-in vec3 vGrain;
-flat in int vSel;
-flat in int vKind;
-flat in int vTex;
-uniform vec3 uLightDir;
-uniform int uRealistic;
-uniform sampler2DArray uTex;
-uniform int uTexLayer[16];
-uniform float uTexAspect[16];
-uniform float uTexTile;
-out vec4 fragColor;
-float hash12(vec2 p) {
-    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-    p3 += dot(p3, p3.yzx + 33.33);
-    return fract((p3.x + p3.y) * p3.z);
-}
-float vnoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    vec2 w = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash12(i), hash12(i + vec2(1, 0)), w.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), w.x), w.y);
-}
-void main() {
-    vec3 n = normalize(vNormal);
-    float d = max(dot(n, uLightDir), 0.0);
-    // Derivatives outside any branch (well-defined for the whole quad).
-    vec2 fw = max(fwidth(vUv), vec2(1e-4));
-    float tile = uTexTile;
-    int t = clamp(vTex, 0, 15);
-    vec2 tc = vec2(vUv.x / tile, vUv.y / (tile * uTexAspect[t]));
-    vec2 tdx = dFdx(tc), tdy = dFdy(tc);
-    if (uRealistic == 0 || vSel == 1) {
-        float k = vSel == 1 ? 0.85 + 0.15 * d : 0.40 + 0.60 * d;
-        fragColor = vec4(vColor * k, 1.0);
-        return;
-    }
-    vec3 base = vColor;
-    bool grain = dot(vGrain, vGrain) > 0.25;
-    if (vKind == 2) {
-        // Raw edge: particleboard chips (speckle ~1 mm and ~0.3 mm).
-        float sp = vnoise(vUv * 1.1) * 0.6 + vnoise(vUv * 3.3 + 17.0) * 0.4;
-        float amp = 0.30 * (1.0 - smoothstep(0.25, 0.9, max(fw.x, fw.y)));
-        base *= 1.0 + amp * (sp - 0.5);
-    } else if (vKind == 0 && vTex >= 0 && uTexLayer[t] >= 0) {
-        base = textureGrad(uTex, vec3(tc, float(uTexLayer[t])), tdx, tdy).rgb;
-    } else if (grain) {
-        // Bands across the grain (~9 mm apart, wobbling along it), fine pores, slow tone drift.
-        float wob = vnoise(vec2(vUv.x * 0.002, vUv.y * 0.012)) * 14.0 + vnoise(vec2(vUv.x * 0.012, vUv.y * 0.05)) * 2.5;
-        float b = 0.5 + 0.5 * sin(6.2831853 * (vUv.y + wob) / 9.0);
-        b = b * b * b;
-        float bandAmp = 0.10 * (1.0 - smoothstep(0.6, 1.8, fw.y));
-        // Long streaks (~20 mm across, ~300 mm along): the grain read from a distance.
-        float streak = vnoise(vec2(vUv.x * 0.0035, vUv.y * 0.05)) + 0.5 * vnoise(vec2(vUv.x * 0.007, vUv.y * 0.11));
-        base *= 1.0 + 0.09 * (1.0 - smoothstep(3.0, 9.0, fw.y)) * (streak / 1.5 - 0.5);
-        float pores = vnoise(vec2(vUv.x * 0.05, vUv.y * 1.6));
-        float poreAmp = 0.05 * (1.0 - smoothstep(0.12, 0.45, fw.y));
-        float tone = vnoise(vec2(vUv.x * 0.0015, vUv.y * 0.006));
-        base *= 1.0 - bandAmp * (b - 0.25) - poreAmp * (pores - 0.5) + 0.06 * (tone - 0.5);
-    }
-    vec3 v = normalize(-vViewPos);
-    vec3 h = normalize(uLightDir + v);
-    float spec;
-    if (grain && vKind != 2) {
-        // Anisotropic sheen along the grain (Kajiya-Kay).
-        vec3 tg = normalize(vGrain - n * dot(vGrain, n) + vec3(1e-6));
-        float th = dot(tg, h);
-        spec = 0.06 * pow(sqrt(max(1.0 - th * th, 0.0)), 48.0) * d;
-    } else {
-        spec = (vKind == 2 ? 0.0 : 0.05) * pow(max(dot(n, h), 0.0), 40.0);
-    }
-    // Key light plus a weak fill from the viewer so faces turned away from the key stay readable.
-    float fill = max(dot(n, v), 0.0);
-    fragColor = vec4(base * (0.36 + 0.46 * d + 0.22 * fill) + vec3(spec), 1.0);
-}
-)";
-
-const char* kLineVs = R"(#version 330 core
-layout(location = 0) in vec3 aPos;
-layout(location = 1) in float aPart;
-uniform mat4 uView;
-uniform mat4 uProj;
-uniform sampler2D uState;
-uniform vec3 uHighlight;
-uniform vec3 uEdgeColor;
-uniform vec4 uClip;
-out vec3 vColor;
-void main() {
-    int i = int(aPart + 0.5);
-    vec4 s = texelFetch(uState, ivec2(i % 1024, i / 1024), 0);
-    int flags = int(s.a * 255.0 + 0.5);
-    vColor = ((flags >> 1) & 1) == 1 ? uHighlight * 0.75 : uEdgeColor;
-    if ((flags & 1) == 0) { gl_ClipDistance[0] = 1.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-    gl_ClipDistance[0] = dot(vec4(aPos, 1.0), uClip);
-    gl_Position = uProj * uView * vec4(aPos, 1.0);
-}
-)";
-
-const char* kColorVs = R"(#version 330 core
-layout(location = 0) in vec3 aPos;
-layout(location = 1) in vec3 aColor;
-uniform mat4 uMvp;
-out vec3 vColor;
-void main() { vColor = aColor; gl_Position = uMvp * vec4(aPos, 1.0); }
-)";
-
-const char* kColorFs = R"(#version 330 core
-in vec3 vColor;
-out vec4 fragColor;
-void main() { fragColor = vec4(vColor, 1.0); }
-)";
-
 QMatrix4x4 toQt(const Mat4& m) {
     // QMatrix4x4(const float*) takes row-major values; Mat4 is column-major.
     return QMatrix4x4(m.data()).transposed();
@@ -193,30 +30,6 @@ bool build(QOpenGLShaderProgram& p, const char* vs, const char* fs, std::string&
 struct ColorVertex {
     float x, y, z, r, g, b;
 };
-
-std::vector<ColorVertex> makeGrid(const geometry::Aabb& parts) {
-    // Grid on the floor (z = 0) covering the parts plus 500 mm, rounded to whole metres,
-    // at least 2 m x 2 m. Minor lines every 100 mm (every 1000 mm beyond 20 m), major every 1 m.
-    double x0 = -1000, x1 = 1000, y0 = -1000, y1 = 1000;
-    if (!parts.empty()) {
-        x0 = std::min(x0, std::floor((parts.min.x - 500) / 1000) * 1000);
-        x1 = std::max(x1, std::ceil((parts.max.x + 500) / 1000) * 1000);
-        y0 = std::min(y0, std::floor((parts.min.y - 500) / 1000) * 1000);
-        y1 = std::max(y1, std::ceil((parts.max.y + 500) / 1000) * 1000);
-    }
-    const double step = std::max(x1 - x0, y1 - y0) > 20000 ? 1000 : 100;
-    std::vector<ColorVertex> v;
-    const float minor = 0.84f, major = 0.70f;
-    auto line = [&](double ax, double ay, double bx, double by, float c) {
-        v.push_back({float(ax), float(ay), 0, c, c, c + 0.02f});
-        v.push_back({float(bx), float(by), 0, c, c, c + 0.02f});
-    };
-    for (double x = x0; x <= x1 + 1e-6; x += step)
-        line(x, y0, x, y1, std::fmod(std::abs(x), 1000.0) < 1e-6 ? major : minor);
-    for (double y = y0; y <= y1 + 1e-6; y += step)
-        line(x0, y, x1, y, std::fmod(std::abs(y), 1000.0) < 1e-6 ? major : minor);
-    return v;
-}
 
 } // namespace
 
@@ -241,7 +54,7 @@ bool GlRenderer::initialize(std::string& error, std::pair<int, int> minimum) {
         return false;
     }
     if (!build(meshProgram_, kMeshVs, kMeshFs, error) || !build(lineProgram_, kLineVs, kColorFs, error) ||
-        !build(colorProgram_, kColorVs, kColorFs, error))
+        !build(colorProgram_, kColorVs, kColorFs, error) || !build(shadowProgram_, kShadowVs, kShadowFs, error))
         return false;
 
     for (auto* b : {&meshVbo_, &surfaceVbo_, &meshIbo_, &lineVbo_, &gridVbo_, &triadVbo_, &capVbo_}) {
@@ -249,6 +62,7 @@ bool GlRenderer::initialize(std::string& error, std::pair<int, int> minimum) {
         b->setUsagePattern(QOpenGLBuffer::StaticDraw);
     }
     capVbo_.setUsagePattern(QOpenGLBuffer::DynamicDraw);
+    gridVbo_.setUsagePattern(QOpenGLBuffer::DynamicDraw);
     capVao_.create();
     meshVao_.create();
     lineVao_.create();
@@ -332,11 +146,21 @@ void GlRenderer::uploadGeometry(const Scene& scene) {
     lineVertexCount_ = static_cast<int>(buf.lines.size());
 
     bounds_ = scene.allBounds();
-    const auto grid = makeGrid(bounds_);
+}
+
+void GlRenderer::setGrid(const std::vector<GridLine>& lines, QVector3D minor, QVector3D major) {
+    if (!ready_) return;
+    std::vector<ColorVertex> v;
+    v.reserve(lines.size() * 2);
+    for (const auto& l : lines) {
+        const QVector3D c = l.major ? major : minor;
+        v.push_back({float(l.a.x), float(l.a.y), float(l.a.z), c.x(), c.y(), c.z()});
+        v.push_back({float(l.b.x), float(l.b.y), float(l.b.z), c.x(), c.y(), c.z()});
+    }
     gridVbo_.bind();
-    gridVbo_.allocate(grid.data(), static_cast<int>(grid.size() * sizeof(ColorVertex)));
+    gridVbo_.allocate(v.data(), static_cast<int>(v.size() * sizeof(ColorVertex)));
     gridVbo_.release();
-    gridVertexCount_ = static_cast<int>(grid.size());
+    gridVertexCount_ = static_cast<int>(v.size());
 }
 
 void GlRenderer::uploadTextures(const MaterialTextures::Layout& layout) {
@@ -366,7 +190,7 @@ void GlRenderer::uploadTextures(const MaterialTextures::Layout& layout) {
     glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
 }
 
-void GlRenderer::uploadState(const Scene& scene) {
+void GlRenderer::uploadState(const Scene& scene, std::optional<std::size_t> hovered) {
     if (!ready_) return;
     const std::size_t n = scene.parts().size();
     const int rows = std::max(1, static_cast<int>((n + kStateTexWidth - 1) / kStateTexWidth));
@@ -377,7 +201,8 @@ void GlRenderer::uploadState(const Scene& scene) {
         t[0] = c.r;
         t[1] = c.g;
         t[2] = c.b;
-        t[3] = static_cast<std::uint8_t>((scene.isVisible(i) ? 1 : 0) | (scene.isSelected(i) ? 2 : 0));
+        t[3] = static_cast<std::uint8_t>((scene.isVisible(i) ? 1 : 0) | (scene.isSelected(i) ? 2 : 0) |
+                                         (hovered == i ? 4 : 0));
     }
     glBindTexture(GL_TEXTURE_2D, stateTexture_);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -391,9 +216,9 @@ void GlRenderer::uploadState(const Scene& scene) {
 }
 
 void GlRenderer::render(const Camera& camera, DisplayMode mode, int dw, int dh, double dpr,
-                        const std::optional<SectionPlane>& section) {
+                        const std::optional<SectionPlane>& section, const RenderStyle& style) {
     glViewport(0, 0, dw, dh);
-    glClearColor(kBackgroundR / 255.f, kBackgroundG / 255.f, kBackgroundB / 255.f, 1.f);
+    glClearColor(style.background.x(), style.background.y(), style.background.z(), 1.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     capsDrawn_ = false;
     if (!ready_) return;
@@ -411,14 +236,22 @@ void GlRenderer::render(const Camera& camera, DisplayMode mode, int dw, int dh, 
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
 
-    colorProgram_.bind();
-    colorProgram_.setUniformValue("uMvp", proj * view);
-    gridVao_.bind();
-    glDrawArrays(GL_LINES, 0, gridVertexCount_);
-    gridVao_.release();
+    if (style.showGrid && gridVertexCount_ > 0) {
+        colorProgram_.bind();
+        colorProgram_.setUniformValue("uMvp", proj * view);
+        gridVao_.bind();
+        glDrawArrays(GL_LINES, 0, gridVertexCount_);
+        gridVao_.release();
+    }
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, stateTexture_);
+    if (style.groundShadow && mode != DisplayMode::Wireframe && meshIndexCount_ > 0) {
+        if (section) glDisable(GL_CLIP_DISTANCE0); // the shadow shader writes no clip distance
+        drawShadow(proj * view);
+        if (section) glEnable(GL_CLIP_DISTANCE0);
+    }
+    const bool xray = style.xray && mode != DisplayMode::Wireframe && mode != DisplayMode::HiddenLine;
     if (mode != DisplayMode::Wireframe && meshIndexCount_ > 0) {
         // Without caps the inside of cut parts must stay visible (back faces drawn).
         if (!section || caps) glEnable(GL_CULL_FACE);
@@ -436,13 +269,26 @@ void GlRenderer::render(const Camera& camera, DisplayMode mode, int dw, int dh, 
         meshProgram_.setUniformValue("uRealistic", mode == DisplayMode::Realistic ? 1 : 0);
         meshProgram_.setUniformValue("uTex", 1);
         meshProgram_.setUniformValue("uTexTile", float(kTextureTileMm));
+        meshProgram_.setUniformValue("uAlpha", xray ? 0.35f : 1.0f);
+        meshProgram_.setUniformValue("uFlat", mode == DisplayMode::HiddenLine ? 1 : 0);
+        meshProgram_.setUniformValue("uFlatColor", style.background);
+        meshProgram_.setUniformValue("uHover", style.hover);
         meshProgram_.setUniformValueArray("uTexLayer", texLayer_.data(), kMaxTextureLayers);
         meshProgram_.setUniformValueArray("uTexAspect", texAspect_.data(), kMaxTextureLayers, 1);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D_ARRAY, materialTexture_);
         glActiveTexture(GL_TEXTURE0);
         meshVao_.bind();
+        if (xray) { // see-through faces: blended, no depth writes (edges stay depth-tested opaque)
+            glEnable(GL_BLEND);
+            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            glDepthMask(GL_FALSE);
+        }
         glDrawElements(GL_TRIANGLES, meshIndexCount_, GL_UNSIGNED_INT, nullptr);
+        if (xray) {
+            glDisable(GL_BLEND);
+            glDepthMask(GL_TRUE);
+        }
         glDisable(GL_POLYGON_OFFSET_FILL);
         glDisable(GL_CULL_FACE);
         if (caps) {
@@ -477,8 +323,9 @@ void GlRenderer::render(const Camera& camera, DisplayMode mode, int dw, int dh, 
         lineProgram_.setUniformValue("uProj", proj);
         lineProgram_.setUniformValue("uState", 0);
         lineProgram_.setUniformValue("uHighlight", highlight);
-        lineProgram_.setUniformValue("uEdgeColor", mode == DisplayMode::Wireframe ? QVector3D(0.2f, 0.22f, 0.26f)
-                                                                                 : QVector3D(0.25f, 0.22f, 0.18f));
+        lineProgram_.setUniformValue("uEdgeColor", mode == DisplayMode::Wireframe || mode == DisplayMode::HiddenLine
+                                                       ? style.wireEdge
+                                                       : style.edge);
         lineProgram_.setUniformValue("uClip", clip);
         lineVao_.bind();
         glDrawArrays(GL_LINES, 0, lineVertexCount_);
@@ -487,6 +334,10 @@ void GlRenderer::render(const Camera& camera, DisplayMode mode, int dw, int dh, 
     glBindTexture(GL_TEXTURE_2D, 0);
     if (section) glDisable(GL_CLIP_DISTANCE0);
 
+    if (!style.showTriad) {
+        glViewport(0, 0, dw, dh);
+        return;
+    }
     // Axis triad (X red, Y green, Z blue) in the bottom-left corner: rotation only.
     const int size = static_cast<int>(std::lround(90 * dpr));
     glViewport(0, 0, size, size);
@@ -502,6 +353,38 @@ void GlRenderer::render(const Camera& camera, DisplayMode mode, int dw, int dh, 
     triadVao_.release();
     colorProgram_.release();
     glViewport(0, 0, dw, dh);
+}
+
+void GlRenderer::drawShadow(const QMatrix4x4& viewProj) {
+    // Just above the grid (z = 0) so the shadow wins the depth test against the grid lines;
+    // parts standing on the floor hide it where they touch.
+    const bool stencil = stencilBits() > 0;
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    if (stencil) { // each pixel darkened once, however many parts overlap
+        glEnable(GL_STENCIL_TEST);
+        glStencilMask(0x02);
+        glClearStencil(0);
+        glClear(GL_STENCIL_BUFFER_BIT);
+        glStencilFunc(GL_NOTEQUAL, 0x02, 0x02);
+        glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+    }
+    shadowProgram_.bind();
+    shadowProgram_.setUniformValue("uMvp", viewProj);
+    shadowProgram_.setUniformValue("uState", 0);
+    shadowProgram_.setUniformValue("uShadowZ", 0.5f);
+    shadowProgram_.setUniformValue("uColor", QVector4D(0.f, 0.f, 0.f, 0.22f));
+    meshVao_.bind();
+    glDrawElements(GL_TRIANGLES, meshIndexCount_, GL_UNSIGNED_INT, nullptr);
+    meshVao_.release();
+    shadowProgram_.release();
+    if (stencil) {
+        glStencilMask(0xFF);
+        glDisable(GL_STENCIL_TEST);
+    }
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
 }
 
 int GlRenderer::stencilBits() {
@@ -559,6 +442,7 @@ void GlRenderer::destroy() {
     meshProgram_.removeAllShaders();
     lineProgram_.removeAllShaders();
     colorProgram_.removeAllShaders();
+    shadowProgram_.removeAllShaders();
     ready_ = false;
 }
 

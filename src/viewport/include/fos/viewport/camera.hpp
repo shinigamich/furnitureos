@@ -95,6 +95,13 @@ public:
     /// Zoom by `factor` (< 1 = closer) keeping the target-plane point under pixel (px, py)
     /// fixed on screen: target' = P + (target - P) * factor, distance' = distance * factor.
     void zoomAt(double px, double py, double factor) noexcept;
+    /// Orbit about an arbitrary world point (e.g. the surface point under the cursor): the
+    /// orientation changes exactly as orbit() (pitch clamped), and target and eye rotate
+    /// rigidly about `pivot` with the view frame, so `pivot` keeps its pixel position.
+    /// The distance is unchanged.
+    void orbitAbout(geometry::Vec3 pivot, double dxPixels, double dyPixels, double degPerPixel = 0.4) noexcept;
+    /// Screen scale at the target plane: logical pixels per mm = height / (2 halfHeightAtTarget()).
+    double pixelsPerMm() const noexcept;
 
     /// Standard views. The preset values: Front (0,0), Back (180,0), Left (-90,0),
     /// Right (90,0), Top (0,90), Bottom (0,-90), Isometric (45, atan(1/sqrt 2) = 35.264):
@@ -108,6 +115,12 @@ public:
     /// An empty box frames a 1 m cube at the origin.
     void fit(const geometry::Aabb& box) noexcept;
 
+    /// Camera between `a` (t = 0) and `b` (t = 1) for animated transitions: yaw along the
+    /// shorter way round, pitch and target linear, distance geometric (a^(1-t) * b^t, so the
+    /// zoom speed looks constant). Projection, viewport size and scene bounds come from `b`.
+    /// t is clamped to [0, 1].
+    static Camera interpolate(const Camera& a, const Camera& b, double t) noexcept;
+
 private:
     double aspect() const noexcept { return static_cast<double>(width_) / static_cast<double>(height_); }
 
@@ -118,5 +131,15 @@ private:
     int width_ = 1, height_ = 1;
     geometry::Aabb scene_;
 };
+
+/// Smooth ease-in/ease-out of an animation parameter: 3t^2 - 2t^3 for t in [0, 1] (clamped).
+double easeInOut(double t) noexcept;
+
+/// Intersection of a ray with the plane through `origin` with normal `normal` (any length):
+/// t = dot(origin - ray.origin, n) / dot(ray.direction, n). nullopt when the ray is parallel to
+/// the plane (|dot(direction, n)| <= 1e-12 * |direction| * |n|), the plane is behind the ray
+/// origin (t < 0), or an input is degenerate.
+std::optional<geometry::Vec3> intersectRayPlane(const geometry::Ray3& ray, geometry::Vec3 origin,
+                                                geometry::Vec3 normal) noexcept;
 
 } // namespace fos::viewport

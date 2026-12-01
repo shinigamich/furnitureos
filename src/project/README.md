@@ -121,7 +121,16 @@ material codec does not know the key; it keeps it as a preserved unknown key.)
 **Panel** (`PanelItem` = `furniture::PanelDefinition` + placement): `id` (R, assembly id), `name` (R),
 `placement`, `partId` (R, non-empty; new panels use `<id>/panel`), `role` (PartRole token, formats §3.1, default
 `generic`), `orientation` (`Horizontal` | `VerticalSide` | `VerticalFront`), `material` (R, id), `edges` (Edges),
-`parameters` (R), `constraints`, `contour` (Contour, optional; absent = rectangle).
+`parameters` (R), `constraints`, `contour` (Contour, optional; absent = rectangle). Per-panel user data (§4h),
+written only when set so older files stay byte-identical: `grain` (GrainDirection token `none` | `along_length` |
+`along_width` per formats §3.1; absent = automatic) and `userOperations` (array of UserOperation, ≤ 2000).
+
+**UserOperation** — closed, tagged by `type`; `id` (R, unique in the panel), `note` (written when non-empty);
+face tokens as formats §3.1, `axis` `"u"` | `"v"`, all lengths mm in face coordinates:
+`hole` {`face`, `u`, `v`, `diameter`, `depth`, `through`}; `hole_row` {`face`, `u`, `v` (first hole), `axis`,
+`pitch`, `count` (1 … 1000), `diameter`, `depth`, `through`}; `groove` {`face`, `axis`, `offset`, `fromFarEdge`,
+`fullLength`, `start`, `end` (only when not full length), `width`, `depth`}; `pocket` {`face`, `u`, `v` (minimum
+corner), `sizeU`, `sizeV`, `depth`, `through`, `cornerRadius`}. Decoding runs `checkPanelOperations`.
 
 Enumerations of the furniture module are written with their **stable `toString()` texts** (case-sensitive):
 
@@ -526,6 +535,28 @@ atomically with rotating backups (`formats::saveDocument`). Ids: `nextRemnantId`
   (board, sheet, piece count).
 * `commitStoreUse(store, run, model, options)` — removes the used boards and adds the offcuts of all
   sheets (including sheets cut from store boards); refused when the plans have errors.
+
+## 4h. Per-panel properties and user machining (`fos/project/panel_operation.hpp`, `panel_ops.hpp`)
+
+A free panel item carries an optional grain override (`PanelItem::grain`) and USER OPERATIONS
+(`PanelItem::operations`): single holes (`domain::Hole`), hole rows (32 mm line boring: first hole, axis, pitch,
+count), grooves parallel to a face axis (offset from the near or far edge, full length — follows later size
+changes — or start/end) and rectangular pockets / cut-outs with an inner corner radius. They are stored apart from
+generated operations; `resolve()` expands them (`expandPanelOperations`, ids `<partId>/op.user.<id>[.<k>]`, source
+`"user"`) into the generated part, so cut lists (operation signature/count), the machining summary, CAM, drawings
+and `validation` treat them as ordinary operations. Structural checks (`checkPanelOperations`) refuse bad
+numbers; geometric conflicts (out of bounds, too deep, hole collisions) are reported by
+`machining::validateOperations` (`panelOperationDiagnostics` previews a candidate list). Free-form cut-outs use the
+panel contour (§2.4 `contour`).
+
+Commands (one undoable step each): `setPanelProperties` (name, role, material, edge bands, grain),
+`setPanelOperations`, `copyPanelOperations` (to panels of the same finished size; replace or append, clashing ids
+renamed `u<N>`), `mirrorPanelOperations` (across the plane x = L/2 or y = W/2 through the panel centre: A/B and
+L1/L2 positions flip, W1/W2 swap — or L1/L2 swap for the width plane; hole rows keep pitch and count, edge-relative
+grooves switch their reference edge).
+
+Limitations: user operations exist on free panel items only — cabinet parts take material / edge-band /
+contour overrides (`commands::setPartOverride`) but no user machining, grain, name or role overrides.
 
 ## 5. Limitations
 

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Codecs of items, cutting settings, project settings, metadata and the whole payload.
 #include "codec_common.hpp"
+#include "codec_panel_ops.hpp"
 #include "fos/project/codec.hpp"
+#include "fos/project/group.hpp"
 #include "fos/project/limits.hpp"
 #include "fos/project/resolve.hpp"
 
@@ -88,6 +90,7 @@ Json panelJson(const PanelItem& p) {
     j["edges"] = writeEdges(p.panel.edges);
     writeGraph(j, p.panel.parameters);
     if (p.panel.contour) j["contour"] = writeContour(*p.panel.contour); // absent key = rectangle
+    writePanelUserData(j, p); // "grain" / "userOperations" only when set
     return j;
 }
 
@@ -108,6 +111,7 @@ void readPanelFields(Reader& r, PanelItem& p) {
     r.nested("edges", p.panel.edges, readEdges);
     readGraph(r, p.panel.parameters);
     if (const Json* c = r.find("contour"); c != nullptr && !c->is_null()) r.nested("contour", p.panel.contour, readContour);
+    readPanelUserData(r, p);
 }
 
 } // namespace
@@ -455,6 +459,11 @@ Json projectToJson(const Project& p) {
     Json items = Json::array();
     for (const auto& item : p.items) items.push_back(toJson(item));
     j["items"] = std::move(items);
+    if (!p.groups.empty()) { // written only when set: files without groups stay byte-identical
+        Json groups = Json::array();
+        for (const auto& g : p.groups) groups.push_back(toJson(g));
+        j["groups"] = std::move(groups);
+    }
     Json edits = Json::object();
     for (const auto& [id, e] : p.drawingEdits) edits[id] = toJson(e);
     j["drawingEdits"] = std::move(edits);
@@ -472,6 +481,8 @@ core::Result<Project> projectFromJson(const Json& payload, std::string_view path
     r.nested("libraries", p.libraries, librariesFromJson);
     r.limitArray("items", limits::kMaxItems, "furniture items");
     r.array("items", p.items, itemFromJson);
+    r.limitArray("groups", limits::kMaxGroups, "groups");
+    r.array("groups", p.groups, groupFromJson);
     readKeyedObject(r, "drawingEdits", p.drawingEdits, drawingEditsFromJson, "drawing id");
     r.nested("cutting", p.cutting, projectCuttingSettingsFromJson);
     r.nested("settings", p.settings, settingsFromJson);

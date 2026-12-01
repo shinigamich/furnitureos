@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Desk group of the inspector (desks and tables, furniture README "Desks and tables").
 #include "form_widgets.hpp"
+#include "theme_manager.hpp"
 #include "fos/app/desk_rows.hpp"
 #include "fos/app/session.hpp"
 #include "inspector_panel.hpp"
@@ -103,7 +104,7 @@ void InspectorPanel::buildDesk(QVBoxLayout* layout, const std::string& itemId) {
                                "panels. Knee space below 600 mm is a rule-of-thumb warning, not a standard."),
                             box);
     note->setWordWrap(true);
-    note->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setTextRole(note, TextRole::Muted);
     form->addRow(note);
 
     auto update = [=] {

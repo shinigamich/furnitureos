@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "edge_banding_view.hpp"
+#include "theme_manager.hpp"
 
 #include "fos/app/session.hpp"
 #include "fos/production/csv.hpp"
@@ -23,7 +24,7 @@ EdgeBandingView::EdgeBandingView(Session& session, QWidget* parent) : QWidget(pa
     summary_->setWordWrap(true);
     auto* note = new QLabel(EdgeBandingText::orderNote(), this);
     note->setWordWrap(true);
-    note->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setTextRole(note, TextRole::Muted);
     auto* csv = new QPushButton(tr("Export CSV…"), this);
     auto* svg = new QPushButton(tr("Export SVG sheets…"), this);
     tree_ = new QTreeWidget(this);

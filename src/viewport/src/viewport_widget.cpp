@@ -7,6 +7,7 @@
 #include "gl_renderer.hpp"
 #include "handle_overlay.hpp"
 #include "measure_overlay.hpp"
+#include "widget_impl.hpp"
 
 #include <QKeyEvent>
 #include <QMouseEvent>
@@ -37,51 +38,6 @@ Camera::Preset toCameraPreset(ViewPreset p) {
 }
 } // namespace
 
-struct ViewportWidget::Impl {
-    Scene scene;
-    mutable Camera camera;
-    DisplayMode mode = DisplayMode::ShadedWithEdges;
-    detail::GlRenderer renderer;
-    bool glInitialized = false;
-    bool geometryDirty = true;
-    bool stateDirty = true;
-
-    Qt::MouseButton dragButton = Qt::NoButton;
-    QPoint pressPos, lastPos;
-    bool dragging = false;
-    bool suppressNextClick = false;
-
-    bool measuring = false;
-    std::vector<SnapPoint> measurePoints;
-    std::optional<SnapPoint> hover;
-    QString lengthSuffix = QStringLiteral(" mm");
-    QString textureDirectory;
-
-    // Resize handles.
-    struct HandleDrag {
-        std::size_t handle = 0;
-        double s0 = 0;          ///< Axis parameter at the press.
-        double startValue = 0;
-        double value = 0;       ///< Current snapped value.
-    };
-    std::optional<ResizeTarget> target;
-    std::optional<std::size_t> hoveredHandle;
-    std::optional<HandleDrag> handleDrag;
-    double resizeStep = 1.0, resizeCoarseStep = 10.0;
-
-    void updateSceneBounds() {
-        // Near/far must contain the parts AND the floor grid (grid spans parts +- >= 1 m).
-        geometry::Aabb b = scene.allBounds();
-        b.expand(geometry::Vec3{-1000, -1000, 0});
-        b.expand(geometry::Vec3{1000, 1000, 0});
-        if (!scene.allBounds().empty()) {
-            b.expand(scene.allBounds().min - geometry::Vec3{1500, 1500, 0});
-            b.expand(scene.allBounds().max + geometry::Vec3{1500, 1500, 0});
-        }
-        camera.setSceneBounds(b);
-    }
-};
-
 ViewportWidget::ViewportWidget(QWidget* parent) : QOpenGLWidget(parent), d(std::make_unique<Impl>()) {
     QSurfaceFormat fmt = format();
     fmt.setRenderableType(QSurfaceFormat::OpenGL);
@@ -93,7 +49,10 @@ ViewportWidget::ViewportWidget(QWidget* parent) : QOpenGLWidget(parent), d(std::
     setFormat(fmt);
     setFocusPolicy(Qt::StrongFocus);
     setMinimumSize(64, 64);
+    // Hover highlight, view-cube hover, snapping and tools all need moves without a button.
+    setMouseTracking(true);
     d->updateSceneBounds();
+    initNavigation();
 }
 
 ViewportWidget::~ViewportWidget() {
@@ -106,6 +65,8 @@ ViewportWidget::~ViewportWidget() {
 
 void ViewportWidget::setModel(const domain::Model& model, bool fit) {
     d->scene.setModel(model);
+    d->hoveredPart.reset();
+    d->gridDirty = true;
     d->updateSceneBounds();
     d->geometryDirty = d->stateDirty = true;
     if (fit) fitAll();
@@ -131,6 +92,7 @@ void ViewportWidget::setIsolatedParts(const std::vector<std::string>& partIds) {
 }
 
 void ViewportWidget::setViewPreset(ViewPreset preset) {
+    stopAnimation();
     d->camera.setPreset(toCameraPreset(preset));
     fitAll();
 }
@@ -154,6 +116,7 @@ void ViewportWidget::setDisplayMode(DisplayMode mode) {
 DisplayMode ViewportWidget::displayMode() const { return d->mode; }
 
 void ViewportWidget::fitAll() {
+    stopAnimation();
     d->camera.setViewportSize(width(), height());
     d->camera.fit(d->scene.visibleBounds());
     update();
@@ -173,6 +136,7 @@ const Camera& ViewportWidget::camera() const {
 }
 
 void ViewportWidget::setCamera(const Camera& camera) {
+    stopAnimation();
     d->camera = camera;
     d->updateSceneBounds();
     update();
@@ -186,11 +150,10 @@ void ViewportWidget::setMeasureMode(bool on) {
     d->handleDrag.reset();
     d->hoveredHandle.reset();
     if (d->dragButton == Qt::LeftButton && !d->dragging) d->dragButton = Qt::NoButton;
-    setMouseTracking(on || d->target.has_value());
     if (on) {
         setCursor(Qt::CrossCursor);
     } else {
-        unsetCursor();
+        restoreCursor();
     }
     update();
     emit measureModeChanged(on);
@@ -260,8 +223,7 @@ void ViewportWidget::setResizeTarget(const std::optional<ResizeTarget>& target) 
     }
     d->target = target;
     d->hoveredHandle.reset();
-    setMouseTracking(d->measuring || d->target.has_value());
-    if (!d->measuring) unsetCursor();
+    if (!d->measuring) restoreCursor();
     update();
 }
 
@@ -276,7 +238,7 @@ double ViewportWidget::resizeStep() const { return d->resizeStep; }
 double ViewportWidget::resizeCoarseStep() const { return d->resizeCoarseStep; }
 
 std::optional<std::size_t> ViewportWidget::handleAt(const QPoint& position) const {
-    if (!d->target || d->measuring) return std::nullopt;
+    if (!d->target || d->measuring || d->tool) return std::nullopt;
     d->camera.setViewportSize(width(), height());
     return handleAtPixel(*d->target, d->camera, position.x() + 0.5, position.y() + 0.5,
                          detail::kHandleRadiusPx + 3.0);
@@ -316,38 +278,66 @@ void ViewportWidget::paintGL() {
     if (d->geometryDirty) {
         d->renderer.uploadGeometry(d->scene);
         d->geometryDirty = false;
+        d->gridDirty = true;
     }
     if (d->stateDirty) {
-        d->renderer.uploadState(d->scene);
+        d->renderer.uploadState(d->scene, d->display.hoverHighlight ? d->hoveredPart : std::nullopt);
         d->stateDirty = false;
     }
     d->camera.setViewportSize(width(), height());
+    updateGrid();
     const double dpr = devicePixelRatioF();
     d->renderer.render(d->camera, d->mode, static_cast<int>(std::lround(width() * dpr)),
-                       static_cast<int>(std::lround(height() * dpr)), dpr, d->scene.section());
+                       static_cast<int>(std::lround(height() * dpr)), dpr, d->scene.section(), d->renderStyle(palette()));
     const bool measureOverlay = d->measuring && (!d->measurePoints.empty() || d->hover);
-    const bool handleOverlay = d->target && !d->measuring && !d->target->handles.empty();
-    if (measureOverlay || handleOverlay) {
-        QPainter painter(this);
-        if (measureOverlay)
-            detail::paintMeasureOverlay(painter, d->camera, d->measurePoints, d->hover, d->lengthSuffix);
-        if (handleOverlay) {
-            std::optional<detail::HandleDragState> drag;
-            if (d->handleDrag) drag = detail::HandleDragState{d->handleDrag->handle, d->handleDrag->value};
-            detail::paintHandleOverlay(painter, d->camera, *d->target, d->hoveredHandle, drag, d->lengthSuffix);
-        }
+    const bool handleOverlay = d->target && !d->measuring && !d->tool && !d->target->handles.empty();
+    QPainter painter(this);
+    if (measureOverlay)
+        detail::paintMeasureOverlay(painter, d->camera, d->measurePoints, d->hover, d->lengthSuffix);
+    if (handleOverlay) {
+        std::optional<detail::HandleDragState> drag;
+        if (d->handleDrag) drag = detail::HandleDragState{d->handleDrag->handle, d->handleDrag->value};
+        detail::paintHandleOverlay(painter, d->camera, *d->target, d->hoveredHandle, drag, d->lengthSuffix);
     }
+    if (d->tool) {
+        painter.save();
+        ToolContext ctx(*this, d->camera, d->scene);
+        d->tool->paintOverlay(ctx, painter);
+        painter.restore();
+    }
+    paintNavigationOverlays(painter);
 }
+
+namespace {
+ToolMouseEvent toolEvent(const QMouseEvent* e, const Camera& camera) {
+    const QPointF p = e->position();
+    return ToolMouseEvent{p, e->button(), e->buttons(), e->modifiers(), camera.rayThroughPixel(p.x(), p.y())};
+}
+} // namespace
 
 void ViewportWidget::mousePressEvent(QMouseEvent* event) {
     if (d->dragButton != Qt::NoButton) return; // a drag with another button is in progress
     const Qt::MouseButton b = event->button();
-    if (b != Qt::LeftButton && b != Qt::MiddleButton) return;
+    if (b != Qt::LeftButton && b != Qt::MiddleButton && b != Qt::RightButton) return;
+    stopAnimation();
+    d->camera.setViewportSize(width(), height());
     d->dragButton = b;
     d->pressPos = d->lastPos = event->position().toPoint();
     d->dragging = false;
+    d->toolOwnsDrag = false;
+    d->cubePress.reset();
+    d->pivot.reset();
     if (b == Qt::LeftButton) {
-        if (const auto handle = handleAt(d->pressPos)) {
+        if (const auto region = viewCubeAt(d->pressPos)) {
+            d->cubePress = region; // a click turns the view; a drag orbits as usual
+        } else if (d->tool) {
+            ToolContext ctx(*this, d->camera, d->scene);
+            if (d->tool->mousePress(ctx, toolEvent(event, d->camera))) {
+                d->toolOwnsDrag = true;
+                event->accept();
+                return;
+            }
+        } else if (const auto handle = handleAt(d->pressPos)) {
             const QPointF p = event->position();
             const auto ray = d->camera.rayThroughPixel(p.x(), p.y());
             const auto s0 = closestAxisParameter(ray, handleAnchor(*d->target, *handle),
@@ -356,15 +346,18 @@ void ViewportWidget::mousePressEvent(QMouseEvent* event) {
                 const double v = d->target->handles[*handle].value;
                 d->handleDrag = Impl::HandleDrag{*handle, *s0, v, v};
                 update();
+                event->accept();
+                return;
             }
         }
     }
+    if (b != Qt::MiddleButton && !d->cubePress) d->pivot = orbitPivotAt(event->position());
     event->accept();
 }
 
 void ViewportWidget::mouseMoveEvent(QMouseEvent* event) {
+    d->camera.setViewportSize(width(), height());
     if (d->handleDrag) {
-        d->camera.setViewportSize(width(), height());
         const QPointF p = event->position();
         const auto& h = *d->handleDrag;
         const auto s = closestAxisParameter(d->camera.rayThroughPixel(p.x(), p.y()), handleAnchor(*d->target, h.handle),
@@ -380,18 +373,14 @@ void ViewportWidget::mouseMoveEvent(QMouseEvent* event) {
         event->accept();
         return;
     }
+    if (d->toolOwnsDrag && d->tool) {
+        ToolContext ctx(*this, d->camera, d->scene);
+        d->tool->mouseMove(ctx, toolEvent(event, d->camera));
+        event->accept();
+        return;
+    }
     if (d->dragButton == Qt::NoButton) {
-        if (d->measuring) {
-            updateHoverSnap(event->position().toPoint());
-        } else if (d->target) {
-            const auto hovered = handleAt(event->position().toPoint());
-            if (hovered != d->hoveredHandle) {
-                d->hoveredHandle = hovered;
-                if (hovered) setCursor(Qt::PointingHandCursor);
-                else unsetCursor();
-                update();
-            }
-        }
+        hoverMove(event);
         return;
     }
     const QPoint p = event->position().toPoint();
@@ -399,21 +388,38 @@ void ViewportWidget::mouseMoveEvent(QMouseEvent* event) {
     if (!d->dragging) {
         d->dragging = true;
         d->lastPos = d->pressPos;
+        d->cubePress.reset();
+        if (d->hoveredPart) { // no hover tint while the view moves
+            d->hoveredPart.reset();
+            d->stateDirty = true;
+        }
     }
     const QPoint delta = p - d->lastPos;
     d->lastPos = p;
-    d->camera.setViewportSize(width(), height());
     const bool panning = d->dragButton == Qt::MiddleButton || (event->modifiers() & Qt::ShiftModifier);
     if (panning)
         d->camera.pan(delta.x(), delta.y());
+    else if (d->pivot)
+        d->camera.orbitAbout(*d->pivot, delta.x(), delta.y(), d->nav.orbitDegPerPixel);
     else
-        d->camera.orbit(delta.x(), delta.y());
+        d->camera.orbit(delta.x(), delta.y(), d->nav.orbitDegPerPixel);
     update();
     event->accept();
 }
 
 void ViewportWidget::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() != d->dragButton) return;
+    if (d->toolOwnsDrag) {
+        d->toolOwnsDrag = false;
+        d->dragButton = Qt::NoButton;
+        d->dragging = false;
+        if (d->tool) {
+            ToolContext ctx(*this, d->camera, d->scene);
+            d->tool->mouseRelease(ctx, toolEvent(event, d->camera));
+        }
+        event->accept();
+        return;
+    }
     if (d->handleDrag) {
         const Impl::HandleDrag h = *d->handleDrag;
         d->handleDrag.reset();
@@ -430,7 +436,24 @@ void ViewportWidget::mouseReleaseEvent(QMouseEvent* event) {
     const bool wasClick = !d->dragging && d->dragButton == Qt::LeftButton;
     d->dragButton = Qt::NoButton;
     d->dragging = false;
-    if (wasClick && !d->suppressNextClick && d->measuring) {
+    d->pivot.reset();
+    const auto cube = d->cubePress;
+    d->cubePress.reset();
+    if (wasClick && cube) {
+        if (!d->suppressNextClick) animateViewDirection(cube->direction());
+        d->suppressNextClick = false;
+        event->accept();
+        return;
+    }
+    if (wasClick && !d->suppressNextClick && d->tool) {
+        d->camera.setViewportSize(width(), height());
+        ToolContext ctx(*this, d->camera, d->scene);
+        if (d->tool->mouseRelease(ctx, toolEvent(event, d->camera))) {
+            event->accept();
+            return;
+        }
+    }
+    if (wasClick && !d->suppressNextClick && d->measuring && !d->tool) {
         updateHoverSnap(event->position().toPoint());
         if (d->hover) {
             if (d->measurePoints.size() >= 2) d->measurePoints.clear();
@@ -453,6 +476,18 @@ void ViewportWidget::mouseDoubleClickEvent(QMouseEvent* event) {
     d->pressPos = d->lastPos = event->position().toPoint();
     d->dragging = false;
     d->suppressNextClick = true;
+    if (viewCubeAt(d->pressPos)) {
+        event->accept();
+        return;
+    }
+    if (d->tool) {
+        d->camera.setViewportSize(width(), height());
+        ToolContext ctx(*this, d->camera, d->scene);
+        if (d->tool->mouseDoubleClick(ctx, toolEvent(event, d->camera))) {
+            event->accept();
+            return;
+        }
+    }
     if (d->measuring || handleAt(d->pressPos)) { // no part action (measuring, or on a handle)
         event->accept();
         return;
@@ -463,16 +498,33 @@ void ViewportWidget::mouseDoubleClickEvent(QMouseEvent* event) {
 }
 
 void ViewportWidget::wheelEvent(QWheelEvent* event) {
-    const double steps = event->angleDelta().y() / 120.0;
+    double steps = event->angleDelta().y() / 120.0;
     if (steps == 0) return;
+    if (d->nav.invertWheel) steps = -steps;
+    stopAnimation();
     d->camera.setViewportSize(width(), height());
     const QPointF p = event->position();
-    d->camera.zoomAt(p.x(), p.y(), std::pow(0.85, steps));
+    const double f = std::clamp(d->nav.wheelZoomFactor, 0.1, 0.99);
+    d->camera.zoomAt(p.x(), p.y(), std::pow(f, steps));
+    d->gridDirty = true;
     update();
     event->accept();
 }
 
 void ViewportWidget::keyPressEvent(QKeyEvent* event) {
+    if (d->tool) {
+        d->camera.setViewportSize(width(), height());
+        ToolContext ctx(*this, d->camera, d->scene);
+        if (d->tool->keyPress(ctx, *event)) {
+            event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_Escape) {
+            setActiveTool(nullptr);
+            event->accept();
+            return;
+        }
+    }
     if (event->key() == Qt::Key_Escape && d->handleDrag) {
         cancelResizeDrag();
         event->accept();
@@ -498,6 +550,15 @@ void ViewportWidget::leaveEvent(QEvent* event) {
         d->hover.reset();
         update();
         emit measurementChanged();
+    }
+    if (d->tool) {
+        ToolContext ctx(*this, d->camera, d->scene);
+        d->tool->hoverLeft(ctx);
+    }
+    setHoveredPart(std::nullopt);
+    if (d->cubeHover) {
+        d->cubeHover.reset();
+        update();
     }
     QOpenGLWidget::leaveEvent(event);
 }

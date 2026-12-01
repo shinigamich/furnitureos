@@ -3,6 +3,7 @@
 
 #include "enum_text.hpp"
 #include "form_widgets.hpp"
+#include "theme_manager.hpp"
 #include "fos/app/cutting_rows.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/workshop_offcuts.hpp"
@@ -39,9 +40,14 @@ namespace fos::app::gui {
 SvgView::SvgView(QWidget* parent) : QWidget(parent), renderer_(new QSvgRenderer(this)) {
     setMinimumSize(200, 150);
     setAutoFillBackground(true);
-    QPalette p = palette();
-    p.setColor(QPalette::Window, Qt::white);
-    setPalette(p);
+    // The sheet is drawn on the theme's paper colour (light in every theme: dark linework).
+    const auto paper = [this] {
+        QPalette p = palette();
+        p.setColor(QPalette::Window, ThemeManager::instance().colors().paper);
+        setPalette(p);
+    };
+    paper();
+    connect(&ThemeManager::instance(), &ThemeManager::changed, this, paper);
 }
 
 bool SvgView::setSvg(const QByteArray& svg) {
@@ -137,7 +143,7 @@ CuttingWorkspace::CuttingWorkspace(Session& session, QWidget* parent) : QWidget(
     removeRemnant_->setObjectName(QStringLiteral("removeRemnant"));
     remnantHint_ = new QLabel(this);
     remnantHint_->setWordWrap(true);
-    remnantHint_->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setTextRole(remnantHint_, TextRole::Muted);
     useDefaults_ = new QPushButton(tr("Use project defaults for this material"), this);
     useDefaults_->setObjectName(QStringLiteral("useDefaultCutting"));
     error_ = makeErrorLabel(this);

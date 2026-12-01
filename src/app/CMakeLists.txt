@@ -20,6 +20,9 @@ add_library(fos_app_core STATIC
     src/core/edit_tools.cpp
     src/core/edit_layout.cpp
     src/core/panel_tools.cpp
+    src/core/tools3d_snap.cpp
+    src/core/tools3d_entry.cpp
+    src/core/tools3d_edit.cpp
     src/core/item_clipboard.cpp
     src/core/parameter_rows.cpp
     src/core/browser_tree.cpp
@@ -60,6 +63,7 @@ add_library(fos_app_core STATIC
     src/core/update_plan.cpp
     src/core/relaunch.cpp
     src/core/samples.cpp
+    src/core/theme.cpp
     resources/samples.qrc)
 add_library(fos::app_core ALIAS fos_app_core)
 # moc (Qt 6.4) cannot parse libstdc++ C++20 concepts with the compiler predefines (see viewport).
@@ -78,6 +82,7 @@ if(FOS_BUILD_TESTS)
         tests/core/session_tests.cpp
         tests/core/edit_tools_tests.cpp
         tests/core/panel_tools_tests.cpp
+        tests/core/tools3d_tests.cpp
         tests/core/parameter_tests.cpp
         tests/core/views_tests.cpp
         tests/core/interior_tests.cpp
@@ -106,6 +111,7 @@ if(FOS_BUILD_TESTS)
         tests/core/pictorial_tests.cpp
         tests/core/job_pack_tests.cpp
         tests/core/update_tests.cpp
+        tests/core/theme_tests.cpp
         tests/core/relaunch_tests.cpp)
     target_link_libraries(fos_app_core_tests PRIVATE fos::app_core Qt6::Test GTest::gtest GTest::gmock)
     fos_set_warnings(fos_app_core_tests PRIVATE)
@@ -164,6 +170,10 @@ set(FOS_APP_GUI_SOURCES
     src/gui/recovery_dialog.cpp
     src/gui/settings.hpp
     src/gui/settings.cpp
+    src/gui/theme_manager.hpp
+    src/gui/theme_manager.cpp
+    src/gui/theme_editor.hpp
+    src/gui/theme_editor.cpp
     src/gui/enum_text.hpp
     src/gui/enum_text.cpp
     src/gui/shape_editor.hpp

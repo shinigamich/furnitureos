@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "plinth_dialog.hpp"
+#include "theme_manager.hpp"
 
 #include "fos/app/session.hpp"
 
@@ -89,7 +90,7 @@ PlinthDialog::PlinthDialog(const project::Project& project, const Selection& sel
     errorLabel_ = new QLabel(this);
     errorLabel_->setObjectName(QStringLiteral("plinthError"));
     errorLabel_->setWordWrap(true);
-    errorLabel_->setStyleSheet(QStringLiteral("color: #b00020;"));
+    setTextRole(errorLabel_, TextRole::Error);
     auto* previewBox = new QGroupBox(tr("Preview"), this);
     auto* previewLayout = new QVBoxLayout(previewBox);
     previewLayout->addWidget(previewText_);

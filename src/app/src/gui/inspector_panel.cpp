@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "inspector_panel.hpp"
+#include "theme_manager.hpp"
 
 #include "enum_text.hpp"
 #include "fos/app/session.hpp"
@@ -23,7 +24,7 @@ namespace fos::app::gui {
 QLabel* makeErrorLabel(QWidget* parent) {
     auto* label = new QLabel(parent);
     label->setWordWrap(true);
-    label->setStyleSheet(QStringLiteral("color: #b00020;"));
+    setTextRole(label, TextRole::Error);
     label->setTextInteractionFlags(Qt::TextSelectableByMouse);
     label->hide();
     return label;
@@ -137,7 +138,7 @@ void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& ite
     layout->addWidget(filter);
     auto* note = new QLabel(tr("Enter a number or an expression (e.g. “width / 2”) and press Enter."), parent);
     note->setWordWrap(true);
-    note->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    setTextRole(note, TextRole::Muted);
     layout->addWidget(note);
 
     std::vector<std::pair<QWidget*, QString>> rowsForFilter;

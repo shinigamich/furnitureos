@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "main_window.hpp"
+#include "theme_manager.hpp"
 
 #include "batch_window.hpp"
 #include "component_browser.hpp"
@@ -235,8 +236,8 @@ void MainWindow::updateStatus() {
     selectionLabel_->setText(text);
     const auto& s = diagnostics_->summary();
     validationLabel_->setText(tr("Errors: %1   Warnings: %2").arg(s.errors).arg(s.warnings));
-    validationLabel_->setStyleSheet(s.errors ? QStringLiteral("color: #b00020; font-weight: bold;")
-                                             : (s.warnings ? QStringLiteral("color: #9a6700;") : QString()));
+    setTextRole(validationLabel_, s.errors ? TextRole::Error : (s.warnings ? TextRole::Warning : TextRole::Normal));
+    validationLabel_->setStyleSheet(s.errors ? QStringLiteral("font-weight: bold;") : QString());
 }
 
 void MainWindow::updateUndoRedo() {

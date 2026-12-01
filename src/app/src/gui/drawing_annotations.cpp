@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "drawing_annotations.hpp"
+#include "theme_manager.hpp"
 
 #include "form_widgets.hpp"
 #include "fos/app/session.hpp"
@@ -267,13 +268,13 @@ void AnnotationPanel::refreshEdits() {
                 QStringLiteral("%1\n%2").arg(QString::fromStdString(row.id), editRowText(row)), edits_);
             item->setData(kIdRole, QString::fromStdString(row.id));
             if (row.stale || row.orphan)
-                item->setForeground(QColor(0x9a, 0x67, 0x00));
+                item->setForeground(ThemeManager::instance().warningText());
         }
     }
     if (drawing_)
         for (const auto& f : editFindings(*drawing_)) {
             auto* item = new QListWidgetItem(QString::fromStdString(f.message), findings_);
-            item->setForeground(QColor(0x9a, 0x67, 0x00));
+            item->setForeground(ThemeManager::instance().warningText());
             item->setToolTip(QString::fromStdString(f.code));
         }
     if (findings_->count() == 0)

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "library_window.hpp"
+#include "theme_manager.hpp"
 
 #include "fos/app/session.hpp"
 
@@ -51,7 +52,7 @@ void LibraryPage::buildLayout(QWidget* form, bool allowNew) {
     message_ = new QLabel(this);
     message_->setObjectName(QStringLiteral("libraryMessage"));
     message_->setWordWrap(true);
-    message_->setStyleSheet(QStringLiteral("color: #b00020;"));
+    setTextRole(message_, TextRole::Error);
     message_->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
     auto* buttons = new QHBoxLayout;

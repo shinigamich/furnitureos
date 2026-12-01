@@ -13,6 +13,8 @@
 #include "fos/furniture/panel.hpp"
 #include "fos/furniture/templates.hpp"
 #include "fos/nesting/types.hpp"
+#include "fos/project/group_types.hpp"
+#include "fos/project/panel_operation.hpp"
 #include "fos/production/quote.hpp"
 #include "fos/production/reports.hpp"
 
@@ -43,6 +45,12 @@ struct PanelItem {
     domain::AssemblyId id;          ///< Id of the generated assembly (= item id).
     geometry::Transform placement;  ///< Assembly frame -> project frame.
     furniture::PanelDefinition panel; ///< panel.name is the item name; panel.id the part id.
+    /// Grain override of the panel (panel_ops.hpp). nullopt = automatic (along the length when the
+    /// material has grain) and NOT written to the file (key "grain" only when set).
+    std::optional<domain::GrainDirection> grain{};
+    /// User machining operations (panel_operation.hpp), expanded into the generated part by
+    /// resolve(). Empty = none and NOT written (key "userOperations" only when non-empty).
+    std::vector<PanelOperation> operations{};
 };
 
 /// One furniture item of the project: a parametric cabinet or a free panel.
@@ -157,6 +165,9 @@ struct Project {
     Metadata metadata;
     furniture::Libraries libraries;  ///< Materials, edge bands, hardware catalogue.
     std::vector<Item> items;         ///< Project order (= assembly order of the resolved model).
+    /// Groups (custom assemblies, group_types.hpp / group.hpp). Empty = no "groups" key in the
+    /// file (old files stay byte-identical). Order = creation order (stable, saved).
+    std::vector<Group> groups;
     /// User edits of generated drawings, keyed by drawing id (see assemblyDrawingId()).
     std::map<std::string, drawings::DrawingEdits> drawingEdits;
     ProjectCuttingSettings cutting;
@@ -166,6 +177,8 @@ struct Project {
 
     const Item* findItem(const std::string& id) const;
     Item* findItem(const std::string& id);
+    const Group* findGroup(const std::string& id) const;
+    Group* findGroup(const std::string& id);
 };
 
 /// Drawing id of the assembly drawing of item `itemId`: "<itemId>/drawing.assembly".

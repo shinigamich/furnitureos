@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "production_workspace.hpp"
+#include "theme_manager.hpp"
 
 #include "edge_banding_view.hpp"
 #include "fos/app/edge_banding_rows.hpp"
@@ -45,7 +46,7 @@ void addNodes(QTreeWidgetItem* parent, QTreeWidget* view, const std::vector<Text
                 font.setBold(true);
                 item->setFont(c, font);
             }
-            if (node.warning) item->setForeground(c, QColor(0xb0, 0x00, 0x20));
+            if (node.warning) item->setForeground(c, ThemeManager::instance().errorText());
         }
         if (!node.columns.isEmpty()) item->setToolTip(0, node.columns[0]);
         addNodes(item, view, node.children);
