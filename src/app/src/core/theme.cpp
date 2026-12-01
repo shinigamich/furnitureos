@@ -56,7 +56,7 @@ Theme lightTheme() {
 
 Theme darkTheme() {
     return {QStringLiteral("Dark"),
-            {hex("#2b2d30"), hex("#1f2023"), hex("#e6e6e6"), hex("#4a8fea"), hex("#3a3d41"), hex("#3c4048"),
+            {hex("#2b2d30"), hex("#1f2023"), hex("#e6e6e6"), hex("#2f6fc4"), hex("#3a3d41"), hex("#3c4048"),
              hex("#1b1c1f"), hex("#e9e9e6")}};
 }
 
@@ -100,7 +100,7 @@ QColor mixColors(const QColor& a, const QColor& b, double t) {
 
 QColor errorTextColor(const ThemeColors& colors) { return isDarkTheme(colors) ? hex("#ff7b72") : hex("#b00020"); }
 
-QColor warningTextColor(const ThemeColors& colors) { return isDarkTheme(colors) ? hex("#e3b341") : hex("#9a6700"); }
+QColor warningTextColor(const ThemeColors& colors) { return isDarkTheme(colors) ? hex("#e3b341") : hex("#8a5c00"); }
 
 QColor mutedTextColor(const ThemeColors& colors) { return mixColors(colors.text, colors.window, 0.45); }
 

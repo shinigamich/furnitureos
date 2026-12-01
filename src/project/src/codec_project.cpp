@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Codecs of items, cutting settings, project settings, metadata and the whole payload.
 #include "codec_common.hpp"
+#include "codec_joints.hpp"
 #include "codec_panel_ops.hpp"
 #include "fos/project/codec.hpp"
 #include "fos/project/group.hpp"
@@ -464,6 +465,7 @@ Json projectToJson(const Project& p) {
         for (const auto& g : p.groups) groups.push_back(toJson(g));
         j["groups"] = std::move(groups);
     }
+    if (!p.joints.empty()) j["joints"] = jointsToJson(p.joints); // only when set (joints.hpp)
     Json edits = Json::object();
     for (const auto& [id, e] : p.drawingEdits) edits[id] = toJson(e);
     j["drawingEdits"] = std::move(edits);
@@ -483,6 +485,7 @@ core::Result<Project> projectFromJson(const Json& payload, std::string_view path
     r.array("items", p.items, itemFromJson);
     r.limitArray("groups", limits::kMaxGroups, "groups");
     r.array("groups", p.groups, groupFromJson);
+    readJoints(r, p.joints);
     readKeyedObject(r, "drawingEdits", p.drawingEdits, drawingEditsFromJson, "drawing id");
     r.nested("cutting", p.cutting, projectCuttingSettingsFromJson);
     r.nested("settings", p.settings, settingsFromJson);

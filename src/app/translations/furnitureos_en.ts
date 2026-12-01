@@ -1563,6 +1563,118 @@
         <source> mm</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom to &amp;selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame the selected parts (everything when nothing is selected)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Hide selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide the selection in the 3D view (the project is not changed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Isolate selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show only the selection in the 3D view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show &amp;all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Hidden line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View &amp;cube</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Axis &amp;triad</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ground &amp;shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;X-ray</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hover highlight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>See-through faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orthographic by &amp;default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Orbit around</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point under the cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selection centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sho&amp;w</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>QuoteText</name>
@@ -2280,6 +2392,58 @@
         <source>Merge items from {0}</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Draw panel {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy {0} items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ungroup {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename group {0} to {1}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete group {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set {1} of group {0} to {2}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove parameter {1} of group {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bind {2} of {1} in group {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unbind {2} of {1} in group {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply parameters of group {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group copies</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::PanelTools</name>
@@ -2377,6 +2541,29 @@
     <name>fos::app::Session</name>
     <message>
         <source>Untitled project</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::Snap</name>
+    <message>
+        <source>Grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Midpoint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3536,6 +3723,41 @@
     </message>
     <message>
         <source>Engineering (heuristic)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::DrawPanelTool</name>
+    <message>
+        <source>Draw panel: drag or click the opposite corner, or type the size (e.g. 600x400) and press Enter; Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw panel: click a panel face (or the grid plane; Tab switches floor / front / side plane) and drag a rectangle. Thickness comes from the current material and grows away from the face.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid plane: floor (Z = 0)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid plane: front (Y = 0)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid plane: side (X = 0)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drew panel %1: %2 x %3 x %4 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5735,10 +5957,6 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&amp;Fit all</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>&amp;Perspective</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6144,6 +6362,14 @@ Replace it?</source>
         <source>Import &amp;items from project…</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Zoom &amp;extents</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;3D tools</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -6185,6 +6411,41 @@ Replace it?</source>
     </message>
     <message>
         <source>FurnitureOS projects (*.fosp)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::MoveTool</name>
+    <message>
+        <source> Locked to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move: drag a part of the selection (or click a base point, then the destination); drag a gizmo arrow to move along it. X/Y/Z lock an axis, Ctrl copies, Alt turns snapping off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move: release or click to place, type a distance and press Enter, Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copied %1 item(s) by (%2, %3, %4) mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moved %1 item(s) by (%2, %3, %4) mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ΔX %1  ΔY %2  ΔZ %3  |  %4 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6467,6 +6728,41 @@ Replace it?</source>
     </message>
     <message>
         <source> kg</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::PanelBetweenTool</name>
+    <message>
+        <source>horizontal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>vertical side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>vertical front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel between: click the first of two facing faces (Tab: orientation, now %1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel between: click the facing face of the other item; the panel is centred on that click (Tab: orientation, now %1). Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This face is not square to the project axes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Added panel %1 between the two faces</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6785,6 +7081,46 @@ Replace it?</source>
         <source>A new language is used after the application restarts; you are asked whether to restart now. Messages from the engineering core (diagnostics) are always in English.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>General</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit custom themes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Theme:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom theme:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System uses the look of your operating system. Light, Dark and Custom use the same look on every system with the chosen colours. Changes are shown at once; Cancel undoes them.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::PricingSettingsDialog</name>
@@ -6932,6 +7268,29 @@ Replace it?</source>
     </message>
 </context>
 <context>
+    <name>fos::app::gui::PushPullTool</name>
+    <message>
+        <source>Push/pull: release or click at the new position, or type the change in mm (negative pushes in) and press Enter; Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push/pull: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push/pull: drag an end or edge face of a free panel along its normal. Alt turns snapping off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is now %2 mm (%3%4 mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::QuoteWorkspace</name>
     <message>
         <source>Use cutting plan sheets</source>
@@ -7058,6 +7417,41 @@ Replace it?</source>
     <message>
         <source>These recovery files could not be deleted:
 %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::RotateTool</name>
+    <message>
+        <source>Rotate: click the pivot point (snaps to corners and midpoints); Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the picked pivot (C clears it)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the selection centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotate about %1 through %2: click the selection for +90°, Shift+click for -90°, or type an angle and press Enter. X/Y/Z choose the axis, P picks a pivot.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select the items to rotate first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotated %1 item(s) by %2° about %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pivot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle about %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7350,6 +7744,212 @@ Circle: X, Y = centre, Radius.</source>
     </message>
     <message>
         <source>Height (including feet):</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ThemeEditorDialog</name>
+    <message>
+        <source>Window:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fields and lists:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accent / selection:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buttons:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D view background, top:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D view background, bottom:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing paper:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom themes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the Light theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My light theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the Dark theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>My dark theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changes are previewed in the whole application at once. OK keeps the themes; Cancel undoes all changes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Theme name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Themes (*.json)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 could not be read: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not a usable theme: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 could not be written: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::Tools3dController</name>
+    <message>
+        <source>&amp;Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select: click, Ctrl+click to add, drag on empty space to box-select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Move tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move or copy (Ctrl) the selection in 3D with snapping and typed distances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>R&amp;otate tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotate the selection in 90° steps or by a typed angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw &amp;panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a free panel as a rectangle on a face or on the grid plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel &amp;between</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill the gap between two facing faces with a panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push/p&amp;ull</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a face of a free panel along its normal to resize it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3D tools</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material of new panels (its thickness is the panel thickness)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> Grid </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid step for snapping (0 = off)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snap to part corners, edges, midpoints and faces (hold Alt to suspend)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 item(s) selected</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

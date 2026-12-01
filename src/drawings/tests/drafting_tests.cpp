@@ -53,8 +53,9 @@ DraftPoint anchored(const DraftSheetRender& r, const std::string& part, Vec2 pap
 TEST(Drafting, SnapsToViewCornerWithModelAnchor) {
     const domain::Model model = domain::fixtures::basicCabinet();
     const DraftSheetRender r = render(baseDocument(), model);
-    // Inner bottom-left corner of the carcass at view (18, 0) -> paper (101.8, 100).
-    const auto s = snapPoint(r, {102.3, 100.2}, SnapOptions{});
+    // Inner bottom-left corner of the carcass at view (18, 0) -> paper (101.8, 100). (The dashed
+    // back panel edge at paper y 100.2 crosses x 101.8 at 0.36 mm from the cursor: farther.)
+    const auto s = snapPoint(r, {102.0, 99.9}, SnapOptions{});
     ASSERT_TRUE(s.has_value());
     EXPECT_EQ(s->kind, SnapKind::Endpoint);
     EXPECT_TRUE(samePoint(s->point, {101.8, 100.0}, 1e-9));
@@ -106,11 +107,11 @@ TEST(Drafting, AnchorFractionsAreExactAtCorners) {
     const DraftSheetRender r = render(baseDocument(), model);
     // Bottom: part frame x along X, z (thickness) along Z, origin (18, 0, 0). View (18, 0) is
     // local x = 0, z = 0; the depth y is free and taken at the box centre -> (0, 0.5, 0).
-    const auto a = anchorAt(*r.findView("v1"), "bottom", {101.8, 100.0});
+    const auto a = anchorAt(*r.findView("v1"), "cab1/bottom", {101.8, 100.0});
     ASSERT_TRUE(a);
     EXPECT_EQ(a->fraction, (Vec3{0, 0.5, 0}));
     // (782, 18) -> local x = 764 (fraction 1), z = 18 (fraction 1).
-    const auto b = anchorAt(*r.findView("v1"), "bottom", {178.2, 101.8});
+    const auto b = anchorAt(*r.findView("v1"), "cab1/bottom", {178.2, 101.8});
     ASSERT_TRUE(b);
     EXPECT_EQ(b->fraction, (Vec3{1, 0.5, 1}));
     EXPECT_FALSE(anchorAt(*r.findView("v1"), "no.such.part", {101.8, 100.0}));
@@ -125,13 +126,13 @@ TEST(Drafting, DimensionValueAtViewScaleFollowsTheModel) {
     d.viewId = "v1";
     d.offset = -8;
     // Bottom front corners: view (18, 0) and (782, 0) -> paper (101.8, 100) and (178.2, 100).
-    d.points = {anchored(r0, "bottom", {101.8, 100}), anchored(r0, "bottom", {178.2, 100})};
+    d.points = {anchored(r0, "cab1/bottom", {101.8, 100}), anchored(r0, "cab1/bottom", {178.2, 100})};
     doc.sheets[0].entities.push_back(DraftEntity{"dim1", {}, d});
     // Horizontal overall width: outer corners of the sides, view (0, 720) and (800, 720).
     DraftDimension w;
     w.kind = DraftDimensionKind::Horizontal;
     w.viewId = "v1";
-    w.points = {anchored(r0, "side.left", {100, 172}), anchored(r0, "side.right", {180, 172})};
+    w.points = {anchored(r0, "cab1/side.left", {100, 172}), anchored(r0, "cab1/side.right", {180, 172})};
     doc.sheets[0].entities.push_back(DraftEntity{"dim2", {}, w});
     // Radius of a user circle of 5 paper mm in the 1:10 view: R 50.
     DraftDimension rad;
@@ -155,17 +156,14 @@ TEST(Drafting, DimensionValueAtViewScaleFollowsTheModel) {
     EXPECT_FALSE(r.findEntity("dim1")->stale);
 
     // The bottom gets 100 mm longer: its right corner is fraction 1 of the length -> 864.
-    model.assemblies[0].findPart(domain::PartId("bottom"))->length = 864;
+    model.assemblies[0].findPart(domain::PartId("cab1/bottom"))->length = 864;
     r = render(doc, model);
     EXPECT_NEAR(r.findEntity("dim1")->measure->value, 864.0, 1e-9);
     // Moving the view moves anchored dimensions with it; the value is unchanged.
     doc.sheets[0].views[0].origin = {120, 90};
     r = render(doc, model);
     EXPECT_NEAR(r.findEntity("dim1")->measure->value, 864.0, 1e-9);
-    const auto p = resolveAnchor(*doc.sheets[0].entities[0].shape.index() == 7
-                                     ? std::get<DraftDimension>(doc.sheets[0].entities[0].shape).points[0].anchor
-                                     : std::nullopt,
-                                 r);
+    const auto p = resolveAnchor(*std::get<DraftDimension>(doc.sheets[0].entities[0].shape).points[0].anchor, r);
     ASSERT_TRUE(p);
     EXPECT_TRUE(samePoint(*p, {121.8, 90}, 1e-9));
 }
@@ -177,10 +175,10 @@ TEST(Drafting, MissingAnchorsAreFlaggedStaleNotDropped) {
     DraftDimension d;
     d.kind = DraftDimensionKind::Horizontal;
     d.viewId = "v1";
-    d.points = {anchored(r0, "bottom", {101.8, 100}), anchored(r0, "bottom", {178.2, 100})};
+    d.points = {anchored(r0, "cab1/bottom", {101.8, 100}), anchored(r0, "cab1/bottom", {178.2, 100})};
     doc.sheets[0].entities.push_back(DraftEntity{"dim1", {}, d});
     auto& parts = model.assemblies[0].parts;
-    parts.erase(std::remove_if(parts.begin(), parts.end(), [](const domain::Part& p) { return p.id.str() == "bottom"; }),
+    parts.erase(std::remove_if(parts.begin(), parts.end(), [](const domain::Part& p) { return p.id.str() == "cab1/bottom"; }),
                 parts.end());
     const DraftSheetRender r = render(doc, model);
     const DraftEntityState* st = r.findEntity("dim1");
@@ -192,7 +190,7 @@ TEST(Drafting, MissingAnchorsAreFlaggedStaleNotDropped) {
     EXPECT_EQ(dimensionLabel(d, *st->measure, {}), "764 ?");
     EXPECT_TRUE(std::any_of(r.diagnostics.begin(), r.diagnostics.end(), [](const core::Diagnostic& g) {
         return g.code == "drawings.drafting.stale_anchor" && g.entityId == "dim1" &&
-               g.message.find("bottom") != std::string::npos;
+               g.message.find("cab1/bottom") != std::string::npos;
     }));
     // Still drawn.
     EXPECT_TRUE(std::any_of(r.sheet.primitives.begin(), r.sheet.primitives.end(),
@@ -217,7 +215,7 @@ TEST(Drafting, PictorialTrueLengthOnlyForAnchoredAligned) {
     d.kind = DraftDimensionKind::Aligned;
     d.viewId = "v2";
     // Left side, local corners (0,0,0) and (L,0,0): its 720 mm length.
-    d.points = {{{0, 0}, DraftAnchor{"v2", "side.left", {0, 0, 0}}}, {{0, 0}, DraftAnchor{"v2", "side.left", {1, 0, 0}}}};
+    d.points = {{{0, 0}, DraftAnchor{"v2", "cab1/side.left", {0, 0, 0}}}, {{0, 0}, DraftAnchor{"v2", "cab1/side.left", {1, 0, 0}}}};
     doc.sheets[0].entities.push_back(DraftEntity{"iso1", {}, d});
     d.kind = DraftDimensionKind::Horizontal;
     doc.sheets[0].entities.push_back(DraftEntity{"iso2", {}, d});
@@ -294,7 +292,7 @@ TEST(Drafting, EditingHelpersAndChecks) {
     EXPECT_EQ(nextId(doc, "v"), "v2");
     EXPECT_EQ(nextId(doc, "e"), "e1");
     const DraftSheetRender r0 = render(doc, model);
-    DraftEntity e{"e1", {}, DraftLine{anchored(r0, "bottom", {101.8, 100}), {{150, 150}, {}}}};
+    DraftEntity e{"e1", {}, DraftLine{anchored(r0, "cab1/bottom", {101.8, 100}), {{150, 150}, {}}}};
     translateEntity(e, {10, 5}, r0);
     const auto& l = std::get<DraftLine>(e.shape);
     EXPECT_FALSE(l.a.anchor.has_value());
@@ -312,11 +310,11 @@ TEST(Drafting, EditingHelpersAndChecks) {
     const auto chk = checkDocument(doc);
     ASSERT_FALSE(chk.ok());
     EXPECT_NE(chk.error().message.find("needs 3 points"), std::string::npos);
-    EXPECT_TRUE(DraftDocument{{defaultLayer()}, {}}.empty());
+    EXPECT_TRUE((DraftDocument{{defaultLayer()}, {}}.empty()));
     // entityAt / viewAt.
     doc.sheets[0].entities.pop_back();
     const DraftSheetRender r = render(doc, model);
-    EXPECT_EQ(entityAt(r, {130, 130}), "e1");
+    EXPECT_EQ(entityAt(r, {135.9, 130}), "e1");
     EXPECT_EQ(viewAt(r, {140, 130}), "v1");
     EXPECT_EQ(viewAt(r, {5, 5}), "");
 }

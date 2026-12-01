@@ -42,6 +42,11 @@ fos_add_module(project
         src/panel_ops.cpp
         src/panel_ops_commands.cpp
         src/codec_panel_ops.cpp
+        src/joints.cpp
+        src/joints_detect.cpp
+        src/joints_apply.cpp
+        src/joints_codec.cpp
+        src/joint_commands.cpp
     DEPS fos::core fos::geometry fos::parametric fos::domain fos::machining fos::hardware fos::furniture
          fos::production fos::cutting fos::cutting_model fos::nesting fos::nesting_model fos::drawings fos::formats nlohmann_json::nlohmann_json)
 target_compile_definitions(fos_project PRIVATE FOS_PROJECT_APP_VERSION="${FOS_VERSION_STRING}")
@@ -69,10 +74,16 @@ fos_add_tests(project
         tests/panel_ops_tests.cpp
         tests/desk_tests.cpp
         tests/group_tests.cpp
-        tests/assembly_tests.cpp)
+        tests/assembly_tests.cpp
+        tests/joints_tests.cpp)
 
 # Panel user machining end to end through CAM (fos::cam is not a dependency of the module itself).
 if(TARGET fos_project_tests AND TARGET fos_cam)
     target_sources(fos_project_tests PRIVATE tests/panel_ops_output_tests.cpp)
     target_link_libraries(fos_project_tests PRIVATE fos::cam)
+endif()
+
+# Panel joints end to end (hardware report + CAM drill operations).
+if(TARGET fos_project_tests AND TARGET fos_cam)
+    target_sources(fos_project_tests PRIVATE tests/joints_output_tests.cpp)
 endif()

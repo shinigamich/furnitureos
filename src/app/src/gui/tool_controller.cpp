@@ -1,0 +1,277 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#include "tool_controller.hpp"
+
+#include "tool_draw_panel.hpp"
+#include "tool_move.hpp"
+#include "tool_push_pull.hpp"
+#include "tool_rotate.hpp"
+
+#include "fos/app/session.hpp"
+#include "fos/app/tools3d_edit.hpp"
+#include "fos/viewport/viewport_widget.hpp"
+
+#include <QAction>
+#include <QActionGroup>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QMenu>
+#include <QMouseEvent>
+#include <QRubberBand>
+#include <QStatusBar>
+#include <QToolBar>
+
+#include <cmath>
+
+namespace fos::app::gui {
+
+Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget* viewport, QStatusBar* statusBar,
+                                     QAction* measure, QWidget* window, QList<QAction*>& allActions)
+    : QObject(window), session_(session), viewport_(viewport), statusBar_(statusBar), measure_(measure) {
+    group_ = new QActionGroup(this);
+    group_->setExclusive(true);
+    auto make = [&](const QString& text, const QString& name, QList<QKeySequence> keys, const QString& tip) {
+        auto* a = new QAction(text, window);
+        a->setObjectName(name);
+        a->setCheckable(true);
+        a->setShortcuts(keys);
+        a->setToolTip(tip);
+        a->setStatusTip(tip);
+        group_->addAction(a);
+        window->addAction(a);
+        actions_ << a;
+        allActions << a;
+        return a;
+    };
+    make(tr("&Select"), QStringLiteral("actionToolSelect"), {QKeySequence(Qt::Key_Q)},
+         tr("Select: click, Ctrl+click to add, drag on empty space to box-select"))
+        ->setChecked(true);
+    make(tr("&Move tool"), QStringLiteral("actionToolMove"), {QKeySequence(Qt::Key_M), QKeySequence(Qt::Key_G)},
+         tr("Move or copy (Ctrl) the selection in 3D with snapping and typed distances"));
+    make(tr("R&otate tool"), QStringLiteral("actionToolRotate"), {QKeySequence(Qt::Key_R)},
+         tr("Rotate the selection in 90° steps or by a typed angle"));
+    make(tr("Draw &panel"), QStringLiteral("actionToolDrawPanel"), {QKeySequence(Qt::Key_P)},
+         tr("Draw a free panel as a rectangle on a face or on the grid plane"));
+    make(tr("Panel &between"), QStringLiteral("actionToolPanelBetween"), {QKeySequence(Qt::Key_B)},
+         tr("Fill the gap between two facing faces with a panel"));
+    make(tr("Push/p&ull"), QStringLiteral("actionToolPushPull"), {QKeySequence(Qt::Key_U)},
+         tr("Drag a face of a free panel along its normal to resize it"));
+
+    tools_ = {new MoveTool(session_, settings_, this), new RotateTool(session_, settings_, this),
+              new DrawPanelTool(session_, settings_, this), new PanelBetweenTool(session_, settings_, this),
+              new PushPullTool(session_, settings_, this)};
+    for (auto* t : tools_) {
+        connect(t, &ModelingTool::hintChanged, this, &Tools3dController::showHint);
+        connect(t, &ModelingTool::message, this, [this](const QString& text) { statusBar_->showMessage(text, 10000); });
+    }
+    for (int i = 0; i < actions_.size(); ++i)
+        connect(actions_[i], &QAction::triggered, this, [this, i] { activate(i); });
+
+    toolBar_ = new QToolBar(tr("3D tools"), window);
+    toolBar_->setObjectName(QStringLiteral("tools3dToolbar"));
+    for (QAction* a : actions_) toolBar_->addAction(a);
+    toolBar_->addSeparator();
+    toolBar_->addWidget(new QLabel(tr("Material "), toolBar_));
+    material_ = new QComboBox(toolBar_);
+    material_->setObjectName(QStringLiteral("tools3dMaterial"));
+    material_->setToolTip(tr("Material of new panels (its thickness is the panel thickness)"));
+    toolBar_->addWidget(material_);
+    toolBar_->addWidget(new QLabel(tr(" Grid "), toolBar_));
+    grid_ = new QDoubleSpinBox(toolBar_);
+    grid_->setObjectName(QStringLiteral("tools3dGrid"));
+    grid_->setRange(0, 1000);
+    grid_->setDecimals(1);
+    grid_->setSuffix(tr(" mm"));
+    grid_->setValue(settings_.grid);
+    grid_->setToolTip(tr("Grid step for snapping (0 = off)"));
+    toolBar_->addWidget(grid_);
+    auto* snap = new QCheckBox(tr("Snap"), toolBar_);
+    snap->setChecked(true);
+    snap->setToolTip(tr("Snap to part corners, edges, midpoints and faces (hold Alt to suspend)"));
+    toolBar_->addWidget(snap);
+    connect(grid_, &QDoubleSpinBox::valueChanged, this, [this](double v) { settings_.grid = v; });
+    connect(snap, &QCheckBox::toggled, this, [this](bool on) { settings_.snap = on; });
+    connect(material_, &QComboBox::currentIndexChanged, this, [this](int i) {
+        if (i >= 0) settings_.materialId = material_->itemData(i).toString().toStdString();
+    });
+
+    hint_ = new QLabel(window);
+    hint_->setObjectName(QStringLiteral("tools3dHint"));
+    statusBar_->addWidget(hint_, 3);
+    hint_->setVisible(false);
+
+    connect(&session_, &Session::projectChanged, this, [this] {
+        refreshMaterials();
+        for (auto* t : tools_) t->reset();
+    });
+    connect(&session_, &Session::documentReplaced, this, [this] {
+        refreshMaterials();
+        for (auto* t : tools_) t->reset();
+    });
+    connect(viewport_, &viewport::ViewportWidget::activeToolChanged, this, [this] {
+        syncActions();
+        showHint();
+    });
+    if (measure_)
+        connect(measure_, &QAction::toggled, this, [this](bool on) {
+            if (on && viewport_->activeTool()) viewport_->setActiveTool(nullptr);
+        });
+    viewport_->installEventFilter(this);
+    refreshMaterials();
+}
+
+Tools3dController::~Tools3dController() {
+    // The tools are destroyed with this object: never leave the viewport pointing at one.
+    if (!viewport_) return;
+    for (auto* t : tools_)
+        if (viewport_->activeTool() == static_cast<viewport::ViewportTool*>(t)) viewport_->setActiveTool(nullptr);
+}
+
+void Tools3dController::populateMenu(QMenu* menu) {
+    for (QAction* a : actions_) menu->addAction(a);
+}
+
+QList<QAction*> Tools3dController::actions() const { return actions_; }
+
+ModelingTool* Tools3dController::tool(int index) const {
+    return index >= 1 && index <= static_cast<int>(tools_.size()) ? tools_[static_cast<std::size_t>(index - 1)] : nullptr;
+}
+
+void Tools3dController::activate(int index) {
+    ModelingTool* t = tool(index);
+    if (t) {
+        if (measure_ && measure_->isChecked()) measure_->setChecked(false);
+        viewport_->setFocus();
+    }
+    if (viewport_->activeTool() != t) viewport_->setActiveTool(t);
+    syncActions();
+    showHint();
+}
+
+void Tools3dController::syncActions() {
+    const auto* active = viewport_->activeTool();
+    int index = 0;
+    for (std::size_t i = 0; i < tools_.size(); ++i)
+        if (static_cast<const viewport::ViewportTool*>(tools_[i]) == active) index = static_cast<int>(i) + 1;
+    actions_[index]->setChecked(true);
+}
+
+void Tools3dController::showHint() {
+    const auto* active = viewport_->activeTool();
+    QString text;
+    for (auto* t : tools_)
+        if (static_cast<const viewport::ViewportTool*>(t) == active) text = t->hint();
+    hint_->setText(text);
+    hint_->setVisible(!text.isEmpty());
+}
+
+void Tools3dController::refreshMaterials() {
+    const QString current = material_->currentData().toString();
+    QSignalBlocker block(material_);
+    material_->clear();
+    for (const auto& m : session_.project().libraries.materials)
+        material_->addItem(QStringLiteral("%1 (%2 mm)").arg(QString::fromStdString(m.name)).arg(m.thickness),
+                           QString::fromStdString(m.id.str()));
+    int index = material_->findData(current);
+    if (index < 0) index = material_->findData(QString::fromLatin1(project::defaults::kParticleboard18));
+    if (index < 0 && material_->count() > 0) index = 0;
+    material_->setCurrentIndex(index);
+    settings_.materialId = index >= 0 ? material_->itemData(index).toString().toStdString() : std::string{};
+}
+
+bool Tools3dController::eventFilter(QObject* watched, QEvent* event) {
+    if (watched != viewport_) return QObject::eventFilter(watched, event);
+    if (event->type() == QEvent::ShortcutOverride && viewport_->activeTool()) {
+        // Keys a tool types (numbers, axis letters, Enter) must reach it instead of the window's
+        // single-key shortcuts (1-4 display modes, P draw panel, ...).
+        auto* k = static_cast<QKeyEvent*>(event);
+        if (k->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))
+            return QObject::eventFilter(watched, event);
+        const int key = k->key();
+        const bool rotate = viewport_->activeTool() == static_cast<viewport::ViewportTool*>(tool(2));
+        const bool numeric = (key >= Qt::Key_0 && key <= Qt::Key_9) || key == Qt::Key_Period || key == Qt::Key_Comma ||
+                             key == Qt::Key_Minus || key == Qt::Key_Plus || key == Qt::Key_Asterisk ||
+                             key == Qt::Key_Backspace || key == Qt::Key_Return || key == Qt::Key_Enter ||
+                             key == Qt::Key_Tab || key == Qt::Key_Space;
+        const bool letters = key == Qt::Key_X || key == Qt::Key_Y || key == Qt::Key_Z ||
+                             (rotate && (key == Qt::Key_P || key == Qt::Key_C));
+        if (numeric || letters) event->accept();
+        return QObject::eventFilter(watched, event);
+    }
+    if (!viewport_->activeTool() && !viewport_->measureMode() && boxSelectEvent(event)) return true;
+    return QObject::eventFilter(watched, event);
+}
+
+bool Tools3dController::boxSelectEvent(QEvent* event) {
+    switch (event->type()) {
+    case QEvent::MouseButtonPress: {
+        auto* m = static_cast<QMouseEvent*>(event);
+        if (m->button() != Qt::LeftButton || (m->modifiers() & Qt::ShiftModifier)) return false;
+        const QPoint p = m->position().toPoint();
+        if (!viewport_->partAt(p).empty() || viewport_->handleAt(p)) return false;
+        bandPressed_ = true;
+        bandStart_ = m->position();
+        return true;
+    }
+    case QEvent::MouseMove: {
+        if (!bandPressed_) return false;
+        auto* m = static_cast<QMouseEvent*>(event);
+        const QPointF d = m->position() - bandStart_;
+        if (!band_ && std::hypot(d.x(), d.y()) >= 4) band_ = new QRubberBand(QRubberBand::Rectangle, viewport_);
+        if (band_) {
+            band_->setGeometry(QRect(bandStart_.toPoint(), m->position().toPoint()).normalized());
+            band_->show();
+        }
+        return true;
+    }
+    case QEvent::MouseButtonRelease: {
+        auto* m = static_cast<QMouseEvent*>(event);
+        if (!bandPressed_ || m->button() != Qt::LeftButton) return false;
+        bandPressed_ = false;
+        const bool additive = m->modifiers() & Qt::ControlModifier;
+        if (band_) {
+            band_->deleteLater();
+            band_ = nullptr;
+            finishBoxSelect(bandStart_, m->position(), additive);
+        } else if (!additive) {
+            session_.setSelection({}); // click on empty space clears the selection
+        }
+        return true;
+    }
+    default: return false;
+    }
+}
+
+void Tools3dController::finishBoxSelect(QPointF from, QPointF to, bool additive) {
+    const auto& scene = viewport_->scene();
+    const auto& camera = viewport_->camera();
+    std::vector<ScreenPartBox> boxes;
+    for (std::size_t i = 0; i < scene.parts().size(); ++i) {
+        if (!scene.isVisible(i)) continue;
+        const auto& part = scene.parts()[i];
+        const std::string item = session_.itemOfPart(part.id);
+        if (item.empty()) continue;
+        ScreenPartBox b{item, {1e300, 1e300}, {-1e300, -1e300}};
+        bool ok = true;
+        for (int c = 0; c < 8 && ok; ++c) {
+            const geometry::Vec3 local{(c & 1) ? part.size.x : 0, (c & 2) ? part.size.y : 0, (c & 4) ? part.size.z : 0};
+            const auto px = camera.projectToPixel(part.world.applyPoint(local));
+            if (!px) ok = false;
+            else {
+                b.min = {std::min(b.min.x, px->x), std::min(b.min.y, px->y)};
+                b.max = {std::max(b.max.x, px->x), std::max(b.max.y, px->y)};
+            }
+        }
+        if (ok) boxes.push_back(std::move(b));
+    }
+    auto ids = boxSelectItems(boxes, {from.x(), from.y()}, {to.x(), to.y()});
+    if (additive)
+        for (const auto& id : session_.selection().allItems())
+            if (std::find(ids.begin(), ids.end(), id) == ids.end()) ids.insert(ids.begin(), id);
+    session_.selectItems(ids);
+    statusBar_->showMessage(tr("%1 item(s) selected").arg(ids.size()), 5000);
+}
+
+} // namespace fos::app::gui

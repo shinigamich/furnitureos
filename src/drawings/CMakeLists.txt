@@ -19,6 +19,10 @@ fos_add_module(drawings
         src/view_shape.cpp
         src/pictorial.cpp
         src/pictorial_render.cpp
+        src/drafting.cpp
+        src/drafting_views.cpp
+        src/drafting_entities.cpp
+        src/drafting_snap.cpp
     DEPS fos::core fos::geometry fos::domain)
 fos_add_tests(drawings
     SOURCES
@@ -31,4 +35,5 @@ fos_add_tests(drawings
         tests/rect_golden_tests.cpp
         tests/shaped_part_tests.cpp
         tests/shaped_view_tests.cpp
-        tests/pictorial_tests.cpp)
+        tests/pictorial_tests.cpp
+        tests/drafting_tests.cpp)

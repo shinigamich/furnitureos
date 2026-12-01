@@ -9,6 +9,7 @@
 #include <QtGlobal>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <limits>
@@ -239,7 +240,9 @@ core::Result<PushPullTarget> pushPullTarget(const project::Project& project, con
     out.itemId = face.itemId;
     out.normal = normal;
     bool found = false;
-    for (auto [axis, value] : {std::pair{ResizeAxis::X, local.x}, {ResizeAxis::Y, local.y}, {ResizeAxis::Z, local.z}})
+    const std::array<std::pair<ResizeAxis, double>, 3> components{
+        {{ResizeAxis::X, local.x}, {ResizeAxis::Y, local.y}, {ResizeAxis::Z, local.z}}};
+    for (const auto& [axis, value] : components)
         if (std::abs(std::abs(value) - 1.0) < 1e-9) {
             out.axis = axis;
             out.negative = value < 0;

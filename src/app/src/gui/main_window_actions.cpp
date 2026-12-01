@@ -7,10 +7,12 @@
 #include "inspector_panel.hpp"
 #include "job_pack_dialog.hpp"
 #include "fos/viewport/viewport_widget.hpp"
+#include "view_navigation.hpp"
 #include "main_window.hpp"
 #include "merge_dialog.hpp"
 #include "packing_workspace.hpp"
 #include "quote_workspace.hpp"
+#include "tool_controller.hpp"
 #include "update_controller.hpp"
 #include "view_tools.hpp"
 
@@ -76,8 +78,8 @@ void MainWindow::buildActions() {
     a_.saveAsComponent = make(tr("Save as &component…"));
     a_.saveAsComponent->setObjectName(QStringLiteral("actionSaveAsComponent"));
     a_.preferences = make(tr("&Preferences…"), QKeySequence::Preferences);
-    a_.fitAll = make(tr("&Fit all"), QKeySequence(Qt::Key_F));
-    a_.perspective = make(tr("&Perspective"), QKeySequence(Qt::Key_P));
+    a_.fitAll = make(tr("Zoom &extents"), QKeySequence(Qt::Key_Home));
+    a_.perspective = make(tr("&Perspective"), QKeySequence(Qt::SHIFT | Qt::Key_P));
     a_.orthographic = make(tr("&Orthographic"), QKeySequence(Qt::Key_O));
     a_.shaded = make(tr("&Shaded"), QKeySequence(Qt::Key_1));
     a_.shadedEdges = make(tr("Shaded with &edges"), QKeySequence(Qt::Key_2));
@@ -85,7 +87,7 @@ void MainWindow::buildActions() {
     a_.realistic = make(tr("&Realistic materials"), QKeySequence(Qt::Key_4));
     a_.realistic->setObjectName(QStringLiteral("actionRealistic"));
     a_.realistic->setToolTip(tr("Show material colours, wood grain, textures and edge bands"));
-    a_.measure = make(tr("&Measure"), QKeySequence(Qt::Key_M));
+    a_.measure = make(tr("&Measure"), QKeySequence(Qt::Key_T));
     a_.measure->setObjectName(QStringLiteral("actionMeasure"));
     a_.measure->setToolTip(tr("Measure the distance between two snapped points (display only)"));
     a_.section = make(tr("Sect&ion plane"), QKeySequence(Qt::Key_S));
@@ -124,6 +126,7 @@ void MainWindow::buildActions() {
     case viewport::DisplayMode::ShadedWithEdges: a_.shadedEdges->setChecked(true); break;
     case viewport::DisplayMode::Wireframe: a_.wireframe->setChecked(true); break;
     case viewport::DisplayMode::Realistic: a_.realistic->setChecked(true); break;
+    case viewport::DisplayMode::HiddenLine: break; // view_navigation.cpp checks its action
     }
 
     connect(a_.newProject, &QAction::triggered, this, &MainWindow::newProject);
@@ -152,7 +155,7 @@ void MainWindow::buildActions() {
     connect(a_.saveAsComponent, &QAction::triggered, this, &MainWindow::saveSelectedAsComponent);
     connect(components_, &ComponentBrowser::saveAsComponentRequested, this, &MainWindow::saveSelectedAsComponent);
     connect(a_.preferences, &QAction::triggered, this, &MainWindow::showPreferences);
-    connect(a_.fitAll, &QAction::triggered, viewport_, &viewport::ViewportWidget::fitAll);
+    connect(a_.fitAll, &QAction::triggered, viewport_, &viewport::ViewportWidget::zoomExtents);
     connect(a_.perspective, &QAction::triggered, this, [this] { viewport_->setProjection(viewport::Projection::Perspective); });
     connect(a_.orthographic, &QAction::triggered, this, [this] { viewport_->setProjection(viewport::Projection::Orthographic); });
     connect(a_.shaded, &QAction::triggered, this, [this] { viewport_->setDisplayMode(viewport::DisplayMode::Shaded); });
@@ -234,7 +237,7 @@ void MainWindow::buildMenus() {
     for (const auto& [text, preset] : list) {
         QAction* a = presets->addAction(text, this, [this, p = preset] {
             tabs_->setCurrentWidget(viewport_);
-            viewport_->setViewPreset(p);
+            viewport_->animateViewPreset(p);
         });
         allActions_.append(a);
     }
@@ -251,6 +254,7 @@ void MainWindow::buildMenus() {
     view->addSeparator();
     view->addAction(a_.measure);
     view->addAction(a_.section);
+    installViewNavigation(*this, *viewport_, session_, *view, a_.shaded->actionGroup(), allActions_);
     view->addSeparator();
     for (QDockWidget* dock : findChildren<QDockWidget*>()) view->addAction(dock->toggleViewAction());
 
@@ -287,6 +291,13 @@ void MainWindow::buildMenus() {
 }
 
 void MainWindow::buildViewTools() {
+    // 3D modelling tools (Select / Move / Rotate / Draw panel / Panel between / Push/pull).
+    tools3d_ = new Tools3dController(session_, viewport_, statusBar(), a_.measure, this, allActions_);
+    addToolBar(Qt::TopToolBarArea, tools3d_->toolBar());
+    QMenu* toolsMenu = new QMenu(tr("&3D tools"), this);
+    tools3d_->populateMenu(toolsMenu);
+    const auto menus = menuBar()->actions();
+    menuBar()->insertMenu(menus.isEmpty() ? nullptr : menus.last(), toolsMenu);
     sectionBar_ = new SectionToolBar(viewport_, this);
     addToolBar(Qt::TopToolBarArea, sectionBar_);
     sectionBar_->setSectionEnabled(false);

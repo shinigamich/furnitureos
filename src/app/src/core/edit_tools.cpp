@@ -2,6 +2,7 @@
 // Grouped commands, item boxes, move / rotate, delete and duplicate of several items.
 #include "edit_tools_detail.hpp"
 
+#include "fos/app/group_actions.hpp"
 #include "fos/app/session.hpp"
 #include "fos/project/merge.hpp"
 
@@ -240,7 +241,9 @@ core::Result<void> applyItemsCommand(Session& session, const core::Result<projec
 
 core::Result<std::vector<std::string>> applyCopyPlan(Session& session, const core::Result<CopyPlan>& plan) {
     if (!plan) return plan.error();
-    if (auto r = session.execute(plan.value().command); !r) return r.error();
+    // Copies of whole groups are grouped like their originals (group_actions.hpp).
+    const CopyPlan grouped = withGroupCopies(session.project(), session.selection().allItems(), plan.value());
+    if (auto r = session.execute(grouped.command); !r) return r.error();
     session.selectItems(plan.value().newIds);
     return plan.value().newIds;
 }

@@ -6,6 +6,7 @@
 #include "component_browser.hpp"
 #include "cutting_workspace.hpp"
 #include "diagnostics_panel.hpp"
+#include "drawing_studio.hpp"
 #include "drawings_workspace.hpp"
 #include "enum_text.hpp"
 #include "fos/app/autosave.hpp"
@@ -14,6 +15,7 @@
 #include "fos/app/window_title.hpp"
 #include "fos/core/units.hpp"
 #include "fos/viewport/viewport_widget.hpp"
+#include "view_navigation.hpp"
 #include "view_tools.hpp"
 #include "inspector_panel.hpp"
 #include "production_workspace.hpp"
@@ -53,6 +55,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), preferences_(Pref
     tabs_->setDocumentMode(true);
     viewport_ = new viewport::ViewportWidget(tabs_);
     viewport_->setObjectName(QStringLiteral("viewport"));
+    applyStoredViewSettings(*viewport_);
     drawings_ = new DrawingsWorkspace(session_, tabs_);
     production_ = new ProductionWorkspace(session_, tabs_);
     cutting_ = new CuttingWorkspace(session_, tabs_);
@@ -66,6 +69,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), preferences_(Pref
     tabs_->addTab(quote_, tr("Quote"));
     tabs_->addTab(packing_, tr("Packing"));
     tabs_->addTab(plan_, tr("Plan"));
+    tabs_->addTab(new DrawingStudio(session_, tabs_), tr("Drawing Studio"));
     setCentralWidget(tabs_);
 
     buildDocks();

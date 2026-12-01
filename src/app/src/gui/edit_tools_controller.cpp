@@ -34,8 +34,8 @@ EditToolsController::EditToolsController(Session& session, QWidget* window, QLis
     copy_ = make(tr("&Copy"), QStringLiteral("actionCopyItems"), QKeySequence::Copy);
     cut_ = make(tr("Cu&t"), QStringLiteral("actionCutItems"), QKeySequence::Cut);
     paste_ = make(tr("&Paste"), QStringLiteral("actionPasteItems"), QKeySequence::Paste);
-    transform_ = make(tr("&Move / rotate…"), QStringLiteral("actionTransform"), QKeySequence(Qt::Key_G));
-    rotate90_ = make(tr("&Rotate 90°"), QStringLiteral("actionRotate90"), QKeySequence(Qt::Key_R));
+    transform_ = make(tr("&Move / rotate…"), QStringLiteral("actionTransform"), QKeySequence(Qt::SHIFT | Qt::Key_G));
+    rotate90_ = make(tr("&Rotate 90°"), QStringLiteral("actionRotate90"), QKeySequence(Qt::SHIFT | Qt::Key_R));
     rotate90_->setToolTip(tr("Rotate the selection 90° counter-clockwise about the vertical axis"));
     array_ = make(tr("&Array…"), QStringLiteral("actionArray"));
     const QString axes[3] = {tr("Mirror across X (left ↔ right)"), tr("Mirror across Y (front ↔ back)"),

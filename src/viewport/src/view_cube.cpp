@@ -43,7 +43,7 @@ std::optional<ViewCubeRegion> viewCubeHit(const geometry::ViewBasis& view, doubl
 std::optional<std::pair<double, double>> yawPitchFor(Vec3 d, double currentYaw) noexcept {
     const double len = geometry::length(d);
     if (!std::isfinite(len) || len == 0) return std::nullopt;
-    d = d / len;
+    d = d * (1.0 / len);
     const double pitch = core::radToDeg(std::asin(std::clamp(d.z, -1.0, 1.0)));
     const double horizontal = std::hypot(d.x, d.y);
     double yaw = 0;

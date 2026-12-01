@@ -34,6 +34,8 @@ add_library(fos_app_core STATIC
     src/core/interior_rows.cpp
     src/core/cabinet_parts.cpp
     src/core/drawing_edits.cpp
+    src/core/drawing_studio.cpp
+    src/core/drawing_studio_codec.cpp
     src/core/contour_rows.cpp
     src/core/resize.cpp
     src/core/component_browser.cpp
@@ -63,7 +65,10 @@ add_library(fos_app_core STATIC
     src/core/update_plan.cpp
     src/core/relaunch.cpp
     src/core/samples.cpp
+    src/core/panel_ops_rows.cpp
+    src/core/view_visibility.cpp
     src/core/theme.cpp
+    src/core/group_actions.cpp
     resources/samples.qrc)
 add_library(fos::app_core ALIAS fos_app_core)
 # moc (Qt 6.4) cannot parse libstdc++ C++20 concepts with the compiler predefines (see viewport).
@@ -88,6 +93,7 @@ if(FOS_BUILD_TESTS)
         tests/core/interior_tests.cpp
         tests/core/cabinet_parts_tests.cpp
         tests/core/drawing_edit_tests.cpp
+        tests/core/drawing_studio_tests.cpp
         tests/core/cutting_settings_tests.cpp
         tests/core/contour_tests.cpp
         tests/core/drawer_dxf_tests.cpp
@@ -112,7 +118,10 @@ if(FOS_BUILD_TESTS)
         tests/core/job_pack_tests.cpp
         tests/core/update_tests.cpp
         tests/core/theme_tests.cpp
-        tests/core/relaunch_tests.cpp)
+        tests/core/panel_ops_tests.cpp
+        tests/core/relaunch_tests.cpp
+        tests/core/view_visibility_tests.cpp
+        tests/core/group_tests.cpp)
     target_link_libraries(fos_app_core_tests PRIVATE fos::app_core Qt6::Test GTest::gtest GTest::gmock)
     fos_set_warnings(fos_app_core_tests PRIVATE)
     gtest_discover_tests(fos_app_core_tests DISCOVERY_TIMEOUT 60
@@ -135,6 +144,18 @@ set(FOS_APP_GUI_SOURCES
     src/gui/main_window_actions.cpp
     src/gui/edit_tools_controller.hpp
     src/gui/edit_tools_controller.cpp
+    src/gui/tool_base.hpp
+    src/gui/tool_base.cpp
+    src/gui/tool_move.hpp
+    src/gui/tool_move.cpp
+    src/gui/tool_rotate.hpp
+    src/gui/tool_rotate.cpp
+    src/gui/tool_draw_panel.hpp
+    src/gui/tool_draw_panel.cpp
+    src/gui/tool_push_pull.hpp
+    src/gui/tool_push_pull.cpp
+    src/gui/tool_controller.hpp
+    src/gui/tool_controller.cpp
     src/gui/transform_dialog.hpp
     src/gui/transform_dialog.cpp
     src/gui/add_panel_dialog.hpp
@@ -157,6 +178,10 @@ set(FOS_APP_GUI_SOURCES
     src/gui/drawings_workspace.cpp
     src/gui/drawing_annotations.hpp
     src/gui/drawing_annotations.cpp
+    src/gui/drawing_studio.hpp
+    src/gui/drawing_studio.cpp
+    src/gui/drawing_studio_canvas.hpp
+    src/gui/drawing_studio_canvas.cpp
     src/gui/production_workspace.hpp
     src/gui/production_workspace.cpp
     src/gui/cutting_workspace.hpp
@@ -178,10 +203,18 @@ set(FOS_APP_GUI_SOURCES
     src/gui/enum_text.cpp
     src/gui/shape_editor.hpp
     src/gui/shape_editor.cpp
+    src/gui/panel_ops_preview.hpp
+    src/gui/panel_ops_preview.cpp
+    src/gui/panel_ops_dialog.hpp
+    src/gui/panel_ops_dialog.cpp
+    src/gui/panel_ops_properties.hpp
+    src/gui/panel_ops_properties.cpp
     src/gui/import_dxf_dialog.hpp
     src/gui/import_dxf_dialog.cpp
     src/gui/view_tools.hpp
     src/gui/view_tools.cpp
+    src/gui/view_navigation.hpp
+    src/gui/view_navigation.cpp
     src/gui/component_browser.hpp
     src/gui/component_browser.cpp
     src/gui/batch_window.hpp

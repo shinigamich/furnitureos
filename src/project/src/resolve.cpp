@@ -3,6 +3,7 @@
 
 #include "fos/furniture/generate.hpp"
 #include "fos/project/group.hpp"
+#include "fos/project/joints.hpp"
 #include "fos/project/limits.hpp"
 #include "fos/project/panel_ops.hpp"
 
@@ -117,6 +118,7 @@ core::Result<Resolved> resolve(const Project& project) {
                                             a.id.str() + "\"); part drawings and labels cannot tell the parts apart.",
                                         part.id.str()});
     for (auto& d : groupDiagnostics(project)) projectLevel.push_back(std::move(d));
+    for (auto& d : applyJoints(project, out.model)) projectLevel.push_back(std::move(d)); // joints.hpp
     out.diagnostics.insert(out.diagnostics.end(), projectLevel.begin(), projectLevel.end());
     return out;
 }

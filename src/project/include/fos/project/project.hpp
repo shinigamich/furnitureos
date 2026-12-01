@@ -14,6 +14,7 @@
 #include "fos/furniture/templates.hpp"
 #include "fos/nesting/types.hpp"
 #include "fos/project/group_types.hpp"
+#include "fos/project/joint.hpp"
 #include "fos/project/panel_operation.hpp"
 #include "fos/production/quote.hpp"
 #include "fos/production/reports.hpp"
@@ -168,6 +169,9 @@ struct Project {
     /// Groups (custom assemblies, group_types.hpp / group.hpp). Empty = no "groups" key in the
     /// file (old files stay byte-identical). Order = creation order (stable, saved).
     std::vector<Group> groups;
+    /// Panel joints (joint.hpp / joints.hpp): connectors between touching panels, derived by
+    /// resolve(). Empty = no "joints" key in the file (old files stay byte-identical).
+    std::vector<Joint> joints;
     /// User edits of generated drawings, keyed by drawing id (see assemblyDrawingId()).
     std::map<std::string, drawings::DrawingEdits> drawingEdits;
     ProjectCuttingSettings cutting;

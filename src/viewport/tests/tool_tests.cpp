@@ -11,7 +11,6 @@
 #include <QCoreApplication>
 #include <QKeyEvent>
 #include <QMouseEvent>
-#include <QSignalSpy>
 #include <QWheelEvent>
 
 #include <gtest/gtest.h>
@@ -83,18 +82,20 @@ TEST(ViewportTool, ActivationAndLeftButtonGoToTheTool) {
     Fixture f;
     f.w.setViewPreset(ViewPreset::Front);
     RecordingTool tool;
-    QSignalSpy changed(&f.w, &ViewportWidget::activeToolChanged);
-    QSignalSpy clicked(&f.w, &ViewportWidget::partClicked);
+    int changed = 0;
+    QStringList clicked;
+    QObject::connect(&f.w, &ViewportWidget::activeToolChanged, [&] { ++changed; });
+    QObject::connect(&f.w, &ViewportWidget::partClicked, [&](const QString& id, bool) { clicked << id; });
     f.w.setActiveTool(&tool);
     EXPECT_EQ(f.w.activeTool(), &tool);
     EXPECT_EQ(tool.activations, 1);
-    EXPECT_EQ(changed.count(), 1);
+    EXPECT_EQ(changed, 1);
     sendMouse(f.w, QEvent::MouseButtonPress, centre(f.w), Qt::LeftButton);
     sendMouse(f.w, QEvent::MouseButtonRelease, centre(f.w), Qt::LeftButton);
     EXPECT_EQ(tool.presses, 1);
     EXPECT_EQ(tool.releases, 1);
     EXPECT_EQ(tool.pickedId, "cab1/shelf.1"); // see picking_tests: front centre hits the shelf
-    EXPECT_EQ(clicked.count(), 0);            // consumed
+    EXPECT_EQ(clicked.size(), 0);            // consumed
     // A hover reaches the tool as a move without buttons.
     sendMouse(f.w, QEvent::MouseMove, centre(f.w) + QPoint(5, 5), Qt::NoButton);
     EXPECT_EQ(tool.hovers, 1);
@@ -102,11 +103,11 @@ TEST(ViewportTool, ActivationAndLeftButtonGoToTheTool) {
     tool.consume = false;
     sendMouse(f.w, QEvent::MouseButtonPress, centre(f.w), Qt::LeftButton);
     sendMouse(f.w, QEvent::MouseButtonRelease, centre(f.w), Qt::LeftButton);
-    ASSERT_EQ(clicked.count(), 1);
-    EXPECT_EQ(clicked[0][0].toString(), QStringLiteral("cab1/shelf.1"));
+    ASSERT_EQ(clicked.size(), 1);
+    EXPECT_EQ(clicked[0], QStringLiteral("cab1/shelf.1"));
     f.w.setActiveTool(nullptr);
     EXPECT_EQ(tool.deactivations, 1);
-    EXPECT_EQ(changed.count(), 2);
+    EXPECT_EQ(changed, 2);
 }
 
 TEST(ViewportTool, NavigationStillWorksWhileAToolIsActive) {
@@ -166,10 +167,11 @@ TEST(ViewportTool, ToolContextFloorPointAndPlane) {
 TEST(Hover, PartUnderTheCursorIsHighlighted) {
     Fixture f;
     f.w.setViewPreset(ViewPreset::Front);
-    QSignalSpy spy(&f.w, &ViewportWidget::hoveredPartChanged);
+    int spy = 0;
+    QObject::connect(&f.w, &ViewportWidget::hoveredPartChanged, [&] { ++spy; });
     f.w.updateHover(centre(f.w));
     EXPECT_EQ(f.w.hoveredPart(), "cab1/shelf.1");
-    ASSERT_EQ(spy.count(), 1);
+    ASSERT_EQ(spy, 1);
     f.w.updateHover({2, 300}); // outside the cabinet silhouette
     EXPECT_EQ(f.w.hoveredPart(), "");
     auto opts = f.w.displayOptions();

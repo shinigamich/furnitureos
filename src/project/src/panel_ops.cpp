@@ -142,15 +142,15 @@ core::Result<std::vector<domain::Operation>> expandPanelOperations(const std::ve
             out.push_back(makeOp(partId, src.id, src, *h));
         } else if (const auto* r = std::get_if<HoleRow>(&src.shape)) {
             for (int k = 0; k < r->count; ++k) {
-                domain::Hole h;
-                h.face = r->face;
+                domain::Hole hole;
+                hole.face = r->face;
                 const double step = r->pitch * static_cast<double>(k);
-                h.u = r->axis == FaceAxis::U ? r->u + step : r->u;
-                h.v = r->axis == FaceAxis::V ? r->v + step : r->v;
-                h.diameter = r->diameter;
-                h.depth = r->depth;
-                h.through = r->through;
-                out.push_back(makeOp(partId, src.id + "." + std::to_string(k + 1), src, h));
+                hole.u = r->axis == FaceAxis::U ? r->u + step : r->u;
+                hole.v = r->axis == FaceAxis::V ? r->v + step : r->v;
+                hole.diameter = r->diameter;
+                hole.depth = r->depth;
+                hole.through = r->through;
+                out.push_back(makeOp(partId, src.id + "." + std::to_string(k + 1), src, hole));
             }
         } else if (const auto* g = std::get_if<PanelGroove>(&src.shape)) {
             const geometry::Vec2 e = panelFaceExtent(g->face, length, width, thickness);

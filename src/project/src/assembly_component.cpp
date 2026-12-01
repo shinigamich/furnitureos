@@ -2,6 +2,7 @@
 #include "fos/project/assembly_component.hpp"
 
 #include "fos/project/codec.hpp"
+#include "fos/project/limits.hpp"
 #include "fos/project/resolve.hpp"
 
 #include <algorithm>

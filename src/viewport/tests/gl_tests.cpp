@@ -279,3 +279,44 @@ TEST(ViewportGl, RealisticModeScreenshotAndFrameTime) {
                 double(t.nsecsElapsed()) / 1e6 / kFrames);
     EXPECT_FALSE(img.isNull());
 }
+
+// Navigation-phase display options: hidden-line fills faces with the background, X-ray lets the
+// HDF back show through the shelf, the hover tint changes the shelf colour, ground shadow and
+// the view cube render without errors, and an explicit background colour is used.
+TEST(ViewportGl, DisplayModesAndOverlays) {
+    REQUIRE_GL();
+    ViewportWidget w;
+    w.resize(800, 600);
+    w.setModel(domain::fixtures::basicCabinet());
+    w.setProjection(Projection::Orthographic);
+    w.setViewPreset(ViewPreset::Front);
+    const QColor shelf = centrePixel(render(w));
+
+    // Hidden line: the shelf face (no edge at the exact centre) has the background colour.
+    w.setDisplayMode(viewport::DisplayMode::HiddenLine);
+    EXPECT_LT(colourDistance(centrePixel(render(w)), kBackground), 12);
+    w.setDisplayMode(viewport::DisplayMode::ShadedWithEdges);
+
+    // X-ray: 35 % shelf over the back -> differs from the opaque shelf.
+    auto opts = w.displayOptions();
+    opts.xray = true;
+    w.setDisplayOptions(opts);
+    const QColor xray = centrePixel(render(w));
+    EXPECT_GT(colourDistance(xray, shelf), 10) << xray.name().toStdString();
+    opts.xray = false;
+    opts.groundShadow = true;
+    w.setDisplayOptions(opts);
+
+    // Hover tint (palette highlight mixed in 35 %).
+    w.updateHover({400, 300});
+    ASSERT_EQ(w.hoveredPart(), "cab1/shelf.1");
+    const QColor hovered = centrePixel(render(w));
+    EXPECT_GT(colourDistance(hovered, shelf), 20) << hovered.name().toStdString();
+
+    // Explicit background; the view cube is drawn in the top-right corner (its centre is not
+    // the background colour).
+    w.setBackgroundColor(QColor(30, 30, 40));
+    const QImage img = render(w);
+    EXPECT_LT(colourDistance(img.pixelColor(5, 5), QColor(30, 30, 40)), 12);
+    EXPECT_GT(colourDistance(img.pixelColor(735, 65), QColor(30, 30, 40)), 40);
+}

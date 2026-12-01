@@ -46,11 +46,28 @@ viewport->activeTool();
 
 | Input | Action |
 |---|---|
-| Left drag | Orbit about the camera target (0.4°/px; pitch limited to ±90°) |
-| Middle drag, or Shift + left drag | Pan (the point under the cursor follows the cursor) |
-| Wheel | Zoom to the cursor (factor 0.85 per notch) |
+| Left drag / right drag | Orbit (0.4°/px, pitch ±90°) about `NavigationOptions::pivot`: the surface point under the cursor at the press (default; selection centre, else target, over empty space), the selection centre, or the target |
+| Middle drag, or Shift + left/right drag | Pan (the point under the cursor follows the cursor) |
+| Wheel | Zoom to the cursor (factor `wheelZoomFactor` 0.85 per notch, `invertWheel`) |
 | Left click (moved < 4 px) | `partClicked(id, additive)`; empty id on empty space; additive = Ctrl or Shift |
 | Double click on a part | `partDoubleClicked(id)` (no extra `partClicked` for the second release) |
+| Hover | Part under the cursor tinted with the palette highlight (`hoveredPartChanged`) |
+| Click on the view cube (top right) | Animated turn to that face / edge / corner (26 regions, `view_cube.hpp`), framing the visible parts |
+
+`animateViewPreset`, `animateViewDirection`, `zoomExtents` (app: Home), `zoomToSelection` (app: F) run a
+250 ms eased transition (`Camera::interpolate`: shortest yaw, geometric distance); hidden widgets jump.
+`setViewPreset`/`fitAll`/`setCamera` stay instant.
+
+## Display options (`view_options.hpp`, `grid.hpp`)
+
+`DisplayMode::HiddenLine` (faces in the background colour + edges). `DisplayOptions`: grid, view cube,
+axis triad (+ X/Y/Z labels), ground shadow (parts flattened to z = 0.5 mm, 22 % black, stencil so
+overlaps darken once), X-ray (faces 35 % opaque, no depth writes, edges opaque), hover highlight.
+Grid: minor spacing 1/10/100/1000/10000 mm, the smallest at least 8 px apart (`adaptiveGridSpacing`),
+major = 10 × minor, covering parts + 500 mm (≥ 2 m); over 400 lines per axis the grid is narrowed to a
+window around the target (`gridLines`); re-uploaded only when spacing/window/colours change.
+Colours: background follows the palette (dark `Base` → dark background, light palettes keep
+236/238/242), grid colours mix background and ink; `setBackgroundColor`/`setGridColors` override.
 
 Presets (`setViewPreset`, each followed by `fitAll()`): Front = observer at −Y looking along +Y
 (the cabinet front, y = 0, faces you), Back, Left (observer at −X), Right, Top (front at the bottom
@@ -207,8 +224,9 @@ feeds attribute locations 3–7. `MeshVertex` and the golden geometry hash are u
 
 * Rectangular parts are drawn as finished-size boxes, contoured parts as flat-shaded extrusions (arcs look
   faceted within the chord tolerance): no operations (holes, grooves), edge-band colours, textures or hardware.
-* No hidden-line removal in `Wireframe` (all edges are shown); no transparency, shadows or labels on the
-  axis triad.
+* No hidden-line removal in `Wireframe` (all edges are shown; use `HiddenLine`). X-ray blending is
+  unsorted (order-dependent tint where faces overlap). The ground shadow is a vertical projection, not lit.
+* Hardware and operations (holes, grooves) are not drawn, so there are no show/hide toggles for them.
 * Line width is 1 device pixel (wide lines are not available in core profile).
 * No GPU-side frustum culling or LOD; all parts are always submitted (one draw call each for faces and
   edges).

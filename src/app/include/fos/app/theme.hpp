@@ -56,7 +56,7 @@ inline constexpr int kMaxThemeNameLength = 60;
 inline constexpr const char* kCustomThemesKey = "themes/custom";
 
 /// Built-in themes. Light: window #EFEFEF, base #FFFFFF, text #1E1E1E, accent #2A6FD6,
-/// paper #FFFFFF. Dark: window #2B2D30, base #1F2023, text #E6E6E6, accent #4A8FEA, paper
+/// paper #FFFFFF. Dark: window #2B2D30, base #1F2023, text #E6E6E6, accent #2F6FC4, paper
 /// #E9E9E6 (drawings keep dark lines on light paper so they stay readable).
 Theme lightTheme();
 Theme darkTheme();

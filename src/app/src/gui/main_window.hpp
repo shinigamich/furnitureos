@@ -36,6 +36,7 @@ class PackingWorkspace;
 class PlanWorkspace;
 class SectionToolBar;
 class EditToolsController;
+class Tools3dController;
 class UpdateController;
 
 class MainWindow : public QMainWindow {
@@ -61,6 +62,7 @@ public:
     SectionToolBar* sectionToolBar() const noexcept { return sectionBar_; }
     /// Free-modelling actions (Add panel, copy/paste, transform, mirror, array, align).
     EditToolsController* editTools() const noexcept { return editTools_; }
+    Tools3dController* tools3d() const noexcept { return tools3d_; }
 
     /// Opens a project file (with recovery offer when a newer autosave/backup exists);
     /// errors are shown with the core's message. Returns true when the file was opened.
@@ -163,6 +165,7 @@ private:
     QLabel* measureLabel_ = nullptr;
     SectionToolBar* sectionBar_ = nullptr;
     EditToolsController* editTools_ = nullptr;
+    Tools3dController* tools3d_ = nullptr;
     bool fitOnNextModel_ = true;
     bool restarting_ = false; ///< restartApplication() started the new process.
 

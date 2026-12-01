@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/component_browser.hpp"
+#include "fos/app/group_actions.hpp"
 
 #include "fos/core/units.hpp"
 
@@ -104,6 +105,7 @@ core::Result<QStringList> componentConflicts(const project::Project& project, co
 
 core::Result<std::string> insertComponentIntoSession(Session& session, const project::Component& component,
                                                      formats::ConflictPolicy policy) {
+    if (project::isGroupComponent(component)) return insertGroupComponentIntoSession(session, component, policy);
     const std::string id = nextItemId(session.project(), component.item.isCabinet() ? "cab" : "panel");
     const auto placement = geometry::Transform::translation({session.rightEdge(), 0, 0});
     if (auto r = session.execute(project::insertComponent(component, id, placement, policy)); !r) return r.error();
