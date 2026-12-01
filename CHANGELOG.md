@@ -8,6 +8,16 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
+## [0.1.0-beta.1] - 2026-12-01
+
+First test version for workshop testing. Everything in 0.1.0 below, plus the CAD core:
+free modelling in 3D (draw panel, move/rotate with snapping, push/pull), connecting panels
+with connectors, groups with parameters, per-panel machining, the Drawing Studio for your own
+drawing sheets, themes (light/dark/custom), instant start and in-app updates.
+
+Hardware sizes are generic and unverified: check every drilling position against the real
+fitting's data sheet. CAM output is not verified for any machine. The installer is unsigned.
+
 ### Fixed
 - Sliding-door recessed grips are generated with the correct winding; the wardrobe sample has handles again.
 - Template size dialog labels the height correctly for wall cabinets, shelving, desks and tables.

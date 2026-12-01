@@ -8,7 +8,7 @@ project(FurnitureOS VERSION 0.1.0 LANGUAGES CXX
 # pre-release suffix (semantic versioning, e.g. "-beta.1") is appended for test builds; the
 # release workflow requires the git tag to be exactly "v${FOS_VERSION_STRING}".
 # See docs/development/releasing.md.
-set(FOS_VERSION_SUFFIX "" CACHE STRING "Pre-release suffix appended to PROJECT_VERSION, e.g. -beta.1 (empty = final)")
+set(FOS_VERSION_SUFFIX "-beta.1" CACHE STRING "Pre-release suffix appended to PROJECT_VERSION, e.g. -beta.1 (empty = final)")
 if(NOT FOS_VERSION_SUFFIX MATCHES "^(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$")
     message(FATAL_ERROR "FOS_VERSION_SUFFIX '${FOS_VERSION_SUFFIX}' is not a semantic-versioning "
                         "pre-release suffix such as -beta.1 or -rc.2.")
