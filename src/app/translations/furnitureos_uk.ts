@@ -1253,107 +1253,107 @@
     <name>PanelOpsText</name>
     <message>
         <source>Ø%1 through</source>
-        <translation type="unfinished"></translation>
+        <translation>Ø%1 наскрізний</translation>
     </message>
     <message>
         <source>Ø%1 × %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Ø%1 × %2</translation>
     </message>
     <message>
         <source>Hole</source>
-        <translation type="unfinished"></translation>
+        <translation>Отвір</translation>
     </message>
     <message>
         <source>Hole row</source>
-        <translation type="unfinished"></translation>
+        <translation>Ряд отворів</translation>
     </message>
     <message>
         <source>Groove</source>
-        <translation type="unfinished"></translation>
+        <translation>Паз</translation>
     </message>
     <message>
         <source>Cut-out</source>
-        <translation type="unfinished"></translation>
+        <translation>Виріз</translation>
     </message>
     <message>
         <source>Pocket</source>
-        <translation type="unfinished"></translation>
+        <translation>Кишеня</translation>
     </message>
     <message>
         <source>A (top)</source>
-        <translation type="unfinished"></translation>
+        <translation>A (верх)</translation>
     </message>
     <message>
         <source>B (bottom)</source>
-        <translation type="unfinished"></translation>
+        <translation>B (низ)</translation>
     </message>
     <message>
         <source>L1 (edge y = 0)</source>
-        <translation type="unfinished"></translation>
+        <translation>L1 (кромка y = 0)</translation>
     </message>
     <message>
         <source>L2 (edge y = W)</source>
-        <translation type="unfinished"></translation>
+        <translation>L2 (кромка y = W)</translation>
     </message>
     <message>
         <source>W1 (edge x = 0)</source>
-        <translation type="unfinished"></translation>
+        <translation>W1 (кромка x = 0)</translation>
     </message>
     <message>
         <source>W2 (edge x = L)</source>
-        <translation type="unfinished"></translation>
+        <translation>W2 (кромка x = L)</translation>
     </message>
     <message>
         <source>%1 at %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 у %2</translation>
     </message>
     <message>
         <source>%1 × %2, pitch %3 along %4 from %5</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %2, крок %3 вздовж %4 від %5</translation>
     </message>
     <message>
         <source>%1 from the far edge</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 від дальньої кромки</translation>
     </message>
     <message>
         <source>%1 from the near edge</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 від ближньої кромки</translation>
     </message>
     <message>
         <source>full length along %1</source>
-        <translation type="unfinished"></translation>
+        <translation>на всю довжину вздовж %1</translation>
     </message>
     <message>
         <source>%1 to %2 along %3</source>
-        <translation type="unfinished"></translation>
+        <translation>від %1 до %2 вздовж %3</translation>
     </message>
     <message>
         <source>%1 × %2, %3, %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %2, %3, %4</translation>
     </message>
     <message>
         <source>through</source>
-        <translation type="unfinished"></translation>
+        <translation>наскрізна</translation>
     </message>
     <message>
         <source>%1 deep</source>
-        <translation type="unfinished"></translation>
+        <translation>глибина %1</translation>
     </message>
     <message>
         <source>, r %1</source>
-        <translation type="unfinished"></translation>
+        <translation>, r %1</translation>
     </message>
     <message>
         <source>%1 × %2, %3%4 at %5</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %2, %3%4 у %5</translation>
     </message>
     <message>
         <source>%1 × %2 × %3 mm</source>
-        <translation type="unfinished">%1 × %2 × %3 мм</translation>
+        <translation>%1 × %2 × %3 мм</translation>
     </message>
     <message>
         <source>%1 × %2 mm</source>
-        <translation type="unfinished">%1 × %2 мм</translation>
+        <translation>%1 × %2 мм</translation>
     </message>
 </context>
 <context>
@@ -7952,285 +7952,285 @@ Replace it?</source>
     <name>fos::app::gui::PanelFacePreview</name>
     <message>
         <source>u %1, v %2 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>u %1, v %2 мм</translation>
     </message>
 </context>
 <context>
     <name>fos::app::gui::PanelMachiningDialog</name>
     <message>
         <source>Machining of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Обробка: %1</translation>
     </message>
     <message>
         <source>Face A (top)</source>
-        <translation type="unfinished"></translation>
+        <translation>Пласть A (верх)</translation>
     </message>
     <message>
         <source>Face B (bottom)</source>
-        <translation type="unfinished"></translation>
+        <translation>Пласть B (низ)</translation>
     </message>
     <message>
         <source>Clicks in the preview snap to this grid (0 = no snapping).</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацання в перегляді прив’язуються до цієї сітки (0 = без прив’язки).</translation>
     </message>
     <message>
         <source>View:</source>
-        <translation type="unfinished"></translation>
+        <translation>Вигляд:</translation>
     </message>
     <message>
         <source>Snap grid:</source>
-        <translation type="unfinished"></translation>
+        <translation>Сітка прив’язки:</translation>
     </message>
     <message>
         <source>Hole</source>
-        <translation type="unfinished"></translation>
+        <translation>Отвір</translation>
     </message>
     <message>
         <source>Hole row</source>
-        <translation type="unfinished"></translation>
+        <translation>Ряд отворів</translation>
     </message>
     <message>
         <source>Groove</source>
-        <translation type="unfinished"></translation>
+        <translation>Паз</translation>
     </message>
     <message>
         <source>Pocket</source>
-        <translation type="unfinished"></translation>
+        <translation>Кишеня</translation>
     </message>
     <message>
         <source>+ %1</source>
-        <translation type="unfinished"></translation>
+        <translation>+ %1</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished">Видалити</translation>
+        <translation>Видалити</translation>
     </message>
     <message>
         <source>Mirror end to end</source>
-        <translation type="unfinished"></translation>
+        <translation>Дзеркально по довжині</translation>
     </message>
     <message>
         <source>Mirror side to side</source>
-        <translation type="unfinished"></translation>
+        <translation>Дзеркально по ширині</translation>
     </message>
     <message>
         <source>Mirror all operations across the panel centre along its length (x = L/2).</source>
-        <translation type="unfinished"></translation>
+        <translation>Віддзеркалити всі операції відносно центру панелі по довжині (x = L/2).</translation>
     </message>
     <message>
         <source>Mirror all operations across the panel centre across its width (y = W/2).</source>
-        <translation type="unfinished"></translation>
+        <translation>Віддзеркалити всі операції відносно центру панелі по ширині (y = W/2).</translation>
     </message>
     <message>
         <source>Selected operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрана операція</translation>
     </message>
     <message>
         <source>Positions are face coordinates in mm from the panel&apos;s origin corner (u along the length, v along the width; edge faces: v across the thickness). Click the preview to move the selected operation. Free-form cut-outs: use the Shape section of the panel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Положення задаються координатами грані в мм від початкового кута панелі (u вздовж довжини, v вздовж ширини; на кромках v — по товщині). Клацніть у перегляді, щоб перемістити вибрану операцію. Довільні вирізи: розділ «Форма» панелі.</translation>
     </message>
     <message>
         <source>Machining check:</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка обробки:</translation>
     </message>
     <message>
         <source>No conflicts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Конфліктів немає.</translation>
     </message>
     <message>
         <source>Select an operation or add one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть операцію або додайте нову.</translation>
     </message>
     <message>
         <source>Face:</source>
-        <translation type="unfinished"></translation>
+        <translation>Грань:</translation>
     </message>
     <message>
         <source>along u</source>
-        <translation type="unfinished"></translation>
+        <translation>вздовж u</translation>
     </message>
     <message>
         <source>along v</source>
-        <translation type="unfinished"></translation>
+        <translation>вздовж v</translation>
     </message>
     <message>
         <source>Direction:</source>
-        <translation type="unfinished">Напрямок:</translation>
+        <translation>Напрямок:</translation>
     </message>
     <message>
         <source>Centre u:</source>
-        <translation type="unfinished"></translation>
+        <translation>Центр u:</translation>
     </message>
     <message>
         <source>Centre v:</source>
-        <translation type="unfinished"></translation>
+        <translation>Центр v:</translation>
     </message>
     <message>
         <source>Diameter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Діаметр:</translation>
     </message>
     <message>
         <source>Depth:</source>
-        <translation type="unfinished">Глибина:</translation>
+        <translation>Глибина:</translation>
     </message>
     <message>
         <source>Through</source>
-        <translation type="unfinished"></translation>
+        <translation>Наскрізний</translation>
     </message>
     <message>
         <source>First hole u:</source>
-        <translation type="unfinished"></translation>
+        <translation>Перший отвір u:</translation>
     </message>
     <message>
         <source>First hole v:</source>
-        <translation type="unfinished"></translation>
+        <translation>Перший отвір v:</translation>
     </message>
     <message>
         <source>Pitch:</source>
-        <translation type="unfinished"></translation>
+        <translation>Крок:</translation>
     </message>
     <message>
         <source>Count:</source>
-        <translation type="unfinished"></translation>
+        <translation>Кількість:</translation>
     </message>
     <message>
         <source>Offset from edge:</source>
-        <translation type="unfinished"></translation>
+        <translation>Відступ від кромки:</translation>
     </message>
     <message>
         <source>Measure from the far edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Відраховувати від дальньої кромки</translation>
     </message>
     <message>
         <source>Start:</source>
-        <translation type="unfinished"></translation>
+        <translation>Початок:</translation>
     </message>
     <message>
         <source>End:</source>
-        <translation type="unfinished"></translation>
+        <translation>Кінець:</translation>
     </message>
     <message>
         <source>Full length (follows the panel size)</source>
-        <translation type="unfinished"></translation>
+        <translation>На всю довжину (слідує за розміром панелі)</translation>
     </message>
     <message>
         <source>Width:</source>
-        <translation type="unfinished">Ширина:</translation>
+        <translation>Ширина:</translation>
     </message>
     <message>
         <source>Corner u:</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут u:</translation>
     </message>
     <message>
         <source>Corner v:</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут v:</translation>
     </message>
     <message>
         <source>Size u:</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір u:</translation>
     </message>
     <message>
         <source>Size v:</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір v:</translation>
     </message>
     <message>
         <source>Corner radius:</source>
-        <translation type="unfinished"></translation>
+        <translation>Радіус кутів:</translation>
     </message>
     <message>
         <source>Through (cut-out)</source>
-        <translation type="unfinished"></translation>
+        <translation>Наскрізна (виріз)</translation>
     </message>
     <message>
         <source>Note:</source>
-        <translation type="unfinished">Примітка:</translation>
+        <translation>Примітка:</translation>
     </message>
     <message>
         <source>Edge-face operations are positioned with the numbers in the form.</source>
-        <translation type="unfinished"></translation>
+        <translation>Операції на кромках розміщуються числами у формі.</translation>
     </message>
 </context>
 <context>
     <name>fos::app::gui::PanelPropertiesBox</name>
     <message>
         <source>Panel properties</source>
-        <translation type="unfinished"></translation>
+        <translation>Властивості панелі</translation>
     </message>
     <message>
         <source>Role:</source>
-        <translation type="unfinished">Призначення:</translation>
+        <translation>Роль:</translation>
     </message>
     <message>
         <source>%1 (%2 mm)</source>
-        <translation type="unfinished">%1 (%2 мм)</translation>
+        <translation>%1 (%2 мм)</translation>
     </message>
     <message>
         <source>Material:</source>
-        <translation type="unfinished">Матеріал:</translation>
+        <translation>Матеріал:</translation>
     </message>
     <message>
         <source>raw (no band)</source>
-        <translation type="unfinished"></translation>
+        <translation>без кромки</translation>
     </message>
     <message>
         <source>Edge %1:</source>
-        <translation type="unfinished">Кромка %1:</translation>
+        <translation>Кромка %1:</translation>
     </message>
     <message>
         <source>automatic (from the material)</source>
-        <translation type="unfinished"></translation>
+        <translation>автоматично (з матеріалу)</translation>
     </message>
     <message>
         <source>Grain:</source>
-        <translation type="unfinished">Текстура:</translation>
+        <translation>Текстура:</translation>
     </message>
     <message>
         <source>Finished size:</source>
-        <translation type="unfinished">Чистовий розмір:</translation>
+        <translation>Чистовий розмір:</translation>
     </message>
     <message>
         <source>Cut size:</source>
-        <translation type="unfinished">Розмір розкрою:</translation>
+        <translation>Розмір розкрою:</translation>
     </message>
     <message>
         <source>User machining:</source>
-        <translation type="unfinished"></translation>
+        <translation>Обробка користувача:</translation>
     </message>
     <message numerus="yes">
         <source>%n operation(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n операція</numerusform>
+            <numerusform>%n операції</numerusform>
+            <numerusform>%n операцій</numerusform>
         </translation>
     </message>
     <message>
         <source>Machining…</source>
-        <translation type="unfinished"></translation>
+        <translation>Обробка…</translation>
     </message>
     <message>
         <source>Copy to panels…</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати на панелі…</translation>
     </message>
     <message>
         <source>Copy machining to panels</source>
-        <translation type="unfinished"></translation>
+        <translation>Копіювати обробку на панелі</translation>
     </message>
     <message>
         <source>No other panel has the same finished size.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає інших панелей такого ж чистового розміру.</translation>
     </message>
     <message>
         <source>Panels of the same finished size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Панелі такого ж чистового розміру:</translation>
     </message>
     <message>
         <source>Replace their user machining</source>
-        <translation type="unfinished"></translation>
+        <translation>Замінити їхню обробку користувача</translation>
     </message>
     <message>
         <source>Add to their user machining</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати до їхньої обробки користувача</translation>
     </message>
 </context>
 <context>
