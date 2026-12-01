@@ -333,6 +333,73 @@
     </message>
 </context>
 <context>
+    <name>DrawingStudioText</name>
+    <message>
+        <source>Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Isometric</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exploded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Endpoint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Midpoint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quadrant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intersection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perpendicular</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>DrawingText</name>
     <message>
         <source>Project</source>
@@ -738,6 +805,67 @@
     </message>
 </context>
 <context>
+    <name>JointText</name>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Confirmat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dowels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cam lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shelf pins</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screws</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge to face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Face to face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge to edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 of &apos;%3&apos; on %4 of &apos;%5&apos;, %6 × %7 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n connector(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hole(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 with &apos;%2&apos; (%3 on %4)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LabelExportText</name>
     <message>
         <source>No barcode</source>
@@ -1106,6 +1234,113 @@
     </message>
     <message>
         <source>There are no assemblies with parts or hardware.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PanelOpsText</name>
+    <message>
+        <source>Ø%1 through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ø%1 × %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Groove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut-out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pocket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A (top)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>B (bottom)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>L1 (edge y = 0)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>L2 (edge y = W)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>W1 (edge x = 0)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>W2 (edge x = L)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2, pitch %3 along %4 from %5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 from the far edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 from the near edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>full length along %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 to %2 along %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2, %3, %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 deep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, r %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2, %3%4 at %5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2 × %3 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2444,6 +2679,66 @@
         <source>Group copies</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Edit drawing sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add drawing sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete drawing sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move drawing sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change drawing sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place drawing view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move drawing view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change drawing view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete drawing view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move drawing objects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete drawing objects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change drawing objects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paste drawing objects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change drawing layers</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::PanelTools</name>
@@ -3416,6 +3711,91 @@
     </message>
 </context>
 <context>
+    <name>fos::app::gui::ConnectPanelsDialog</name>
+    <message>
+        <source>Connect panels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contact tolerance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Largest gap or overlap between two surfaces that still counts as contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detect again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply to all:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Contact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connector counts follow a rule of thumb (2 up to 400 mm, one more per started 300 mm, 50 mm from the ends). Fittings are generic; check the data of the fittings you use.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No touching panels found in the project.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No touching panels found among the selected items.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n contact(s): %1 connectors, %2 holes</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n joint(s) cannot be placed</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Co&amp;nnect panels…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find touching panels and connect them with confirmats, dowels, cam locks, shelf pins or screws</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::CuttingWorkspace</name>
     <message>
         <source> mm</source>
@@ -3727,6 +4107,85 @@
     </message>
 </context>
 <context>
+    <name>fos::app::gui::DraftCanvas</name>
+    <message>
+        <source>Click on a circle or an arc.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click the next point; Enter or Esc ends the run.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No drawing sheet. Add a sheet to start drawing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to select, drag to move objects or views, drag on empty paper to select.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line: click the start and end points (continues; Esc stops).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Polyline: click points; double click, Enter or right click finishes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rectangle: click two opposite corners.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circle: click the centre, then a point on the circle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arc: click the centre, the start point and the end point (counter-clockwise).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text: click where the text starts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader: click the arrow point, then the text position.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hatch: click the corners of the area; double click, Enter or right click finishes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dimension: click two points, then the position of the dimension line.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chain dimension: two points and the line position, then each next point.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Baseline dimension: two points and the line position, then each next point.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle: click the vertex, a point on each leg, then the arc position.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click on the sheet where the centre of the view goes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::DrawPanelTool</name>
     <message>
         <source>Draw panel: drag or click the opposite corner, or type the size (e.g. 600x400) and press Enter; Esc cancels.</source>
@@ -3758,6 +4217,471 @@
     </message>
     <message>
         <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::DrawingStudio</name>
+    <message>
+        <source>Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select, move and delete objects and views</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Polyline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rectangle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arc</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader with text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hatch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hatched area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>H</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>V</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vertical dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aligned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aligned dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chain dimensions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Baseline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Baseline dimensions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>R</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radius dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ø</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angular dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place a model view on the sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Endpoints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Midpoints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quadrants</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Intersections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Perpendicular</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model views</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Own drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PDF…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SVG…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DXF…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scales of the views</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Orientation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawn by</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Views</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Items (none ticked = whole project):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic dimensions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place view…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected objects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dashed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text, or dimension text override (empty = measured)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line weight</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Findings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1. %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The project cannot be resolved; views are not drawn.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a view on the sheet to change it (drag to move, Delete to remove).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected view: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing selected: the fields set the style of new objects.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n objects selected</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Object %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> — measured %1%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> — STALE: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layer 0 cannot be deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The layer is still used by object %1 on sheet “%2”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export drawing sheets as PDF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>drawing.pdf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PDF files (*.pdf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export drawing sheets as SVG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>drawing.svg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SVG files (*.svg)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export drawing sheets as DXF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>drawing.dxf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DXF files (*.dxf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One DXF per sheet, paper space 1:1 in millimetres (model size = paper size divided by the view scale).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Print drawing sheets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>{row}/{col}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scaled to {percent} % — not to scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sheet does not fit the printable area at exact scale:
+%1
+
+Print it scaled to fit the page instead? The printout will then NOT be to scale.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Printing failed</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4494,6 +5418,190 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     </message>
     <message>
         <source>Grip cut-out</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::GroupController</name>
+    <message>
+        <source>&amp;Group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ctrl+G</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Groups the selected items into one assembly (nested groups allowed).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Ungroup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ctrl+Shift+G</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save group as c&amp;omponent…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group &amp;production list…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ungroup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save group as component</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1
+Replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Component saved to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group production list</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::GroupInspector</name>
+    <message>
+        <source>Name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parameters (number or expression, e.g. “width - 2 * thickness”):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value or expression</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Current value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add parameter…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name (e.g. thickness):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value or expression:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bound member parameters:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Member</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expression</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add binding…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove binding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Re-apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writes every bound expression into its member again (after edits made outside the group).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add binding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Member:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parameter:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expression of group parameters:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a group (or one of its items) to edit its parameters. Group items with Ctrl+G.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group “%1”: %2 items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bind to an expression of the group parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bound by group “%1”: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bind parameter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bind %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expression of the parameters of “%1” (%2).
+Leave empty to remove the binding.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>none yet</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5409,6 +6517,37 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     </message>
     <message>
         <source>The job pack was written to %1 but no browser could be opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::JointsBox</name>
+    <message>
+        <source>Joints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No joints. Use &quot;Connect panels…&quot; to add connectors.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select both panels of the joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove joint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect panels…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6370,6 +7509,10 @@ Replace it?</source>
         <source>&amp;3D tools</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Drawing Studio</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -6763,6 +7906,290 @@ Replace it?</source>
     </message>
     <message>
         <source>Added panel %1 between the two faces</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::PanelFacePreview</name>
+    <message>
+        <source>u %1, v %2 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::PanelMachiningDialog</name>
+    <message>
+        <source>Machining of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Face A (top)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Face B (bottom)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clicks in the preview snap to this grid (0 = no snapping).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snap grid:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Groove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pocket</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror end to end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror side to side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror all operations across the panel centre along its length (x = L/2).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror all operations across the panel centre across its width (y = W/2).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected operation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Positions are face coordinates in mm from the panel&apos;s origin corner (u along the length, v along the width; edge faces: v across the thickness). Click the preview to move the selected operation. Free-form cut-outs: use the Shape section of the panel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machining check:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No conflicts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select an operation or add one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Face:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>along u</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>along v</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre u:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre v:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First hole u:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First hole v:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pitch:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset from edge:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Measure from the far edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full length (follows the panel size)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner u:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner v:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size u:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size v:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner radius:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Through (cut-out)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Note:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge-face operations are positioned with the numbers in the form.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::PanelPropertiesBox</name>
+    <message>
+        <source>Panel properties</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Role:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2 mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>raw (no band)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge %1:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>automatic (from the material)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grain:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finished size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User machining:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n operation(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Machining…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy to panels…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy machining to panels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No other panel has the same finished size.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panels of the same finished size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace their user machining</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to their user machining</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7264,6 +8691,14 @@ Replace it?</source>
     </message>
     <message>
         <source>Size (mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>group, %1 items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group %1: selecting it selects all its items</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

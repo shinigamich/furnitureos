@@ -186,6 +186,39 @@ its own sheet.
   DIMENSION, HATCH, TEXT; sections HEADER, TABLES (LTYPE, LAYER, STYLE), BLOCKS (empty), ENTITIES, EOF.
   Annotation sizes are multiplied by an annotation scale (default 10) so they are legible at full size.
 
+## User drafting on sheets (Drawing Studio)
+
+`drafting.hpp`, `drafting_render.hpp`, `drafting_snap.hpp`. A `DraftDocument` (layers + sheets) is plain data the
+app stores with the project. A `DraftSheet` has paper, editable title fields (project, title, drawn by, date,
+scale text, notes block above the title block; sheet n/N from the position) and:
+
+* **Placed views** (`SheetView`): front/back/left/right/top/bottom (optional section plane, hidden lines, automatic
+  dimensions), isometric or exploded of one item (own frame), a group or the whole model (model frame), at any
+  scale, positioned by the paper `origin` of view point (0, 0), with a caption under the view. Regenerated from the
+  model on every `renderDraftSheet()`; a view that cannot be drawn is an Error `drawings.drafting.view_failed`.
+* **User entities** in paper mm: line, polyline (rectangle = closed polyline), circle, arc, text (multi-line),
+  leader, hatch (polygon, even-odd clipped parallel lines), dimensions (horizontal, vertical, aligned, radius,
+  diameter, angular; chain/baseline are made by the editor as linear dimensions on a common line). Style: line type
+  solid/dashed/centre (-> Visible/Hidden/Center), weight, layer. Primitives carry `elementId "draft/<id>"`.
+* **Anchors**: a point may be anchored to a part of a placed view as FRACTIONS of the part box in the part frame
+  (`anchorAt()`: minimum-norm solution of the 2x3 projection around the box centre, values within 1e-6 of 0/0.5/1
+  snapped). Corners and midpoints follow size changes exactly; other points keep their relative position in the part
+  box (HEURISTIC). Anchored points follow view moves.
+* **Dimension values** are always computed: paper distance / scale of the dimension's view (no view = 1:1).
+  Angular in degrees. On pictorial views only an aligned dimension between two anchored points of the same part
+  (any parts for plain isometric) gives the true 3D distance; everything else is flagged
+  `drawings.drafting.not_true_length`.
+* **Stale**: an anchor whose view or part is gone is NOT dropped: the entity is drawn at its last known position
+  (`refreshAnchorPositions()` keeps it current), flagged in `DraftEntityState`, the dimension text gets " ?" and a
+  Warning `drawings.drafting.stale_anchor` names entity, view and part.
+* **Snapping** (`snapPoint`): endpoints, midpoints, centres, quadrants, intersections, perpendicular foot, on view
+  geometry (anchored) and user geometry; nearest wins, ties by kind. Picking: `entityAt`, `entitiesInside`, `viewAt`.
+* **Layers**: hidden layers are not drawn, exported or snapped; colour is a screen colour (exports are monochrome).
+* **Export**: `toSvg(render.sheet)`, printing module PDF/print, `draftSheetToDxf()` (whole sheet in paper space
+  1:1 mm).
+* Limits: no ordinate dimensions, no fillet/trim/offset, no text fonts beyond the generic one, hatch has no
+  islands other than even-odd, anchors to hidden-line-removed segments use the part box (not machining).
+
 ## Limitations (honest list)
 
 * HLR and section cutting handle axis-aligned boxes only. A rotated part is drawn with all 12 edges visible,

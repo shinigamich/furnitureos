@@ -146,6 +146,8 @@ set(FOS_APP_GUI_SOURCES
     src/gui/main_window_actions.cpp
     src/gui/edit_tools_controller.hpp
     src/gui/edit_tools_controller.cpp
+    src/gui/group_controller.hpp
+    src/gui/group_controller.cpp
     src/gui/tool_base.hpp
     src/gui/tool_base.cpp
     src/gui/tool_move.hpp

@@ -3,6 +3,7 @@
 #include "theme_manager.hpp"
 
 #include "enum_text.hpp"
+#include "group_controller.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/contour_rows.hpp"
 #include "fos/core/units.hpp"
@@ -161,6 +162,7 @@ void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& ite
             const QString unit = unitSuffix(row.kind);
             if (!row.expression.empty()) line->addWidget(new QLabel(QStringLiteral("= ") + valueText(row), field));
             else if (!unit.isEmpty()) line->addWidget(new QLabel(unit, field));
+            if (QToolButton* fx = makeBindButton(session_, itemId, row.name, field)) line->addWidget(fx); // groups
             if (cabinet && row.pinned) {
                 auto* reset = new QPushButton(tr("Reset"), field);
                 reset->setToolTip(tr("Pinned: overrides the standard formula. Reset restores it."));

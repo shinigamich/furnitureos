@@ -4,6 +4,7 @@
 #include "dialogs.hpp"
 #include "drawings_workspace.hpp"
 #include "edit_tools_controller.hpp"
+#include "group_controller.hpp"
 #include "inspector_panel.hpp"
 #include "job_pack_dialog.hpp"
 #include "joint_dialog.hpp"
@@ -11,6 +12,7 @@
 #include "view_navigation.hpp"
 #include "main_window.hpp"
 #include "merge_dialog.hpp"
+#include "project_browser.hpp"
 #include "packing_workspace.hpp"
 #include "quote_workspace.hpp"
 #include "tool_controller.hpp"
@@ -18,6 +20,7 @@
 #include "view_tools.hpp"
 
 #include <QAction>
+#include <algorithm>
 #include <QActionGroup>
 #include <QApplication>
 #include <QDockWidget>
@@ -225,6 +228,18 @@ void MainWindow::buildMenus() {
     edit->addAction(a_.deleteItem);
     edit->addAction(a_.saveAsComponent);
     editTools_->populateMenu(edit);
+    groups_ = new GroupController(session_, this, allActions_);
+    groups_->populateMenu(edit);
+    groups_->setComponentContext(
+        [this] {
+            return GroupController::ComponentContext{components_->model().library().categories(),
+                                                     effectiveComponentFolders(preferences_)};
+        },
+        [this](const std::filesystem::path& folder) {
+            auto folders = components_->model().folders();
+            if (std::find(folders.begin(), folders.end(), folder) == folders.end()) folders.push_back(folder);
+            components_->setFolders(folders);
+        });
     addConnectPanelsAction(edit, session_, this, browser_); // joint_dialog.hpp (also right-click in the browser)
     edit->addSeparator();
     edit->addAction(a_.preferences);

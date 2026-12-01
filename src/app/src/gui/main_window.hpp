@@ -36,6 +36,7 @@ class PackingWorkspace;
 class PlanWorkspace;
 class SectionToolBar;
 class EditToolsController;
+class GroupController;
 class Tools3dController;
 class UpdateController;
 
@@ -165,6 +166,7 @@ private:
     QLabel* measureLabel_ = nullptr;
     SectionToolBar* sectionBar_ = nullptr;
     EditToolsController* editTools_ = nullptr;
+    GroupController* groups_ = nullptr; ///< Group / Ungroup, group dock (group_controller.hpp).
     Tools3dController* tools3d_ = nullptr;
     bool fitOnNextModel_ = true;
     bool restarting_ = false; ///< restartApplication() started the new process.

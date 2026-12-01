@@ -2,17 +2,22 @@
 #include "project_browser.hpp"
 
 #include "fos/app/browser_tree.hpp"
+#include "fos/app/group_actions.hpp"
 #include "fos/app/session.hpp"
 
 #include <QHeaderView>
 #include <QTreeWidgetItemIterator>
 
 #include <algorithm>
+#include <map>
+#include <set>
 
 namespace fos::app::gui {
 namespace {
 constexpr int kKindRole = Qt::UserRole;
 constexpr int kIdRole = Qt::UserRole + 1;
+/// kKindRole value of group rows (groups are not BrowserNode kinds; group_actions.hpp).
+constexpr int kGroupKind = 100;
 
 void addNode(QTreeWidgetItem* parent, QTreeWidget* tree, const BrowserNode& node) {
     auto* item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree);
@@ -41,6 +46,25 @@ void addNode(QTreeWidgetItem* parent, QTreeWidget* tree, const BrowserNode& node
         break;
     }
     for (const auto& child : node.children) addNode(item, tree, child);
+}
+
+/// Group row with its members (nested groups and item nodes) below it.
+void addGroup(QTreeWidgetItem* parent, QTreeWidget* tree, const project::Project& project, const std::string& groupId,
+              const std::map<std::string, const BrowserNode*>& nodes) {
+    const project::Group* g = project.findGroup(groupId);
+    auto* item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree);
+    item->setData(0, kKindRole, kGroupKind);
+    item->setData(0, kIdRole, QString::fromStdString(groupId));
+    item->setText(0, QString::fromStdString(g->name));
+    item->setText(1, ProjectBrowser::tr("group, %1 items").arg(project::groupItems(project, groupId).size()));
+    item->setToolTip(0, ProjectBrowser::tr("Group %1: selecting it selects all its items").arg(QString::fromStdString(groupId)));
+    QFont font = item->font(0);
+    font.setBold(true);
+    item->setFont(0, font);
+    for (const auto& m : g->members) {
+        if (project.findGroup(m) != nullptr) addGroup(item, tree, project, m, nodes);
+        else if (auto it = nodes.find(m); it != nodes.end()) addNode(item, tree, *it->second);
+    }
 }
 } // namespace
 
@@ -71,8 +95,19 @@ int ProjectBrowser::partCount() const {
 void ProjectBrowser::rebuild() {
     syncing_ = true;
     clear();
-    for (const auto& node : buildBrowserTree(session_.project(), session_.resolved())) addNode(nullptr, this, node);
+    const auto& project = session_.project();
+    const auto nodes = buildBrowserTree(project, session_.resolved());
+    std::map<std::string, const BrowserNode*> byId;
+    for (const auto& node : nodes) byId[node.id] = &node;
+    std::set<std::string> emitted; // top-level groups appear at the position of their first item
+    for (const auto& node : nodes) {
+        const std::string top = project::topLevelGroupOf(project, node.id);
+        if (top.empty()) addNode(nullptr, this, node);
+        else if (emitted.insert(top).second) addGroup(nullptr, this, project, top, byId);
+    }
     expandToDepth(1);
+    for (QTreeWidgetItemIterator it(this); *it; ++it) // groups open down to their items
+        if ((*it)->data(0, kKindRole).toInt() == kGroupKind) (*it)->setExpanded(true);
     int sizeWidth = header()->sectionSizeHint(1);
     for (QTreeWidgetItemIterator it(this); *it; ++it)
         if ((*it)->data(0, kKindRole).toInt() != static_cast<int>(BrowserNode::Kind::Item))
@@ -86,8 +121,16 @@ void ProjectBrowser::syncFromSession() {
     syncing_ = true;
     clearSelection();
     const Selection& sel = session_.selection();
+    const std::string group = sel.partIds.empty() ? selectedGroup(session_.project(), sel.allItems()) : std::string{};
     QTreeWidgetItem* current = nullptr;
     for (QTreeWidgetItemIterator it(this); *it; ++it) {
+        if ((*it)->data(0, kKindRole).toInt() == kGroupKind) {
+            if (!group.empty() && (*it)->data(0, kIdRole).toString().toStdString() == group) {
+                (*it)->setSelected(true);
+                current = *it;
+            }
+            continue;
+        }
         const auto kind = static_cast<BrowserNode::Kind>((*it)->data(0, kKindRole).toInt());
         const std::string id = (*it)->data(0, kIdRole).toString().toStdString();
         const bool selected =
@@ -110,8 +153,13 @@ void ProjectBrowser::pushToSession() {
     Selection sel;
     std::vector<std::string> items; // Ctrl+clicked item / assembly rows, in tree order
     for (QTreeWidgetItem* item : selectedItems()) {
-        const auto kind = static_cast<BrowserNode::Kind>(item->data(0, kKindRole).toInt());
         const std::string id = item->data(0, kIdRole).toString().toStdString();
+        if (item->data(0, kKindRole).toInt() == kGroupKind) { // a group row selects all its items
+            for (const auto& member : project::groupItems(session_.project(), id))
+                if (std::find(items.begin(), items.end(), member) == items.end()) items.push_back(member);
+            continue;
+        }
+        const auto kind = static_cast<BrowserNode::Kind>(item->data(0, kKindRole).toInt());
         if (kind == BrowserNode::Kind::Part) sel.partIds.push_back(id);
         else if (std::find(items.begin(), items.end(), id) == items.end()) items.push_back(id); // item or assembly
     }

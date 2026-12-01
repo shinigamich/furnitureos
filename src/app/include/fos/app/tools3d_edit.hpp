@@ -14,6 +14,7 @@
 #include "fos/app/edit_tools.hpp"
 #include "fos/app/panel_tools.hpp"
 #include "fos/app/resize.hpp"
+#include "fos/geometry/ray.hpp"
 
 #include <optional>
 #include <string>

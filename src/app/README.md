@@ -32,6 +32,7 @@ existing items' bounding boxes).
 | `cabinet_parts.hpp` | `HardwareRole` (hinge, handle, shelf pin, confirmat, dowel, foot, sliding system, cabinet hanger (optional, "None" = empty), wall rail (kind Other with `rail_height` / `rail_thickness`)), `hardwareRoleOptional`, `hardwareChoices` (library entries of the matching `HardwareKind`), `hangerHint` (grooved back with groove distance ≥ the hanger's back space), `hardwareCommand`; `partSlot`, `currentOverride`, `edgeChoice`, `partMaterialCommand`, `partEdgeCommand` (cabinet rule / raw / band), `clearPartOverrideCommand` |
 | `contour_rows.hpp` | Shape editor view-model: `VertexRow`, `CutoutRow`, `ContourInput`, `contourInput(spec)`, `contourSpec(input)` (only the selected kind's fields + cut-outs; Rectangle without cut-outs = no shape; plain numbers normalised, other texts passed on as expressions; only a non-numeric bulge is refused here), `rectangleVertexRows`, `moveRow`, `ContourTarget` / `contourTarget` (cabinet slot or panel item), `currentContour`, `contourCommand` (`setPartContour` / `setPanelContour`), `applyContourInput`, `ShapeFacts` / `shapeFacts` (shaped, routed = `!isRectangularOutline`, outline area mm² via `geometry::signedArea` minus cut-outs, segments, cut-outs, banded segments), `shapeSummary` |
 | `drawing_edits.hpp` | `drawingIdOf`, `editContext`, `findDimension`, picking: `viewAt` (sheet view placements), `dimensionAt` (distance to the primitives carrying the dimension's `elementId`, 1.5 paper mm), `elementBounds`, `nearestCorner` (every part corner through `drawings::resolveAnchor`); commands: `dimensionOffsetCommand`, `hideDimensionCommand`, `dimensionTextCommand` (records `measuredAtEdit` via `drawings::setTextOverride`), `removeEditCommand`, `addUserDimensionCommand` (two `ModelAnchor`s, id `user.dim.<n>`); `drawingEditRows` / `editRowText` (stale and orphan flags from the `EditReport`), `editFindings` |
+| `drawing_studio.hpp` | Drawing Studio: `draftToJson` / `draftFromJson` / `draftDocument` (stored under payload key `drawingSheets` in `Project::extra`, written only when not empty, so old files stay byte-identical), `setDraftDocumentCommand` (one undoable project command per edit), `renderStudioSheet` (translated captions), `addSheet`, `placeView` (centred at a paper point), `copyEntities` / `pasteEntities` (clipboard JSON, anchors detached), `renderAllSheets`, `exportStudioSvg` / `exportStudioDxf` (paper space 1:1) / `exportStudioPdf` |
 | `drawing_request.hpp` | `DrawingRequest`, `generateDrawing` (translated title block + calibration note), `exportDrawingSvg/Dxf/Pdf` |
 | `production_text.hpp` | `ProductionText::localisation()/htmlSheetText()/labelText()` — every production caption via `tr()` |
 | `resize.hpp` | Direct modelling: `ResizeAxis`, `ResizeHandle`, `ResizeTarget` / `resizeTarget(session, itemId)` (cabinet: nominal envelope from width/depth/height; panel: box of its part), `resizeParameter` (panel axes by orientation), `resizeCommand` (ONE combined command, see Behaviour), `applyResize`, `resizeLabel` ("W", "H", "D", "L") |
@@ -197,6 +198,19 @@ lock, Shelf pins, Screws — only the ones the contact kind supports), "Apply to
 and a live count of connectors and holes. Selecting a row selects both panels (3D highlight). OK saves all
 rows as one undo step. The panel inspector has a "Joints" group (state, Show, Remove). Connector counts use
 the documented rule of thumb; fittings are generic.
+
+### Drawing Studio (tab "Drawing Studio")
+
+The furniture maker makes his own sheets bCAD-style (`gui/drawing_studio*.{hpp,cpp}`, engine
+`drawings/drafting*.hpp`): sheets (add / delete / reorder, paper and orientation, title block fields, notes), model
+views of any item, ticked items (a group) or the whole project placed by clicking at a chosen scale (front ... bottom,
+isometric, exploded; optional automatic dimensions; drag to move, label / scale editable), drafting tools (line,
+polyline, rectangle, circle, arc, text, leader, hatch) and dimensions (horizontal, vertical, aligned, chain, baseline,
+radius, diameter, angular) with object snapping (endpoint, midpoint, centre, quadrant, intersection, perpendicular;
+model points are anchored so dimensions follow the model; values = model mm at the view scale; missing anchors are
+shown stale "764 ?" and listed under Findings). Select / rubber-band / move / Delete / Ctrl+C / Ctrl+V on the canvas;
+properties (line type, weight, layer, text or dimension text override); layers (visible, colour on screen, rename,
+delete when unused). Undo / redo is the project's. Export: PDF (all sheets), SVG and DXF per sheet, exact-scale print.
 
 ## Updates
 
