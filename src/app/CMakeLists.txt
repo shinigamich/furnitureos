@@ -66,6 +66,7 @@ add_library(fos_app_core STATIC
     src/core/relaunch.cpp
     src/core/samples.cpp
     src/core/panel_ops_rows.cpp
+    src/core/joint_rows.cpp
     src/core/view_visibility.cpp
     src/core/theme.cpp
     src/core/group_actions.cpp
@@ -119,6 +120,7 @@ if(FOS_BUILD_TESTS)
         tests/core/update_tests.cpp
         tests/core/theme_tests.cpp
         tests/core/panel_ops_tests.cpp
+        tests/core/joint_rows_tests.cpp
         tests/core/relaunch_tests.cpp
         tests/core/view_visibility_tests.cpp
         tests/core/group_tests.cpp)
@@ -209,6 +211,10 @@ set(FOS_APP_GUI_SOURCES
     src/gui/panel_ops_dialog.cpp
     src/gui/panel_ops_properties.hpp
     src/gui/panel_ops_properties.cpp
+    src/gui/joint_dialog.hpp
+    src/gui/joint_dialog.cpp
+    src/gui/joint_inspector.hpp
+    src/gui/joint_inspector.cpp
     src/gui/import_dxf_dialog.hpp
     src/gui/import_dxf_dialog.cpp
     src/gui/view_tools.hpp

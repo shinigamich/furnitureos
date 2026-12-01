@@ -558,6 +558,40 @@ grooves switch their reference edge).
 Limitations: user operations exist on free panel items only — cabinet parts take material / edge-band /
 contour overrides (`commands::setPartOverride`) but no user machining, grain, name or role overrides.
 
+## 4i. Panel joints — "connect details" (`fos/project/joint.hpp`, `joints.hpp`, `joint_commands.hpp`)
+
+`Project::joints` saves the user's connector choice per contact between two panels; the connectors are
+DERIVED by `resolve()` (`applyJoints`): one hardware instance (id = joint id) in the assembly of end `a`
+and holes `<joint id>/op.N` on both parts, so the cut list, machining summary, hardware report and CAM
+pick them up like any other operation.
+
+* **Detection** (`detectContacts`, `contactBetween`): panels as boxes in the project frame, faces
+  anti-parallel, coplanar within the tolerance (default 0.5 mm) and overlapping by more than it;
+  axis-aligned only. Kinds: `EdgeToFace` (a = edge part, butt joint), `FaceToFace`, `EdgeToEdge`.
+  Contact rectangle = origin + uAxis·[0, length] + vAxis·[0, width] on a's face; connectors run along uAxis.
+* **Connectors**: EdgeToFace — Confirmat, Dowel (glue = note only), CamLock (housing in `camFace` of a,
+  `hardware::connectCam`), ShelfPin (pin holes in b under a horizontal shelf), Screw (generic
+  `hw.screw_4x30`, drilled like a confirmat); FaceToFace — Screw (through a, pilot into b, one row on the
+  centre line); EdgeToEdge — Dowel. Butt confirmats / dowels / screws reuse `hardware::connectCorner`.
+* **Spacing rule of thumb** (heuristic): 2 connectors up to 400 mm, +1 per started 300 mm, 50 mm from the
+  ends (shelf pins: 2); one centred connector when the contact is ≤ 2 × offset; `count` / explicit
+  `positions` (mm from the contact start) override it.
+* **Diagnostics** (Warning, entityId = joint id): `project.joint.invalid`, `.missing_part`, `.no_contact`
+  (e.g. a panel moved), `.hardware_missing`, `.placement_failed`. A failing joint generates nothing and is
+  never dropped.
+* **Commands**: `setJoint`, `setJoints` (one undo step), `removeJoint`, `autoConnect(items, settings,
+  tolerance)`; missing generic fittings are added to the hardware library.
+
+Payload key `joints` (root; written only when non-empty, so older files stay byte-identical): array of
+closed objects `{"id", "kind": "EdgeToFace"|"FaceToFace"|"EdgeToEdge", "a": End, "b": End, "connector":
+Connector, "tolerance"?}` with End `{"item", "part", "face": "a"|"b"|"l1"|"l2"|"w1"|"w2"}` and Connector
+`{"type": "None"|"Confirmat"|"Dowel"|"CamLock"|"ShelfPin"|"Screw", "hardware"?, "count"? (1..1000),
+"edgeOffset"?, "positions"? (numbers ≥ 0), "glue"?, "camFace"? ("a"/"b")}`; optional keys are written only
+when not default (tolerance 0.5, count 0, edgeOffset 50, camFace b). Joint ids are unique.
+
+Limitations: contours are ignored (bounding box); rotated (non-axis-aligned) panels are not detected;
+no mitre joints; face-to-face screws in one row only; joints are not part of `diff` / `merge`.
+
 ## 5. Limitations
 
 * The per-project parts limit is checked on the estimate (`estimatePartCount`), an upper bound; custom parameter

@@ -6,6 +6,7 @@
 #include "edit_tools_controller.hpp"
 #include "inspector_panel.hpp"
 #include "job_pack_dialog.hpp"
+#include "joint_dialog.hpp"
 #include "fos/viewport/viewport_widget.hpp"
 #include "view_navigation.hpp"
 #include "main_window.hpp"
@@ -224,6 +225,7 @@ void MainWindow::buildMenus() {
     edit->addAction(a_.deleteItem);
     edit->addAction(a_.saveAsComponent);
     editTools_->populateMenu(edit);
+    addConnectPanelsAction(edit, session_, this, browser_); // joint_dialog.hpp (also right-click in the browser)
     edit->addSeparator();
     edit->addAction(a_.preferences);
 

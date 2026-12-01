@@ -48,6 +48,7 @@ existing items' bounding boxes).
 | `merge_rows.hpp` | File ▸ Import items from project…: `loadMergeSource`, `mergeSourceRows`, `conflictPolicyChoices`, `mergeRequest` / `mergeAllowed`, `mergePreviewLines` (renamed ids and library actions of `project::planMerge`); the merge is `project::commands::mergeItems` (one undo step) |
 | `workshop_offcuts.hpp` | Workshop offcut stock (`.fosremnants`): QSettings keys, `loadWorkshopStore` (missing file = empty store when allowed), `workshopCuttingRun` (`cuttingPlansWithStore`, job name = project name), `plainCuttingRun`, `workshopRemnantRows` / `workshopRunSummary` (offered / used / skipped with reasons), `offcutImportOptions` (today, "offcut of '<name>' (<file>)"), `storeChangeLines` (listing of `commitStoreUse`) |
 | `panel_ops_rows.hpp` | Panel properties / machining editors (project `panel_ops.hpp`): `panelOpRows` / `panelOpSummary` / `panelFaceText` (translated), `panelOpAnchor` / `movePanelOp` / `newPanelOp` / `snapToGrid`, `panelPreview` (face A/B view: circles, slot and pocket polygons, opposite face hidden, edge-face marks), `fitPreview` (`PreviewMapping::toView` / `toFace`), `panelSizeFacts` (finished and cut size), `sameSizePanels`, `panelItemPart` |
+| `joint_rows.hpp` | "Connect panels…" dialog and inspector joint list (project `joints.hpp`): `jointRows` (detected contacts merged with saved joints, suggested connector), `connectorChoices`, `rowJoint`, `previewJoint` / `previewText` (connectors and holes, or why a joint cannot be placed), `applyJointRows` (one undoable `setJoints`), `itemJointRows` (state from the resolve diagnostics) |
 | `recent_files.hpp`, `autosave.hpp`, `window_title.hpp`, `command_text.hpp`, `version.hpp` | MRU list in QSettings; `autosaveDue`, `recoveryOffer`, untitled autosave location; "name* — FurnitureOS"; translated undo labels with item names |
 
 ## Behaviour
@@ -187,6 +188,15 @@ existing items' bounding boxes).
   (`setPanelOperations`). **Copy to panels…** lists the panels of the same finished size (replace or append; one undo
   step). Free-form cut-outs stay in the Shape section. Cabinet parts keep the material / edge-band override editor
   of the part inspector (no user machining on cabinet parts).
+
+### Connecting panels
+
+Edit > Connect panels… (also right-click in the project browser) lists the contacts between the selected
+items (two or more) or all panels: panel A / B, contact, a connector per row (None, Confirmat, Dowels, Cam
+lock, Shelf pins, Screws — only the ones the contact kind supports), "Apply to all", the contact tolerance
+and a live count of connectors and holes. Selecting a row selects both panels (3D highlight). OK saves all
+rows as one undo step. The panel inspector has a "Joints" group (state, Show, Remove). Connector counts use
+the documented rule of thumb; fittings are generic.
 
 ## Updates
 

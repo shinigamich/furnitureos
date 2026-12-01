@@ -116,7 +116,7 @@ each mm of crank takes 1 mm off (half 9.5 → 6.5, inset 16 → 0 = flush with t
 `overlay_min/max` add the usual adjustment. The cup position (21.5) and plate line (37) are the same for
 all three; only the reference of the plate line changes for inset doors (below).
 
-The cam connector and the foot are **data only**: no placement rule uses them yet.
+The foot is **data only**: no placement rule uses it. The cam connector is placed by `connectCam` (below).
 
 ## Placement rules
 
@@ -131,6 +131,7 @@ error that names the parts and the numbers involved.
 | Function | Header | What it does |
 |---|---|---|
 | `detectButtJoint`, `connectCorner` | `corner_joint.hpp` | Confirmats or dowels along a butt joint (edge of one panel on face A/B of another); coaxial face + edge holes, edge hole centred in the thickness. Optional `CornerJointConfig::zone` limits the fasteners to part of the contact (e.g. clear of a drawer-bottom groove); end offsets are measured from the ends of contact ∩ zone, an empty intersection is an error. |
+| `connectCam` | `cam_joint.hpp` | Cam connectors (generic minifix-type model) along a butt joint at explicit edge positions: per connector a bolt-anchor hole in the contact face of the face part, a bolt hole (`bolt_hole_*`) in the butting edge at mid thickness and a cam housing (`cam_*`) `cam_center_from_edge` behind the edge in `camFace` (A/B) of the edge part. Errors: housing through the panel or not reaching the bolt axis, bolt hole too wide / too short / too deep, anchor too deep, holes off the panel, position outside the contact. |
 | `placeShelfSupports` | `shelf_supports.hpp` | 4 pins under a horizontal shelf, on the inner faces of the two sides; pin centre = shelf underside − pin radius. |
 | `placeHinges`, `hingeCount`, `hingePositions` | `hinges.hpp` | Cup hinges: cup holes in the door, mounting-plate hole pairs in the carrying panel. `HingeConfig::axis` Z = side-hung door, X = top-hinged flap (plates under the panel above; count table applied to the flap width). Overlay = side inner face − hinged edge, checked against `overlay_min/max` when the hinge has them, else 0 … side thickness + `maxSideOverhang`. **Inset rule:** when the door's inner face lies behind the side's front edge, its outer face must be 0 … `maxFrontGap` behind it (recess r) and the plate line is r + door thickness + `plate_line_from_front_edge` behind the front edge (flush 18 mm door: 55). |
 | `placeLiftMechanism`, `liftPowerFactor` | `lift.hpp` | One lift mechanism per side for a top-hinged flap: 2 holes in the flap's inner face, 2 in the side's inner face (below the underside of the panel above). Errors: cabinet too low / too tall / too shallow, power factor out of range (only with `flapWeightKg` > 0), holes off panel / too deep. |
@@ -147,7 +148,7 @@ hardware list of a model in `hardware_list.hpp`.
 
 * Only axis-aligned panel arrangements are supported (parts rotated in steps of 90°).
 * `connectCorner`: the whole thickness of the butting edge must lie on the face part; mitre joints,
-  cam connectors and screws other than confirmats are not implemented.
+  generic screws are drilled with the confirmat rule by the project module (joints).
 * `placeHinges`: no corner or angled hinges; the cup distance is not adjusted per crank (the overlay
   range stands for the adjustment). Hinge heights are not snapped to an existing System-32 row of the side.
 * `placeLiftMechanism`: drilling and range checks only; the mechanism body's space in the cabinet

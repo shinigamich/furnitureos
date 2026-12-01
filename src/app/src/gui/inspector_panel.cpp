@@ -8,6 +8,7 @@
 #include "fos/core/units.hpp"
 #include "fos/domain/model.hpp"
 #include "interior_editor.hpp"
+#include "joint_inspector.hpp"
 #include "panel_ops_properties.hpp"
 #include "shape_editor.hpp"
 
@@ -236,6 +237,7 @@ void InspectorPanel::buildPanelItem(QVBoxLayout* layout, const std::string& item
     buildParameters(layout, itemId, parameterGroups(item->panel()->panel), false);
     layout->addWidget(new PanelPropertiesBox(session_, itemId, layout->parentWidget())); // role, material, edges, grain, machining
     buildShape(layout, itemId, {});
+    layout->addWidget(new JointsBox(session_, itemId, layout->parentWidget())); // joints of the panel
 }
 
 void InspectorPanel::buildShape(QVBoxLayout* layout, const std::string& itemId, const std::string& partId) {

@@ -272,7 +272,7 @@ TEST(PanelOps, CodecWritesKeysOnlyWhenSetAndRoundTrips) {
     bad["userOperations"][1]["count"] = 0;
     auto e = itemFromJson(bad, "items[0]");
     ASSERT_FALSE(e);
-    EXPECT_NE(e.error().message.find("items[0]/userOperations[1]/count"), std::string::npos) << e.error().message;
+    EXPECT_NE(e.error().message.find("items[0]/userOperations/1/count"), std::string::npos) << e.error().message;
     bad = j;
     bad["userOperations"][2]["type"] = "dovetail";
     EXPECT_FALSE(itemFromJson(bad, "items[0]"));

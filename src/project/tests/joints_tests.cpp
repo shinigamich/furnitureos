@@ -15,7 +15,7 @@ const Joint* onlyJoint(const Project& p) { return p.joints.size() == 1 ? &p.join
 bool hasDiagnostic(const Resolved& r, const std::string& code) {
     return std::any_of(r.diagnostics.begin(), r.diagnostics.end(), [&](const core::Diagnostic& d) { return d.code == code; });
 }
-/// Hole centres in the project frame (identity item placements), rounded to 0.001 mm.
+/// Hole centres in the part's ASSEMBLY frame, rounded to 0.001 mm.
 std::set<std::tuple<long, long, long>> centres(const domain::Part& part) {
     std::set<std::tuple<long, long, long>> out;
     for (const auto* h : holesOf(part)) {
@@ -193,7 +193,8 @@ TEST(JointCommands, RegenerationAfterMoveAndLostContact) {
     ASSERT_TRUE(doc.execute(commands::setPlacement("top", geometry::Transform::translation({0, 100, 0}))).ok());
     Resolved r = resolved(doc.project());
     EXPECT_EQ(centres(*findPart(r, "side/panel")), (std::set{mm(9, 150, 720), mm(9, 330, 720), mm(9, 510, 720)}));
-    EXPECT_EQ(centres(*findPart(r, "top/panel")), (std::set{mm(9, 150, 738), mm(9, 330, 738), mm(9, 510, 738)}));
+    // centres() is in the ASSEMBLY frame: the top's assembly is shifted by +100 in y.
+    EXPECT_EQ(centres(*findPart(r, "top/panel")), (std::set{mm(9, 50, 738), mm(9, 230, 738), mm(9, 410, 738)}));
     // Hardware position is in the side's assembly frame (identity placement).
     EXPECT_NEAR(r.model.assemblies[0].hardware[0].position.z, 720, 1e-9);
     // Lifted 10 mm: no contact -> warning, joint kept, nothing generated.
