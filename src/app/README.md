@@ -212,6 +212,18 @@ shown stale "764 ?" and listed under Findings). Select / rubber-band / move / De
 properties (line type, weight, layer, text or dimension text override); layers (visible, colour on screen, rename,
 delete when unused). Undo / redo is the project's. Export: PDF (all sheets), SVG and DXF per sheet, exact-scale print.
 
+### Groups (custom assemblies)
+
+`group_actions.hpp` / `gui/group_controller.*`: Edit > Group (Ctrl+G) groups the selection (members =
+outermost fully selected groups, so grouping a group with more items nests it; default parameters width /
+height / depth from the selection box), Ungroup (Ctrl+Shift+G), Save group as component…, Group production
+list…. The project browser shows groups (bold) with their members; clicking a group selects all its items,
+so every edit tool acts on the whole group; duplicate / mirror / array regroup complete copies of groups
+(`withGroupCopies` in `applyCopyPlan`). The "Group" dock edits the group of the selection: name, parameter
+table (number or expression; add / remove), bindings (add / edit expression / remove / re-apply). Each panel
+or cabinet parameter of a grouped item has an "fx" button binding it to an expression of a group's
+parameters. Group components inserted from the component browser keep their parameters.
+
 ## Updates
 
 Optional in-app updates (`src/gui/update_controller.*`, `update_dialog.*`; logic in `update_*.hpp`).

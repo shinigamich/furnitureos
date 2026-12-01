@@ -7,6 +7,8 @@
 /// rotation (fos::app::rotateItemsAboutCommand). Cabinets turn about Z only.
 #include "tool_base.hpp"
 
+#include "fos/app/tools3d_edit.hpp"
+
 #include <optional>
 
 namespace fos::app::gui {

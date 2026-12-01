@@ -2755,6 +2755,21 @@
     </message>
 </context>
 <context>
+    <name>fos::app::GroupActions</name>
+    <message>
+        <source>Group %1</source>
+        <translation>Група %1</translation>
+    </message>
+    <message>
+        <source>Production of group %1: %2 parts</source>
+        <translation>Виробництво групи %1: деталей — %2</translation>
+    </message>
+    <message>
+        <source>No.	Part	Material	L × W × T (mm)	Cut L × W (mm)</source>
+        <translation>№	Деталь	Матеріал	Д × Ш × Т (мм)	Розкрій Д × Ш (мм)</translation>
+    </message>
+</context>
+<context>
     <name>fos::app::PanelTools</name>
     <message>
         <source>Panel</source>
@@ -5456,185 +5471,186 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     <name>fos::app::gui::GroupController</name>
     <message>
         <source>&amp;Group</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Згрупувати</translation>
     </message>
     <message>
         <source>Ctrl+G</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+G</translation>
     </message>
     <message>
         <source>Groups the selected items into one assembly (nested groups allowed).</source>
-        <translation type="unfinished"></translation>
+        <translation>Об’єднує вибрані вироби в одну збірку (дозволено вкладені групи).</translation>
     </message>
     <message>
         <source>&amp;Ungroup</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Розгрупувати</translation>
     </message>
     <message>
         <source>Ctrl+Shift+G</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Shift+G</translation>
     </message>
     <message>
         <source>Save group as c&amp;omponent…</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти групу як к&amp;омпонент…</translation>
     </message>
     <message>
         <source>Group &amp;production list…</source>
-        <translation type="unfinished"></translation>
+        <translation>Виробничий &amp;список групи…</translation>
     </message>
     <message>
         <source>Group</source>
-        <translation type="unfinished">Група</translation>
+        <translation>Група</translation>
     </message>
     <message>
         <source>Ungroup</source>
-        <translation type="unfinished"></translation>
+        <translation>Розгрупувати</translation>
     </message>
     <message>
         <source>Save group as component</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти групу як компонент</translation>
     </message>
     <message>
         <source>%1
 Replace it?</source>
-        <translation type="unfinished">%1
+        <translation>%1
 Замінити його?</translation>
     </message>
     <message>
         <source>Component saved to %1</source>
-        <translation type="unfinished">Компонент збережено у %1</translation>
+        <translation>Компонент збережено в %1</translation>
     </message>
     <message>
         <source>Group production list</source>
-        <translation type="unfinished"></translation>
+        <translation>Виробничий список групи</translation>
     </message>
 </context>
 <context>
     <name>fos::app::gui::GroupInspector</name>
     <message>
         <source>Name:</source>
-        <translation type="unfinished">Назва:</translation>
+        <translation>Назва:</translation>
     </message>
     <message>
         <source>Parameters (number or expression, e.g. “width - 2 * thickness”):</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметри (число або вираз, напр. «width - 2 * thickness»):</translation>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished">Назва</translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <source>Value or expression</source>
-        <translation type="unfinished"></translation>
+        <translation>Значення або вираз</translation>
     </message>
     <message>
         <source>Current value</source>
-        <translation type="unfinished"></translation>
+        <translation>Поточне значення</translation>
     </message>
     <message>
         <source>Add parameter…</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати параметр…</translation>
     </message>
     <message>
         <source>Remove parameter</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити параметр</translation>
     </message>
     <message>
         <source>Add parameter</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати параметр</translation>
     </message>
     <message>
         <source>Name (e.g. thickness):</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва (напр. thickness):</translation>
     </message>
     <message>
         <source>Value or expression:</source>
-        <translation type="unfinished"></translation>
+        <translation>Значення або вираз:</translation>
     </message>
     <message>
         <source>Bound member parameters:</source>
-        <translation type="unfinished"></translation>
+        <translation>Прив’язані параметри складових:</translation>
     </message>
     <message>
         <source>Member</source>
-        <translation type="unfinished"></translation>
+        <translation>Складова</translation>
     </message>
     <message>
         <source>Parameter</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметр</translation>
     </message>
     <message>
         <source>Expression</source>
-        <translation type="unfinished"></translation>
+        <translation>Вираз</translation>
     </message>
     <message>
         <source>Add binding…</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати прив’язку…</translation>
     </message>
     <message>
         <source>Remove binding</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити прив’язку</translation>
     </message>
     <message>
         <source>Re-apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосувати знову</translation>
     </message>
     <message>
         <source>Writes every bound expression into its member again (after edits made outside the group).</source>
-        <translation type="unfinished"></translation>
+        <translation>Знову записує кожен прив’язаний вираз у його складову (після змін поза групою).</translation>
     </message>
     <message>
         <source>Add binding</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати прив’язку</translation>
     </message>
     <message>
         <source>Member:</source>
-        <translation type="unfinished"></translation>
+        <translation>Складова:</translation>
     </message>
     <message>
         <source>Parameter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметр:</translation>
     </message>
     <message>
         <source>Expression of group parameters:</source>
-        <translation type="unfinished"></translation>
+        <translation>Вираз із параметрів групи:</translation>
     </message>
     <message>
         <source>Select a group (or one of its items) to edit its parameters. Group items with Ctrl+G.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть групу (або один з її виробів), щоб редагувати її параметри. Групуйте вироби за допомогою Ctrl+G.</translation>
     </message>
     <message>
         <source>Group “%1”: %2 items</source>
-        <translation type="unfinished"></translation>
+        <translation>Група «%1»: виробів — %2</translation>
     </message>
     <message>
         <source>Bind to an expression of the group parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>Прив’язати до виразу з параметрів групи</translation>
     </message>
     <message>
         <source>Bound by group “%1”: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Прив’язано групою «%1»: %2</translation>
     </message>
     <message>
         <source>Bind parameter</source>
-        <translation type="unfinished"></translation>
+        <translation>Прив’язати параметр</translation>
     </message>
     <message>
         <source>Group:</source>
-        <translation type="unfinished"></translation>
+        <translation>Група:</translation>
     </message>
     <message>
         <source>Bind %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Прив’язати %1</translation>
     </message>
     <message>
         <source>Expression of the parameters of “%1” (%2).
 Leave empty to remove the binding.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вираз із параметрів «%1» (%2).
+Залиште порожнім, щоб видалити прив’язку.</translation>
     </message>
     <message>
         <source>none yet</source>
-        <translation type="unfinished"></translation>
+        <translation>поки немає</translation>
     </message>
 </context>
 <context>
@@ -8735,11 +8751,11 @@ Replace it?</source>
     </message>
     <message>
         <source>group, %1 items</source>
-        <translation type="unfinished"></translation>
+        <translation>група, виробів — %1</translation>
     </message>
     <message>
         <source>Group %1: selecting it selects all its items</source>
-        <translation type="unfinished"></translation>
+        <translation>Група %1: її вибір вибирає всі її вироби</translation>
     </message>
 </context>
 <context>

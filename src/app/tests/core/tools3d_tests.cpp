@@ -39,7 +39,7 @@ std::string draw(Session& s, DrawPlane plane, Vec3 a, Vec3 b) {
     if (!panel) return {};
     const auto id = applyRectanglePanel(s, panel.value());
     EXPECT_TRUE(id.ok()) << id.error().message;
-    return id.value_or("");
+    return id.valueOr("");
 }
 
 PickedFace face(const Session& s, const std::string& itemId, Vec3 point) {

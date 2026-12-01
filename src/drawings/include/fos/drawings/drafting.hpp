@@ -28,6 +28,14 @@
 /// flagged stale) when the anchor can no longer be resolved, e.g. the part was deleted.
 namespace fos::drawings {
 
+/// Exact equality (used by the defaulted comparisons of the drafting data below).
+inline bool operator==(const PaperSize& a, const PaperSize& b) noexcept {
+    return a.width == b.width && a.height == b.height;
+}
+inline bool operator==(const Scale& a, const Scale& b) noexcept {
+    return a.numerator == b.numerator && a.denominator == b.denominator;
+}
+
 /// Line type of user geometry. Mapped onto the line styles of primitives.hpp:
 /// Solid -> LineStyle::Visible, Dashed -> LineStyle::Hidden, Center -> LineStyle::Center.
 enum class DraftLineType { Solid, Dashed, Center };

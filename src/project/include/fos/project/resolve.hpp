@@ -24,6 +24,7 @@ struct Resolved {
     /// Codes added here:
     ///   project.item.generation_failed (Error)   the generator refused the item (message = why);
     ///   project.part.duplicate_id     (Error)    two generated parts share an id.
+    ///   project.group.binding_*       (Warning)  group bindings (groupDiagnostics, group.hpp).
     core::Diagnostics diagnostics;
 };
 

@@ -8,6 +8,8 @@
 /// drag direction. Ctrl at the end = copy. ONE undo step (fos::app::applyMoveOrCopy).
 #include "tool_base.hpp"
 
+#include "fos/app/tools3d_edit.hpp"
+
 #include <optional>
 
 namespace fos::app::gui {

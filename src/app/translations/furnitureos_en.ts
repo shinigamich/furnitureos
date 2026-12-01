@@ -2741,6 +2741,21 @@
     </message>
 </context>
 <context>
+    <name>fos::app::GroupActions</name>
+    <message>
+        <source>Group %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Production of group %1: %2 parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No.	Part	Material	L × W × T (mm)	Cut L × W (mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::PanelTools</name>
     <message>
         <source>Panel</source>

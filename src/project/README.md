@@ -592,7 +592,45 @@ when not default (tolerance 0.5, count 0, edgeOffset 50, camFace b). Joint ids a
 Limitations: contours are ignored (bounding box); rotated (non-axis-aligned) panels are not detected;
 no mitre joints; face-to-face screws in one row only; joints are not part of `diff` / `merge`.
 
+## 4j. Groups — custom assemblies with parameters (`group_types.hpp`, `group.hpp`, `group_commands.hpp`, `assembly_model.hpp`, `assembly_component.hpp`)
+
+Build any furniture from free panels and treat it as one product.
+
+* **Data** (`Project::groups`, payload key `groups`, written only when non-empty, so older files stay
+  byte-identical): `Group {id, name, members, parameters (ParameterGraph), bindings, extra}`;
+  `GroupBinding {target, parameter, expression}`. Group object (extensible): `id` (R), `name` (R),
+  `members` (R, item or group ids, ≤ 1000), `parameters` (R) / `constraints` (as items), `bindings`
+  (closed `{target, parameter, expression}` objects, ≤ 2000). Ids share one namespace with item ids.
+* **Rules** (`checkGroups`, part of `validateStructure`): unique ids, members exist, each item/group in at
+  most one group, no cycles, binding target inside its group, expression parses and uses only the group's
+  parameters. `groupDiagnostics` adds Warnings `project.group.binding_target_missing` /
+  `project.group.binding_stale` to `resolve()`.
+* **Design.** A group owns no geometry: members stay ordinary items with their own placements, so every
+  item tool (move, rotate, delete, mirror, array, inspectors, picking) acts on a group by acting on all its
+  items. `resolve()` still returns one assembly per item (stable ids); `assemblyModel()` derives a model
+  where each top-level group is ONE assembly (id = group id, origin = min corner of the group box, parts
+  keep their ids and project-frame positions). `groupModel` / `groupProductionReports` /
+  `groupAssemblyDrawing` give per-group reports, cut lists, labels and drawings.
+* **Parameters.** A binding writes `expression` (over the group parameters) into a member parameter as a
+  constant (panel `length`, `width`, `x`, `y`, `z`, any cabinet parameter, or a nested group's parameter,
+  whose bindings then apply recursively). Every group-parameter command applies all bindings in the same
+  command: one undo step; any error (bad expression, unknown name, a panel that cannot take the value)
+  refuses the whole change.
+* **Commands:** `createGroup` (nests when members share a parent group), `ungroup`, `renameGroup`,
+  `removeGroupWithMembers`, `setGroupParameter`, `setGroupParameterValue`, `removeGroupParameter`,
+  `setGroupBinding`, `removeGroupBinding`, `applyGroupParameters`, `copyGroups` (regroups complete copies
+  made by copy tools). `removeItem` detaches the item; emptied groups disappear.
+* **Group components** (component library, no format change): a normal component whose `definition` is
+  the first item, whose `library` embeds all items' entries and whose extensible object carries
+  `"assembly": {"root", "items", "groups"}` (placements relative to the group origin).
+  `makeGroupComponent`, `groupComponentContent` (strict, JSON-pointer errors), `insertGroupComponent`
+  (items `<g>.<k>`, nested groups `<g>.g<k>`; parameters stay editable).
+
 ## 5. Limitations
+
+* Groups: a group has no frame of its own (it moves by moving its items); bindings write values (an
+  edit of a bound member outside the group is reported as `project.group.binding_stale` until re-applied);
+  older readers keep a group component as its first item only.
 
 * The per-project parts limit is checked on the estimate (`estimatePartCount`), an upper bound; custom parameter
   values are not limited (sizes derived from them are checked on the generated parts).

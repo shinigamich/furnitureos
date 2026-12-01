@@ -13,7 +13,6 @@
 namespace fos::app {
 namespace {
 
-#define FOS_GROUP_TEXT(text) QT_TRANSLATE_NOOP("fos::app::GroupActions", text)
 QString translated(const char* text) { return QCoreApplication::translate("fos::app::GroupActions", text); }
 
 // Label keys of project/src/group_commands.cpp and assembly_component.cpp, listed so that
@@ -96,7 +95,7 @@ core::Result<std::string> groupSelection(Session& session, const std::string& na
         return invalid("The selection is already exactly one group.");
     const std::string id = project::freeGroupId(project);
     std::string label = name;
-    if (label.empty()) label = translated(FOS_GROUP_TEXT("Group %1")).arg(project.groups.size() + 1).toStdString();
+    if (label.empty()) label = translated(QT_TRANSLATE_NOOP("fos::app::GroupActions", "Group %1")).arg(project.groups.size() + 1).toStdString();
     if (auto r = session.execute(project::commands::createGroup(members, id, label,
                                                                 defaultGroupParameters(session.resolved(), items)));
         !r)
@@ -174,11 +173,11 @@ core::Result<QString> groupProductionText(const project::Project& project, const
     auto reports = project::groupProductionReports(project, resolved, groupId, project::productionOptions(project));
     if (!reports) return reports.error();
     const project::Group* g = project.findGroup(groupId);
-    QString out = translated(FOS_GROUP_TEXT("Production of group %1: %2 parts"))
+    QString out = translated(QT_TRANSLATE_NOOP("fos::app::GroupActions", "Production of group %1: %2 parts"))
                       .arg(QString::fromStdString(g->name))
                       .arg(reports.value().parts.rows.size()) +
                   QStringLiteral("\n");
-    out += translated(FOS_GROUP_TEXT("No.\tPart\tMaterial\tL × W × T (mm)\tCut L × W (mm)")) + QStringLiteral("\n");
+    out += translated(QT_TRANSLATE_NOOP("fos::app::GroupActions", "No.\tPart\tMaterial\tL × W × T (mm)\tCut L × W (mm)")) + QStringLiteral("\n");
     auto mm = [](double v) { return QString::fromStdString(core::formatLength(v)); };
     for (const auto& row : reports.value().parts.rows)
         out += QStringLiteral("%1\t%2\t%3\t%4 × %5 × %6\t%7 × %8\n")
