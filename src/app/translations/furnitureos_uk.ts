@@ -337,7 +337,7 @@
     <name>DrawingStudioText</name>
     <message>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Примітки</translation>
     </message>
     <message>
         <source>Front</source>
@@ -365,39 +365,39 @@
     </message>
     <message>
         <source>Isometric</source>
-        <translation type="unfinished">Ізометрія</translation>
+        <translation>Ізометрія</translation>
     </message>
     <message>
         <source>Exploded</source>
-        <translation type="unfinished"></translation>
+        <translation>Рознесений вигляд</translation>
     </message>
     <message>
         <source>%1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2</translation>
     </message>
     <message>
         <source>Endpoint</source>
-        <translation type="unfinished"></translation>
+        <translation>Кінцева точка</translation>
     </message>
     <message>
         <source>Midpoint</source>
-        <translation type="unfinished">Середина</translation>
+        <translation>Середина</translation>
     </message>
     <message>
         <source>Centre</source>
-        <translation type="unfinished"></translation>
+        <translation>Центр</translation>
     </message>
     <message>
         <source>Quadrant</source>
-        <translation type="unfinished"></translation>
+        <translation>Квадрант</translation>
     </message>
     <message>
         <source>Intersection</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетин</translation>
     </message>
     <message>
         <source>Perpendicular</source>
-        <translation type="unfinished"></translation>
+        <translation>Перпендикуляр</translation>
     </message>
 </context>
 <context>
@@ -2695,63 +2695,63 @@
     </message>
     <message>
         <source>Edit drawing sheets</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити аркуші креслень</translation>
     </message>
     <message>
         <source>Add drawing sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати аркуш креслення</translation>
     </message>
     <message>
         <source>Delete drawing sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити аркуш креслення</translation>
     </message>
     <message>
         <source>Move drawing sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити аркуш креслення</translation>
     </message>
     <message>
         <source>Change drawing sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити аркуш креслення</translation>
     </message>
     <message>
         <source>Place drawing view</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити вид на кресленні</translation>
     </message>
     <message>
         <source>Move drawing view</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити вид креслення</translation>
     </message>
     <message>
         <source>Change drawing view</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити вид креслення</translation>
     </message>
     <message>
         <source>Delete drawing view</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Draw {0}</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити вид креслення</translation>
     </message>
     <message>
         <source>Move drawing objects</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити об’єкти креслення</translation>
     </message>
     <message>
         <source>Delete drawing objects</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити об’єкти креслення</translation>
     </message>
     <message>
         <source>Change drawing objects</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити об’єкти креслення</translation>
     </message>
     <message>
         <source>Paste drawing objects</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити об’єкти креслення</translation>
     </message>
     <message>
         <source>Change drawing layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити шари креслення</translation>
+    </message>
+    <message>
+        <source>Add drawing object</source>
+        <translation>Додати об’єкт креслення</translation>
     </message>
 </context>
 <context>
@@ -4145,79 +4145,79 @@
     <name>fos::app::gui::DraftCanvas</name>
     <message>
         <source>Click on a circle or an arc.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть на коло або дугу.</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст</translation>
     </message>
     <message>
         <source>Leader text</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст виноски</translation>
     </message>
     <message>
         <source>Click the next point; Enter or Esc ends the run.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть наступну точку; Enter або Esc завершує ланцюжок.</translation>
     </message>
     <message>
         <source>No drawing sheet. Add a sheet to start drawing.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає аркуша. Додайте аркуш, щоб почати креслити.</translation>
     </message>
     <message>
         <source>Click to select, drag to move objects or views, drag on empty paper to select.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть, щоб вибрати; перетягніть, щоб перемістити об’єкти чи види; перетягніть по порожньому аркушу, щоб вибрати рамкою.</translation>
     </message>
     <message>
         <source>Line: click the start and end points (continues; Esc stops).</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінія: клацніть початкову та кінцеву точки (продовжується; Esc зупиняє).</translation>
     </message>
     <message>
         <source>Polyline: click points; double click, Enter or right click finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Полілінія: клацайте точки; подвійне клацання, Enter або права кнопка завершує.</translation>
     </message>
     <message>
         <source>Rectangle: click two opposite corners.</source>
-        <translation type="unfinished"></translation>
+        <translation>Прямокутник: клацніть два протилежні кути.</translation>
     </message>
     <message>
         <source>Circle: click the centre, then a point on the circle.</source>
-        <translation type="unfinished"></translation>
+        <translation>Коло: клацніть центр, потім точку на колі.</translation>
     </message>
     <message>
         <source>Arc: click the centre, the start point and the end point (counter-clockwise).</source>
-        <translation type="unfinished"></translation>
+        <translation>Дуга: клацніть центр, початкову та кінцеву точки (проти годинникової стрілки).</translation>
     </message>
     <message>
         <source>Text: click where the text starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст: клацніть, де починається текст.</translation>
     </message>
     <message>
         <source>Leader: click the arrow point, then the text position.</source>
-        <translation type="unfinished"></translation>
+        <translation>Виноска: клацніть точку стрілки, потім положення тексту.</translation>
     </message>
     <message>
         <source>Hatch: click the corners of the area; double click, Enter or right click finishes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Штрихування: клацайте кути області; подвійне клацання, Enter або права кнопка завершує.</translation>
     </message>
     <message>
         <source>Dimension: click two points, then the position of the dimension line.</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмір: клацніть дві точки, потім положення розмірної лінії.</translation>
     </message>
     <message>
         <source>Chain dimension: two points and the line position, then each next point.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ланцюговий розмір: дві точки та положення лінії, потім кожна наступна точка.</translation>
     </message>
     <message>
         <source>Baseline dimension: two points and the line position, then each next point.</source>
-        <translation type="unfinished"></translation>
+        <translation>Розміри від бази: дві точки та положення лінії, потім кожна наступна точка.</translation>
     </message>
     <message>
         <source>Angle: click the vertex, a point on each leg, then the arc position.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут: клацніть вершину, точку на кожній стороні, потім положення дуги.</translation>
     </message>
     <message>
         <source>Click on the sheet where the centre of the view goes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть на аркуші, де має бути центр виду.</translation>
     </message>
 </context>
 <context>
@@ -4259,271 +4259,271 @@
     <name>fos::app::gui::DrawingStudio</name>
     <message>
         <source>Select</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибір</translation>
     </message>
     <message>
         <source>Select, move and delete objects and views</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибір, переміщення та видалення об’єктів і видів</translation>
     </message>
     <message>
         <source>Line</source>
-        <translation type="unfinished"></translation>
+        <translation>Лінія</translation>
     </message>
     <message>
         <source>Polyline</source>
-        <translation type="unfinished"></translation>
+        <translation>Полілінія</translation>
     </message>
     <message>
         <source>Rect</source>
-        <translation type="unfinished"></translation>
+        <translation>Прямок.</translation>
     </message>
     <message>
         <source>Rectangle</source>
-        <translation type="unfinished">Прямокутник</translation>
+        <translation>Прямокутник</translation>
     </message>
     <message>
         <source>Circle</source>
-        <translation type="unfinished">Коло</translation>
+        <translation>Коло</translation>
     </message>
     <message>
         <source>Arc</source>
-        <translation type="unfinished"></translation>
+        <translation>Дуга</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст</translation>
     </message>
     <message>
         <source>Leader</source>
-        <translation type="unfinished"></translation>
+        <translation>Виноска</translation>
     </message>
     <message>
         <source>Leader with text</source>
-        <translation type="unfinished"></translation>
+        <translation>Виноска з текстом</translation>
     </message>
     <message>
         <source>Hatch</source>
-        <translation type="unfinished"></translation>
+        <translation>Штрих.</translation>
     </message>
     <message>
         <source>Hatched area</source>
-        <translation type="unfinished"></translation>
+        <translation>Заштрихована область</translation>
     </message>
     <message>
         <source>H</source>
-        <translation type="unfinished">В</translation>
+        <translation>Г</translation>
     </message>
     <message>
         <source>Horizontal dimension</source>
-        <translation type="unfinished"></translation>
+        <translation>Горизонтальний розмір</translation>
     </message>
     <message>
         <source>V</source>
-        <translation type="unfinished"></translation>
+        <translation>В</translation>
     </message>
     <message>
         <source>Vertical dimension</source>
-        <translation type="unfinished"></translation>
+        <translation>Вертикальний розмір</translation>
     </message>
     <message>
         <source>Aligned</source>
-        <translation type="unfinished"></translation>
+        <translation>Похилий</translation>
     </message>
     <message>
         <source>Aligned dimension</source>
-        <translation type="unfinished"></translation>
+        <translation>Паралельний (похилий) розмір</translation>
     </message>
     <message>
         <source>Chain</source>
-        <translation type="unfinished"></translation>
+        <translation>Ланцюг</translation>
     </message>
     <message>
         <source>Chain dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>Ланцюгові розміри</translation>
     </message>
     <message>
         <source>Baseline</source>
-        <translation type="unfinished"></translation>
+        <translation>Від бази</translation>
     </message>
     <message>
         <source>Baseline dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>Розміри від бази</translation>
     </message>
     <message>
         <source>R</source>
-        <translation type="unfinished"></translation>
+        <translation>R</translation>
     </message>
     <message>
         <source>Radius dimension</source>
-        <translation type="unfinished"></translation>
+        <translation>Радіус</translation>
     </message>
     <message>
         <source>Ø</source>
-        <translation type="unfinished"></translation>
+        <translation>Ø</translation>
     </message>
     <message>
         <source>Diameter dimension</source>
-        <translation type="unfinished"></translation>
+        <translation>Діаметр</translation>
     </message>
     <message>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут</translation>
     </message>
     <message>
         <source>Angular dimension</source>
-        <translation type="unfinished"></translation>
+        <translation>Кутовий розмір</translation>
     </message>
     <message>
         <source>Place view</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити вид</translation>
     </message>
     <message>
         <source>Place a model view on the sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити вид моделі на аркуші</translation>
     </message>
     <message>
         <source>Snap</source>
-        <translation type="unfinished">Прив&apos;язка</translation>
+        <translation>Прив’язка</translation>
     </message>
     <message>
         <source>Endpoints</source>
-        <translation type="unfinished"></translation>
+        <translation>Кінцеві точки</translation>
     </message>
     <message>
         <source>Midpoints</source>
-        <translation type="unfinished"></translation>
+        <translation>Середини</translation>
     </message>
     <message>
         <source>Centres</source>
-        <translation type="unfinished"></translation>
+        <translation>Центри</translation>
     </message>
     <message>
         <source>Quadrants</source>
-        <translation type="unfinished"></translation>
+        <translation>Квадранти</translation>
     </message>
     <message>
         <source>Intersections</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетини</translation>
     </message>
     <message>
         <source>Perpendicular</source>
-        <translation type="unfinished"></translation>
+        <translation>Перпендикуляр</translation>
     </message>
     <message>
         <source>Model views</source>
-        <translation type="unfinished"></translation>
+        <translation>Види моделі</translation>
     </message>
     <message>
         <source>Own drawing</source>
-        <translation type="unfinished"></translation>
+        <translation>Власні побудови</translation>
     </message>
     <message>
         <source>Fit</source>
-        <translation type="unfinished">Вписати</translation>
+        <translation>Вмістити</translation>
     </message>
     <message>
         <source>PDF…</source>
-        <translation type="unfinished">PDF…</translation>
+        <translation>PDF…</translation>
     </message>
     <message>
         <source>SVG…</source>
-        <translation type="unfinished">SVG…</translation>
+        <translation>SVG…</translation>
     </message>
     <message>
         <source>DXF…</source>
-        <translation type="unfinished">DXF…</translation>
+        <translation>DXF…</translation>
     </message>
     <message>
         <source>Print…</source>
-        <translation type="unfinished">Друк…</translation>
+        <translation>Друк…</translation>
     </message>
     <message>
         <source>Sheets</source>
-        <translation type="unfinished">Листів</translation>
+        <translation>Аркуші</translation>
     </message>
     <message>
         <source>Add</source>
-        <translation type="unfinished">Додати</translation>
+        <translation>Додати</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Видалити</translation>
+        <translation>Видалити</translation>
     </message>
     <message>
         <source>Up</source>
-        <translation type="unfinished">Вгору</translation>
+        <translation>Вгору</translation>
     </message>
     <message>
         <source>Down</source>
-        <translation type="unfinished">Вниз</translation>
+        <translation>Вниз</translation>
     </message>
     <message>
         <source>Landscape</source>
-        <translation type="unfinished">Альбомна</translation>
+        <translation>Альбомна</translation>
     </message>
     <message>
         <source>Portrait</source>
-        <translation type="unfinished">Книжкова</translation>
+        <translation>Книжкова</translation>
     </message>
     <message>
         <source>Sheet name</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва аркуша</translation>
     </message>
     <message>
         <source>Scales of the views</source>
-        <translation type="unfinished"></translation>
+        <translation>Масштаби видів</translation>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished">Назва</translation>
+        <translation>Назва</translation>
     </message>
     <message>
         <source>Paper</source>
-        <translation type="unfinished"></translation>
+        <translation>Папір</translation>
     </message>
     <message>
         <source>Orientation</source>
-        <translation type="unfinished">Орієнтація</translation>
+        <translation>Орієнтація</translation>
     </message>
     <message>
         <source>Project</source>
-        <translation type="unfinished">Проєкт</translation>
+        <translation>Проєкт</translation>
     </message>
     <message>
         <source>Title</source>
-        <translation type="unfinished">Назва</translation>
+        <translation>Заголовок</translation>
     </message>
     <message>
         <source>Drawn by</source>
-        <translation type="unfinished"></translation>
+        <translation>Розробив</translation>
     </message>
     <message>
         <source>Date</source>
-        <translation type="unfinished">Дата</translation>
+        <translation>Дата</translation>
     </message>
     <message>
         <source>Scale</source>
-        <translation type="unfinished">Масштаб</translation>
+        <translation>Масштаб</translation>
     </message>
     <message>
         <source>Notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Примітки</translation>
     </message>
     <message>
         <source>Apply sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосувати до аркуша</translation>
     </message>
     <message>
         <source>Views</source>
-        <translation type="unfinished"></translation>
+        <translation>Види</translation>
     </message>
     <message>
         <source>Items (none ticked = whole project):</source>
-        <translation type="unfinished"></translation>
+        <translation>Вироби (жодного не позначено = увесь проєкт):</translation>
     </message>
     <message>
         <source>Automatic dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматичні розміри</translation>
     </message>
     <message>
         <source>View</source>
@@ -4531,194 +4531,197 @@
     </message>
     <message>
         <source>Place view…</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмістити вид…</translation>
     </message>
     <message>
         <source>Label</source>
-        <translation type="unfinished">Позначка</translation>
+        <translation>Підпис</translation>
     </message>
     <message>
         <source>Apply view</source>
-        <translation type="unfinished"></translation>
+        <translation>Застосувати до виду</translation>
     </message>
     <message>
         <source>Selected objects</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрані об’єкти</translation>
     </message>
     <message>
         <source>Solid</source>
-        <translation type="unfinished"></translation>
+        <translation>Суцільна</translation>
     </message>
     <message>
         <source>Dashed</source>
-        <translation type="unfinished"></translation>
+        <translation>Штрихова</translation>
     </message>
     <message>
         <source>Centre line</source>
-        <translation type="unfinished"></translation>
+        <translation>Штрихпунктирна (осьова)</translation>
     </message>
     <message>
         <source>Text, or dimension text override (empty = measured)</source>
-        <translation type="unfinished"></translation>
+        <translation>Текст або замінний текст розміру (порожньо = виміряне)</translation>
     </message>
     <message>
         <source>Line type</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип лінії</translation>
     </message>
     <message>
         <source>Line weight</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина лінії</translation>
     </message>
     <message>
         <source>Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар</translation>
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished">Застосувати</translation>
+        <translation>Застосувати</translation>
     </message>
     <message>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Шари</translation>
     </message>
     <message>
         <source>Rename</source>
-        <translation type="unfinished"></translation>
+        <translation>Перейменувати</translation>
     </message>
     <message>
         <source>Colour…</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір…</translation>
     </message>
     <message>
         <source>Findings</source>
-        <translation type="unfinished"></translation>
+        <translation>Зауваження</translation>
     </message>
     <message>
         <source>Text:</source>
-        <translation type="unfinished">Текст:</translation>
+        <translation>Текст:</translation>
     </message>
     <message>
         <source>%1. %2</source>
-        <translation type="unfinished">%1: %2 {1.?}</translation>
+        <translation>%1. %2</translation>
     </message>
     <message>
         <source>The project cannot be resolved; views are not drawn.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт не вдається побудувати; види не креслюються.</translation>
     </message>
     <message>
         <source>Select a view on the sheet to change it (drag to move, Delete to remove).</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть вид на аркуші, щоб змінити його (перетягніть, щоб перемістити; Delete — видалити).</translation>
     </message>
     <message>
         <source>Selected view: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибраний вид: %1</translation>
     </message>
     <message>
         <source>Nothing selected: the fields set the style of new objects.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нічого не вибрано: поля задають стиль нових об’єктів.</translation>
     </message>
     <message numerus="yes">
         <source>%n objects selected</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Вибрано %n об’єкт</numerusform>
+            <numerusform>Вибрано %n об’єкти</numerusform>
+            <numerusform>Вибрано %n об’єктів</numerusform>
         </translation>
     </message>
     <message>
         <source>Object %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Об’єкт %1</translation>
     </message>
     <message>
         <source> — measured %1%2</source>
-        <translation type="unfinished"></translation>
+        <translation> — виміряно %1%2</translation>
     </message>
     <message>
         <source> — STALE: %1</source>
-        <translation type="unfinished"></translation>
+        <translation> — ЗАСТАРІЛО: %1</translation>
     </message>
     <message>
         <source>Sheet %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуш %1</translation>
     </message>
     <message>
         <source>Layer 0 cannot be deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар 0 не можна видалити.</translation>
     </message>
     <message>
         <source>The layer is still used by object %1 on sheet “%2”.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шар ще використовує об’єкт %1 на аркуші «%2».</translation>
     </message>
     <message>
         <source>Export</source>
-        <translation type="unfinished">Експорт</translation>
+        <translation>Експорт</translation>
     </message>
     <message>
         <source>Export drawing sheets as PDF</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати аркуші креслень у PDF</translation>
     </message>
     <message>
         <source>drawing.pdf</source>
-        <translation type="unfinished"></translation>
+        <translation>креслення.pdf</translation>
     </message>
     <message>
         <source>PDF files (*.pdf)</source>
-        <translation type="unfinished">Файли PDF (*.pdf)</translation>
+        <translation>Файли PDF (*.pdf)</translation>
     </message>
     <message>
         <source>Export failed</source>
-        <translation type="unfinished">Помилка експорту</translation>
+        <translation>Помилка експорту</translation>
     </message>
     <message>
         <source>Export drawing sheets as SVG</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати аркуші креслень у SVG</translation>
     </message>
     <message>
         <source>drawing.svg</source>
-        <translation type="unfinished"></translation>
+        <translation>креслення.svg</translation>
     </message>
     <message>
         <source>SVG files (*.svg)</source>
-        <translation type="unfinished">Файли SVG (*.svg)</translation>
+        <translation>Файли SVG (*.svg)</translation>
     </message>
     <message>
         <source>Export drawing sheets as DXF</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати аркуші креслень у DXF</translation>
     </message>
     <message>
         <source>drawing.dxf</source>
-        <translation type="unfinished"></translation>
+        <translation>креслення.dxf</translation>
     </message>
     <message>
         <source>DXF files (*.dxf)</source>
-        <translation type="unfinished">Файли DXF (*.dxf)</translation>
+        <translation>Файли DXF (*.dxf)</translation>
     </message>
     <message>
         <source>One DXF per sheet, paper space 1:1 in millimetres (model size = paper size divided by the view scale).</source>
-        <translation type="unfinished"></translation>
+        <translation>Один DXF на аркуш, простір аркуша 1:1 у міліметрах (розмір моделі = розмір на папері, поділений на масштаб виду).</translation>
     </message>
     <message>
         <source>Print drawing sheets</source>
-        <translation type="unfinished"></translation>
+        <translation>Друк аркушів креслень</translation>
     </message>
     <message>
         <source>{row}/{col}</source>
-        <translation type="unfinished">{row}/{col}</translation>
+        <translation>{row}/{col}</translation>
     </message>
     <message>
         <source>Scaled to {percent} % — not to scale</source>
-        <translation type="unfinished">Масштабовано до {percent} % — не в масштабі</translation>
+        <translation>Масштабовано до {percent} % — не в масштабі</translation>
     </message>
     <message>
         <source>The sheet does not fit the printable area at exact scale:
 %1
 
 Print it scaled to fit the page instead? The printout will then NOT be to scale.</source>
-        <translation type="unfinished"></translation>
+        <translation>Аркуш не вміщується в область друку в точному масштабі:
+%1
+
+Надрукувати його зі зменшенням до розміру сторінки? Тоді друк буде НЕ в масштабі.</translation>
     </message>
     <message>
         <source>Printing failed</source>
-        <translation type="unfinished">Помилка друку</translation>
+        <translation>Помилка друку</translation>
     </message>
 </context>
 <context>
@@ -7566,7 +7569,7 @@ Replace it?</source>
     </message>
     <message>
         <source>Drawing Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Студія креслень</translation>
     </message>
 </context>
 <context>

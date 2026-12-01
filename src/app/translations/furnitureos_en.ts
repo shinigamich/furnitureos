@@ -2716,10 +2716,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Draw {0}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Move drawing objects</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2737,6 +2733,10 @@
     </message>
     <message>
         <source>Change drawing layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add drawing object</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

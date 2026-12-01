@@ -21,7 +21,7 @@ namespace {
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Move drawing view"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Change drawing view"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Delete drawing view"),
-    QT_TRANSLATE_NOOP("fos::app::CommandText", "Draw {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Add drawing object"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Move drawing objects"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Delete drawing objects"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Change drawing objects"),
