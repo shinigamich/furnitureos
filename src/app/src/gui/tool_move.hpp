@@ -5,7 +5,7 @@
 /// cursor, or along an axis (X / Y / Z keys or the axis gizmo arrows), snapping to other parts'
 /// faces, edges, corners, midpoints and to the grid (Alt = no snapping). A drag or two clicks
 /// (base point, destination); typing a distance ("450" Enter) moves exactly that far in the
-/// drag direction. Ctrl at the end = copy. ONE undo step (fos::app::applyMoveOrCopy).
+/// drag direction; Tab moves to ΔX / ΔY / ΔZ fields for exact components. Ctrl at the end = copy. ONE undo step (fos::app::applyMoveOrCopy).
 #include "tool_base.hpp"
 
 #include "fos/app/tools3d_edit.hpp"
@@ -36,6 +36,8 @@ private:
     void begin(viewport::ToolContext& ctx, geometry::Vec3 base, Axis planeNormal, std::optional<Axis> lock);
     void update(viewport::ToolContext& ctx, const viewport::ToolMouseEvent& e);
     void commit(geometry::Vec3 delta, bool copy);
+    /// Move vector from the value box fields (Distance, ΔX, ΔY, ΔZ).
+    core::Result<geometry::Vec3> typedDelta(const std::vector<std::optional<double>>& typed) const;
     std::optional<Axis> gizmoAxisAt(viewport::ToolContext& ctx, QPointF pos) const;
 
     bool active_ = false;   ///< A base point is set.

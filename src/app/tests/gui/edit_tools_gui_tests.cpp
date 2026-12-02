@@ -15,6 +15,7 @@
 #include <QDoubleSpinBox>
 #include <QGroupBox>
 #include <QLabel>
+#include <QLineEdit>
 #include <QTabWidget>
 #include <QTest>
 
@@ -93,6 +94,44 @@ TEST(EditToolsGui, AddPanelMultiSelectCopyPasteNudgeDelete) {
     EXPECT_EQ(s.document().undoCount(), beforeDelete + 1);
     ASSERT_TRUE(s.undo().ok());
     EXPECT_EQ(s.project().items.size(), 4u);
+}
+
+// Inspector "Placement" group: typed expression moves the selected panel (one undo step);
+// a refused value shows the engine's message inline and changes nothing.
+TEST(EditToolsGui, InspectorPlacementFields) {
+    MainWindow w;
+    w.resize(1440, 900);
+    w.show();
+    Session& s = w.session();
+    s.newProject();
+    settle();
+    {
+        AddPanelDialog dialog(s, {}, &w);
+        ASSERT_TRUE(applyAddPanel(s, dialog.request()).ok()); // selects the new panel
+    }
+    settle();
+    const std::string id = s.selection().itemId;
+    ASSERT_FALSE(id.empty());
+    auto* inspector = w.findChild<InspectorPanel*>();
+    ASSERT_NE(inspector, nullptr);
+    auto* x = inspector->findChild<QLineEdit*>(QStringLiteral("placement:x"));
+    ASSERT_NE(x, nullptr);
+    ASSERT_NE(inspector->findChild<QLineEdit*>(QStringLiteral("placement:rx")), nullptr); // free panel
+    const auto undo = s.document().undoCount();
+    x->setText(QStringLiteral("100+50"));
+    QTest::keyClick(x, Qt::Key_Return);
+    settle();
+    EXPECT_EQ(s.document().undoCount(), undo + 1);
+    EXPECT_NEAR(itemBounds(*s.resolved(), id)->min.x, 150, 1e-9);
+    auto* width = inspector->findChild<QLineEdit*>(QStringLiteral("placement:width"));
+    ASSERT_NE(width, nullptr);
+    width->setText(QStringLiteral("0"));
+    QTest::keyClick(width, Qt::Key_Return);
+    settle();
+    EXPECT_EQ(s.document().undoCount(), undo + 1);
+    auto* error = inspector->findChild<QLabel*>(QStringLiteral("placementError"));
+    ASSERT_NE(error, nullptr);
+    EXPECT_FALSE(error->text().isEmpty());
 }
 
 } // namespace

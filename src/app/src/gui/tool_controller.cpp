@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "tool_controller.hpp"
 
+#include "icons.hpp"
 #include "tool_draw_panel.hpp"
 #include "tool_move.hpp"
 #include "tool_push_pull.hpp"
@@ -32,8 +33,10 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
     : QObject(window), session_(session), viewport_(viewport), statusBar_(statusBar), measure_(measure) {
     group_ = new QActionGroup(this);
     group_->setExclusive(true);
-    auto make = [&](const QString& text, const QString& name, QList<QKeySequence> keys, const QString& tip) {
+    auto make = [&](const QString& text, const QString& name, QList<QKeySequence> keys, const QString& tip,
+                    const QString& icon) {
         auto* a = new QAction(text, window);
+        setActionIcon(a, icon);
         a->setObjectName(name);
         a->setCheckable(true);
         a->setShortcuts(keys);
@@ -46,18 +49,18 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
         return a;
     };
     make(tr("&Select"), QStringLiteral("actionToolSelect"), {QKeySequence(Qt::Key_Q)},
-         tr("Select: click, Ctrl+click to add, drag on empty space to box-select"))
+         tr("Select: click, Ctrl+click to add, drag on empty space to box-select"), QStringLiteral("tool-select"))
         ->setChecked(true);
     make(tr("&Move tool"), QStringLiteral("actionToolMove"), {QKeySequence(Qt::Key_M), QKeySequence(Qt::Key_G)},
-         tr("Move or copy (Ctrl) the selection in 3D with snapping and typed distances"));
+         tr("Move or copy (Ctrl) the selection in 3D with snapping and typed distances"), QStringLiteral("tool-move"));
     make(tr("R&otate tool"), QStringLiteral("actionToolRotate"), {QKeySequence(Qt::Key_R)},
-         tr("Rotate the selection in 90° steps or by a typed angle"));
+         tr("Rotate the selection in 90° steps or by a typed angle"), QStringLiteral("tool-rotate"));
     make(tr("Draw &panel"), QStringLiteral("actionToolDrawPanel"), {QKeySequence(Qt::Key_P)},
-         tr("Draw a free panel as a rectangle on a face or on the grid plane"));
+         tr("Draw a free panel as a rectangle on a face or on the grid plane"), QStringLiteral("tool-draw-panel"));
     make(tr("Panel &between"), QStringLiteral("actionToolPanelBetween"), {QKeySequence(Qt::Key_B)},
-         tr("Fill the gap between two facing faces with a panel"));
+         tr("Fill the gap between two facing faces with a panel"), QStringLiteral("tool-panel-between"));
     make(tr("Push/p&ull"), QStringLiteral("actionToolPushPull"), {QKeySequence(Qt::Key_U)},
-         tr("Drag a face of a free panel along its normal to resize it"));
+         tr("Drag a face of a free panel along its normal to resize it"), QStringLiteral("tool-push-pull"));
 
     tools_ = {new MoveTool(session_, settings_, this), new RotateTool(session_, settings_, this),
               new DrawPanelTool(session_, settings_, this), new PanelBetweenTool(session_, settings_, this),
@@ -69,8 +72,11 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
     for (int i = 0; i < actions_.size(); ++i)
         connect(actions_[i], &QAction::triggered, this, [this, i] { activate(i); });
 
-    toolBar_ = new QToolBar(tr("3D tools"), window);
+    // The context toolbar of the 3D workspace: the tools and the settings of new panels here;
+    // the main window appends measure / section and the view actions (main_window_actions.cpp).
+    toolBar_ = new QToolBar(tr("Model"), window);
     toolBar_->setObjectName(QStringLiteral("tools3dToolbar"));
+    showShortcutsInToolTips(toolBar_);
     for (QAction* a : actions_) toolBar_->addAction(a);
     toolBar_->addSeparator();
     toolBar_->addWidget(new QLabel(tr("Material "), toolBar_));
@@ -183,6 +189,19 @@ void Tools3dController::refreshMaterials() {
 
 bool Tools3dController::eventFilter(QObject* watched, QEvent* event) {
     if (watched != viewport_) return QObject::eventFilter(watched, event);
+    if (event->type() == QEvent::KeyPress && viewport_->activeTool()) {
+        // Tab / Shift+Tab would move the keyboard focus (QWidget::event) before the tool sees
+        // them: hand them to the tool first (value box fields, draw plane, orientation).
+        auto* k = static_cast<QKeyEvent*>(event);
+        if ((k->key() == Qt::Key_Tab || k->key() == Qt::Key_Backtab) &&
+            !(k->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))) {
+            viewport::ToolContext ctx(*viewport_, viewport_->camera(), viewport_->scene());
+            if (viewport_->activeTool()->keyPress(ctx, *k)) {
+                viewport_->update();
+                return true;
+            }
+        }
+    }
     if (event->type() == QEvent::ShortcutOverride && viewport_->activeTool()) {
         // Keys a tool types (numbers, axis letters, Enter) must reach it instead of the window's
         // single-key shortcuts (1-4 display modes, P draw panel, ...).

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "view_navigation.hpp"
 
+#include "icons.hpp"
 #include "theme_manager.hpp"
 
 #include "fos/app/session.hpp"
@@ -12,7 +13,6 @@
 #include <QMainWindow>
 #include <QMenu>
 #include <QSettings>
-#include <QToolBar>
 
 #include <functional>
 
@@ -168,13 +168,13 @@ void installViewNavigation(QMainWindow& window, viewport::ViewportWidget& vp, Se
     view.addMenu(pivotMenu);
     view.addAction(orthoDefault);
 
-    QToolBar* bar = window.addToolBar(QObject::tr("View"));
-    bar->setObjectName(QStringLiteral("viewToolbar"));
-    bar->addAction(zoomSel);
-    bar->addAction(toggles[4]); // X-ray
-    bar->addAction(hide);
-    bar->addAction(isolate);
-    bar->addAction(showAll);
+    // No toolbar of its own: the 3D workspace's context toolbar shows these actions (found by
+    // object name, main_window_actions.cpp).
+    setActionIcon(zoomSel, QStringLiteral("zoom-selection"));
+    setActionIcon(toggles[4], QStringLiteral("xray"));
+    setActionIcon(hide, QStringLiteral("hide"));
+    setActionIcon(isolate, QStringLiteral("isolate"));
+    setActionIcon(showAll, QStringLiteral("show-all"));
 }
 
 } // namespace fos::app::gui

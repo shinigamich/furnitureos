@@ -190,6 +190,22 @@ existing items' bounding boxes).
   step). Free-form cut-outs stay in the Shape section. Cabinet parts keep the material / edge-band override editor
   of the part inspector (no user machining on cabinet parts).
 
+### Toolbars, icons and the empty 3D view
+
+* **Icons**: one monochrome line-icon set drawn for this project (`resources/icons/*.svg`, 24 × 24,
+  1.5 px strokes in `currentColor`, AGPL-3.0-only). `gui/icons.hpp` `fosIcon(name)` tints them at paint time
+  from the application palette (normal = button text, checked = accent, disabled = disabled text), so they
+  follow Light / Dark / custom themes live. Menus keep their texts.
+* **Toolbars**: *Quick access* (New, Open, Save, Undo, Redo) plus **one context toolbar per workspace**, shown
+  only while its tab is current: 3D = tools, material / grid / snap of new panels, measure, section, zoom
+  extents / selection, a display-mode menu, X-ray, hide / isolate / show all; Drawings = print and exports;
+  Production / Cutting = cut list, labels, job pack, batch; Quote = pricing, libraries; Packing = job pack.
+  Every toolbar button has an icon and a tooltip with its shortcut. *View ▸ Toolbar labels* shows names
+  under the icons. The section-plane bar appears next to the 3D toolbar while the section is on.
+* **Empty state**: while the project has no items and no tool runs, the 3D view shows a card with clickable
+  hints — draw a panel (P), add a cabinet from a template, open a sample — and a tip about typed sizes;
+  "Don't show again" is stored in QSettings (`view/emptyStateHidden`).
+
 ### Connecting panels
 
 Edit > Connect panels… (also right-click in the project browser) lists the contacts between the selected

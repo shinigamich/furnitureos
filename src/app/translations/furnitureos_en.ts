@@ -1906,10 +1906,6 @@
         <source>Sho&amp;w</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>View</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>QuoteText</name>
@@ -4203,10 +4199,6 @@
 <context>
     <name>fos::app::gui::DrawPanelTool</name>
     <message>
-        <source>Draw panel: drag or click the opposite corner, or type the size (e.g. 600x400) and press Enter; Esc cancels.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Draw panel: click a panel face (or the grid plane; Tab switches floor / front / side plane) and drag a rectangle. Thickness comes from the current material and grows away from the face.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4232,6 +4224,14 @@
     </message>
     <message>
         <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw panel: drag or click the opposite corner, or type the size in the value box (e.g. 600x400 or 600 Tab 400) and press Enter; Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Both sides of the panel must be greater than 0 mm (now %1 x %2 mm).</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5138,6 +5138,37 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     </message>
     <message>
         <source>Distribute</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::EmptyStateOverlay</name>
+    <message>
+        <source>&lt;b&gt;The project is empty.&lt;/b&gt; Start with one of these:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a panel  (P)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a start corner on the grid, then the opposite corner — or type a size such as 600x400</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a cabinet from a template…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open a sample project…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tip: while a tool runs, type a size (600x400) or a distance and press Enter. Panel between (B) fills the gap between two panels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Don&apos;t show again</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6166,6 +6197,74 @@ Leave empty to remove the binding.</source>
     </message>
     <message>
         <source>Desk / table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Placement</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minimum corner of the item&apos;s bounding box in the project frame. Type a number or an expression (e.g. 600-18) and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X (left):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Y (front):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z (bottom):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotation about the project axis; the item turns about the centre of its box.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotation X:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotation Y:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotation Z:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel size (the length and width parameters).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length (L):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width (W):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm (from the material)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness (T):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2 × %3 mm (box)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7211,10 +7310,6 @@ Leave empty to remove the binding.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Main toolbar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Clear list</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7528,6 +7623,50 @@ Replace it?</source>
         <source>Drawing Studio</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Export the cut list (CSV)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export the production sheet (HTML)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export part labels (SVG)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export the drawing (PDF)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export the drawing (SVG)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export the drawing views (DXF)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Toolbar &amp;labels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the names of the tools under their icons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quick access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Projection and display mode (O, Shift+P, 1–5)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -7583,10 +7722,6 @@ Replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Move: release or click to place, type a distance and press Enter, Esc cancels.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Copied %1 item(s) by (%2, %3, %4) mm</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7604,6 +7739,14 @@ Replace it?</source>
     </message>
     <message>
         <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move: release or click to place, or type a distance (Tab: ΔX / ΔY / ΔZ) and press Enter; Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8720,10 +8863,6 @@ Replace it?</source>
 <context>
     <name>fos::app::gui::PushPullTool</name>
     <message>
-        <source>Push/pull: release or click at the new position, or type the change in mm (negative pushes in) and press Enter; Esc cancels.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Push/pull: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8737,6 +8876,14 @@ Replace it?</source>
     </message>
     <message>
         <source>Change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push/pull: release or click at the new position, or type the change in mm (negative pushes in; Tab: the new size) and press Enter; Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push/pull</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9367,10 +9514,6 @@ Circle: X, Y = centre, Radius.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>3D tools</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Material </source>
         <translation type="unfinished"></translation>
     </message>
@@ -9400,6 +9543,10 @@ Circle: X, Y = centre, Radius.</source>
     </message>
     <message>
         <source>%1 item(s) selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9677,6 +9824,13 @@ Continue?</source>
     </message>
     <message>
         <source>Skip this version</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ValueBox</name>
+    <message>
+        <source>mm</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

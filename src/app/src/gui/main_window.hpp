@@ -113,6 +113,8 @@ private:
     void buildMenus();
     void rebuildRecentMenu();
     void buildViewTools(); // measure + section plane (main_window_actions.cpp)
+    void buildWorkspaceToolBars(); // one context toolbar per workspace tab (main_window_actions.cpp)
+    void buildEmptyState();        // guidance card in the empty 3D view (main_window_actions.cpp)
     // main_window_files.cpp
     bool maybeSave();
     void newProject();

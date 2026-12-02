@@ -14,21 +14,21 @@ namespace fos::app::gui {
 
 QString PushPullTool::hint() const {
     if (target_)
-        return tr("Push/pull: release or click at the new position, or type the change in mm (negative pushes in) "
-                  "and press Enter; Esc cancels.");
+        return tr("Push/pull: release or click at the new position, or type the change in mm (negative pushes in; "
+                  "Tab: the new size) and press Enter; Esc cancels.");
     if (!hoverProblem_.isEmpty()) return tr("Push/pull: %1").arg(hoverProblem_);
     return tr("Push/pull: drag an end or edge face of a free panel along its normal. Alt turns snapping off.");
 }
 
 void PushPullTool::reset() {
-    const bool was = target_.has_value() || !entry_.empty();
+    const bool was = target_.has_value() || values_.anyTyped();
     face_.reset();
     target_.reset();
     dragging_ = false;
     distance_ = 0;
     snap_ = {};
     targets_.clear();
-    entry_.clear();
+    values_.clearTyped();
     if (was) emit hintChanged();
 }
 
@@ -51,6 +51,9 @@ bool PushPullTool::mousePress(viewport::ToolContext& ctx, const viewport::ToolMo
     }
     face_ = face;
     target_ = t.value();
+    values_.define({{tr("Change"), ValueKind::Length, 0, {}},
+                    {resizeLabel(target_->parameter), ValueKind::Length, target_->value, {}}});
+    noteCursor(e.pos);
     base_ = hit->point;
     distance_ = 0;
     dragging_ = true;
@@ -61,6 +64,7 @@ bool PushPullTool::mousePress(viewport::ToolContext& ctx, const viewport::ToolMo
 }
 
 bool PushPullTool::mouseMove(viewport::ToolContext& ctx, const viewport::ToolMouseEvent& e) {
+    noteCursor(e.pos);
     if (!target_) {
         hover_.reset();
         QString problem;
@@ -85,6 +89,8 @@ bool PushPullTool::mouseMove(viewport::ToolContext& ctx, const viewport::ToolMou
         std::array<bool, 3> free{std::abs(n.x) > 0.5, std::abs(n.y) > 0.5, std::abs(n.z) > 0.5};
         snap_ = snapMoveDelta(face_->rect, n * raw, targets_, snapSettings(ctx, *p, e.modifiers), free);
         distance_ = geometry::dot(snap_.delta, n);
+        values_.setLive(0, distance_);
+        values_.setLive(1, target_->value + distance_);
     }
     ctx.update();
     return true;
@@ -105,19 +111,21 @@ bool PushPullTool::mouseRelease(viewport::ToolContext& ctx, const viewport::Tool
 bool PushPullTool::keyPress(viewport::ToolContext& ctx, QKeyEvent& e) {
     const int k = e.key();
     if (k == Qt::Key_Escape) {
-        if (!target_ && entry_.empty()) return false;
+        if (!target_ && !values_.anyTyped()) return false;
         reset();
         ctx.update();
         return true;
     }
-    if ((k == Qt::Key_Return || k == Qt::Key_Enter) && target_ && !entry_.empty()) {
-        const auto v = parseTypedLength(entry_.text());
+    if ((k == Qt::Key_Return || k == Qt::Key_Enter) && target_ && values_.anyTyped()) {
+        const auto v = values_.typedValues();
         if (!v) {
             reportError(v.error());
-            entry_.clear();
+            values_.clearTyped();
             emit hintChanged();
         } else {
-            commit(v.value());
+            // A typed new size wins over the change (size - current value).
+            const auto& typed = v.value();
+            commit(typed[1] ? *typed[1] - target_->value : typed[0].value_or(distance_));
         }
         ctx.update();
         return true;
@@ -163,7 +171,7 @@ void PushPullTool::paintOverlay(viewport::ToolContext& ctx, QPainter& p) {
         paintSnapMarker(p, *s, snap_.type);
         paintLabel(p, *s, text);
     }
-    paintEntry(p, ctx, tr("Change"));
+    paintValues(p, ctx, tr("Push/pull"));
 }
 
 } // namespace fos::app::gui

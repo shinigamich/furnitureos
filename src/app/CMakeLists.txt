@@ -22,6 +22,7 @@ add_library(fos_app_core STATIC
     src/core/panel_tools.cpp
     src/core/tools3d_snap.cpp
     src/core/tools3d_entry.cpp
+    src/core/placement_fields.cpp
     src/core/tools3d_edit.cpp
     src/core/item_clipboard.cpp
     src/core/parameter_rows.cpp
@@ -89,6 +90,7 @@ if(FOS_BUILD_TESTS)
         tests/core/edit_tools_tests.cpp
         tests/core/panel_tools_tests.cpp
         tests/core/tools3d_tests.cpp
+        tests/core/placement_tests.cpp
         tests/core/parameter_tests.cpp
         tests/core/views_tests.cpp
         tests/core/interior_tests.cpp
@@ -150,6 +152,8 @@ set(FOS_APP_GUI_SOURCES
     src/gui/group_controller.cpp
     src/gui/tool_base.hpp
     src/gui/tool_base.cpp
+    src/gui/value_box.hpp
+    src/gui/value_box.cpp
     src/gui/tool_move.hpp
     src/gui/tool_move.cpp
     src/gui/tool_rotate.hpp
@@ -171,6 +175,7 @@ set(FOS_APP_GUI_SOURCES
     src/gui/project_browser.cpp
     src/gui/inspector_panel.hpp
     src/gui/inspector_panel.cpp
+    src/gui/inspector_placement.cpp
     src/gui/inspector_cabinet.cpp
     src/gui/inspector_desk.cpp
     src/gui/interior_editor.hpp
@@ -256,13 +261,18 @@ set(FOS_APP_GUI_SOURCES
     src/gui/update_dialog.hpp
     src/gui/update_dialog.cpp
     src/gui/update_controller.hpp
-    src/gui/update_controller.cpp)
+    src/gui/update_controller.cpp
+    src/gui/icons.hpp
+    src/gui/icons.cpp
+    src/gui/empty_state_overlay.hpp
+    src/gui/empty_state_overlay.cpp
+    resources/icons.qrc)
 
 # Everything except main.cpp goes into a static library shared by the executable and the
 # GUI smoke test.
 list(FILTER FOS_APP_GUI_SOURCES EXCLUDE REGEX "main\\.cpp$")
 add_library(fos_app_gui STATIC ${FOS_APP_GUI_SOURCES})
-set_target_properties(fos_app_gui PROPERTIES AUTOMOC ON AUTOMOC_COMPILER_PREDEFINES OFF)
+set_target_properties(fos_app_gui PROPERTIES AUTOMOC ON AUTOMOC_COMPILER_PREDEFINES OFF AUTORCC ON)
 target_include_directories(fos_app_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/gui)
 target_link_libraries(fos_app_gui PUBLIC fos::app_core fos::viewport
     Qt6::Widgets Qt6::OpenGLWidgets Qt6::PrintSupport Qt6::Svg Qt6::Network)
@@ -286,6 +296,7 @@ get_target_property(_fos_core_sources fos_app_core SOURCES)
 list(FILTER _fos_core_sources EXCLUDE REGEX "\\.qrc$")
 list(TRANSFORM _fos_core_sources PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/)
 set(_fos_gui_sources ${FOS_APP_GUI_SOURCES} src/gui/main.cpp)
+list(FILTER _fos_gui_sources EXCLUDE REGEX "\\.qrc$")
 list(TRANSFORM _fos_gui_sources PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/)
 qt_add_translations(furnitureos
     TS_FILES ${FOS_APP_TS_FILES}
@@ -299,7 +310,8 @@ if(FOS_BUILD_TESTS)
     # GUI smoke test: needs an X display; run under xvfb-run when available. Without a
     # display the test skips itself (label `gui`).
     add_executable(fos_app_gui_tests tests/gui/gui_smoke_tests.cpp tests/gui/shape_gui_tests.cpp
-        tests/gui/drawer_gui_tests.cpp tests/gui/edit_tools_gui_tests.cpp tests/gui/walkthrough_gui_tests.cpp)
+        tests/gui/drawer_gui_tests.cpp tests/gui/edit_tools_gui_tests.cpp tests/gui/walkthrough_gui_tests.cpp
+        tests/gui/toolbar_gui_tests.cpp)
     target_link_libraries(fos_app_gui_tests PRIVATE fos_app_gui Qt6::Test GTest::gtest)
     fos_set_warnings(fos_app_gui_tests PRIVATE)
     # The test loads the compiled Ukrainian catalogue from the build tree.

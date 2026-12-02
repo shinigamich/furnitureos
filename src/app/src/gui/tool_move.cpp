@@ -40,15 +40,16 @@ QString MoveTool::hint() const {
     if (!active_)
         return tr("Move: drag a part of the selection (or click a base point, then the destination); drag a gizmo "
                   "arrow to move along it. X/Y/Z lock an axis, Ctrl copies, Alt turns snapping off.") + lock;
-    return tr("Move: release or click to place, type a distance and press Enter, Esc cancels.") + lock;
+    return tr("Move: release or click to place, or type a distance (Tab: ΔX / ΔY / ΔZ) and press Enter; Esc "
+              "cancels.") + lock;
 }
 
 void MoveTool::reset() {
-    const bool was = active_ || !entry_.empty();
+    const bool was = active_ || values_.anyTyped();
     active_ = dragging_ = copy_ = false;
     items_.clear();
     targets_.clear();
-    entry_.clear();
+    values_.clearTyped();
     rawDelta_ = delta_ = {};
     snap_ = {};
     if (was) emit hintChanged();
@@ -84,6 +85,10 @@ void MoveTool::begin(viewport::ToolContext& ctx, geometry::Vec3 base, Axis plane
     targets_ = partSnapBoxes(*session_.resolved(), items_);
     rawDelta_ = delta_ = {};
     snap_ = {};
+    values_.define({{tr("Distance"), ValueKind::Length, 0, {}},
+                    {QStringLiteral("ΔX"), ValueKind::Length, 0, {}},
+                    {QStringLiteral("ΔY"), ValueKind::Length, 0, {}},
+                    {QStringLiteral("ΔZ"), ValueKind::Length, 0, {}}});
     active_ = dragging_ = true;
     emit hintChanged();
 }
@@ -96,6 +101,7 @@ bool MoveTool::mousePress(viewport::ToolContext& ctx, const viewport::ToolMouseE
     }
     if (!session_.resolved()) return false;
     pressPos_ = e.pos;
+    noteCursor(e.pos);
     if (const auto axis = gizmoAxisAt(ctx, e.pos)) {
         const auto box = itemsBounds(*session_.resolved(), selectedItems());
         begin(ctx, box.value().center(), *axis == Axis::Z ? Axis::X : Axis::Z, axis);
@@ -124,9 +130,14 @@ void MoveTool::update(viewport::ToolContext& ctx, const viewport::ToolMouseEvent
     snap_ = snapMoveDelta(box_, rawDelta_, targets_, snapSettings(ctx, base_ + rawDelta_, e.modifiers), free);
     delta_ = snap_.delta;
     copy_ = e.modifiers & Qt::ControlModifier;
+    values_.setLive(0, geometry::length(delta_));
+    values_.setLive(1, delta_.x);
+    values_.setLive(2, delta_.y);
+    values_.setLive(3, delta_.z);
 }
 
 bool MoveTool::mouseMove(viewport::ToolContext& ctx, const viewport::ToolMouseEvent& e) {
+    noteCursor(e.pos);
     if (!active_) return false;
     update(ctx, e);
     ctx.update();
@@ -149,20 +160,20 @@ bool MoveTool::mouseRelease(viewport::ToolContext& ctx, const viewport::ToolMous
 bool MoveTool::keyPress(viewport::ToolContext& ctx, QKeyEvent& e) {
     const int k = e.key();
     if (k == Qt::Key_Escape) {
-        if (!active_ && entry_.empty()) return false;
+        if (!active_ && !values_.anyTyped()) return false;
         reset();
         ctx.update();
         return true;
     }
-    if ((k == Qt::Key_Return || k == Qt::Key_Enter) && active_ && !entry_.empty()) {
-        const auto value = parseTypedLength(entry_.text());
-        if (!value) {
-            reportError(value.error());
-            entry_.clear();
+    if ((k == Qt::Key_Return || k == Qt::Key_Enter) && active_ && values_.anyTyped()) {
+        const auto typed = values_.typedValues();
+        if (!typed) {
+            reportError(typed.error());
+            values_.clearTyped();
             emit hintChanged();
             return true;
         }
-        const auto delta = typedMoveDelta(rawDelta_, lock_, value.value());
+        const auto delta = typedDelta(typed.value());
         if (!delta) reportError(delta.error());
         else commit(delta.value(), copy_ || (e.modifiers() & Qt::ControlModifier));
         ctx.update();
@@ -173,7 +184,7 @@ bool MoveTool::keyPress(viewport::ToolContext& ctx, QKeyEvent& e) {
         ctx.update();
         return false;
     }
-    if (entry_.empty() && (k == Qt::Key_X || k == Qt::Key_Y || k == Qt::Key_Z) &&
+    if (!values_.anyTyped() && (k == Qt::Key_X || k == Qt::Key_Y || k == Qt::Key_Z) &&
         !(e.modifiers() & (Qt::ControlModifier | Qt::AltModifier))) {
         const Axis a = k == Qt::Key_X ? Axis::X : k == Qt::Key_Y ? Axis::Y : Axis::Z;
         lock_ = lock_ == a ? std::nullopt : std::optional<Axis>(a);
@@ -186,6 +197,15 @@ bool MoveTool::keyPress(viewport::ToolContext& ctx, QKeyEvent& e) {
         return true;
     }
     return false;
+}
+
+core::Result<geometry::Vec3> MoveTool::typedDelta(const std::vector<std::optional<double>>& typed) const {
+    // Typed ΔX / ΔY / ΔZ replace those components of the current (snapped) drag; otherwise a
+    // typed distance moves exactly that far along the drag direction / locked axis.
+    if (typed.size() == 4 && (typed[1] || typed[2] || typed[3]))
+        return geometry::Vec3{typed[1].value_or(delta_.x), typed[2].value_or(delta_.y), typed[3].value_or(delta_.z)};
+    if (!typed.empty() && typed[0]) return typedMoveDelta(rawDelta_, lock_, *typed[0]);
+    return delta_;
 }
 
 void MoveTool::commit(geometry::Vec3 delta, bool copy) {
@@ -238,7 +258,7 @@ void MoveTool::paintOverlay(viewport::ToolContext& ctx, QPainter& p) {
         if (copy_) text += QStringLiteral("  |  ") + tr("Copy");
         paintLabel(p, *b, text);
     }
-    paintEntry(p, ctx, tr("Distance"));
+    paintValues(p, ctx, tr("Move"));
     p.restore();
 }
 

@@ -65,6 +65,8 @@ private:
     void buildShape(QVBoxLayout* layout, const std::string& itemId, const std::string& partId);
     void buildPartOverride(QVBoxLayout* layout, const std::string& itemId, const std::string& partId);
     void buildNameEditor(QVBoxLayout* layout, const std::string& itemId);
+    /// Placement group: X / Y / Z, rotation, free-panel size (inspector_placement.cpp).
+    void buildPlacement(QVBoxLayout* layout, const std::string& itemId);
     bool commitParameter(const std::string& itemId, const std::string& name, QLineEdit* editor);
     /// Runs the command; on error shows it in `errorLabel` and returns false.
     bool run(const project::Command& command, QLabel* errorLabel);

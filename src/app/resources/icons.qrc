@@ -1,0 +1,47 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <!-- FurnitureOS line icons, drawn for this project (AGPL-3.0-only): 24 x 24, 1.5 px
+         stroke in currentColor, tinted per theme by src/gui/icons.cpp. -->
+    <qresource prefix="/icons">
+        <file alias="batch.svg">icons/batch.svg</file>
+        <file alias="cabinet.svg">icons/cabinet.svg</file>
+        <file alias="close.svg">icons/close.svg</file>
+        <file alias="cut-list.svg">icons/cut-list.svg</file>
+        <file alias="cutting.svg">icons/cutting.svg</file>
+        <file alias="display-mode.svg">icons/display-mode.svg</file>
+        <file alias="drawing-studio.svg">icons/drawing-studio.svg</file>
+        <file alias="drawings.svg">icons/drawings.svg</file>
+        <file alias="export-dxf.svg">icons/export-dxf.svg</file>
+        <file alias="export-pdf.svg">icons/export-pdf.svg</file>
+        <file alias="export-svg.svg">icons/export-svg.svg</file>
+        <file alias="file-new.svg">icons/file-new.svg</file>
+        <file alias="file-open.svg">icons/file-open.svg</file>
+        <file alias="file-save.svg">icons/file-save.svg</file>
+        <file alias="hide.svg">icons/hide.svg</file>
+        <file alias="isolate.svg">icons/isolate.svg</file>
+        <file alias="job-pack.svg">icons/job-pack.svg</file>
+        <file alias="labels.svg">icons/labels.svg</file>
+        <file alias="libraries.svg">icons/libraries.svg</file>
+        <file alias="measure.svg">icons/measure.svg</file>
+        <file alias="model-3d.svg">icons/model-3d.svg</file>
+        <file alias="plan.svg">icons/plan.svg</file>
+        <file alias="pricing.svg">icons/pricing.svg</file>
+        <file alias="print.svg">icons/print.svg</file>
+        <file alias="production-sheet.svg">icons/production-sheet.svg</file>
+        <file alias="redo.svg">icons/redo.svg</file>
+        <file alias="sample.svg">icons/sample.svg</file>
+        <file alias="section.svg">icons/section.svg</file>
+        <file alias="show-all.svg">icons/show-all.svg</file>
+        <file alias="tool-draw-panel.svg">icons/tool-draw-panel.svg</file>
+        <file alias="tool-move.svg">icons/tool-move.svg</file>
+        <file alias="tool-panel-between.svg">icons/tool-panel-between.svg</file>
+        <file alias="tool-push-pull.svg">icons/tool-push-pull.svg</file>
+        <file alias="tool-rotate.svg">icons/tool-rotate.svg</file>
+        <file alias="tool-select.svg">icons/tool-select.svg</file>
+        <file alias="toolbar-labels.svg">icons/toolbar-labels.svg</file>
+        <file alias="undo.svg">icons/undo.svg</file>
+        <file alias="xray.svg">icons/xray.svg</file>
+        <file alias="zoom-extents.svg">icons/zoom-extents.svg</file>
+        <file alias="zoom-selection.svg">icons/zoom-selection.svg</file>
+    </qresource>
+</RCC>

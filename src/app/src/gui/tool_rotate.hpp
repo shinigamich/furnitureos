@@ -20,6 +20,7 @@ public:
 
     QString hint() const override;
     void reset() override;
+    void activated(viewport::ToolContext& ctx) override;
 
     bool mousePress(viewport::ToolContext& ctx, const viewport::ToolMouseEvent& e) override;
     bool mouseMove(viewport::ToolContext& ctx, const viewport::ToolMouseEvent& e) override;

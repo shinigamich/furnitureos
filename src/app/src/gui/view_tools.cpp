@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "view_tools.hpp"
 
+#include "icons.hpp"
+#include "theme_manager.hpp"
+
 #include "fos/viewport/viewport_widget.hpp"
 
 #include <QCheckBox>
@@ -48,7 +51,12 @@ QString distanceText(const viewport::Measurement& m) {
 SectionToolBar::SectionToolBar(viewport::ViewportWidget* viewport, QWidget* parent)
     : QToolBar(tr("Section plane"), parent), viewport_(viewport) {
     setObjectName(QStringLiteral("sectionToolbar"));
-    addWidget(new QLabel(tr("Section:") + QLatin1Char(' '), this));
+    auto* icon = new QLabel(this);
+    auto tintIcon = [icon] { icon->setPixmap(fosIcon(QStringLiteral("section")).pixmap(QSize(20, 20))); };
+    tintIcon();
+    connect(&ThemeManager::instance(), &ThemeManager::changed, icon, tintIcon);
+    addWidget(icon);
+    addWidget(new QLabel(QLatin1Char(' ') + tr("Section:") + QLatin1Char(' '), this));
     axis_ = new QComboBox(this);
     axis_->setObjectName(QStringLiteral("sectionAxis"));
     axis_->addItems({tr("X (left–right)"), tr("Y (front–back)"), tr("Z (height)")});
@@ -69,6 +77,9 @@ SectionToolBar::SectionToolBar(viewport::ViewportWidget* viewport, QWidget* pare
     addWidget(flip_);
     QAction* off = addAction(tr("Off"));
     off->setToolTip(tr("Remove the section plane"));
+    setActionIcon(off, QStringLiteral("close"));
+    setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    showShortcutsInToolTips(this);
     connect(off, &QAction::triggered, this, &SectionToolBar::offRequested);
 
     connect(axis_, &QComboBox::currentIndexChanged, this, [this] {

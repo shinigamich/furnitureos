@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "tool_base.hpp"
 
+#include "value_box.hpp"
+
 #include "fos/app/session.hpp"
+#include "fos/viewport/viewport_widget.hpp"
 
 #include <QKeyEvent>
 #include <QPainter>
@@ -51,14 +54,24 @@ SnapSettings ModelingTool::snapSettings(const viewport::ToolContext& ctx, geomet
 
 bool ModelingTool::feedEntry(QKeyEvent& event, bool allowSize) {
     if (event.key() == Qt::Key_Backspace) {
-        if (!entry_.backspace()) return false;
+        if (!values_.backspace()) return false;
         emit hintChanged();
         return true;
     }
     if (event.modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)) return false;
+    if (event.key() == Qt::Key_Backtab || (event.key() == Qt::Key_Tab && (event.modifiers() & Qt::ShiftModifier))) {
+        if (!values_.previous()) return false;
+        emit hintChanged();
+        return true;
+    }
+    if (event.key() == Qt::Key_Tab) {
+        if (!values_.next()) return false;
+        emit hintChanged();
+        return true;
+    }
     const QString text = event.text();
     if (text.size() != 1) return false;
-    if (!entry_.feed(text.front(), allowSize)) return false;
+    if (!values_.feed(text.front(), allowSize)) return false;
     emit hintChanged();
     return true;
 }
@@ -138,18 +151,10 @@ void ModelingTool::paintPolygon(QPainter& p, const viewport::ToolContext& ctx, c
     p.restore();
 }
 
-void ModelingTool::paintEntry(QPainter& p, const viewport::ToolContext& ctx, const QString& caption) const {
-    const QString text = caption + QStringLiteral(": ") + entry_.text() + QStringLiteral("_");
-    p.save();
-    const QFontMetricsF fm(p.font());
-    QRectF r = fm.boundingRect(text).adjusted(-8, -4, 8, 4);
-    r.moveCenter(QPointF(ctx.camera().viewportWidth() / 2.0, ctx.camera().viewportHeight() - 30.0));
-    p.setPen(QPen(QColor(0, 120, 215), 1));
-    p.setBrush(QColor(255, 255, 255, 235));
-    p.drawRoundedRect(r, 4, 4);
-    p.setPen(entry_.empty() ? QColor(110, 110, 110) : QColor(0, 0, 0));
-    p.drawText(r, Qt::AlignCenter, text);
-    p.restore();
+void ModelingTool::paintValues(QPainter& p, const viewport::ToolContext& ctx, const QString& caption) const {
+    const QRectF bounds(0, 0, ctx.camera().viewportWidth(), ctx.camera().viewportHeight());
+    const QPointF at = cursor_ ? *cursor_ : QPointF(bounds.width() / 2 - 80, bounds.height() - 80);
+    paintValueBox(p, ctx.widget().palette(), bounds, at, caption, values_);
 }
 
 std::optional<geometry::Vec3> closestPointOnLine(const geometry::Ray3& ray, geometry::Vec3 origin, geometry::Vec3 axis) {

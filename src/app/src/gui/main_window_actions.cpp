@@ -4,6 +4,8 @@
 #include "dialogs.hpp"
 #include "drawings_workspace.hpp"
 #include "edit_tools_controller.hpp"
+#include "empty_state_overlay.hpp"
+#include "icons.hpp"
 #include "group_controller.hpp"
 #include "inspector_panel.hpp"
 #include "job_pack_dialog.hpp"
@@ -14,6 +16,9 @@
 #include "merge_dialog.hpp"
 #include "project_browser.hpp"
 #include "packing_workspace.hpp"
+#include "cutting_workspace.hpp"
+#include "plan_workspace.hpp"
+#include "production_workspace.hpp"
 #include "quote_workspace.hpp"
 #include "tool_controller.hpp"
 #include "update_controller.hpp"
@@ -33,35 +38,43 @@
 #include <QStyle>
 #include <QTabWidget>
 #include <QToolBar>
+#include <QToolButton>
 
 namespace fos::app::gui {
 
 void MainWindow::buildActions() {
-    auto make = [this](const QString& text, const QKeySequence& key = {}, QStyle::StandardPixmap icon = QStyle::SP_CustomBase) {
+    // `icon`: name of an icon of the application's set (icons.hpp, resources/icons/<name>.svg).
+    auto make = [this](const QString& text, const QKeySequence& key = {}, const char* icon = nullptr) {
         auto* a = new QAction(text, this);
         if (!key.isEmpty()) a->setShortcut(key);
-        if (icon != QStyle::SP_CustomBase) a->setIcon(style()->standardIcon(icon));
+        if (icon) setActionIcon(a, QString::fromLatin1(icon));
         allActions_.append(a);
         return a;
     };
-    a_.newProject = make(tr("&New"), QKeySequence::New, QStyle::SP_FileIcon);
-    a_.open = make(tr("&Open…"), QKeySequence::Open, QStyle::SP_DialogOpenButton);
-    a_.save = make(tr("&Save"), QKeySequence::Save, QStyle::SP_DialogSaveButton);
+    a_.newProject = make(tr("&New"), QKeySequence::New, "file-new");
+    a_.open = make(tr("&Open…"), QKeySequence::Open, "file-open");
+    a_.save = make(tr("&Save"), QKeySequence::Save, "file-save");
     a_.saveAs = make(tr("Save &As…"), QKeySequence::SaveAs);
-    a_.print = make(tr("&Print drawing…"), QKeySequence::Print);
+    a_.print = make(tr("&Print drawing…"), QKeySequence::Print, "print");
     a_.quit = make(tr("&Quit"), QKeySequence::Quit);
-    a_.exportCsv = make(tr("Cut list (CSV)…"));
-    a_.exportHtml = make(tr("Production sheet (HTML)…"));
-    a_.exportLabels = make(tr("Part labels (SVG)…"));
-    a_.exportPdf = make(tr("Drawing (PDF)…"));
-    a_.exportSvg = make(tr("Drawing (SVG)…"));
-    a_.exportDxf = make(tr("Drawing views (DXF)…"));
-    a_.exportObj = make(tr("3D model (OBJ)…"));
-    a_.exportJobPack = make(tr("Export &job pack…"));
+    a_.exportCsv = make(tr("Cut list (CSV)…"), {}, "cut-list");
+    a_.exportHtml = make(tr("Production sheet (HTML)…"), {}, "production-sheet");
+    a_.exportLabels = make(tr("Part labels (SVG)…"), {}, "labels");
+    a_.exportPdf = make(tr("Drawing (PDF)…"), {}, "export-pdf");
+    a_.exportSvg = make(tr("Drawing (SVG)…"), {}, "export-svg");
+    a_.exportDxf = make(tr("Drawing views (DXF)…"), {}, "export-dxf");
+    a_.exportObj = make(tr("3D model (OBJ)…"), {}, "model-3d");
+    a_.exportJobPack = make(tr("Export &job pack…"), {}, "job-pack");
+    a_.exportCsv->setToolTip(tr("Export the cut list (CSV)"));
+    a_.exportHtml->setToolTip(tr("Export the production sheet (HTML)"));
+    a_.exportLabels->setToolTip(tr("Export part labels (SVG)"));
+    a_.exportPdf->setToolTip(tr("Export the drawing (PDF)"));
+    a_.exportSvg->setToolTip(tr("Export the drawing (SVG)"));
+    a_.exportDxf->setToolTip(tr("Export the drawing views (DXF)"));
     a_.exportJobPack->setObjectName(QStringLiteral("actionExportJobPack"));
     a_.exportJobPack->setToolTip(tr("One printable HTML document for the workshop: part and cut lists, hardware, "
                                     "packing, assembly sheets and cutting plans"));
-    a_.batch = make(tr("Production &batch…"));
+    a_.batch = make(tr("Production &batch…"), {}, "batch");
     a_.batch->setObjectName(QStringLiteral("actionProductionBatch"));
     a_.batch->setToolTip(tr("Combine several saved projects with quantities into one production run"));
     a_.compare = make(tr("Co&mpare with…"));
@@ -69,8 +82,8 @@ void MainWindow::buildActions() {
     a_.compare->setToolTip(tr("Show what differs between the open project and another project file"));
     a_.importDxf = make(tr("&Import DXF outline…"));
     a_.importDxf->setObjectName(QStringLiteral("actionImportDxf"));
-    a_.undo = make(tr("&Undo"), QKeySequence::Undo, QStyle::SP_ArrowBack);
-    a_.redo = make(tr("&Redo"), QKeySequence::Redo, QStyle::SP_ArrowForward);
+    a_.undo = make(tr("&Undo"), QKeySequence::Undo, "undo");
+    a_.redo = make(tr("&Redo"), QKeySequence::Redo, "redo");
     a_.addWorktop = make(tr("Add &worktop…"));
     a_.addWorktop->setObjectName(QStringLiteral("actionAddWorktop"));
     a_.addWorktop->setToolTip(tr("Add a kitchen worktop over a straight run of cabinets"));
@@ -82,7 +95,7 @@ void MainWindow::buildActions() {
     a_.saveAsComponent = make(tr("Save as &component…"));
     a_.saveAsComponent->setObjectName(QStringLiteral("actionSaveAsComponent"));
     a_.preferences = make(tr("&Preferences…"), QKeySequence::Preferences);
-    a_.fitAll = make(tr("Zoom &extents"), QKeySequence(Qt::Key_Home));
+    a_.fitAll = make(tr("Zoom &extents"), QKeySequence(Qt::Key_Home), "zoom-extents");
     a_.perspective = make(tr("&Perspective"), QKeySequence(Qt::SHIFT | Qt::Key_P));
     a_.orthographic = make(tr("&Orthographic"), QKeySequence(Qt::Key_O));
     a_.shaded = make(tr("&Shaded"), QKeySequence(Qt::Key_1));
@@ -91,13 +104,13 @@ void MainWindow::buildActions() {
     a_.realistic = make(tr("&Realistic materials"), QKeySequence(Qt::Key_4));
     a_.realistic->setObjectName(QStringLiteral("actionRealistic"));
     a_.realistic->setToolTip(tr("Show material colours, wood grain, textures and edge bands"));
-    a_.measure = make(tr("&Measure"), QKeySequence(Qt::Key_T));
+    a_.measure = make(tr("&Measure"), QKeySequence(Qt::Key_T), "measure");
     a_.measure->setObjectName(QStringLiteral("actionMeasure"));
     a_.measure->setToolTip(tr("Measure the distance between two snapped points (display only)"));
-    a_.section = make(tr("Sect&ion plane"), QKeySequence(Qt::Key_S));
+    a_.section = make(tr("Sect&ion plane"), QKeySequence(Qt::Key_S), "section");
     a_.section->setObjectName(QStringLiteral("actionSection"));
     a_.section->setToolTip(tr("Cut the 3D view with an axis-aligned plane (display only)"));
-    a_.pricingSettings = make(tr("&Pricing settings…"));
+    a_.pricingSettings = make(tr("&Pricing settings…"), {}, "pricing");
     a_.pricingSettings->setObjectName(QStringLiteral("actionPricingSettings"));
     a_.pricingSettings->setToolTip(tr("Waste, markup and tax percentages and labour rates of the quote"));
     a_.showQuote = make(tr("&Quote"));
@@ -106,7 +119,7 @@ void MainWindow::buildActions() {
     a_.showPacking = make(tr("Pac&king list and assembly"));
     a_.showPacking->setObjectName(QStringLiteral("actionShowPacking"));
     a_.showPacking->setToolTip(tr("Packages, hardware bags and generic assembly steps per item"));
-    a_.libraries = make(tr("&Libraries…"));
+    a_.libraries = make(tr("&Libraries…"), {}, "libraries");
     a_.libraries->setObjectName(QStringLiteral("actionLibraries"));
     a_.libraries->setToolTip(tr("Edit the materials, edge bands and hardware of the project"));
     a_.about = make(tr("&About FurnitureOS"));
@@ -273,6 +286,11 @@ void MainWindow::buildMenus() {
     view->addAction(a_.section);
     installViewNavigation(*this, *viewport_, session_, *view, a_.shaded->actionGroup(), allActions_);
     view->addSeparator();
+    QAction* labels = view->addAction(tr("Toolbar &labels"));
+    labels->setObjectName(QStringLiteral("actionToolbarLabels"));
+    labels->setToolTip(tr("Show the names of the tools under their icons"));
+    labels->setCheckable(true);
+    labels->setChecked(QSettings().value(QStringLiteral("view/toolbarLabels"), false).toBool());
     for (QDockWidget* dock : findChildren<QDockWidget*>()) view->addAction(dock->toggleViewAction());
 
     QMenu* projectMenu = menuBar()->addMenu(tr("&Project"));
@@ -288,21 +306,19 @@ void MainWindow::buildMenus() {
     help->addAction(a_.checkUpdates);
     help->addAction(a_.about);
 
-    QToolBar* bar = addToolBar(tr("Main toolbar"));
+    // Quick access (every workspace): file and undo. Icons only: the undo/redo texts carry the
+    // command label and are shown in the tooltip. The workspace's own toolbar follows it
+    // (buildViewTools).
+    QToolBar* bar = addToolBar(tr("Quick access"));
     bar->setObjectName(QStringLiteral("mainToolbar"));
-    bar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    bar->setToolButtonStyle(Qt::ToolButtonIconOnly);
     bar->addAction(a_.newProject);
     bar->addAction(a_.open);
     bar->addAction(a_.save);
     bar->addSeparator();
     bar->addAction(a_.undo);
     bar->addAction(a_.redo);
-    bar->addSeparator();
-    bar->addAction(a_.fitAll);
-    bar->addAction(a_.measure);
-    bar->addAction(a_.section);
-    // Undo/redo texts carry the command label; keep the toolbar compact with fixed texts.
-    bar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    showShortcutsInToolTips(bar);
 
     rebuildRecentMenu();
 }
@@ -342,6 +358,104 @@ void MainWindow::buildViewTools() {
         sectionBar_->setSectionEnabled(on);
     });
     connect(sectionBar_, &SectionToolBar::offRequested, this, [this] { a_.section->setChecked(false); });
+    buildWorkspaceToolBars();
+    buildEmptyState();
+}
+
+void MainWindow::buildWorkspaceToolBars() {
+    // One context toolbar per workspace, shown only while that workspace is the current tab
+    // (next to the quick-access bar). The 3D one starts with the tools and the settings of new
+    // panels (Tools3dController) and gets the measuring and view actions here.
+    QToolBar* model = tools3d_->toolBar();
+    model->addSeparator();
+    model->addAction(a_.measure);
+    model->addAction(a_.section);
+    model->addSeparator();
+    model->addAction(a_.fitAll);
+    auto named = [this](const char* name) { return findChild<QAction*>(QString::fromLatin1(name)); };
+    if (QAction* a = named("actionZoomSelection")) model->addAction(a);
+    auto* display = new QToolButton(model);
+    display->setObjectName(QStringLiteral("displayModeButton"));
+    display->setIcon(fosIcon(QStringLiteral("display-mode")));
+    display->setText(tr("Display"));
+    display->setToolTip(tr("Projection and display mode (O, Shift+P, 1–5)"));
+    display->setPopupMode(QToolButton::InstantPopup);
+    auto* displayMenu = new QMenu(display);
+    displayMenu->addAction(a_.perspective);
+    displayMenu->addAction(a_.orthographic);
+    displayMenu->addSeparator();
+    for (QAction* a : {a_.shaded, a_.shadedEdges, a_.wireframe, a_.realistic}) displayMenu->addAction(a);
+    if (QAction* a = named("actionHiddenLine")) displayMenu->addAction(a);
+    display->setMenu(displayMenu);
+    model->addWidget(display);
+    for (const char* name : {"actionXray", "actionHideSelected", "actionIsolateSelected", "actionShowAll"})
+        if (QAction* a = named(name)) model->addAction(a);
+
+    auto contextBar = [this](const QString& title, const char* name, std::initializer_list<QAction*> actions) {
+        auto* bar = addToolBar(title);
+        bar->setObjectName(QString::fromLatin1(name));
+        for (QAction* a : actions) {
+            if (a) bar->addAction(a);
+            else bar->addSeparator();
+        }
+        showShortcutsInToolTips(bar);
+        return bar;
+    };
+    const std::pair<QWidget*, QToolBar*> bars[] = {
+        {viewport_, model},
+        {drawings_, contextBar(tr("Drawings"), "drawingsToolbar", {a_.print, nullptr, a_.exportPdf, a_.exportSvg, a_.exportDxf})},
+        {production_, contextBar(tr("Production"), "productionToolbar",
+                                 {a_.exportCsv, a_.exportHtml, a_.exportLabels, nullptr, a_.exportJobPack, a_.batch})},
+        {cutting_, contextBar(tr("Cutting"), "cuttingToolbar", {a_.exportCsv, a_.exportLabels, nullptr, a_.exportJobPack})},
+        {quote_, contextBar(tr("Quote"), "quoteToolbar", {a_.pricingSettings, a_.libraries})},
+        {packing_, contextBar(tr("Packing"), "packingToolbar", {a_.exportJobPack})},
+    };
+    std::vector<std::pair<QWidget*, QToolBar*>> list(std::begin(bars), std::end(bars));
+
+    // Workspace tab icons (the same set).
+    const std::pair<int, const char*> tabIcons[] = {{0, "model-3d"}, {1, "drawings"},  {2, "production-sheet"},
+                                                    {3, "cutting"},  {4, "pricing"},   {5, "job-pack"},
+                                                    {6, "plan"},     {7, "drawing-studio"}};
+    for (const auto& [index, icon] : tabIcons)
+        if (index < tabs_->count()) tabs_->setTabIcon(index, fosIcon(QString::fromLatin1(icon)));
+
+    auto showFor = [this, list] {
+        QWidget* current = tabs_->currentWidget();
+        for (const auto& [w, bar] : list) bar->setVisible(w == current);
+        sectionBar_->setVisible(current == viewport_ && sectionBar_->sectionEnabled());
+    };
+    connect(tabs_, &QTabWidget::currentChanged, this, showFor);
+    showFor();
+
+    auto applyLabels = [list](bool on) {
+        for (const auto& [w, bar] : list)
+            bar->setToolButtonStyle(on ? Qt::ToolButtonTextUnderIcon : Qt::ToolButtonIconOnly);
+    };
+    if (QAction* labels = named("actionToolbarLabels")) {
+        applyLabels(labels->isChecked());
+        connect(labels, &QAction::toggled, this, [applyLabels](bool on) {
+            applyLabels(on);
+            QSettings().setValue(QStringLiteral("view/toolbarLabels"), on);
+        });
+    }
+}
+
+void MainWindow::buildEmptyState() {
+    // Guidance card in the 3D view while the project has no items (empty_state_overlay.hpp).
+    auto* card = new EmptyStateOverlay(viewport_);
+    auto refresh = [this, card] {
+        card->refresh(session_.project().items.empty(), viewport_->activeTool() || viewport_->measureMode());
+    };
+    connect(&session_, &Session::projectChanged, card, refresh);
+    connect(&session_, &Session::documentReplaced, card, refresh);
+    connect(viewport_, &viewport::ViewportWidget::activeToolChanged, card, refresh);
+    connect(viewport_, &viewport::ViewportWidget::measureModeChanged, card, refresh);
+    connect(card, &EmptyStateOverlay::drawPanelRequested, this, [this] {
+        tabs_->setCurrentWidget(viewport_);
+        if (QAction* a = findChild<QAction*>(QStringLiteral("actionToolDrawPanel"))) a->trigger();
+    });
+    connect(card, &EmptyStateOverlay::templateRequested, this, [this](TemplateKind kind) { addFromTemplateDialog(kind); });
+    connect(card, &EmptyStateOverlay::sampleRequested, this, [this](const QString& key) { openSample(key); });
 }
 
 void MainWindow::rebuildRecentMenu() {

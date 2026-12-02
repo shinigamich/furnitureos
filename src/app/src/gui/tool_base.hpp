@@ -10,7 +10,10 @@
 #include "fos/viewport/viewport_tool.hpp"
 
 #include <QObject>
+#include <QPointF>
 #include <QString>
+
+#include <optional>
 
 #include <string>
 #include <vector>
@@ -55,8 +58,12 @@ protected:
     static double mmPerPixel(const viewport::ToolContext& ctx, geometry::Vec3 at);
     /// Snap settings for a drag near `at` (tolerance = 12 px in mm; none with Alt / snap off).
     SnapSettings snapSettings(const viewport::ToolContext& ctx, geometry::Vec3 at, Qt::KeyboardModifiers mods) const;
-    /// Feeds a key into the typed entry: characters, Backspace. True when consumed.
+    /// Feeds a key into the value box (values_): characters into the active field, Backspace,
+    /// Tab / Shift+Tab to the next / previous field. `allowSize`: a size separator ('x')
+    /// after a digit moves to the next field. True when consumed.
     bool feedEntry(QKeyEvent& event, bool allowSize);
+    /// Remembers the cursor position (the value box floats next to it).
+    void noteCursor(QPointF pos) { cursor_ = pos; }
     /// Reports a refusal / result.
     void report(const QString& text) { emit message(text); }
     void reportError(const core::Error& error);
@@ -68,12 +75,14 @@ protected:
     static void paintBox(QPainter& p, const viewport::ToolContext& ctx, const geometry::Aabb& box);
     /// Closed polygon through world points.
     static void paintPolygon(QPainter& p, const viewport::ToolContext& ctx, const std::vector<geometry::Vec3>& points);
-    /// The typed-entry box at the bottom centre ("Length: 450_").
-    void paintEntry(QPainter& p, const viewport::ToolContext& ctx, const QString& caption) const;
+    /// The on-canvas value box (value_box.hpp) next to the last cursor position (bottom centre
+    /// before the cursor was seen).
+    void paintValues(QPainter& p, const viewport::ToolContext& ctx, const QString& caption) const;
 
     Session& session_;
     ToolSettings& settings_;
-    TypedEntry entry_;
+    ValueFields values_;
+    std::optional<QPointF> cursor_;
 };
 
 /// Point on the line (origin, axis) closest to `ray` (for dragging along an axis); nullopt when

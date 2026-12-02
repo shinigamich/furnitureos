@@ -235,6 +235,7 @@ QString InspectorPanel::parameterError(const QString& name) const {
 
 void InspectorPanel::buildPanelItem(QVBoxLayout* layout, const std::string& itemId) {
     buildNameEditor(layout, itemId);
+    buildPlacement(layout, itemId);
     const project::Item* item = session_.project().findItem(itemId);
     buildParameters(layout, itemId, parameterGroups(item->panel()->panel), false);
     layout->addWidget(new PanelPropertiesBox(session_, itemId, layout->parentWidget())); // role, material, edges, grain, machining

@@ -22,7 +22,10 @@
 #include <QToolButton>
 #include <QToolTip>
 
+#include <algorithm>
+
 #include <cmath>
+#include <utility>
 
 // Q_INIT_RESOURCE must be used outside a namespace (static library: the resource
 // registration would otherwise be dropped by the linker).

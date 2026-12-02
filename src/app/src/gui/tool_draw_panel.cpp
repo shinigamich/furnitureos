@@ -15,6 +15,7 @@ namespace {
 
 double coord(geometry::Vec3 v, Axis a) { return a == Axis::X ? v.x : a == Axis::Y ? v.y : v.z; }
 void setCoord(geometry::Vec3& v, Axis a, double value) { (a == Axis::X ? v.x : a == Axis::Y ? v.y : v.z) = value; }
+QString axisLetter(Axis a) { return QString(QChar(a == Axis::X ? 'X' : a == Axis::Y ? 'Y' : 'Z')); }
 
 std::vector<geometry::Vec3> rectangleCorners(const DrawPlane& plane, geometry::Vec3 a, geometry::Vec3 b) {
     const auto [u, v] = planeAxes(plane.axis);
@@ -46,16 +47,16 @@ std::vector<geometry::Vec3> faceCorners(const PickedFace& face) {
 
 QString DrawPanelTool::hint() const {
     if (anchored_)
-        return tr("Draw panel: drag or click the opposite corner, or type the size (e.g. 600x400) and press Enter; "
-                  "Esc cancels.");
+        return tr("Draw panel: drag or click the opposite corner, or type the size in the value box (e.g. 600x400 or "
+                  "600 Tab 400) and press Enter; Esc cancels.");
     return tr("Draw panel: click a panel face (or the grid plane; Tab switches floor / front / side plane) and drag "
               "a rectangle. Thickness comes from the current material and grows away from the face.");
 }
 
 void DrawPanelTool::reset() {
-    const bool was = anchored_ || !entry_.empty();
+    const bool was = anchored_ || values_.anyTyped();
     anchored_ = dragging_ = false;
-    entry_.clear();
+    values_.clearTyped();
     if (was) emit hintChanged();
 }
 
@@ -95,6 +96,11 @@ bool DrawPanelTool::mousePress(viewport::ToolContext& ctx, const viewport::ToolM
     }
     plane_ = t->first;
     anchor_ = current_ = t->second.point;
+    noteCursor(e.pos);
+    {
+        const auto [u, v] = planeAxes(plane_.axis);
+        values_.define({{axisLetter(u), ValueKind::Length, 0, {}}, {axisLetter(v), ValueKind::Length, 0, {}}});
+    }
     anchored_ = dragging_ = true;
     pressPos_ = e.pos;
     emit hintChanged();
@@ -103,10 +109,16 @@ bool DrawPanelTool::mousePress(viewport::ToolContext& ctx, const viewport::ToolM
 }
 
 bool DrawPanelTool::mouseMove(viewport::ToolContext& ctx, const viewport::ToolMouseEvent& e) {
+    noteCursor(e.pos);
     const auto t = track(ctx, e);
     if (t) {
         hover_ = t->second;
-        if (anchored_) current_ = t->second.point;
+        if (anchored_) {
+            current_ = t->second.point;
+            const auto [u, v] = planeAxes(plane_.axis);
+            values_.setLive(0, std::abs(coord(current_, u) - coord(anchor_, u)));
+            values_.setLive(1, std::abs(coord(current_, v) - coord(anchor_, v)));
+        }
         hoverFace_.reset();
         if (!anchored_ && session_.resolved())
             if (const auto hit = ctx.pick(e.pos)) hoverFace_ = faceAt(*session_.resolved(), ctx.partId(hit->index), hit->point);
@@ -131,7 +143,7 @@ bool DrawPanelTool::mouseRelease(viewport::ToolContext& ctx, const viewport::Too
 bool DrawPanelTool::keyPress(viewport::ToolContext& ctx, QKeyEvent& e) {
     const int k = e.key();
     if (k == Qt::Key_Escape) {
-        if (!anchored_ && entry_.empty()) return false;
+        if (!anchored_ && !values_.anyTyped()) return false;
         reset();
         ctx.update();
         return true;
@@ -143,13 +155,16 @@ bool DrawPanelTool::keyPress(viewport::ToolContext& ctx, QKeyEvent& e) {
                                        : tr("Grid plane: side (X = 0)"));
         return true;
     }
-    if ((k == Qt::Key_Return || k == Qt::Key_Enter) && anchored_ && !entry_.empty()) {
-        const auto size = parseTypedSize(entry_.text());
+    if ((k == Qt::Key_Return || k == Qt::Key_Enter) && anchored_ && values_.anyTyped()) {
+        const auto size = values_.values();
         if (!size) {
             reportError(size.error());
-            entry_.clear();
+            values_.clearTyped();
+        } else if (!(size.value()[0] > 0) || !(size.value()[1] > 0)) {
+            report(tr("Both sides of the panel must be greater than 0 mm (now %1 x %2 mm).")
+                       .arg(mmText(size.value()[0]), mmText(size.value()[1])));
         } else {
-            commit(typedRectangleCorner(plane_, anchor_, current_, size.value().first, size.value().second));
+            commit(typedRectangleCorner(plane_, anchor_, current_, size.value()[0], size.value()[1]));
         }
         emit hintChanged();
         ctx.update();
@@ -197,7 +212,7 @@ void DrawPanelTool::paintOverlay(viewport::ToolContext& ctx, QPainter& p) {
                 if (const QString t = snapTypeText(hover_->type); !t.isEmpty()) text += QStringLiteral("  |  ") + t;
             paintLabel(p, *s, text);
         }
-        paintEntry(p, ctx, tr("Size"));
+        paintValues(p, ctx, tr("Size"));
     }
     if (hover_)
         if (const auto s = ctx.toScreen(hover_->point)) {

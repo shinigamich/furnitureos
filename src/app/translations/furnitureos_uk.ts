@@ -1918,10 +1918,6 @@
         <source>Sho&amp;w</source>
         <translation>По&amp;казати</translation>
     </message>
-    <message>
-        <source>View</source>
-        <translation>Вигляд</translation>
-    </message>
 </context>
 <context>
     <name>QuoteText</name>
@@ -4223,10 +4219,6 @@
 <context>
     <name>fos::app::gui::DrawPanelTool</name>
     <message>
-        <source>Draw panel: drag or click the opposite corner, or type the size (e.g. 600x400) and press Enter; Esc cancels.</source>
-        <translation>Малювання панелі: перетягніть або клацніть протилежний кут чи введіть розмір (напр. 600x400) і натисніть Enter; Esc скасовує.</translation>
-    </message>
-    <message>
         <source>Draw panel: click a panel face (or the grid plane; Tab switches floor / front / side plane) and drag a rectangle. Thickness comes from the current material and grows away from the face.</source>
         <translation>Малювання панелі: клацніть грань панелі (або площину сітки; Tab перемикає площину підлоги / фронту / боку) і протягніть прямокутник. Товщина береться з поточного матеріалу й відкладається від грані.</translation>
     </message>
@@ -4253,6 +4245,14 @@
     <message>
         <source>Size</source>
         <translation>Розмір</translation>
+    </message>
+    <message>
+        <source>Draw panel: drag or click the opposite corner, or type the size in the value box (e.g. 600x400 or 600 Tab 400) and press Enter; Esc cancels.</source>
+        <translation>Малювання панелі: перетягніть або клацніть протилежний кут чи введіть розмір у полі значень (напр. 600x400 або 600 Tab 400) і натисніть Enter; Esc — скасувати.</translation>
+    </message>
+    <message>
+        <source>Both sides of the panel must be greater than 0 mm (now %1 x %2 mm).</source>
+        <translation>Обидві сторони панелі мають бути більшими за 0 мм (зараз %1 x %2 мм).</translation>
     </message>
 </context>
 <context>
@@ -5173,6 +5173,37 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     <message>
         <source>Distribute</source>
         <translation>Розподілити</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::EmptyStateOverlay</name>
+    <message>
+        <source>&lt;b&gt;The project is empty.&lt;/b&gt; Start with one of these:</source>
+        <translation>&lt;b&gt;Проєкт порожній.&lt;/b&gt; Почніть з одного з варіантів:</translation>
+    </message>
+    <message>
+        <source>Draw a panel  (P)</source>
+        <translation>Намалювати панель  (P)</translation>
+    </message>
+    <message>
+        <source>Click a start corner on the grid, then the opposite corner — or type a size such as 600x400</source>
+        <translation>Клацніть початковий кут на сітці, потім протилежний — або введіть розмір, наприклад 600x400</translation>
+    </message>
+    <message>
+        <source>Add a cabinet from a template…</source>
+        <translation>Додати корпус із шаблону…</translation>
+    </message>
+    <message>
+        <source>Open a sample project…</source>
+        <translation>Відкрити приклад проєкту…</translation>
+    </message>
+    <message>
+        <source>Tip: while a tool runs, type a size (600x400) or a distance and press Enter. Panel between (B) fills the gap between two panels.</source>
+        <translation>Порада: під час роботи інструмента введіть розмір (600x400) або відстань і натисніть Enter. «Панель між» (B) заповнює проміжок між двома панелями.</translation>
+    </message>
+    <message>
+        <source>Don&apos;t show again</source>
+        <translation>Більше не показувати</translation>
     </message>
 </context>
 <context>
@@ -6203,6 +6234,74 @@ Leave empty to remove the binding.</source>
     <message>
         <source>Desk / table</source>
         <translation>Стіл</translation>
+    </message>
+    <message>
+        <source>Placement</source>
+        <translation>Розміщення</translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation>мм</translation>
+    </message>
+    <message>
+        <source>Minimum corner of the item&apos;s bounding box in the project frame. Type a number or an expression (e.g. 600-18) and press Enter.</source>
+        <translation>Мінімальний кут габаритного паралелепіпеда виробу в системі координат проєкту. Введіть число або вираз (напр. 600-18) і натисніть Enter.</translation>
+    </message>
+    <message>
+        <source>X (left):</source>
+        <translation>X (ліво):</translation>
+    </message>
+    <message>
+        <source>Y (front):</source>
+        <translation>Y (перед):</translation>
+    </message>
+    <message>
+        <source>Z (bottom):</source>
+        <translation>Z (низ):</translation>
+    </message>
+    <message>
+        <source>Rotation about the project axis; the item turns about the centre of its box.</source>
+        <translation>Поворот навколо осі проєкту; виріб обертається навколо центру свого габариту.</translation>
+    </message>
+    <message>
+        <source>Rotation X:</source>
+        <translation>Поворот X:</translation>
+    </message>
+    <message>
+        <source>Rotation Y:</source>
+        <translation>Поворот Y:</translation>
+    </message>
+    <message>
+        <source>Rotation Z:</source>
+        <translation>Поворот Z:</translation>
+    </message>
+    <message>
+        <source>Panel size (the length and width parameters).</source>
+        <translation>Розмір панелі (параметри довжини та ширини).</translation>
+    </message>
+    <message>
+        <source>Length (L):</source>
+        <translation>Довжина (L):</translation>
+    </message>
+    <message>
+        <source>Width (W):</source>
+        <translation>Ширина (W):</translation>
+    </message>
+    <message>
+        <source>%1 mm (from the material)</source>
+        <translation>%1 мм (з матеріалу)</translation>
+    </message>
+    <message>
+        <source>Thickness (T):</source>
+        <translation>Товщина (T):</translation>
+    </message>
+    <message>
+        <source>%1 × %2 × %3 mm (box)</source>
+        <translation>%1 × %2 × %3 мм (габарит)</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <translation>Розмір:</translation>
     </message>
 </context>
 <context>
@@ -7250,10 +7349,6 @@ Leave empty to remove the binding.</source>
         <translation>&amp;Довідка</translation>
     </message>
     <message>
-        <source>Main toolbar</source>
-        <translation>Головна панель</translation>
-    </message>
-    <message>
         <source>Clear list</source>
         <translation>Очистити список</translation>
     </message>
@@ -7571,6 +7666,50 @@ Replace it?</source>
         <source>Drawing Studio</source>
         <translation>Студія креслень</translation>
     </message>
+    <message>
+        <source>Export the cut list (CSV)</source>
+        <translation>Експортувати список розкрою (CSV)</translation>
+    </message>
+    <message>
+        <source>Export the production sheet (HTML)</source>
+        <translation>Експортувати виробничий лист (HTML)</translation>
+    </message>
+    <message>
+        <source>Export part labels (SVG)</source>
+        <translation>Експортувати етикетки деталей (SVG)</translation>
+    </message>
+    <message>
+        <source>Export the drawing (PDF)</source>
+        <translation>Експортувати креслення (PDF)</translation>
+    </message>
+    <message>
+        <source>Export the drawing (SVG)</source>
+        <translation>Експортувати креслення (SVG)</translation>
+    </message>
+    <message>
+        <source>Export the drawing views (DXF)</source>
+        <translation>Експортувати види креслення (DXF)</translation>
+    </message>
+    <message>
+        <source>Toolbar &amp;labels</source>
+        <translation>&amp;Підписи панелі інструментів</translation>
+    </message>
+    <message>
+        <source>Show the names of the tools under their icons</source>
+        <translation>Показувати назви інструментів під значками</translation>
+    </message>
+    <message>
+        <source>Quick access</source>
+        <translation>Швидкий доступ</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Відображення</translation>
+    </message>
+    <message>
+        <source>Projection and display mode (O, Shift+P, 1–5)</source>
+        <translation>Проєкція та режим відображення (O, Shift+P, 1–5)</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -7626,10 +7765,6 @@ Replace it?</source>
         <translation>Переміщення: перетягніть деталь виділення (або клацніть базову точку, потім ціль); тягніть стрілку маніпулятора, щоб рухати вздовж неї. X/Y/Z фіксують вісь, Ctrl копіює, Alt вимикає прив&apos;язку.</translation>
     </message>
     <message>
-        <source>Move: release or click to place, type a distance and press Enter, Esc cancels.</source>
-        <translation>Переміщення: відпустіть або клацніть, щоб розмістити, введіть відстань і натисніть Enter, Esc скасовує.</translation>
-    </message>
-    <message>
         <source>Copied %1 item(s) by (%2, %3, %4) mm</source>
         <translation>Скопійовано елементів: %1 на (%2, %3, %4) мм</translation>
     </message>
@@ -7648,6 +7783,14 @@ Replace it?</source>
     <message>
         <source>Distance</source>
         <translation>Відстань</translation>
+    </message>
+    <message>
+        <source>Move: release or click to place, or type a distance (Tab: ΔX / ΔY / ΔZ) and press Enter; Esc cancels.</source>
+        <translation>Переміщення: відпустіть або клацніть, щоб розмістити, чи введіть відстань (Tab: ΔX / ΔY / ΔZ) і натисніть Enter; Esc — скасувати.</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Переміщення</translation>
     </message>
 </context>
 <context>
@@ -8764,10 +8907,6 @@ Replace it?</source>
 <context>
     <name>fos::app::gui::PushPullTool</name>
     <message>
-        <source>Push/pull: release or click at the new position, or type the change in mm (negative pushes in) and press Enter; Esc cancels.</source>
-        <translation>Витягування: відпустіть або клацніть у новому положенні чи введіть зміну в мм (від&apos;ємна втискає) і натисніть Enter; Esc скасовує.</translation>
-    </message>
-    <message>
         <source>Push/pull: %1</source>
         <translation>Витягування: %1</translation>
     </message>
@@ -8782,6 +8921,14 @@ Replace it?</source>
     <message>
         <source>Change</source>
         <translation>Зміна</translation>
+    </message>
+    <message>
+        <source>Push/pull: release or click at the new position, or type the change in mm (negative pushes in; Tab: the new size) and press Enter; Esc cancels.</source>
+        <translation>Тягнути/штовхати: відпустіть або клацніть у новому положенні чи введіть зміну в мм (від’ємна — всередину; Tab: новий розмір) і натисніть Enter; Esc — скасувати.</translation>
+    </message>
+    <message>
+        <source>Push/pull</source>
+        <translation>Тягнути/штовхати</translation>
     </message>
 </context>
 <context>
@@ -9414,10 +9561,6 @@ Circle: X, Y = centre, Radius.</source>
         <translation>Тягніть грань вільної панелі вздовж нормалі, щоб змінити її розмір</translation>
     </message>
     <message>
-        <source>3D tools</source>
-        <translation>3D-інструменти</translation>
-    </message>
-    <message>
         <source>Material </source>
         <translation>Матеріал </translation>
     </message>
@@ -9448,6 +9591,10 @@ Circle: X, Y = centre, Radius.</source>
     <message>
         <source>%1 item(s) selected</source>
         <translation>Виділено елементів: %1</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Модель</translation>
     </message>
 </context>
 <context>
@@ -9731,6 +9878,13 @@ Continue?</source>
     <message>
         <source>Skip this version</source>
         <translation>Пропустити цю версію</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ValueBox</name>
+    <message>
+        <source>mm</source>
+        <translation>мм</translation>
     </message>
 </context>
 <context>

@@ -26,7 +26,8 @@ namespace fos::app::gui {
 /// toggles) to `viewport`. Call right after creating the viewport, before actions read its state.
 void applyStoredViewSettings(viewport::ViewportWidget& viewport);
 
-/// Adds the navigation/display actions to `viewMenu` and a "View" toolbar to `window`;
+/// Adds the navigation/display actions (with icons; the main window puts some of them on the 3D
+/// context toolbar by object name) to `viewMenu`;
 /// `displayModes` is the exclusive group of the existing display-mode actions (the hidden-line
 /// action joins it). New actions are appended to `allActions` (shortcuts dialog).
 void installViewNavigation(QMainWindow& window, viewport::ViewportWidget& viewport, Session& session, QMenu& viewMenu,

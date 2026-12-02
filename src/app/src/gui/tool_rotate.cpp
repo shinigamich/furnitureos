@@ -23,10 +23,10 @@ QString RotateTool::hint() const {
 }
 
 void RotateTool::reset() {
-    const bool was = pickingPivot_ || !entry_.empty();
+    const bool was = pickingPivot_ || values_.anyTyped();
     pickingPivot_ = false;
     hover_.reset();
-    entry_.clear();
+    values_.clearTyped();
     if (was) emit hintChanged();
 }
 
@@ -42,7 +42,12 @@ void RotateTool::rotate(double degrees) {
     else report(tr("Rotated %1 item(s) by %2° about %3").arg(items.size()).arg(degrees).arg(axisLetter(axis_)));
 }
 
+void RotateTool::activated(viewport::ToolContext&) {
+    values_.define({{QString(), ValueKind::Angle, 90.0, {}}});
+}
+
 bool RotateTool::mousePress(viewport::ToolContext& ctx, const viewport::ToolMouseEvent& e) {
+    noteCursor(e.pos);
     if (pickingPivot_) {
         if (const auto s = ctx.snap(e.pos)) {
             pivot_ = s->point;
@@ -65,41 +70,46 @@ bool RotateTool::mousePress(viewport::ToolContext& ctx, const viewport::ToolMous
 }
 
 bool RotateTool::mouseMove(viewport::ToolContext& ctx, const viewport::ToolMouseEvent& e) {
-    if (!pickingPivot_) return false;
+    noteCursor(e.pos);
+    if (!pickingPivot_) {
+        ctx.update(); // the value box follows the cursor
+        return false;
+    }
     hover_ = ctx.snap(e.pos);
     ctx.update();
     return true;
 }
 
 bool RotateTool::keyPress(viewport::ToolContext& ctx, QKeyEvent& e) {
+    if (values_.size() == 0) values_.define({{QString(), ValueKind::Angle, 90.0, {}}});
     const int k = e.key();
     const bool plain = !(e.modifiers() & (Qt::ControlModifier | Qt::AltModifier));
     if (k == Qt::Key_Escape) {
-        if (!pickingPivot_ && entry_.empty()) return false;
+        if (!pickingPivot_ && !values_.anyTyped()) return false;
         reset();
         ctx.update();
         return true;
     }
-    if ((k == Qt::Key_Return || k == Qt::Key_Enter) && !entry_.empty()) {
-        const auto angle = parseTypedAngle(entry_.text());
-        entry_.clear();
+    if ((k == Qt::Key_Return || k == Qt::Key_Enter) && values_.anyTyped()) {
+        const auto angle = values_.values();
+        values_.clearTyped();
         if (!angle) reportError(angle.error());
-        else rotate(angle.value());
+        else rotate(angle.value().front());
         emit hintChanged();
         ctx.update();
         return true;
     }
-    if (plain && entry_.empty() && (k == Qt::Key_X || k == Qt::Key_Y || k == Qt::Key_Z)) {
+    if (plain && !values_.anyTyped() && (k == Qt::Key_X || k == Qt::Key_Y || k == Qt::Key_Z)) {
         axis_ = k == Qt::Key_X ? Axis::X : k == Qt::Key_Y ? Axis::Y : Axis::Z;
         emit hintChanged();
         return true;
     }
-    if (plain && entry_.empty() && k == Qt::Key_P) {
+    if (plain && !values_.anyTyped() && k == Qt::Key_P) {
         pickingPivot_ = true;
         emit hintChanged();
         return true;
     }
-    if (plain && entry_.empty() && k == Qt::Key_C) {
+    if (plain && !values_.anyTyped() && k == Qt::Key_C) {
         pivot_.reset();
         emit hintChanged();
         ctx.update();
@@ -125,7 +135,8 @@ void RotateTool::paintOverlay(viewport::ToolContext& ctx, QPainter& p) {
             p.restore();
             paintLabel(p, *s, tr("Pivot"));
         }
-    if (!entry_.empty()) paintEntry(p, ctx, tr("Angle about %1").arg(axisLetter(axis_)));
+    if (values_.anyTyped() || (cursor_ && !selectedItems().empty()))
+        paintValues(p, ctx, tr("Angle about %1").arg(axisLetter(axis_)));
 }
 
 } // namespace fos::app::gui

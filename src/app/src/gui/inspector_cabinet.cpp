@@ -49,6 +49,7 @@ public:
 
 void InspectorPanel::buildCabinet(QVBoxLayout* layout, const std::string& itemId) {
     buildNameEditor(layout, itemId);
+    buildPlacement(layout, itemId);
     const auto* cabinet = session_.project().findItem(itemId)->cabinet();
     auto* tabs = new CurrentPageTabs(layout->parentWidget());
     tabs->setObjectName(QStringLiteral("cabinetTabs"));
