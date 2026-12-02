@@ -3,7 +3,12 @@
 // through the clipboard, plan-view arrow nudge and multi-item delete as one undo step.
 #include "add_panel_dialog.hpp"
 #include "edit_tools_controller.hpp"
+#include "dimension_edit.hpp"
 #include "fos/app/edit_tools.hpp"
+#include "fos/app/tools3d_gaps.hpp"
+#include "fos/viewport/viewport_widget.hpp"
+#include "tool_controller.hpp"
+#include "tool_oriented_panel.hpp"
 #include "inspector_panel.hpp"
 #include "main_window.hpp"
 #include "plan_canvas.hpp"
@@ -132,6 +137,89 @@ TEST(EditToolsGui, InspectorPlacementFields) {
     auto* error = inspector->findChild<QLabel*>(QStringLiteral("placementError"));
     ASSERT_NE(error, nullptr);
     EXPECT_FALSE(error->text().isEmpty());
+}
+
+// Gap dimensions of the selected free panel, a typed gap and a typed handle value (one undo
+// step each), and the oriented panel tools on their Ctrl+Shift shortcuts.
+TEST(EditToolsGui, GapDimensionsTypedHandleAndOrientedPanelTools) {
+    MainWindow w;
+    w.resize(1440, 900);
+    w.show();
+    Session& s = w.session();
+    s.newProject();
+    settle();
+    const std::string mat = project::defaults::kParticleboard18;
+    auto draw = [&](DrawPlane plane, geometry::Vec3 a, geometry::Vec3 b) {
+        const auto panel = planRectanglePanel(s.project(), plane, a, b, mat);
+        EXPECT_TRUE(panel.ok());
+        return panel ? applyRectanglePanel(s, panel.value()).valueOr("") : std::string{};
+    };
+    draw({Axis::X, 0, true}, {0, 0, 0}, {0, 400, 700});
+    draw({Axis::X, 582, true}, {582, 0, 0}, {582, 400, 700});
+    draw({Axis::Z, 0, true}, {18, 0, 0}, {582, 400, 0});
+    draw({Axis::Z, 682, true}, {18, 0, 682}, {582, 400, 682});
+    const std::string shelf = draw({Axis::Z, 300, true}, {18, 0, 300}, {582, 400, 300}); // selected
+    settle();
+
+    auto* vp = w.findChild<viewport::ViewportWidget*>();
+    ASSERT_NE(vp, nullptr);
+    DimensionEditController* dims = w.tools3d()->dimensions();
+    ASSERT_EQ(dims->gaps().size(), 2u); // 282 to the bottom, 364 to the top
+    ASSERT_EQ(vp->dimensionLines().size(), 2u);
+    EXPECT_EQ(vp->dimensionLines()[0].label, "282");
+
+    // Click the bottom gap, type 320, Enter: the shelf moves up by 38 in one undo step.
+    const auto steps = s.document().undoCount();
+    dims->editGap(0);
+    EXPECT_EQ(vp->activeTool(), static_cast<viewport::ViewportTool*>(dims->tool()));
+    vp->setFocus();
+    QTest::keyClicks(vp, QStringLiteral("320"));
+    QTest::keyClick(vp, Qt::Key_Return);
+    settle();
+    EXPECT_EQ(vp->activeTool(), nullptr);
+    EXPECT_EQ(s.document().undoCount(), steps + 1);
+    auto box = itemBounds(*s.resolved(), shelf);
+    ASSERT_TRUE(box.has_value());
+    EXPECT_NEAR(box->min.z, 338.0, 1e-9);
+    ASSERT_EQ(dims->gaps().size(), 2u);
+    EXPECT_NEAR(dims->gaps()[0].gap, 320.0, 1e-9);
+
+    // Typed length on the +X handle: 500.
+    s.selectItem(shelf);
+    settle();
+    ASSERT_TRUE(vp->resizeTarget().has_value());
+    dims->editHandle(QString::fromStdString(shelf), viewport::HandleAxis::X, false, 564);
+    QTest::keyClicks(vp, QStringLiteral("500"));
+    QTest::keyClick(vp, Qt::Key_Return);
+    settle();
+    box = itemBounds(*s.resolved(), shelf);
+    ASSERT_TRUE(box.has_value());
+    EXPECT_NEAR(box->max.x - box->min.x, 500.0, 1e-9);
+    EXPECT_EQ(s.document().undoCount(), steps + 2);
+
+    // Esc dismisses an edit without changing anything.
+    dims->editGap(0);
+    QTest::keyClick(vp, Qt::Key_Escape);
+    settle();
+    EXPECT_EQ(vp->activeTool(), nullptr);
+    EXPECT_EQ(s.document().undoCount(), steps + 2);
+
+    // Ctrl+Shift+H / V / F activate the oriented panel tools; Space cycles the base point.
+    QTest::keyClick(vp, Qt::Key_V, Qt::ControlModifier | Qt::ShiftModifier);
+    settle();
+    auto* vertical = dynamic_cast<OrientedPanelTool*>(vp->activeTool());
+    ASSERT_NE(vertical, nullptr);
+    EXPECT_EQ(vertical->orientation(), furniture::PanelOrientation::VerticalSide);
+    EXPECT_EQ(vertical->base(), PanelBase::Min);
+    QTest::keyClick(vp, Qt::Key_Space);
+    EXPECT_EQ(vertical->base(), PanelBase::Centre);
+    QTest::keyClick(vp, Qt::Key_H, Qt::ControlModifier | Qt::ShiftModifier);
+    settle();
+    auto* horizontal = dynamic_cast<OrientedPanelTool*>(vp->activeTool());
+    ASSERT_NE(horizontal, nullptr);
+    EXPECT_EQ(horizontal->orientation(), furniture::PanelOrientation::Horizontal);
+    w.tools3d()->activate(0);
+    EXPECT_EQ(vp->activeTool(), nullptr);
 }
 
 } // namespace

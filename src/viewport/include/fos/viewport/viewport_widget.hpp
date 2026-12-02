@@ -131,6 +131,13 @@ public:
     std::optional<std::pair<std::size_t, double>> resizeDrag() const;
     /// Cancels a running handle drag (no signal); also done by Esc.
     void cancelResizeDrag();
+    /// Dimension lines drawn with the handles (same visibility: no tool, not measuring), e.g.
+    /// gap dimensions of the selected panel. Replaces the previous lines.
+    void setDimensionLines(const std::vector<DimensionLine>& lines);
+    std::vector<DimensionLine> dimensionLines() const;
+    /// Index of the dimension line whose label is under the widget-local pixel position
+    /// (nullopt when none, hidden or in measure mode / with a tool). No GL context needed.
+    std::optional<std::size_t> dimensionAt(const QPoint& position) const;
 
 
     // --- Navigation and display (camera/navigation phase; display only) -------------------
@@ -200,6 +207,11 @@ signals:
     /// A handle drag ended with a new dimension (mm, snapped) for handle `axis`/`negative` of the
     /// target's item. The application decides (e.g. runs an undoable parameter command).
     void resizeRequested(const QString& itemId, fos::viewport::HandleAxis axis, bool negative, double newValue);
+    /// A handle was clicked without dragging (the application may offer a typed value);
+    /// `value` is the handle's current dimension, mm.
+    void handleClicked(const QString& itemId, fos::viewport::HandleAxis axis, bool negative, double value);
+    /// The label of dimensionLines()[index] was clicked.
+    void dimensionClicked(int index);
 
     /// The active tool changed (also when Esc deactivates it).
     void activeToolChanged(fos::viewport::ViewportTool* tool);

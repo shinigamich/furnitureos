@@ -18,6 +18,7 @@ fos_add_module(viewport
         src/snap.cpp
         src/manipulator.cpp
         src/handle_overlay.cpp
+        src/dimension_overlay.cpp
         src/measure_overlay.cpp
         src/material_textures.cpp
         src/gl_renderer.cpp

@@ -37,6 +37,15 @@ struct ResizeTarget {
     std::vector<ResizeHandleSpec> handles;
 };
 
+/// A temporary dimension line shown with the handles (e.g. the clear gap from the selected panel
+/// to its nearest neighbour): world endpoints (project frame, mm) and the label text (UTF-8,
+/// e.g. "282"). Display only; a click on its label emits ViewportWidget::dimensionClicked().
+struct DimensionLine {
+    geometry::Vec3 from;
+    geometry::Vec3 to;
+    std::string label;
+};
+
 /// World position of handle `i`: the centre of its face of `box`, transformed by `frame`.
 /// Precondition: i < target.handles.size().
 geometry::Vec3 handleAnchor(const ResizeTarget& target, std::size_t i) noexcept;

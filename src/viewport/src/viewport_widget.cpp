@@ -5,6 +5,7 @@
 #include "fos/viewport/camera.hpp"
 #include "fos/viewport/scene.hpp"
 #include "gl_renderer.hpp"
+#include "dimension_overlay.hpp"
 #include "handle_overlay.hpp"
 #include "measure_overlay.hpp"
 #include "widget_impl.hpp"
@@ -244,6 +245,21 @@ std::optional<std::size_t> ViewportWidget::handleAt(const QPoint& position) cons
                          detail::kHandleRadiusPx + 3.0);
 }
 
+void ViewportWidget::setDimensionLines(const std::vector<DimensionLine>& lines) {
+    d->dimensions = lines;
+    d->hoveredDimension.reset();
+    d->dimensionPress.reset();
+    update();
+}
+
+std::vector<DimensionLine> ViewportWidget::dimensionLines() const { return d->dimensions; }
+
+std::optional<std::size_t> ViewportWidget::dimensionAt(const QPoint& position) const {
+    if (d->dimensions.empty() || d->measuring || d->tool) return std::nullopt;
+    d->camera.setViewportSize(width(), height());
+    return detail::dimensionAtPixel(fontMetrics(), d->camera, d->dimensions, position.x() + 0.5, position.y() + 0.5);
+}
+
 std::optional<std::pair<std::size_t, double>> ViewportWidget::resizeDrag() const {
     if (!d->handleDrag) return std::nullopt;
     return std::make_pair(d->handleDrag->handle, d->handleDrag->value);
@@ -292,6 +308,8 @@ void ViewportWidget::paintGL() {
     const bool measureOverlay = d->measuring && (!d->measurePoints.empty() || d->hover);
     const bool handleOverlay = d->target && !d->measuring && !d->tool && !d->target->handles.empty();
     QPainter painter(this);
+    if (!d->dimensions.empty() && !d->measuring && !d->tool)
+        detail::paintDimensionOverlay(painter, d->camera, d->dimensions, d->hoveredDimension);
     if (measureOverlay)
         detail::paintMeasureOverlay(painter, d->camera, d->measurePoints, d->hover, d->lengthSuffix);
     if (handleOverlay) {
@@ -349,6 +367,10 @@ void ViewportWidget::mousePressEvent(QMouseEvent* event) {
                 event->accept();
                 return;
             }
+        } else if (const auto dim = dimensionAt(d->pressPos)) {
+            d->dimensionPress = dim; // a click on the label emits dimensionClicked on release
+            event->accept();
+            return;
         }
     }
     if (b != Qt::MiddleButton && !d->cubePress) d->pivot = orbitPivotAt(event->position());
@@ -370,6 +392,10 @@ void ViewportWidget::mouseMoveEvent(QMouseEvent* event) {
                 update();
             }
         }
+        event->accept();
+        return;
+    }
+    if (d->dimensionPress) {
         event->accept();
         return;
     }
@@ -427,10 +453,20 @@ void ViewportWidget::mouseReleaseEvent(QMouseEvent* event) {
         d->dragging = false;
         update();
         event->accept();
-        if (h.value != h.startValue) {
-            const auto& spec = d->target->handles[h.handle];
+        const auto& spec = d->target->handles[h.handle];
+        if (h.value != h.startValue)
             emit resizeRequested(QString::fromStdString(d->target->itemId), spec.axis, spec.negative, h.value);
-        }
+        else if ((event->position().toPoint() - d->pressPos).manhattanLength() < kClickThreshold)
+            emit handleClicked(QString::fromStdString(d->target->itemId), spec.axis, spec.negative, spec.value);
+        return;
+    }
+    if (d->dimensionPress) {
+        const std::size_t pressed = *d->dimensionPress;
+        d->dimensionPress.reset();
+        d->dragButton = Qt::NoButton;
+        d->dragging = false;
+        event->accept();
+        if (dimensionAt(event->position().toPoint()) == pressed) emit dimensionClicked(static_cast<int>(pressed));
         return;
     }
     const bool wasClick = !d->dragging && d->dragButton == Qt::LeftButton;
@@ -488,7 +524,7 @@ void ViewportWidget::mouseDoubleClickEvent(QMouseEvent* event) {
             return;
         }
     }
-    if (d->measuring || handleAt(d->pressPos)) { // no part action (measuring, or on a handle)
+    if (d->measuring || handleAt(d->pressPos) || dimensionAt(d->pressPos)) { // no part action (measuring, or on a handle)
         event->accept();
         return;
     }
@@ -542,6 +578,10 @@ void ViewportWidget::keyPressEvent(QKeyEvent* event) {
 }
 
 void ViewportWidget::leaveEvent(QEvent* event) {
+    if (d->hoveredDimension) {
+        d->hoveredDimension.reset();
+        update();
+    }
     if (d->hoveredHandle && !d->handleDrag) {
         d->hoveredHandle.reset();
         update();

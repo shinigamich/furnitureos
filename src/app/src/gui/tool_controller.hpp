@@ -4,7 +4,7 @@
 /// The "3D tools" of the main window (bCAD-style modelling in the 3D view): Select (Q, default;
 /// click / Ctrl+click / box select: drag left-to-right = window, right-to-left = crossing,
 /// starting on empty space), Move (M, G), Rotate (R), Draw panel (P), Panel between (B),
-/// Push/pull (U). Owns the actions (exclusive, toolbar "3D tools" with the material and grid of
+/// Push/pull (U), Horizontal / Vertical / Frontal panel (Ctrl+Shift+H / V / F). Owns the actions (exclusive, toolbar "3D tools" with the material and grid of
 /// new panels), shows each tool's hint in the status bar and keeps the measure tool and the
 /// modelling tools mutually exclusive (the viewport runs one at a time).
 #include "tool_base.hpp"
@@ -33,6 +33,7 @@ class RotateTool;
 class DrawPanelTool;
 class PanelBetweenTool;
 class PushPullTool;
+class DimensionEditController;
 
 class Tools3dController : public QObject {
     Q_OBJECT
@@ -49,10 +50,12 @@ public:
     void populateMenu(QMenu* menu);
     QList<QAction*> actions() const;
     /// Activates a tool by index (0 Select, 1 Move, 2 Rotate, 3 Draw panel, 4 Panel between,
-    /// 5 Push/pull); also used by tests.
+    /// 5 Push/pull, 6 Horizontal, 7 Vertical, 8 Frontal panel); also used by tests.
     void activate(int index);
     ModelingTool* tool(int index) const;
     ToolSettings& settings() noexcept { return settings_; }
+    /// Typed handle values and gap dimensions (dimension_edit.hpp).
+    DimensionEditController* dimensions() const noexcept { return dimensions_; }
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -71,7 +74,8 @@ private:
     ToolSettings settings_;
     QList<QAction*> actions_;
     QActionGroup* group_ = nullptr;
-    std::vector<ModelingTool*> tools_; ///< Index 1..5 of actions_ (owned via QObject parent).
+    std::vector<ModelingTool*> tools_; ///< Index 1..8 of actions_ (owned via QObject parent).
+    DimensionEditController* dimensions_ = nullptr;
     QToolBar* toolBar_ = nullptr;
     QComboBox* material_ = nullptr;
     QDoubleSpinBox* grid_ = nullptr;

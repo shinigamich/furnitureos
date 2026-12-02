@@ -319,7 +319,18 @@ void ViewportWidget::hoverMove(QMouseEvent* event) {
         updateHoverSnap(pos);
         setHoveredPart(std::nullopt);
         return;
-    } else if (d->target) {
+    } else if (const auto dim = dimensionAt(pos); dim || d->hoveredDimension) {
+        if (dim != d->hoveredDimension) {
+            d->hoveredDimension = dim;
+            update();
+        }
+        if (dim) {
+            setCursor(Qt::PointingHandCursor);
+            setHoveredPart(std::nullopt);
+            return;
+        }
+    }
+    if (!d->tool && !d->measuring && d->target) {
         const auto hovered = handleAt(pos);
         if (hovered != d->hoveredHandle) {
             d->hoveredHandle = hovered;

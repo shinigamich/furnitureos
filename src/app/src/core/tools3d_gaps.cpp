@@ -34,6 +34,13 @@ std::string mm(double v) {
 char letter(Axis a) { return a == Axis::X ? 'X' : a == Axis::Y ? 'Y' : 'Z'; }
 std::string side(Axis a, bool positive) { return std::string(positive ? "+" : "-") + letter(a); }
 
+/// English base name for core messages (panelBaseText() is the translated one).
+std::string baseWord(PanelBase base, Axis a) {
+    if (base == PanelBase::Centre) return "centre";
+    const bool min = base == PanelBase::Min;
+    return a == Axis::Z ? (min ? "bottom" : "top") : a == Axis::X ? (min ? "left" : "right") : (min ? "front" : "back");
+}
+
 std::array<Axis, 2> others(Axis a) {
     switch (a) {
     case Axis::X: return {Axis::Y, Axis::Z};
@@ -156,13 +163,18 @@ PanelBase nextPanelBase(PanelBase base) noexcept {
 }
 
 QString panelBaseText(PanelBase base, Axis thicknessAxis) {
-    const char* ctx = "fos::app::Tools3dGaps";
-    if (base == PanelBase::Centre) return QCoreApplication::translate(ctx, "centre");
+    if (base == PanelBase::Centre) return QCoreApplication::translate("fos::app::Tools3dGaps", "centre");
     const bool min = base == PanelBase::Min;
     switch (thicknessAxis) {
-    case Axis::Z: return min ? QCoreApplication::translate(ctx, "bottom") : QCoreApplication::translate(ctx, "top");
-    case Axis::X: return min ? QCoreApplication::translate(ctx, "left") : QCoreApplication::translate(ctx, "right");
-    case Axis::Y: return min ? QCoreApplication::translate(ctx, "front") : QCoreApplication::translate(ctx, "back");
+    case Axis::Z:
+        return min ? QCoreApplication::translate("fos::app::Tools3dGaps", "bottom")
+                   : QCoreApplication::translate("fos::app::Tools3dGaps", "top");
+    case Axis::X:
+        return min ? QCoreApplication::translate("fos::app::Tools3dGaps", "left")
+                   : QCoreApplication::translate("fos::app::Tools3dGaps", "right");
+    case Axis::Y:
+        return min ? QCoreApplication::translate("fos::app::Tools3dGaps", "front")
+                   : QCoreApplication::translate("fos::app::Tools3dGaps", "back");
     }
     return {};
 }
@@ -285,7 +297,7 @@ core::Result<RectanglePanel> planOrientedPanel(const project::Project& project, 
     }
     if (start < lo - kEps || start + t > hi + kEps)
         return invalid("A " + mm(t) + " mm panel at " + mm(offset) + " mm from the " +
-                       panelBaseText(base, ta).toStdString() + " does not fit the free space " + mm(lo) + " - " +
+                       baseWord(base, ta) + " does not fit the free space " + mm(lo) + " - " +
                        mm(hi) + " mm along " + letter(ta) + ".");
     const geometry::Vec3 ext = cavity.max - cavity.min;
     RectanglePanel out;

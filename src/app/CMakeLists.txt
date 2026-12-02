@@ -164,6 +164,10 @@ set(FOS_APP_GUI_SOURCES
     src/gui/tool_draw_panel.cpp
     src/gui/tool_push_pull.hpp
     src/gui/tool_push_pull.cpp
+    src/gui/tool_oriented_panel.hpp
+    src/gui/tool_oriented_panel.cpp
+    src/gui/dimension_edit.hpp
+    src/gui/dimension_edit.cpp
     src/gui/tool_controller.hpp
     src/gui/tool_controller.cpp
     src/gui/transform_dialog.hpp

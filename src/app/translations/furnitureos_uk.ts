@@ -2943,6 +2943,41 @@
     </message>
 </context>
 <context>
+    <name>fos::app::Tools3dGaps</name>
+    <message>
+        <source>Gap %1</source>
+        <translation>Зазор %1</translation>
+    </message>
+    <message>
+        <source>centre</source>
+        <translation>центр</translation>
+    </message>
+    <message>
+        <source>bottom</source>
+        <translation>низ</translation>
+    </message>
+    <message>
+        <source>top</source>
+        <translation>верх</translation>
+    </message>
+    <message>
+        <source>left</source>
+        <translation>ліво</translation>
+    </message>
+    <message>
+        <source>right</source>
+        <translation>право</translation>
+    </message>
+    <message>
+        <source>front</source>
+        <translation>перед</translation>
+    </message>
+    <message>
+        <source>back</source>
+        <translation>зад</translation>
+    </message>
+</context>
+<context>
     <name>fos::app::WindowTitle</name>
     <message>
         <source>Untitled</source>
@@ -4135,6 +4170,17 @@
     <message>
         <source>Engineering (heuristic)</source>
         <translation>Інженерна (евристика)</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::DimensionEditController</name>
+    <message>
+        <source>Gap</source>
+        <translation>Зазор</translation>
+    </message>
+    <message>
+        <source>Size %1</source>
+        <translation>Розмір %1</translation>
     </message>
 </context>
 <context>
@@ -7869,6 +7915,45 @@ Replace it?</source>
     </message>
 </context>
 <context>
+    <name>fos::app::gui::OrientedPanelTool</name>
+    <message>
+        <source>Offset</source>
+        <translation>Зсув</translation>
+    </message>
+    <message>
+        <source>T</source>
+        <translation>Т</translation>
+    </message>
+    <message>
+        <source>Horizontal panel</source>
+        <translation>Горизонтальна панель</translation>
+    </message>
+    <message>
+        <source>Vertical panel</source>
+        <translation>Вертикальна панель</translation>
+    </message>
+    <message>
+        <source>Frontal panel</source>
+        <translation>Фронтальна панель</translation>
+    </message>
+    <message>
+        <source>%1: point into the free space between panels. Space: base point (now %2). Type the offset from it (Tab: thickness) and press Enter, or click to add. Esc cancels.</source>
+        <translation>%1: наведіть на вільний простір між панелями. Пробіл: базова точка (зараз %2). Введіть зсув від неї (Tab: товщина) і натисніть Enter або клацніть, щоб додати. Esc скасовує.</translation>
+    </message>
+    <message>
+        <source>Point into the free space between panels first.</source>
+        <translation>Спочатку наведіть на вільний простір між панелями.</translation>
+    </message>
+    <message>
+        <source>Added %1 %2: %3 x %4 x %5 mm</source>
+        <translation>Додано: %1 %2: %3 x %4 x %5 мм</translation>
+    </message>
+    <message>
+        <source>%1 from %2</source>
+        <translation>%1 від: %2</translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::PackingWorkspace</name>
     <message>
         <source>Packing list</source>
@@ -9596,6 +9681,30 @@ Circle: X, Y = centre, Radius.</source>
         <source>Model</source>
         <translation>Модель</translation>
     </message>
+    <message>
+        <source>&amp;Horizontal panel</source>
+        <translation>&amp;Горизонтальна панель</translation>
+    </message>
+    <message>
+        <source>Add a horizontal panel filling the free space under the cursor (Space: base point, type the offset)</source>
+        <translation>Додати горизонтальну панель, що заповнює вільний простір під курсором (Пробіл: базова точка, введіть зсув)</translation>
+    </message>
+    <message>
+        <source>&amp;Vertical panel</source>
+        <translation>&amp;Вертикальна панель</translation>
+    </message>
+    <message>
+        <source>Add a vertical (side) panel filling the free space under the cursor (Space: base point, type the offset)</source>
+        <translation>Додати вертикальну (бічну) панель, що заповнює вільний простір під курсором (Пробіл: базова точка, введіть зсув)</translation>
+    </message>
+    <message>
+        <source>&amp;Frontal panel</source>
+        <translation>&amp;Фронтальна панель</translation>
+    </message>
+    <message>
+        <source>Add a frontal panel filling the free space under the cursor (Space: base point, type the offset)</source>
+        <translation>Додати фронтальну панель, що заповнює вільний простір під курсором (Пробіл: базова точка, введіть зсув)</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::TransformDialog</name>
@@ -9885,6 +9994,13 @@ Continue?</source>
     <message>
         <source>mm</source>
         <translation>мм</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ValueEditTool</name>
+    <message>
+        <source>%1: type the new value in mm and press Enter (or click); Esc cancels.</source>
+        <translation>%1: введіть нове значення в мм і натисніть Enter (або клацніть); Esc скасовує.</translation>
     </message>
 </context>
 <context>

@@ -53,6 +53,9 @@ struct ViewportWidget::Impl {
     std::optional<std::size_t> hoveredHandle;
     std::optional<HandleDrag> handleDrag;
     double resizeStep = 1.0, resizeCoarseStep = 10.0;
+    std::vector<DimensionLine> dimensions;
+    std::optional<std::size_t> hoveredDimension;
+    std::optional<std::size_t> dimensionPress; ///< Label pressed (click emits dimensionClicked).
 
     // --- Navigation / display -------------------------------------------------------------
     ViewportTool* tool = nullptr;

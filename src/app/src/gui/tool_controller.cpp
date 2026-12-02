@@ -2,8 +2,10 @@
 #include "tool_controller.hpp"
 
 #include "icons.hpp"
+#include "dimension_edit.hpp"
 #include "tool_draw_panel.hpp"
 #include "tool_move.hpp"
+#include "tool_oriented_panel.hpp"
 #include "tool_push_pull.hpp"
 #include "tool_rotate.hpp"
 
@@ -36,7 +38,7 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
     auto make = [&](const QString& text, const QString& name, QList<QKeySequence> keys, const QString& tip,
                     const QString& icon) {
         auto* a = new QAction(text, window);
-        setActionIcon(a, icon);
+        if (hasFosIcon(icon)) setActionIcon(a, icon);
         a->setObjectName(name);
         a->setCheckable(true);
         a->setShortcuts(keys);
@@ -61,10 +63,25 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
          tr("Fill the gap between two facing faces with a panel"), QStringLiteral("tool-panel-between"));
     make(tr("Push/p&ull"), QStringLiteral("actionToolPushPull"), {QKeySequence(Qt::Key_U)},
          tr("Drag a face of a free panel along its normal to resize it"), QStringLiteral("tool-push-pull"));
+    // Orientation-first panels (Bazis style). Ctrl+Shift: H / Shift+H / Alt+H, F and V alone are
+    // taken (hide, isolate, show all, zoom to selection) and plain letters are typed into tools.
+    make(tr("&Horizontal panel"), QStringLiteral("actionToolHorizontalPanel"),
+         {QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_H)},
+         tr("Add a horizontal panel filling the free space under the cursor (Space: base point, type the offset)"),
+         QStringLiteral("panel-horizontal"));
+    make(tr("&Vertical panel"), QStringLiteral("actionToolVerticalPanel"), {QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V)},
+         tr("Add a vertical (side) panel filling the free space under the cursor (Space: base point, type the offset)"),
+         QStringLiteral("panel-vertical"));
+    make(tr("&Frontal panel"), QStringLiteral("actionToolFrontalPanel"), {QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F)},
+         tr("Add a frontal panel filling the free space under the cursor (Space: base point, type the offset)"),
+         QStringLiteral("panel-frontal"));
 
     tools_ = {new MoveTool(session_, settings_, this), new RotateTool(session_, settings_, this),
               new DrawPanelTool(session_, settings_, this), new PanelBetweenTool(session_, settings_, this),
-              new PushPullTool(session_, settings_, this)};
+              new PushPullTool(session_, settings_, this),
+              new OrientedPanelTool(session_, settings_, furniture::PanelOrientation::Horizontal, this),
+              new OrientedPanelTool(session_, settings_, furniture::PanelOrientation::VerticalSide, this),
+              new OrientedPanelTool(session_, settings_, furniture::PanelOrientation::VerticalFront, this)};
     for (auto* t : tools_) {
         connect(t, &ModelingTool::hintChanged, this, &Tools3dController::showHint);
         connect(t, &ModelingTool::message, this, [this](const QString& text) { statusBar_->showMessage(text, 10000); });
@@ -77,7 +94,8 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
     toolBar_ = new QToolBar(tr("Model"), window);
     toolBar_->setObjectName(QStringLiteral("tools3dToolbar"));
     showShortcutsInToolTips(toolBar_);
-    for (QAction* a : actions_) toolBar_->addAction(a);
+    for (QAction* a : actions_)
+        if (!a->icon().isNull()) toolBar_->addAction(a); // icon-less tools: menu and shortcut only
     toolBar_->addSeparator();
     toolBar_->addWidget(new QLabel(tr("Material "), toolBar_));
     material_ = new QComboBox(toolBar_);
@@ -108,6 +126,10 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
     statusBar_->addWidget(hint_, 3);
     hint_->setVisible(false);
 
+    // Typed values on resize handles and gap dimensions of the selected free panel.
+    dimensions_ = new DimensionEditController(session_, viewport_, settings_, statusBar_, this);
+    connect(dimensions_->tool(), &ModelingTool::hintChanged, this, &Tools3dController::showHint);
+
     connect(&session_, &Session::projectChanged, this, [this] {
         refreshMaterials();
         for (auto* t : tools_) t->reset();
@@ -133,6 +155,8 @@ Tools3dController::~Tools3dController() {
     if (!viewport_) return;
     for (auto* t : tools_)
         if (viewport_->activeTool() == static_cast<viewport::ViewportTool*>(t)) viewport_->setActiveTool(nullptr);
+    if (viewport_->activeTool() == static_cast<viewport::ViewportTool*>(dimensions_->tool()))
+        viewport_->setActiveTool(nullptr);
 }
 
 void Tools3dController::populateMenu(QMenu* menu) {
@@ -169,6 +193,7 @@ void Tools3dController::showHint() {
     QString text;
     for (auto* t : tools_)
         if (static_cast<const viewport::ViewportTool*>(t) == active) text = t->hint();
+    if (static_cast<const viewport::ViewportTool*>(dimensions_->tool()) == active) text = dimensions_->tool()->hint();
     hint_->setText(text);
     hint_->setVisible(!text.isEmpty());
 }
@@ -229,7 +254,7 @@ bool Tools3dController::boxSelectEvent(QEvent* event) {
         auto* m = static_cast<QMouseEvent*>(event);
         if (m->button() != Qt::LeftButton || (m->modifiers() & Qt::ShiftModifier)) return false;
         const QPoint p = m->position().toPoint();
-        if (!viewport_->partAt(p).empty() || viewport_->handleAt(p)) return false;
+        if (!viewport_->partAt(p).empty() || viewport_->handleAt(p) || viewport_->dimensionAt(p)) return false;
         bandPressed_ = true;
         bandStart_ = m->position();
         return true;

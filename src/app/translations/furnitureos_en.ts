@@ -2929,6 +2929,41 @@
     </message>
 </context>
 <context>
+    <name>fos::app::Tools3dGaps</name>
+    <message>
+        <source>Gap %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>back</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::WindowTitle</name>
     <message>
         <source>Untitled</source>
@@ -4114,6 +4149,17 @@
     </message>
     <message>
         <source>Engineering (heuristic)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::DimensionEditController</name>
+    <message>
+        <source>Gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7826,6 +7872,45 @@ Replace it?</source>
     </message>
 </context>
 <context>
+    <name>fos::app::gui::OrientedPanelTool</name>
+    <message>
+        <source>Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>T</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vertical panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frontal panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: point into the free space between panels. Space: base point (now %2). Type the offset from it (Tab: thickness) and press Enter, or click to add. Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Point into the free space between panels first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Added %1 %2: %3 x %4 x %5 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 from %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::PackingWorkspace</name>
     <message>
         <source>Packing list</source>
@@ -9549,6 +9634,30 @@ Circle: X, Y = centre, Radius.</source>
         <source>Model</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>&amp;Horizontal panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a horizontal panel filling the free space under the cursor (Space: base point, type the offset)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Vertical panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a vertical (side) panel filling the free space under the cursor (Space: base point, type the offset)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Frontal panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a frontal panel filling the free space under the cursor (Space: base point, type the offset)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::TransformDialog</name>
@@ -9831,6 +9940,13 @@ Continue?</source>
     <name>fos::app::gui::ValueBox</name>
     <message>
         <source>mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ValueEditTool</name>
+    <message>
+        <source>%1: type the new value in mm and press Enter (or click); Esc cancels.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
