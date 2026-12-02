@@ -8,6 +8,21 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
+## [0.1.0-beta.3] - 2026-12-02
+
+### Interface redesign
+- One consistent icon set; a quick-access bar plus one toolbar per workspace (instead of four stacked toolbars); tooltips show shortcuts.
+- Typed values everywhere in 3D: a value box next to the cursor for every tool (Tab between fields, Enter applies, Esc cancels).
+- Placement fields in Properties (X/Y/Z, rotation, panel length/width) accepting expressions such as `600-18`.
+- Click a resize handle to type the exact size; distances from a selected panel to its neighbours are shown and can be typed to move it.
+- Horizontal, vertical and frontal panel tools (Ctrl+Shift+H/V/F) fill the free space under the cursor; Space switches the base point.
+- Compact Properties panel with collapsible sections; the Group section only appears for grouped items; the window now fits 1280 px screens.
+- Start card in an empty project (draw a panel, add a cabinet, open a sample).
+
+### Also since beta.2
+- Themes (light, dark, custom), instant start, 3D navigation (view cube, standard views, hidden-line, X-ray, hide/isolate),
+  3D modelling tools, connecting panels with connectors, groups with parameters, per-panel machining and the Drawing Studio.
+
 ## [0.1.0-beta.2] - 2026-12-01
 
 Fixes the Windows build of beta.1 (a test used a non-portable constant; GUI tests now use Qt file dialogs on every OS). Same features as beta.1.
