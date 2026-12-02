@@ -5699,10 +5699,6 @@ Replace it?</source>
         <translation>Виберіть групу (або один з її виробів), щоб редагувати її параметри. Групуйте вироби за допомогою Ctrl+G.</translation>
     </message>
     <message>
-        <source>Group “%1”: %2 items</source>
-        <translation>Група «%1»: виробів — %2</translation>
-    </message>
-    <message>
         <source>Bind to an expression of the group parameters</source>
         <translation>Прив’язати до виразу з параметрів групи</translation>
     </message>
@@ -5731,6 +5727,14 @@ Leave empty to remove the binding.</source>
     <message>
         <source>none yet</source>
         <translation>поки немає</translation>
+    </message>
+    <message numerus="yes">
+        <source>Group “%1”: %n item(s)</source>
+        <translation>
+            <numerusform>Група «%1»: %n елемент</numerusform>
+            <numerusform>Група «%1»: %n елементи</numerusform>
+            <numerusform>Група «%1»: %n елементів</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -6348,6 +6352,10 @@ Leave empty to remove the binding.</source>
     <message>
         <source>Size:</source>
         <translation>Розмір:</translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation>Група</translation>
     </message>
 </context>
 <context>
@@ -8400,10 +8408,6 @@ Replace it?</source>
 <context>
     <name>fos::app::gui::PanelPropertiesBox</name>
     <message>
-        <source>Panel properties</source>
-        <translation>Властивості панелі</translation>
-    </message>
-    <message>
         <source>Role:</source>
         <translation>Роль:</translation>
     </message>
@@ -8478,6 +8482,14 @@ Replace it?</source>
     <message>
         <source>Add to their user machining</source>
         <translation>Додати до їхньої обробки користувача</translation>
+    </message>
+    <message>
+        <source>Material &amp; edges</source>
+        <translation>Матеріал і кромки</translation>
+    </message>
+    <message>
+        <source>Machining</source>
+        <translation>Обробка</translation>
     </message>
 </context>
 <context>

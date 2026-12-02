@@ -218,7 +218,8 @@ void GroupInspector::rebuild() {
         filling_ = false;
         return;
     }
-    title_->setText(tr("Group “%1”: %2 items").arg(q(g->name)).arg(project::groupItems(p, groupId_).size()));
+    title_->setText(tr("Group “%1”: %n item(s)", nullptr, static_cast<int>(project::groupItems(p, groupId_).size()))
+                        .arg(q(g->name)));
     if (!name_->hasFocus()) name_->setText(q(g->name));
     for (const auto& def : g->parameters.definitions()) {
         const int row = parameters_->rowCount();

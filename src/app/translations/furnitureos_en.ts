@@ -5664,10 +5664,6 @@ Replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Group “%1”: %2 items</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Bind to an expression of the group parameters</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5695,6 +5691,13 @@ Leave empty to remove the binding.</source>
     <message>
         <source>none yet</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Group “%1”: %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -6311,6 +6314,10 @@ Leave empty to remove the binding.</source>
     </message>
     <message>
         <source>Size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8357,10 +8364,6 @@ Replace it?</source>
 <context>
     <name>fos::app::gui::PanelPropertiesBox</name>
     <message>
-        <source>Panel properties</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Role:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8433,6 +8436,14 @@ Replace it?</source>
     </message>
     <message>
         <source>Add to their user machining</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material &amp; edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Machining</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

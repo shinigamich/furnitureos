@@ -39,6 +39,7 @@ void InspectorPanel::buildPlacement(QVBoxLayout* layout, const std::string& item
     auto* error = makeErrorLabel(box);
     error->setObjectName(QStringLiteral("placementError"));
 
+    const QString mmUnitText = tr("mm");
     auto addField = [&](const QString& key, const QString& caption, const QString& tip, double value,
                         const QString& unit, PlacementField field) {
         auto* row = new QWidget(box);
@@ -50,6 +51,8 @@ void InspectorPanel::buildPlacement(QVBoxLayout* layout, const std::string& item
         h->addWidget(edit, 1);
         auto* u = new QLabel(unit, row);
         setTextRole(u, TextRole::Muted);
+        // Same width for "mm" and "°" so that the fields line up.
+        u->setMinimumWidth(u->fontMetrics().horizontalAdvance(mmUnitText) + 2);
         h->addWidget(u);
         form->addRow(caption, row);
         connect(edit, &QLineEdit::returnPressed, this, [this, itemId, field, edit, error] {
@@ -58,7 +61,7 @@ void InspectorPanel::buildPlacement(QVBoxLayout* layout, const std::string& item
             if (!r) showError(error, QString::fromStdString(r.error().message));
         });
     };
-    const QString mmUnit = tr("mm");
+    const QString& mmUnit = mmUnitText;
     const QString minTip = tr("Minimum corner of the item's bounding box in the project frame. "
                               "Type a number or an expression (e.g. 600-18) and press Enter.");
     addField(QStringLiteral("x"), tr("X (left):"), minTip, view->min.x, mmUnit, PlacementField::X);
