@@ -2,6 +2,7 @@
 #include "drawing_studio.hpp"
 
 #include "drawing_studio_canvas.hpp"
+#include "flow_layout.hpp"
 
 #include "fos/app/session.hpp"
 #include "fos/printing/print.hpp"
@@ -202,7 +203,7 @@ DrawingStudio::DrawingStudio(Session& session, QWidget* parent) : QWidget(parent
     auto* leftScroll = new QScrollArea(this);
     leftScroll->setWidget(left);
     leftScroll->setWidgetResizable(true);
-    leftScroll->setMinimumWidth(260);
+    leftScroll->setMinimumWidth(220);
 
     // --- right: object, layers, findings ------------------------------------------------------
     auto* right = new QWidget(this);
@@ -239,7 +240,7 @@ DrawingStudio::DrawingStudio(Session& session, QWidget* parent) : QWidget(parent
     ll->addWidget(layers_);
     layerName_ = new QLineEdit(layerBox);
     ll->addWidget(layerName_);
-    auto* lb = new QHBoxLayout;
+    auto* lb = new FlowLayout; // wraps in a narrow panel
     auto* addLayerB = button(tr("Add"), layerBox);
     auto* renameLayerB = button(tr("Rename"), layerBox);
     auto* colourB = button(tr("Colour…"), layerBox);
@@ -251,7 +252,7 @@ DrawingStudio::DrawingStudio(Session& session, QWidget* parent) : QWidget(parent
     findings_ = new QListWidget(right);
     findings_->setWordWrap(true);
     rightLayout->addWidget(findings_, 1);
-    right->setMinimumWidth(240);
+    right->setMinimumWidth(220);
 
     auto* splitter = new QSplitter(this);
     splitter->addWidget(leftScroll);

@@ -4,6 +4,7 @@
 // a number or an expression ("600-18"); Enter executes ONE command (one undo step).
 #include "inspector_panel.hpp"
 #include "theme_manager.hpp"
+#include "collapsible_section.hpp"
 
 #include "fos/app/placement_fields.hpp"
 #include "fos/app/session.hpp"
@@ -86,7 +87,7 @@ void InspectorPanel::buildPlacement(QVBoxLayout* layout, const std::string& item
         form->addRow(tr("Size:"), size);
     }
     form->addRow(error);
-    layout->addWidget(box);
+    layout->addWidget(collapsibleSection(box, QStringLiteral("placement")));
 }
 
 } // namespace fos::app::gui

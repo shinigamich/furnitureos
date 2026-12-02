@@ -35,9 +35,13 @@ constexpr int kGrainAuto = -1;
 } // namespace
 
 PanelPropertiesBox::PanelPropertiesBox(Session& session, std::string itemId, QWidget* parent)
-    : QGroupBox(tr("Panel properties"), parent), session_(session), itemId_(std::move(itemId)) {
+    : QGroupBox(tr("Material & edges"), parent), session_(session), itemId_(std::move(itemId)) {
     setObjectName(QStringLiteral("panelProperties"));
     auto* form = new QFormLayout(this);
+    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    machiningBox_ = new QGroupBox(tr("Machining"), parent);
+    machiningBox_->setObjectName(QStringLiteral("panelMachining"));
+    auto* machiningForm = new QFormLayout(machiningBox_);
     error_ = makeErrorLabel(this);
     const project::Project& project = session_.project();
     const project::Item* item = project.findItem(itemId_);
@@ -126,17 +130,19 @@ PanelPropertiesBox::PanelPropertiesBox(Session& session, std::string itemId, QWi
     form->addRow(error_);
 
     const std::size_t count = item->panel()->operations.size();
-    form->addRow(tr("User machining:"), new QLabel(tr("%n operation(s)", nullptr, static_cast<int>(count)), this));
+    machiningForm->addRow(tr("User machining:"),
+                          new QLabel(tr("%n operation(s)", nullptr, static_cast<int>(count)), machiningBox_));
     auto* buttons = new QHBoxLayout;
-    auto* machining = new QPushButton(tr("Machining…"), this);
+    auto* machining = new QPushButton(tr("Machining…"), machiningBox_);
     machining->setObjectName(QStringLiteral("panelMachiningButton"));
-    auto* copy = new QPushButton(tr("Copy to panels…"), this);
+    auto* copy = new QPushButton(tr("Copy to panels…"), machiningBox_);
     copy->setEnabled(count > 0);
     connect(machining, &QPushButton::clicked, this, &PanelPropertiesBox::openMachining);
     connect(copy, &QPushButton::clicked, this, &PanelPropertiesBox::openCopy);
     buttons->addWidget(machining);
     buttons->addWidget(copy);
-    form->addRow(buttons);
+    buttons->addStretch(1);
+    machiningForm->addRow(buttons);
 }
 
 void PanelPropertiesBox::openMachining() {

@@ -29,6 +29,15 @@ QToolButton* actionButton(QWidget* parent, const QString& icon, const QString& t
     b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     return b;
 }
+
+/// Opens `menu` under `button` on click. QToolButton::setMenu would draw a small menu arrow in
+/// the corner of the wide text button; the trailing "…" already says that a choice follows.
+void attachMenu(QToolButton* button, QMenu* menu) {
+    QObject::connect(button, &QToolButton::clicked, menu, [button, menu] {
+        menu->setMinimumWidth(button->width());
+        menu->popup(button->mapToGlobal(QPoint(0, button->height())));
+    });
+}
 } // namespace
 
 EmptyStateOverlay::EmptyStateOverlay(QWidget* view) : QFrame(view) {
@@ -43,20 +52,18 @@ EmptyStateOverlay::EmptyStateOverlay(QWidget* view) : QFrame(view) {
     draw->setToolTip(tr("Click a start corner on the grid, then the opposite corner — or type a size such as 600x400"));
     auto* tmpl = actionButton(this, QStringLiteral("cabinet"), tr("Add a cabinet from a template…"),
                               QStringLiteral("emptyStateTemplate"));
-    tmpl->setPopupMode(QToolButton::InstantPopup);
     auto* tmplMenu = new QMenu(tmpl);
     for (TemplateKind kind : allTemplates())
         tmplMenu->addAction(templateTitle(kind) + QStringLiteral("…"), this, [this, kind] { emit templateRequested(kind); });
-    tmpl->setMenu(tmplMenu);
+    attachMenu(tmpl, tmplMenu);
     auto* sample = actionButton(this, QStringLiteral("sample"), tr("Open a sample project…"),
                                 QStringLiteral("emptyStateSample"));
-    sample->setPopupMode(QToolButton::InstantPopup);
     auto* sampleMenu = new QMenu(sample);
     for (const SampleProject& s : sampleProjects()) {
         QAction* a = sampleMenu->addAction(s.title, this, [this, key = s.key] { emit sampleRequested(key); });
         a->setToolTip(s.description);
     }
-    sample->setMenu(sampleMenu);
+    attachMenu(sample, sampleMenu);
     auto* tip = new QLabel(tr("Tip: while a tool runs, type a size (600x400) or a distance and press Enter. "
                               "Panel between (B) fills the gap between two panels."),
                            this);

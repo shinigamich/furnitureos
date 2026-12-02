@@ -156,9 +156,9 @@ void MainWindow::buildDocks() {
         return d;
     };
     browser_ = new ProjectBrowser(session_, this);
-    browser_->setMinimumWidth(270);
+    browser_->setMinimumWidth(220);
     inspector_ = new InspectorPanel(session_, this);
-    inspector_->setMinimumWidth(390);
+    inspector_->setMinimumWidth(330);
     diagnostics_ = new DiagnosticsPanel(session_, this);
     dock(tr("Project browser"), QStringLiteral("browserDock"), browser_, Qt::LeftDockWidgetArea);
     auto* insp = dock(tr("Properties"), QStringLiteral("inspectorDock"), inspector_, Qt::RightDockWidgetArea);
@@ -197,7 +197,7 @@ void MainWindow::buildDocks() {
     auto* comps = dock(tr("Components"), QStringLiteral("componentsDock"), components_, Qt::LeftDockWidgetArea);
     tabifyDockWidget(findChild<QDockWidget*>(QStringLiteral("browserDock")), comps);
     findChild<QDockWidget*>(QStringLiteral("browserDock"))->raise();
-    resizeDocks({insp}, {420}, Qt::Horizontal);
+    resizeDocks({insp}, {400}, Qt::Horizontal);
     resizeDocks({diag}, {160}, Qt::Vertical);
 }
 

@@ -24,6 +24,9 @@
         <file alias="libraries.svg">icons/libraries.svg</file>
         <file alias="measure.svg">icons/measure.svg</file>
         <file alias="model-3d.svg">icons/model-3d.svg</file>
+        <file alias="panel-frontal.svg">icons/panel-frontal.svg</file>
+        <file alias="panel-horizontal.svg">icons/panel-horizontal.svg</file>
+        <file alias="panel-vertical.svg">icons/panel-vertical.svg</file>
         <file alias="plan.svg">icons/plan.svg</file>
         <file alias="pricing.svg">icons/pricing.svg</file>
         <file alias="print.svg">icons/print.svg</file>

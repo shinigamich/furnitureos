@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "plan_workspace.hpp"
 
+#include "flow_layout.hpp"
 #include "fos/app/edit_tools.hpp"
 #include "fos/app/plan_view.hpp"
 #include "fos/app/session.hpp"
@@ -85,25 +86,17 @@ PlanWorkspace::PlanWorkspace(Session& session, QWidget* parent) : QWidget(parent
         showMessage(r ? QString() : tr("Room refused: %1").arg(QString::fromStdString(r.error().message)));
     });
 
-    auto* tools = new QHBoxLayout;
-    for (QWidget* w : std::initializer_list<QWidget*>{fit, zoomIn, zoomOut, rotate_, svg}) tools->addWidget(w);
-    tools->addStretch(1);
-    auto* room = new QHBoxLayout;
-    room->addWidget(addRoom_);
-    room->addWidget(removeRoom_);
-    room->addWidget(new QLabel(tr("W"), this));
-    room->addWidget(roomWidth_);
-    room->addWidget(new QLabel(tr("D"), this));
-    room->addWidget(roomDepth_);
-    room->addWidget(new QLabel(tr("H"), this));
-    room->addWidget(roomHeight_);
-    room->addWidget(new QLabel(tr("Wall"), this));
-    room->addWidget(roomWall_);
-    room->addWidget(new QLabel(tr("X"), this));
-    room->addWidget(roomX_);
-    room->addWidget(new QLabel(tr("Y"), this));
-    room->addWidget(roomY_);
-    room->addStretch(1);
+    // Wrapping rows: the controls never force the main window wider.
+    auto* tools = new FlowLayout;
+    tools->addWidget(flowGroup(this, {}, {fit, zoomIn, zoomOut, rotate_, svg}));
+    auto* room = new FlowLayout;
+    room->addWidget(flowGroup(this, {}, {addRoom_, removeRoom_}));
+    room->addWidget(flowGroup(this, tr("W"), {roomWidth_}));
+    room->addWidget(flowGroup(this, tr("D"), {roomDepth_}));
+    room->addWidget(flowGroup(this, tr("H"), {roomHeight_}));
+    room->addWidget(flowGroup(this, tr("Wall"), {roomWall_}));
+    room->addWidget(flowGroup(this, tr("X"), {roomX_}));
+    room->addWidget(flowGroup(this, tr("Y"), {roomY_}));
 
     message_ = new QLabel(this);
     message_->setObjectName(QStringLiteral("planMessage"));

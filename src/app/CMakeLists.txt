@@ -182,6 +182,10 @@ set(FOS_APP_GUI_SOURCES
     src/gui/inspector_panel.hpp
     src/gui/inspector_panel.cpp
     src/gui/inspector_placement.cpp
+    src/gui/collapsible_section.hpp
+    src/gui/collapsible_section.cpp
+    src/gui/flow_layout.hpp
+    src/gui/flow_layout.cpp
     src/gui/inspector_cabinet.cpp
     src/gui/inspector_desk.cpp
     src/gui/interior_editor.hpp

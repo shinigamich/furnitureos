@@ -2,8 +2,9 @@
 #pragma once
 /// \file
 /// Groups (custom assemblies) in the main window: Edit > Group (Ctrl+G), Ungroup
-/// (Ctrl+Shift+G), Save group as component…, Group production list…, and the "Group" dock
-/// (GroupInspector: name, parameter table with add / remove / edit expression, bindings table).
+/// (Ctrl+Shift+G), Save group as component…, Group production list…, and the GroupInspector
+/// (name, parameter table with add / remove / edit expression, bindings table) that the
+/// Properties panel shows as its "Group" section while a group or a member is selected.
 /// Every edit is one project command (fos::app group_actions.hpp, project/group_commands.hpp).
 #include "fos/project/commands.hpp"
 
@@ -18,7 +19,6 @@
 #include <vector>
 
 class QAction;
-class QDockWidget;
 class QLabel;
 class QLineEdit;
 class QMainWindow;
@@ -65,14 +65,12 @@ public:
         std::vector<std::filesystem::path> folders;
     };
 
-    /// Creates the actions (owned by `window`), appends them to `allActions` and adds the
-    /// "Group" dock to `window` (tabified with nothing; right dock area).
+    /// Creates the actions (owned by `window`) and appends them to `allActions`.
     GroupController(Session& session, QMainWindow* window, QList<QAction*>& allActions);
 
     void populateMenu(QMenu* edit);
     void setComponentContext(std::function<ComponentContext()> context,
                              std::function<void(const std::filesystem::path&)> saved);
-    GroupInspector* inspector() const noexcept { return inspector_; }
     QAction* groupAction() const noexcept { return group_; }
     QAction* ungroupAction() const noexcept { return ungroup_; }
 
@@ -89,7 +87,6 @@ private:
     QAction* ungroup_ = nullptr;
     QAction* saveComponent_ = nullptr;
     QAction* production_ = nullptr;
-    GroupInspector* inspector_ = nullptr;
     std::function<ComponentContext()> context_;
     std::function<void(const std::filesystem::path&)> saved_;
 };

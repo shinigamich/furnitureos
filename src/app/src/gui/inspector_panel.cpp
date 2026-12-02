@@ -2,7 +2,9 @@
 #include "inspector_panel.hpp"
 #include "theme_manager.hpp"
 
+#include "collapsible_section.hpp"
 #include "enum_text.hpp"
+#include "fos/app/group_actions.hpp"
 #include "group_controller.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/contour_rows.hpp"
@@ -96,6 +98,8 @@ void InspectorPanel::rebuild() {
         hint->setWordWrap(true);
         layout->addWidget(hint);
     }
+    if (session_.project().findItem(sel.itemId) == nullptr || sel.allItems().size() > 1 || !sel.partIds.empty())
+        buildGroup(layout); // a single item shows it under its name (buildNameEditor)
     layout->addStretch(1);
     setWidget(content);
 }
@@ -130,6 +134,7 @@ void InspectorPanel::buildNameEditor(QVBoxLayout* layout, const std::string& ite
         run(project::commands::renameItem(itemId, text), error);
     });
     layout->addWidget(box);
+    buildGroup(layout);
 }
 
 void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& itemId,
@@ -238,15 +243,31 @@ void InspectorPanel::buildPanelItem(QVBoxLayout* layout, const std::string& item
     buildPlacement(layout, itemId);
     const project::Item* item = session_.project().findItem(itemId);
     buildParameters(layout, itemId, parameterGroups(item->panel()->panel), false);
-    layout->addWidget(new PanelPropertiesBox(session_, itemId, layout->parentWidget())); // role, material, edges, grain, machining
+    auto* props = new PanelPropertiesBox(session_, itemId, layout->parentWidget()); // role, material, edges, grain
+    layout->addWidget(collapsibleSection(props, QStringLiteral("materialEdges")));
+    layout->addWidget(collapsibleSection(props->machiningBox(), QStringLiteral("machining")));
     buildShape(layout, itemId, {});
-    layout->addWidget(new JointsBox(session_, itemId, layout->parentWidget())); // joints of the panel
+    layout->addWidget(collapsibleSection(new JointsBox(session_, itemId, layout->parentWidget()), // joints of the panel
+                                         QStringLiteral("joints")));
 }
 
 void InspectorPanel::buildShape(QVBoxLayout* layout, const std::string& itemId, const std::string& partId) {
     const auto target = contourTarget(session_.project(), itemId, partId);
     if (!target) return;
-    layout->addWidget(new ShapeEditor(session_, *target, layout->parentWidget()));
+    layout->addWidget(collapsibleSection(new ShapeEditor(session_, *target, layout->parentWidget()),
+                                         QStringLiteral("shape")));
+}
+
+void InspectorPanel::buildGroup(QVBoxLayout* layout) {
+    const Selection& sel = session_.selection();
+    if (contextGroup(session_.project(), sel.allItems()).empty()) return;
+    // The group of the selection (or of the selected member): its own section, shown only then.
+    auto* box = new QGroupBox(tr("Group"), layout->parentWidget());
+    box->setObjectName(QStringLiteral("groupSection"));
+    auto* boxLayout = new QVBoxLayout(box);
+    boxLayout->setContentsMargins(0, 0, 0, 0);
+    boxLayout->addWidget(new GroupInspector(session_, box));
+    layout->addWidget(collapsibleSection(box, QStringLiteral("group")));
 }
 
 ShapeEditor* InspectorPanel::shapeEditor() const { return widget() ? widget()->findChild<ShapeEditor*>() : nullptr; }

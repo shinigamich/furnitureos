@@ -65,6 +65,8 @@ private:
     void buildShape(QVBoxLayout* layout, const std::string& itemId, const std::string& partId);
     void buildPartOverride(QVBoxLayout* layout, const std::string& itemId, const std::string& partId);
     void buildNameEditor(QVBoxLayout* layout, const std::string& itemId);
+    /// Group section (GroupInspector), only when the selection is a group or one of its members.
+    void buildGroup(QVBoxLayout* layout);
     /// Placement group: X / Y / Z, rotation, free-panel size (inspector_placement.cpp).
     void buildPlacement(QVBoxLayout* layout, const std::string& itemId);
     bool commitParameter(const std::string& itemId, const std::string& name, QLineEdit* editor);

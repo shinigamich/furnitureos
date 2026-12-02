@@ -9,7 +9,6 @@
 #include <QAction>
 #include <QDialog>
 #include <QDialogButtonBox>
-#include <QDockWidget>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -81,12 +80,15 @@ GroupInspector::GroupInspector(Session& session, QWidget* parent) : QWidget(pare
             run(project::commands::renameGroup(groupId_, name_->text().toStdString()));
     });
 
-    layout->addWidget(new QLabel(tr("Parameters (number or expression, e.g. “width - 2 * thickness”):"), this));
+    auto* parametersLabel = new QLabel(tr("Parameters (number or expression, e.g. “width - 2 * thickness”):"), this);
+    parametersLabel->setWordWrap(true);
+    layout->addWidget(parametersLabel);
     parameters_ = new QTableWidget(0, 3, this);
     parameters_->setObjectName(QStringLiteral("groupParameters"));
     parameters_->setHorizontalHeaderLabels({tr("Name"), tr("Value or expression"), tr("Current value")});
     parameters_->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     parameters_->verticalHeader()->hide();
+    parameters_->setMinimumHeight(110);
     layout->addWidget(parameters_, 1);
     connect(parameters_, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* cell) {
         if (filling_ || cell->column() != 1) return;
@@ -117,12 +119,15 @@ GroupInspector::GroupInspector(Session& session, QWidget* parent) : QWidget(pare
         run(project::commands::removeGroupParameter(groupId_, parameters_->item(row, 0)->text().toStdString()));
     });
 
-    layout->addWidget(new QLabel(tr("Bound member parameters:"), this));
+    auto* bindingsLabel = new QLabel(tr("Bound member parameters:"), this);
+    bindingsLabel->setWordWrap(true);
+    layout->addWidget(bindingsLabel);
     bindings_ = new QTableWidget(0, 3, this);
     bindings_->setObjectName(QStringLiteral("groupBindings"));
     bindings_->setHorizontalHeaderLabels({tr("Member"), tr("Parameter"), tr("Expression")});
     bindings_->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
     bindings_->verticalHeader()->hide();
+    bindings_->setMinimumHeight(110);
     layout->addWidget(bindings_, 1);
     connect(bindings_, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* cell) {
         if (filling_ || cell->column() != 2) return;
@@ -268,11 +273,6 @@ GroupController::GroupController(Session& session, QMainWindow* window, QList<QA
     connect(&session_, &Session::selectionChanged, this, &GroupController::updateActions);
     connect(&session_, &Session::projectChanged, this, &GroupController::updateActions);
 
-    inspector_ = new GroupInspector(session_, window);
-    auto* dock = new QDockWidget(tr("Group"), window);
-    dock->setObjectName(QStringLiteral("groupDock"));
-    dock->setWidget(inspector_);
-    window->addDockWidget(Qt::RightDockWidgetArea, dock);
     updateActions();
 }
 

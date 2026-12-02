@@ -37,7 +37,7 @@ DraftCanvas::DraftCanvas(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("draftCanvas"));
     setMouseTracking(true);
     setFocusPolicy(Qt::StrongFocus);
-    setMinimumSize(320, 240);
+    setMinimumSize(200, 200);
     setAutoFillBackground(false);
     style_.weight = 0.35;
 }

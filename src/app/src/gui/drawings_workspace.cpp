@@ -2,6 +2,7 @@
 #include "drawings_workspace.hpp"
 #include "theme_manager.hpp"
 
+#include "flow_layout.hpp"
 #include "drawing_annotations.hpp"
 
 #include "fos/app/session.hpp"
@@ -79,30 +80,21 @@ DrawingsWorkspace::DrawingsWorkspace(Session& session, QWidget* parent) : QWidge
     balloons_->setChecked(true);
     balloons_->setToolTip(tr("Part numbers as in the part list, in circles with leaders."));
 
-    // Two rows so that long (translated) captions never force the window wider.
-    auto* bar = new QHBoxLayout;
-    auto* bar2 = new QHBoxLayout;
-    auto addLabeled = [&](QHBoxLayout* row, const QString& text, QWidget* w) {
-        row->addWidget(new QLabel(text, this));
-        row->addWidget(w);
-    };
-    addLabeled(bar, tr("Drawing:"), target_);
-    bar->addStretch(1);
-    addLabeled(bar, tr("Paper:"), paper_);
-    bar->addWidget(orientation_);
-    addLabeled(bar, tr("Scale:"), scale_);
-    addLabeled(bar2, tr("Sheet:"), sheet_);
-    addLabeled(bar2, tr("Zoom:"), zoom_);
-    addLabeled(bar2, tr("View from:"), direction_);
-    addLabeled(bar2, tr("Explode:"), explode_);
-    bar2->addWidget(balloons_);
-    bar2->addStretch(1);
+    // A wrapping bar: long (translated) captions never force the window wider.
+    auto* bar = new FlowLayout;
     auto* pdf = new QPushButton(tr("PDF…"), this);
     auto* svg = new QPushButton(tr("SVG…"), this);
     auto* dxf = new QPushButton(tr("DXF…"), this);
     dxf_ = dxf;
     auto* print = new QPushButton(tr("Print…"), this);
-    for (QPushButton* b : {pdf, svg, dxf, print}) bar2->addWidget(b);
+    bar->addWidget(flowGroup(this, tr("Drawing:"), {target_}));
+    bar->addWidget(flowGroup(this, tr("Paper:"), {paper_, orientation_}));
+    bar->addWidget(flowGroup(this, tr("Scale:"), {scale_}));
+    bar->addWidget(flowGroup(this, tr("Sheet:"), {sheet_}));
+    bar->addWidget(flowGroup(this, tr("Zoom:"), {zoom_}));
+    bar->addWidget(flowGroup(this, tr("View from:"), {direction_}));
+    bar->addWidget(flowGroup(this, tr("Explode:"), {explode_, balloons_}));
+    bar->addWidget(flowGroup(this, {}, {pdf, svg, dxf, print}));
 
     status_ = new QLabel(this);
     status_->setWordWrap(true);
@@ -129,7 +121,6 @@ DrawingsWorkspace::DrawingsWorkspace(Session& session, QWidget* parent) : QWidge
 
     auto* layout = new QVBoxLayout(this);
     layout->addLayout(bar);
-    layout->addLayout(bar2);
     layout->addWidget(status_);
     layout->addWidget(splitter_, 1);
     connect(image_, &SheetPreview::clicked, this, &DrawingsWorkspace::previewClicked);
