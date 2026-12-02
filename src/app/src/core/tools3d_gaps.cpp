@@ -180,11 +180,13 @@ core::Result<geometry::Aabb> cavityAt(const std::vector<SnapBox>& boxes, geometr
     const auto within = [&](const geometry::Aabb& b, Axis a) {
         return get(b.min, a) - kEps <= get(point, a) && get(point, a) <= get(b.max, a) + kEps;
     };
+    const auto inside = [&](const geometry::Aabb& b) {
+        for (Axis a : {Axis::X, Axis::Y, Axis::Z})
+            if (!(get(point, a) > get(b.min, a) + kEps && get(point, a) < get(b.max, a) - kEps)) return false;
+        return true;
+    };
     for (const auto& b : boxes)
-        if (within(b.box, Axis::X) && within(b.box, Axis::Y) && within(b.box, Axis::Z) &&
-            get(point, Axis::X) > b.box.min.x + kEps && get(point, Axis::X) < b.box.max.x - kEps &&
-            get(point, Axis::Y) > b.box.min.y + kEps && get(point, Axis::Y) < b.box.max.y - kEps &&
-            get(point, Axis::Z) > b.box.min.z + kEps && get(point, Axis::Z) < b.box.max.z - kEps)
+        if (inside(b.box))
             return invalid("The point is inside part '" + b.partId + "': point at free space between panels.");
     std::array<double, 3> lo{-kInf, -kInf, -kInf}, hi{kInf, kInf, kInf};
     std::array<std::vector<const SnapBox*>, 3> bounding;
@@ -211,17 +213,19 @@ core::Result<geometry::Aabb> cavityAt(const std::vector<SnapBox>& boxes, geometr
     for (Axis a : {Axis::X, Axis::Y, Axis::Z}) {
         const auto i = static_cast<std::size_t>(a);
         // Open side: the envelope of the boxes bounding the other axes (heuristic, see header).
-        if (!std::isfinite(lo[i]) || !std::isfinite(hi[i])) {
+        if (!std::isfinite(lo[i])) {
+            double best = kInf;
             for (Axis o : others(a))
-                for (const SnapBox* b : bounding[static_cast<std::size_t>(o)]) {
-                    if (!std::isfinite(lo[i]) && get(b->box.min, a) <= get(point, a) + kEps)
-                        lo[i] = std::min(lo[i] == -kInf ? kInf : lo[i], get(b->box.min, a));
-                    if (!std::isfinite(hi[i]) && get(b->box.max, a) >= get(point, a) - kEps)
-                        hi[i] = std::max(hi[i] == kInf ? -kInf : hi[i], get(b->box.max, a));
-                }
-            // The two loops above may leave +-inf sentinels flipped; normalise "not found".
-            if (lo[i] == kInf) lo[i] = -kInf;
-            if (hi[i] == -kInf) hi[i] = kInf;
+                for (const SnapBox* b : bounding[static_cast<std::size_t>(o)])
+                    if (get(b->box.min, a) <= get(point, a) + kEps) best = std::min(best, get(b->box.min, a));
+            if (best < kInf) lo[i] = best;
+        }
+        if (!std::isfinite(hi[i])) {
+            double best = -kInf;
+            for (Axis o : others(a))
+                for (const SnapBox* b : bounding[static_cast<std::size_t>(o)])
+                    if (get(b->box.max, a) >= get(point, a) - kEps) best = std::max(best, get(b->box.max, a));
+            if (best > -kInf) hi[i] = best;
         }
         if (!std::isfinite(lo[i]) || !std::isfinite(hi[i]))
             return invalid(std::string("The free space at (") + mm(point.x) + ", " + mm(point.y) + ", " + mm(point.z) +

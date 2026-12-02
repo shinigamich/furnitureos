@@ -24,6 +24,7 @@ add_library(fos_app_core STATIC
     src/core/tools3d_entry.cpp
     src/core/placement_fields.cpp
     src/core/tools3d_edit.cpp
+    src/core/tools3d_gaps.cpp
     src/core/item_clipboard.cpp
     src/core/parameter_rows.cpp
     src/core/browser_tree.cpp
@@ -90,6 +91,7 @@ if(FOS_BUILD_TESTS)
         tests/core/edit_tools_tests.cpp
         tests/core/panel_tools_tests.cpp
         tests/core/tools3d_tests.cpp
+        tests/core/tools3d_gaps_tests.cpp
         tests/core/placement_tests.cpp
         tests/core/parameter_tests.cpp
         tests/core/views_tests.cpp
