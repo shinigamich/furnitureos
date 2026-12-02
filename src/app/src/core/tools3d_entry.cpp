@@ -86,4 +86,89 @@ bool TypedEntry::backspace() {
     return true;
 }
 
+// --- ValueFields -----------------------------------------------------------------------------
+
+void ValueFields::define(std::vector<ValueField> fields) {
+    fields_ = std::move(fields);
+    for (auto& f : fields_) f.typed.clear();
+    entries_.assign(fields_.size(), TypedEntry{});
+    active_ = 0;
+}
+
+void ValueFields::setLive(std::size_t index, double value) {
+    if (index < fields_.size()) fields_[index].live = value;
+}
+
+bool ValueFields::feed(QChar c, bool allowSeparator) {
+    if (fields_.empty()) return false;
+    TypedEntry& e = entries_[active_];
+    if (isSizeSeparator(c)) {
+        const bool afterDigit = !e.empty() && e.text().back().isDigit();
+        if (!allowSeparator || !afterDigit || active_ + 1 >= fields_.size()) return false;
+        ++active_;
+        return true;
+    }
+    if (!e.feed(c, false)) return false;
+    fields_[active_].typed = e.text();
+    return true;
+}
+
+bool ValueFields::backspace() {
+    if (fields_.empty()) return false;
+    for (std::size_t i = active_ + 1; i-- > 0;) {
+        if (entries_[i].backspace()) {
+            active_ = i;
+            fields_[i].typed = entries_[i].text();
+            return true;
+        }
+    }
+    return false;
+}
+
+bool ValueFields::next() {
+    if (fields_.size() < 2) return false;
+    active_ = (active_ + 1) % fields_.size();
+    return true;
+}
+
+bool ValueFields::previous() {
+    if (fields_.size() < 2) return false;
+    active_ = (active_ + fields_.size() - 1) % fields_.size();
+    return true;
+}
+
+void ValueFields::clearTyped() {
+    for (auto& e : entries_) e.clear();
+    for (auto& f : fields_) f.typed.clear();
+    active_ = 0;
+}
+
+bool ValueFields::anyTyped() const noexcept {
+    for (const auto& f : fields_)
+        if (!f.typed.isEmpty()) return true;
+    return false;
+}
+
+core::Result<std::vector<std::optional<double>>> ValueFields::typedValues() const {
+    std::vector<std::optional<double>> out;
+    for (const auto& f : fields_) {
+        if (f.typed.isEmpty()) {
+            out.emplace_back();
+            continue;
+        }
+        const auto v = f.kind == ValueKind::Angle ? parseTypedAngle(f.typed) : parseTypedLength(f.typed);
+        if (!v) return v.error();
+        out.emplace_back(v.value());
+    }
+    return out;
+}
+
+core::Result<std::vector<double>> ValueFields::values() const {
+    const auto typed = typedValues();
+    if (!typed) return typed.error();
+    std::vector<double> out;
+    for (std::size_t i = 0; i < fields_.size(); ++i) out.push_back(typed.value()[i].value_or(fields_[i].live));
+    return out;
+}
+
 } // namespace fos::app
