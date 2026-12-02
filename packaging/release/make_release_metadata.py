@@ -93,6 +93,9 @@ def main() -> int:
     # Two spaces between hash and name: the format `sha256sum -c` and Get-FileHash users expect.
     (a.assets_dir / "SHA256SUMS.txt").write_text(
         "".join(f"{digests[n]}  {n}\n" for n in sorted(digests)), encoding="utf-8", newline="\n")
+    footer = Path(__file__).with_name("notes-footer.md")
+    if footer.is_file():
+        notes = notes + "\n\n" + footer.read_text(encoding="utf-8").strip().replace("<version>", a.version)
     update = {"version": a.version, "published": published, "notes": notes, "assets": assets}
     (a.assets_dir / "update.json").write_text(
         json.dumps(update, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
