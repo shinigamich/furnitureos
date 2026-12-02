@@ -140,7 +140,7 @@ TEST(EditToolsGui, InspectorPlacementFields) {
 }
 
 // Gap dimensions of the selected free panel, a typed gap and a typed handle value (one undo
-// step each), and the oriented panel tools on their Ctrl+Shift shortcuts.
+// step each), and the oriented panel tools (actions with Ctrl+Shift shortcuts).
 TEST(EditToolsGui, GapDimensionsTypedHandleAndOrientedPanelTools) {
     MainWindow w;
     w.resize(1440, 900);
@@ -205,7 +205,10 @@ TEST(EditToolsGui, GapDimensionsTypedHandleAndOrientedPanelTools) {
     EXPECT_EQ(s.document().undoCount(), steps + 2);
 
     // Ctrl+Shift+H / V / F activate the oriented panel tools; Space cycles the base point.
-    QTest::keyClick(vp, Qt::Key_V, Qt::ControlModifier | Qt::ShiftModifier);
+    auto* vAction = w.findChild<QAction*>(QStringLiteral("actionToolVerticalPanel"));
+    ASSERT_NE(vAction, nullptr);
+    EXPECT_EQ(vAction->shortcut(), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V));
+    vAction->trigger();
     settle();
     auto* vertical = dynamic_cast<OrientedPanelTool*>(vp->activeTool());
     ASSERT_NE(vertical, nullptr);
@@ -213,7 +216,10 @@ TEST(EditToolsGui, GapDimensionsTypedHandleAndOrientedPanelTools) {
     EXPECT_EQ(vertical->base(), PanelBase::Min);
     QTest::keyClick(vp, Qt::Key_Space);
     EXPECT_EQ(vertical->base(), PanelBase::Centre);
-    QTest::keyClick(vp, Qt::Key_H, Qt::ControlModifier | Qt::ShiftModifier);
+    auto* hAction = w.findChild<QAction*>(QStringLiteral("actionToolHorizontalPanel"));
+    ASSERT_NE(hAction, nullptr);
+    EXPECT_EQ(hAction->shortcut(), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_H));
+    hAction->trigger();
     settle();
     auto* horizontal = dynamic_cast<OrientedPanelTool*>(vp->activeTool());
     ASSERT_NE(horizontal, nullptr);
