@@ -30,7 +30,7 @@ shown in full; `…` marks lines removed from long listings.
 
 ### `fos new`
 
-Creates a `.fosp` project with the generic placeholder libraries (no manufacturer, cost 0 = unknown). `--template base|wall|tall|drawers|drawers-boxed|wardrobe|shelving|corner-blind|corner-l|oven-tall|dishwasher` adds one cabinet (`drawers` = fronts only; `drawers-boxed` = the same unit with a drawer box on generic ball-bearing slides behind every front; `corner-blind` = blind corner base cabinet 1000 wide with a 500 mm blind panel on the left; `corner-l` = L-shaped corner base cabinet, legs 900 x 900, `--width`/`--depth` set leg A; `oven-tall` = tall housing with two drawers, an open oven niche (595 mm, generic) and a door above; `dishwasher` = 600 mm appliance gap with an end panel on the right and a decor front fixed to the appliance door — appliance sizes are generic, check the appliance's installation sheet) (item id `cab1`, or `--item-id`); `--width/--height/--depth` are applied through the same undoable document commands the desktop application uses. `--id`/`--date` make the file reproducible (default: random UUID v4, current UTC time). An existing file is never overwritten without `--force`.
+Creates a `.fosp` project with the generic placeholder libraries (no manufacturer, cost 0 = unknown). `--template base|wall|tall|drawers|drawers-boxed|wardrobe|shelving|corner-blind|corner-l|oven-tall|dishwasher|desk|table` adds one cabinet (`drawers` = fronts only; `drawers-boxed` = the same unit with a drawer box on generic ball-bearing slides behind every front; `corner-blind` = blind corner base cabinet 1000 wide with a 500 mm blind panel on the left; `corner-l` = L-shaped corner base cabinet, legs 900 x 900, `--width`/`--depth` set leg A; `oven-tall` = tall housing with two drawers, an open oven niche (595 mm, generic) and a door above; `dishwasher` = 600 mm appliance gap with an end panel on the right and a decor front fixed to the appliance door — appliance sizes are generic, check the appliance's installation sheet; `desk` = 1400 × 740 × 700 desk with end panels, modesty panel, cable slot and a 3-drawer pedestal on the right; `table` = 1600 × 750 × 800 top on four generic legs) (item id `cab1`, or `--item-id`); `--width/--height/--depth` are applied through the same undoable document commands the desktop application uses. `--id`/`--date` make the file reproducible (default: random UUID v4, current UTC time). An existing file is never overwritten without `--force`.
 
 ```text
 $ fos new kitchen.fosp --name Kitchen --author "J. Doe" --template base --width 800 --height 720 --id 0b6f6a52-6a4e-4c8e-9a3b-6f1d2c3e4f50 --date 2026-11-13T09:00:00Z
@@ -85,7 +85,7 @@ Nothing was saved.
 
 ### `fos validate`
 
-Generator self-check diagnostics followed by `validation::validateModel` (`--format text|markdown`). Exit 1 when any error is found.
+Generator self-check diagnostics followed by `validation::validateModel` (`--format text|markdown`). `--engineering` also runs the heuristic engineering rules (shelf sag, hinge count, drawer depth, tipping of tall units; warnings/infos only, generic assumptions). Exit 1 when any error is found.
 
 ```text
 $ fos validate kitchen.fosp
@@ -219,9 +219,28 @@ Wrote 2 sheet SVG(s) and 1 nesting sheet SVG(s) and cutting-summary.txt to cutti
 (exit code 0)
 ```
 
+### `fos linear`
+
+`fos linear <pieces.csv> --stock <length>[,<length>...] [--kerf K] [--trim T] [--min-offcut M] [--svg-dir DIR]` —
+1D cutting plan for bars, profiles and rails. The CSV has a header row with the columns `label;length;quantity`
+(any order, case-insensitive; `,` or `;` separated; with `;` a decimal comma is accepted). `--stock` lists bar
+lengths, each available in any number; `--trim` is removed at each bar end; offcuts of at least `--min-offcut`
+are reported as reusable (all mm, default 0). The optimiser is a **heuristic** (first-/best-fit decreasing +
+improvement); the bar count is called "proven minimal" only when it equals the length-based lower bound. Every plan
+is checked by `linear::validateLinearPlan`; `--svg-dir` writes `DIR/linear-plan.svg` (1 unit = 1 mm). Exit 1 when
+pieces could not be placed or the validator reports an error; a malformed CSV is a usage error (exit 2).
+
+### `fos edgeband-rolls`
+
+`fos edgeband-rolls <file.fosp> [--roll-length L]` — per edge band, every banded edge (or contour strip) becomes a
+piece of applied length + 2 × the project's overhang per end, cut from rolls of `L` mm (default 100000 = 100 m).
+Prints the strips, the rolls needed and the utilisation (heuristic 1D plan) and the validator result. Exit 1 when
+the validator reports an error or the project has model errors. Not to be confused with `fos edgeband-jobs`
+(the operator's job list).
+
 ### `fos drawing`
 
-An item id gives the assembly drawing (front view, top view below, left view to the right — ISO first angle — with automatic dimensions and the project's stored drawing edits); a part id gives the part drawing. `--svg` writes the sheet at exact scale (`width="420mm" height="297mm" viewBox="0 0 420 297"`, 100 mm calibration line); `--dxf` writes the first view in model space at 1:1 mm (DXF R12). `--paper A4|A3|A2|A1` (landscape; `--portrait`), `--scale fit|1:N`. An explicit scale that does not fit is an error, never silently changed. Stale text overrides are reported as warnings.
+An item id gives the assembly drawing (front view, top view below, left view to the right — ISO first angle — with automatic dimensions and the project's stored drawing edits); a part id gives the part drawing. `--svg` writes the sheet at exact scale (`width="420mm" height="297mm" viewBox="0 0 420 297"`, 100 mm calibration line); `--dxf` writes the first view in model space at 1:1 mm (DXF R12). `--paper A4|A3|A2|A1` (landscape; `--portrait`), `--scale fit|1:N|N:M`, `--date TEXT` for the title block (default: the project's last modification date). `--view iso|exploded` (items only) draws one sheet with the isometric or exploded isometric assembly view instead of the three views (no hidden lines, no dimensions); `--explode F` (1..10, default 1.5) sets the explosion distance and `--balloons` adds part-list numbers. An explicit scale that does not fit is an error, never silently changed. Stale text overrides are reported as warnings.
 
 ```text
 $ fos drawing kitchen.fosp cab1 --svg cab1.svg --dxf cab1-front.dxf --paper A3 --scale fit
@@ -362,7 +381,7 @@ produced and the exit code is 1. With `--csv` the batch header and diagnostics g
 
 ### `fos cam`
 
-UNVERIFIED 3-axis program for the operations on face A or B of one part, using the FICTIONAL **"FurnitureOS demo profile — not a real machine"** and a fictional tool library (`fos/cli/demo_cam.hpp`: drills 3 4 5 7 8 10 12 15 20 35 mm, end mills 4 6 8 mm; stock min corner at machine (20, 20, 0)). The program is simulated independently and the generic ISO postprocessor refuses output when the simulation reports any error (exit 1). Operations on the other face are listed as needing the other setup, edge operations and pockets as UNSUPPORTED — never silently dropped. `verifiedForMachine` is always false. `--tools FILE.fostools` uses a tool table file instead of the demo tool library (see `fos tools`; output then shows `Tools: FILE (user tool table, ...)`).
+UNVERIFIED 3-axis program for the operations on face A or B of one part, using the FICTIONAL **"FurnitureOS demo profile — not a real machine"** and a fictional tool library (`fos/cli/demo_cam.hpp`: drills 3 4 5 7 8 10 12 15 20 35 mm, end mills 4 6 8 mm; stock min corner at machine (20, 20, 0)). The program is simulated independently and the generic ISO postprocessor refuses output when the simulation reports any error (exit 1). Operations on the other face are listed as needing the other setup, edge operations and pockets the `cam` module cannot mill (sharp-cornered, through or non-rectangular; see src/cam/README.md) as UNSUPPORTED — never silently dropped. Rectangular face pockets with a corner radius (e.g. sliding-door grips) are milled. `verifiedForMachine` is always false. `--tools FILE.fostools` uses a tool table file instead of the demo tool library (see `fos tools`; output then shows `Tools: FILE (user tool table, ...)`).
 
 ```text
 $ fos cam kitchen.fosp cab1/side.left --face B --out side-left-B.nc
@@ -748,6 +767,10 @@ errors. Every added/removed board is printed; saves are atomic with 3 backups. E
   input untouched), a 4200 mm run split at 2100 mm, rule-of-thumb refusal, usage errors.
 * `src/cli/tests/cli_plinth_tests.cpp`: `fos plinth` with two equal pieces and both returns, refusal of a
   sides-to-floor cabinet, usage errors.
+* `src/cli/tests/cli_linear_tests.cpp`: `fos linear` (CSV parsing, plan, SVG, malformed CSV) and `fos edgeband-rolls`.
+* Further per-command tests: `cli_edgeband_tests.cpp`, `cli_packing_tests.cpp`, `cli_jobpack_tests.cpp`,
+  `cli_quote_tests.cpp`, `cli_batch_tests.cpp`, `cli_merge_tests.cpp`, `cli_diff_tests.cpp`,
+  `cli_import_dxf_tests.cpp`, `cli_import_svg_tests.cpp`, `cli_tools_tests.cpp`, `cli_remnants_tests.cpp`.
 * `src/cli/tests/cli_binary_tests.cpp`: runs the real `fos` executable as a process (exit codes 0/1/2, output).
 * `tests/` (`fos_scenario_tests`): cross-module end-to-end scenarios A–F with hand-computed expectations; built by
   the root CMakeLists for a full configure and by this directory's CMakeLists when `FOS_MODULES` lists `cli`.
@@ -755,8 +778,8 @@ errors. Every added/removed board is printed; saves are atomic with 3 backups. E
 ## Limitations
 
 * DXF export writes the first view only (front view / face A) at 1:1; the full sheet is available as SVG.
-* `fos cam` uses fictional demo data only; there is no option to load a real machine profile or tool library, and
-  no output of this tool has been run on, or proven against, any machine.
+* `fos cam` uses the fictional demo machine profile; there is no option to load a real machine profile (a tool
+  table can be loaded with `--tools`), and no output of this tool has been run on, or proven against, any machine.
 * `fos set` edits parameters only; structure edits (sections, fronts, materials) are not exposed on the command
   line yet.
 * No PDF output (the Qt `printing` module provides it in GUI builds).
