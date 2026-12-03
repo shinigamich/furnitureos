@@ -1,13 +1,16 @@
 # FurnitureOS
 
-Free, open-source furniture CAD/CAM: parametric cabinet design, technical drawings, production documents,
-sheet cutting optimisation and (later) machine-specific manufacturing output — in one offline desktop
-application, with no account and no paid features.
+Free, open-source furniture CAD/CAM: parametric cabinet and panel design in 3D, technical drawings, production
+documents, sheet cutting optimisation and (experimental) CNC output — in one offline desktop application, with
+no account and no paid features. English and Ukrainian interface.
 
-> **Status: early development — no release yet.** The engineering libraries, a command-line tool and a
-> first desktop application exist and are covered by ~800 automated tests on Linux. Nothing has been used in
-> real production yet. [`PROJECT_STATUS.md`](PROJECT_STATUS.md) is the authoritative statement of what works;
-> nothing here should be read as more finished than that file says.
+> **Status: 0.1.0 beta — a test version, not a production tool.** Test builds are published on
+> [GitHub Releases](https://github.com/shinigamich/furnitureos/releases): a per-user Windows installer and a
+> portable ZIP (not code-signed), and a Linux tarball. The code is covered by more than 1,600 automated test
+> cases, built in CI on Linux (GCC with Qt, Clang headless) and Windows (MSVC). Nothing has been used in real
+> production yet: **hardware data is generic and unverified** and **no CAM output is verified for any machine**.
+> Check every dimension and drilling position before cutting. [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md)
+> lists the limits; [`PROJECT_STATUS.md`](PROJECT_STATUS.md) records what has been verified.
 
 ## Why
 
@@ -17,43 +20,67 @@ recalculating shelves, fronts, edge banding, hardware positions and drawings by 
 parametric model and derives everything else from it. It must work equally for a workshop with a panel saw
 and a drill, and for a factory with CNC machines.
 
-## Feature status
+## Features
 
-**Implemented** (works, tested) · **Partial** (works for the documented scope, gaps listed) ·
-**Experimental** (works, but not validated for production use) · **Planned** · **Not started**.
+**Modelling and 3D tools**
+* Parametric engine: parameters and expressions, dependency graph, incremental recalculation, constraints, undo.
+* Free modelling in 3D: draw panels, horizontal / vertical / frontal panels that fill a cavity, move / copy /
+  rotate with snapping, push/pull, mirror, array, align; typed values (expressions such as `600-18`) for every
+  tool and in the Properties panel; resize handles; gap distances to neighbouring panels.
+* Connecting panels with connectors (confirmat, dowels, cam locks, shelf pins, screws); per-panel machining
+  (holes, hole rows, grooves, pockets); shaped parts (corner radii, arched edges, custom outlines, cut-outs;
+  DXF and SVG outline import); groups with their own parameters; reusable components (`.foscomp`).
+* 3D view: view cube, standard views, perspective / orthographic, shaded, wireframe, hidden-line, realistic
+  materials, X-ray, hide / isolate, section plane, measurement; top-down plan view with a room.
 
-| Area | Status | Scope and limits |
-|---|---|---|
-| Parametric engine (expressions, dependency graph, incremental recalculation, constraints, undo snapshots) | Implemented | `src/parametric` |
-| Parametric cabinets (carcass variants, grooved/overlay/inset backs, section tree, shelves, partitions, doors, drawer fronts, 6 templates) | Partial | No drawer boxes; no corner or angled units |
-| Materials, edge banding, finished vs cut size | Implemented | Libraries in `.foslib`; generic placeholder data only |
-| Hardware placement (confirmat/dowel joints, shelf pins, hinges, handles) | Partial | Generic fittings, **unverified dimensions** |
-| Drilling / machining model and validation | Implemented | Hole–hole collisions; grooves/pockets bounds only |
-| Model validation (interference with groove engagement, mating holes, completeness) | Implemented | Parts treated as solid boxes |
-| Production documents (part/cut lists, materials, edge banding, hardware, labels, cost; CSV/HTML/SVG) | Implemented | |
-| Sheet cutting optimisation (guillotine, kerf, trim, grain, remnants, independent validator) | Implemented | Heuristic — not optimal |
-| True-shape nesting (non-rectangular parts) | Partial | Heuristic; no part-in-hole; projects do not create shaped parts yet |
-| Drawings (views, hidden lines, sections, dimensions, editable annotations, sheets; SVG/DXF) | Partial | Exact hidden lines only for axis-aligned panels |
-| PDF export and exact-scale printing with calibration mark | Experimental | Not yet verified on physical printers |
-| Native project file `.fosp` (versioned, checksummed, atomic save, backups, autosave, undo/redo) | Implemented | No migrations needed yet (format v1) |
-| 3D viewport (orbit/pan/zoom, presets, picking, selection) | Experimental | Box display only (no holes/edge colours) |
-| Desktop application (Qt 6; English and Ukrainian) | Experimental | Parameters, construction, interior sections, fronts, hardware, part overrides, drawing annotations, cutting settings |
-| Command-line tool `fos` | Implemented | `src/cli/README.md` |
-| CAM: toolpaths, simulator, generic G-code | Experimental | **No machine is verified.** Output must be proven by a qualified operator |
-| Plugins | Partial | Declarative data plugins only (materials, edge bands, hardware); no code plugins |
-| Import from other furniture CAD products | Not started | Research only (`docs/research/`) |
-| Windows build and portable ZIP | Experimental | Built and tested in CI (MSVC, Qt 6.5); portable ZIP is a CI artifact; no installer, not code-signed |
-| macOS build, installers, releases | Not started | |
+**Furniture types** — from templates, all parametric: base, wall and tall cabinets; drawer units with drawer
+boxes on generic slides and inner drawers; wardrobes with clothes rails and sliding doors; open shelving;
+blind-corner and L-shaped corner cabinets; appliance housings (oven niche, dishwasher gap); desks and tables.
+Doors, drawer fronts, lift-up flaps, frame-and-panel and glass fronts; kitchen worktops and plinths over
+straight runs of cabinets.
+
+**Drawings and Drawing Studio**
+* Assembly, part, isometric and exploded views with automatic dimensions, sections and editable annotations;
+  SVG, DXF and PDF export; exact-scale printing with a 100 mm calibration mark (not yet checked on physical
+  printers by the project).
+* Drawing Studio: your own sheets with model views at any scale, 2D drafting, dimensions anchored to the model
+  (they follow later changes), layers, title block; PDF, SVG and DXF export.
+
+**Production** — part and cut lists, materials, edge-banding reports and job lists, hardware and bought-in
+lists, machining summary, part labels with Code 128 barcodes, packing lists, generic assembly sheets, a
+printable job pack (HTML), cost estimates and customer quotes (missing prices are reported, never invented);
+CSV / HTML / SVG output. Model validation (interference, mating holes, completeness, optional engineering
+rule-of-thumb checks).
+
+**Cutting and nesting** — guillotine sheet cutting optimiser (kerf, trim, grain, remnants, workshop offcut
+stock), true-shape nesting of shaped parts for routing, linear (1D) cutting and edge-band roll planning,
+production batches of several projects (`.fosbatch`). All optimisers are **heuristics** (not optimal); every
+layout is checked by an independent validator.
+
+**CAM (experimental, unverified)** — drilling, grooves, rounded pockets and contour routing with true arcs,
+tool tables (`.fostools`), an independent simulator that refuses programs that would cut below the stock or
+miss a feature, one generic ISO G-code postprocessor. **No machine is verified**; output must be reviewed and
+proven by a qualified operator.
+
+**Files and updates** — native project file `.fosp` (versioned, checksummed, atomic save, rotating backups,
+autosave with crash recovery, undo/redo); libraries (`.foslib`); declarative data plugins (materials, edge
+bands, hardware; no code plugins); merging and comparing projects; OBJ export; the command-line tool `fos`
+for scripting every output ([`src/cli/README.md`](src/cli/README.md)); optional in-app updates from GitHub
+Releases (opt-in, nothing is installed without confirmation, downloads are checksum-verified; in-place
+installation on Windows).
+
+Not available: import from other furniture CAD products (research only, `docs/research/`), macOS builds.
 
 ## Build and test
 
-Prerequisites: C++20 compiler (GCC 13+ / Clang 16+), CMake 3.24+, Ninja, nlohmann/json 3.11+, GoogleTest,
-and for the desktop application Qt 6.4+ (Widgets, OpenGLWidgets, PrintSupport, Svg, LinguistTools).
+Prerequisites: C++20 compiler (GCC 13+, Clang 16+ or MSVC 2022), CMake 3.24+, Ninja, nlohmann/json 3.11+,
+GoogleTest, and for the desktop application Qt 6.4+ (Widgets, OpenGLWidgets, PrintSupport, Svg,
+LinguistTools). Windows CI uses Qt 6.5.
 
 On Ubuntu 24.04:
 
 ```bash
-sudo apt install g++ cmake ninja-build nlohmann-json3-dev libgtest-dev libgmock-dev qt6-base-dev libqt6opengl6-dev libqt6svg6-dev qt6-tools-dev qt6-l10n-tools libgl1-mesa-dev
+sudo apt install g++ cmake ninja-build nlohmann-json3-dev libgtest-dev libgmock-dev qt6-base-dev libqt6opengl6-dev libqt6svg6-dev qt6-tools-dev qt6-l10n-tools libgl1-mesa-dev xvfb
 ```
 
 Build everything and run the tests (GUI tests need a display; use `xvfb-run -a` on a headless machine):
@@ -61,24 +88,28 @@ Build everything and run the tests (GUI tests need a display; use `xvfb-run -a` 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-ctest --test-dir build --output-on-failure
+xvfb-run -a ctest --test-dir build --output-on-failure
 ```
 
 Start the desktop application with `./build/src/app/furnitureos`, or use the command-line tool, e.g.
-`./build/src/cli/fos new kitchen.fosp --template base --width 800`. Headless build without Qt:
-add `-DFOS_BUILD_GUI=OFF`. See [`docs/user-guide/getting-started.md`](docs/user-guide/getting-started.md).
+`./build/src/cli/fos new kitchen.fosp --template base --width 800`.
 
-User guide: [English](docs/user-guide/en/README.md) · [Українською](docs/user-guide/uk/README.md).
-Installing on Windows: [`docs/user-guide/installing-windows.md`](docs/user-guide/installing-windows.md).
-Changes per version: [`CHANGELOG.md`](CHANGELOG.md).
+CMake options: `-DFOS_BUILD_GUI=OFF` (headless build without Qt: libraries and `fos`), `-DFOS_BUILD_TESTS=OFF`,
+`-DFOS_WERROR=ON` (warnings as errors, as in CI), `-DFOS_MODULES="core;geometry;domain;cutting"` (a subset of
+modules). `cmake --install build --prefix <dir>` installs the application with its documentation (on Windows a
+self-contained portable folder; Qt is deployed by `windeployqt`). How releases are built:
+[`docs/development/releasing.md`](docs/development/releasing.md).
 
 ## Documentation
 
+* User guide: [English](docs/user-guide/en/README.md) · [Українською](docs/user-guide/uk/README.md);
+  [installing on Windows](docs/user-guide/installing-windows.md);
+  [getting started from source](docs/user-guide/getting-started.md).
+* [`CHANGELOG.md`](CHANGELOG.md) — changes per version.
 * [`ARCHITECTURE.md`](ARCHITECTURE.md) — modules, dependency rules, units, coordinate systems, conventions.
+* [`MODULES.md`](MODULES.md) — module map; module READMEs in `src/<module>/README.md`.
 * [`TECHNICAL_DECISIONS.md`](TECHNICAL_DECISIONS.md) and `docs/decisions/` — decision records.
-* [`MODULES.md`](MODULES.md), [`PROJECT_STATUS.md`](PROJECT_STATUS.md), [`ROADMAP.md`](ROADMAP.md),
-  [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).
-* Module READMEs in `src/<module>/README.md`.
+* [`PROJECT_STATUS.md`](PROJECT_STATUS.md), [`ROADMAP.md`](ROADMAP.md), [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).
 
 ## Contributing
 
@@ -87,5 +118,5 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_COND
 
 ## License
 
-FurnitureOS is licensed under the **GNU Affero General Public License v3.0 only** — see [`LICENSE`](LICENSE).
-Third-party components: [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+FurnitureOS is licensed under the **GNU Affero General Public License v3.0 only** (AGPL-3.0-only) — see
+[`LICENSE`](LICENSE). Third-party components: [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
