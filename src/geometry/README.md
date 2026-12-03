@@ -11,7 +11,7 @@ for bad input.
 | `segment.hpp` | 2D segment predicates, intersection and closest points |
 | `polygon.hpp` | polygons (area, winding, point location, simplicity, hull, relations) |
 | `offset.hpp` | polygon offset (`offsetPolygon`) |
-| `triangulate.hpp`, `mesh.hpp`, `ray.hpp`, `projection.hpp` | triangulation, display meshes, picking, drawing projection |
+| `triangulate.hpp`, `mesh.hpp`, `ray.hpp`, `projection.hpp` | triangulation (`triangulate`, `triangulateWithHoles`), display meshes (boxes, prisms), picking, drawing projection |
 | `contour.hpp` | **closed line/arc contours** (ADR-0008, below) |
 | `curve_intersect.hpp` | exact line/circle/arc intersections and distances |
 

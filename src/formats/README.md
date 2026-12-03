@@ -13,7 +13,12 @@ This file is the public documentation of the FurnitureOS file formats handled he
 | Libraries | `library.hpp` | `.foslib` import / export / merge |
 | OBJ | `obj_export.hpp` | Wavefront OBJ + MTL export (write-only) |
 | CSV | `csv_materials.hpp` | Material list import (read-only) |
+| JSON | `json.hpp` | `Json` (nlohmann ordered JSON: file key order is kept) |
+| Components | `component.hpp` | `.foscomp` container, metadata and embedded library (the definition is decoded by `project`) |
 | DXF | `dxf_import.hpp` | 2D outline import (ASCII DXF) for panels (read-only) |
+| SVG | `svg_import.hpp` | 2D outline import (SVG paths and shapes) for panels (read-only) |
+| DXF export | `dxf_export.hpp` | Part outlines, cut-outs, holes and grooves as DXF R12 (write-only) |
+| CAM tools | `tool_table.hpp` | `.fostools` tool tables (target `fos::formats_cam`, section 4.1) |
 | Hash | `sha256.hpp` | SHA-256 (own implementation, FIPS 180-4) |
 
 Conventions: all lengths are millimetres, angles do not occur, text is UTF-8. Expected failures are returned as
@@ -23,7 +28,8 @@ Conventions: all lengths are millimetres, angles do not occur, text is UTF-8. Ex
 
 ## 1. Container
 
-Every native file (`.fosp` project, `.foslib` library) is one UTF-8 JSON object, written with 2-space
+Every native file (`.fosp` project, `.foslib` library, `.foscomp` component, `.fosbatch` batch, `.fosremnants`
+remnant stock, `.fostools` tool table) is one UTF-8 JSON object, written with 2-space
 indentation and a trailing newline:
 
 ```json
@@ -609,7 +615,7 @@ Each test uses its own temporary directory and removes it.
 `limits_tests.cpp`: FIFO and `/dev/zero` refused without blocking, 300 MiB sparse file refused from its size,
 configurable limit at ±1 byte, `backupCount` 101 / 1e6 / -1 refused, listing-based rotation (foreign `.bak007`,
 `.bak4` beyond the count, gaps), `importLibraryText` equal to `importLibrary` and bounded.
-`shape_codec_tests.cpp`: byte-identical round trips (in memory and through a container file) of the PHASE 12
+`shape_codec_tests.cpp`: byte-identical round trips (in memory and through a container file) of the shaped
 example parts (rounded 600 × 400 panel with per-segment bands, arc-topped 800 × 700 side, 1200 × 600 worktop with
 sink and hob hole); rectangular encoding compared with a SHA-256 golden recorded before shapes existed; every
 shape validation error with its exact path; limits at and beyond the boundary. `obj_shape_tests.cpp`: hand-computed

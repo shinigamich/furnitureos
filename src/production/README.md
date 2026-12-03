@@ -1,7 +1,18 @@
 # `production` — production documentation (reports, cut lists, labels, cost, quotes)
 
 Pure functions of a read-only `domain::Model`; see the doc comments of the public headers in
-`include/fos/production/` (mm unless a field ends in `M` / `M2`).
+`include/fos/production/` (mm unless a field ends in `M` / `M2`). `production.hpp` includes them all.
+
+| Header | Contents |
+|---|---|
+| `common.hpp` | `Scope` (whole model or one assembly), `EdgeCell`, `Table` |
+| `part_list.hpp`, `cut_list.hpp` | `partList`, `cutList` (saw sizes, grouped by operation / shape signature) |
+| `reports.hpp` | `materialReport` (sheet counts are area lower bounds), `edgeBandingReport`, `hardwareReport`, `machiningSummary`, `projectSummary` |
+| `cost.hpp` | `costEstimate` (material / edge band / hardware cost; unknown prices are reported, not invented) |
+| `tables.hpp`, `csv.hpp`, `html.hpp` | report → `Table`, RFC 4180 CSV (`toCsv`), `productionSheetHtml` for one assembly |
+| `labels.hpp`, `code128.hpp` | part labels, SVG label sheets, Code 128 barcodes (below) |
+| `edge_band_rolls.hpp` | `edgeBandStripJobs`: one 1D job per edge band for the `linear` optimiser |
+| `bought_in.hpp`, `quote.hpp`, `packing.hpp`, `assembly_sheet.hpp`, `edge_banding_jobs.hpp`, `job_pack.hpp` | sections below |
 
 ## Job pack (`fos/production/job_pack.hpp`)
 
@@ -19,7 +30,7 @@ Output is deterministic (no clock: the date is an option). Errors: no section, q
 invalid packing options, a plan image without `<svg`. The warnings section lists each
 Warning/Error of the included reports plus `extraDiagnostics` once (Info omitted).
 
-`productionSheetHtml` (one assembly) now also has a "Bought-in items" section (when the assembly
+`productionSheetHtml` (one assembly) also has a "Bought-in items" section (when the assembly
 has any; caption `HtmlSheetText::boughtIn`).
 
 ## Bought-in items (`fos/production/bought_in.hpp`)

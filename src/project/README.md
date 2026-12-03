@@ -14,6 +14,16 @@ This file is the **public documentation of the `.fosp` payload** and of the comm
 | `document.hpp` | `Document`: current project, undo/redo, dirty flag, change notification |
 | `outputs.hpp` | `productionReports`, `cuttingPlans`, `assemblyDrawing`, `partDrawing` (thin glue) |
 | `merge.hpp` | `planMerge`, `mergeProjects`, `commands::mergeItems`: import items from another project (§4e) |
+| `limits.hpp` | hard project limits (§2.8) |
+| `components.hpp` | reusable components (`.foscomp`, §4a) |
+| `batch.hpp` | production batches (`.fosbatch`, §4b) |
+| `worktop.hpp`, `plinth.hpp` | kitchen worktops and plinths over a run of cabinets (§4c, §4d) |
+| `diff.hpp` | comparing two projects (§4f) |
+| `remnant_store.hpp`, `remnant_use.hpp` | workshop remnant stock (`.fosremnants`, §4g) |
+| `dxf_panel.hpp` | DXF / SVG outline → free panel item (shared by `fos import-dxf` / `import-svg` and the app) |
+| `panel_operation.hpp`, `panel_ops.hpp` | per-panel properties and user machining (§4h) |
+| `joint.hpp`, `joints.hpp`, `joint_commands.hpp` | panel joints with connectors (§4i) |
+| `group_types.hpp`, `group.hpp`, `group_commands.hpp`, `assembly_model.hpp`, `assembly_component.hpp` | groups with parameters (§4j) |
 
 ## Data flow
 

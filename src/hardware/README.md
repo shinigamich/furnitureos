@@ -116,7 +116,7 @@ each mm of crank takes 1 mm off (half 9.5 → 6.5, inset 16 → 0 = flush with t
 `overlay_min/max` add the usual adjustment. The cup position (21.5) and plate line (37) are the same for
 all three; only the reference of the plate line changes for inset doors (below).
 
-The foot is **data only**: no placement rule uses it. The cam connector is placed by `connectCam` (below).
+The foot has no placement rule here: the furniture generator adds 4 feet (`hw.feet`, no drilling) to a cabinet with `PlinthKind::Feet` and checks the plinth height against `height_min`/`height_max`. Desk/table legs (`hw.leg_generic`) are defined by the furniture module, not in this catalogue. The cam connector is placed by `connectCam` (below).
 
 ## Placement rules
 

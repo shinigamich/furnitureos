@@ -32,6 +32,7 @@ The model is only ever taken by `const&`; nothing in this module can change it.
 | `drawing.hpp` | `generateAssemblyDrawing`, `generatePartDrawing`, `ProjectionMethod` |
 | `pictorial.hpp` | isometric / exploded isometric assembly views, part balloons, `generatePictorialDrawing` |
 | `svg.hpp`, `dxf.hpp` | exporters |
+| `drafting.hpp`, `drafting_render.hpp`, `drafting_snap.hpp` | user drafting on sheets (Drawing Studio, below): `DraftDocument`, `renderDraftSheet`, snapping and picking |
 
 ## Conventions
 
@@ -67,7 +68,7 @@ placement of every view so a UI can convert clicks back to view/model coordinate
   `<view>/legend.edge[<edge-band-id>]`, `<view>/legend.hole.H<n>`
 * sheet furniture: `sheet/frame`, `sheet/titleblock`, `sheet/title.<field>[.label]`, `sheet/calibration.*`
 
-## Contoured parts (ADR-0008, phase 12)
+## Contoured parts (ADR-0008)
 
 * **Part drawings** draw the exact finished outline (`domain::finishedContour`): lines in `View::segments`, true
   arcs in `View::arcs` (`ViewArc`, rendered as `Arc` primitives → SVG `A` commands, DXF `ARC` entities, Qt
@@ -224,9 +225,9 @@ scale text, notes block above the title block; sheet n/N from the position) and:
 * HLR and section cutting handle axis-aligned boxes only. A rotated part is drawn with all 12 edges visible,
   hides nothing, is not cut, and is reported (`drawings.hlr.not_axis_aligned`). Machining (holes, grooves,
   cut-outs) and hardware are not shown in assembly views; panels are plain boxes there.
-* No perspective views; isometric views are pictorial only (see above). No detail views (a `DetailMarker` only marks the region), no view captions.
-* Dimensions are linear horizontal/vertical plus radius/diameter leaders of contoured parts (no aligned or
-  angular dimensions). Edge-face operations of contoured parts are drawn against the bounding rectangle.
+* No perspective views; isometric views are pictorial only (see above). No detail views (a `DetailMarker` only marks the region); view captions only on Drawing Studio sheets.
+* Automatic dimensions are linear horizontal/vertical plus radius/diameter leaders of contoured parts (aligned
+  and angular dimensions only as user dimensions in the Drawing Studio). Edge-face operations of contoured parts are drawn against the bounding rectangle.
 * Edge-on contoured parts occlude with their full bounding box depth (only matters for geometry placed inside
   the notch of a rounded corner). Automatic
   dimensioning covers overall sizes and edge-on panel chains; set-backs (e.g. shelf 20 mm behind the front)
@@ -241,6 +242,6 @@ scale text, notes block above the title block; sheet n/N from the position) and:
 * Fit-to-page only considers reduction scales down to 1:100 and fails beyond that.
 * DXF: R12 has no `$INSUNITS`/`$MEASUREMENT`; they are written only on request
   (`DxfOptions::writeUnitVariables`). No POLYLINE/SOLID/DIMENSION/HATCH entities (polylines → LINEs, arrowheads
-  → three LINEs), no line weights, non-ASCII text as `\U+XXXX`, characters beyond U+FFFF as `?`. Sheets
-  (paper space) are not exported to DXF, only view geometry.
+  → three LINEs), no line weights, non-ASCII text as `\U+XXXX`, characters beyond U+FFFF as `?`. Generated
+  sheets are exported to DXF as view geometry only; Drawing Studio sheets as a whole via `draftSheetToDxf()`.
 * SVG text uses a generic font family; exact glyph widths depend on the viewer.

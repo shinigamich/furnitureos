@@ -151,7 +151,7 @@ Same SAT/sweep and contoured-part refinement as check 3, no groove allowance. St
 | `validation.completeness.unknown_cost` | info | material used by a part has no cost per sheet |
 
 ### 8. engineering (`checkEngineering`, OFF by default; CLI `fos validate --engineering`)
-HEURISTICS with generic, documented assumptions — groundwork for roadmap phase 17, not a
+HEURISTICS with generic, documented assumptions, not a
 structural calculation and not a manufacturer specification. Findings are Warning or Info,
 never Error, and every message names the numbers and the assumption used. Each rule has its
 own switch in `ValidationOptions::engineering` (`EngineeringOptions`). g = 9.81 N/kg.

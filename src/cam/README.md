@@ -123,7 +123,7 @@ V-bits etc. are refused, not approximated. `toToolLibrary()` converts a validate
 spindle rpm, feed and plunge rate on every tool (optional in the file). Overall length and notes are kept
 in the file only. Nothing checks a table against real tools or a machine.
 
-## Contour routing (phase 12)
+## Contour routing
 
 * **Source.** No new domain operation type: the targets come straight from the domain
   (`contourTargets`): every cut-out of `PartShape` (as given; cut-outs are never banded) and the

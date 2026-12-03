@@ -9,6 +9,13 @@ authoritative geometry.
 | `viewport_widget.hpp` | `ViewportWidget` (QOpenGLWidget) — integration contract; additions: `camera()`, `setCamera()` |
 | `camera.hpp` | Qt-free orbit camera: presets, perspective/orthographic, matrices, pixel ⇄ ray |
 | `scene.hpp` | Qt-free display scene: flattened parts, hidden/isolated/selected state, CPU picking, vertex arrays, Realistic-mode surface attributes |
+| `view_options.hpp`, `grid.hpp` | display modes and options, navigation options, adaptive grid |
+| `view_cube.hpp` | Qt-free view cube regions (26 faces / edges / corners) |
+| `viewport_tool.hpp` | extension point for interactive 3D tools (below) |
+| `snap.hpp` | Qt-free snapping and distance measurement |
+| `manipulator.hpp` | Qt-free math of the resize handles |
+| `section.hpp` | axis-aligned section plane |
+| `shape_mesh.hpp` | display meshes of contoured parts (outline extruded, through cut-outs) |
 
 ## Tool extension point (`viewport_tool.hpp`) — for interactive 3D tools
 
@@ -122,7 +129,7 @@ Hidden, non-isolated and zero/non-finite-size parts are not pickable.
 * orbiting frame including `grabFramebuffer()` readback of 1280×800: **≈ 26 ms** (≈ 38 fps upper bound
   on a software rasteriser; hardware GPUs are far faster).
 
-## Realistic material display (phase 20)
+## Realistic material display
 
 `DisplayMode::Realistic` (app: View → Display mode → "Realistic materials", key 4; the default stays
 `ShadedWithEdges`). Same single draw call: a second VBO with one `SurfaceVertex` per `MeshVertex`
@@ -152,7 +159,7 @@ feeds attribute locations 3–7. `MeshVertex` and the golden geometry hash are u
   4-core machine): Realistic **≈ 57 ms**, ShadedWithEdges **≈ 58 ms** — no measurable cost
   (`ViewportGl.RealisticModeScreenshotAndFrameTime`; FOS_VIEWPORT_REALISTIC_SCREENSHOT saves the fixture).
 
-## Measurement tool (phase 15)
+## Measurement tool
 
 `setMeasureMode(true)` (app action "Measure", key M). Qt-free math in `fos/viewport/snap.hpp`:
 
@@ -170,7 +177,7 @@ feeds attribute locations 3–7. `MeshVertex` and the golden geometry hash are u
   picking the second point), point dots, snap marker shaped by kind, distance label at the midpoint.
   `measurementChanged()` lets the app show the numbers in its status bar. Never touches the model.
 
-## Resize handles (phase 15 direct modelling)
+## Resize handles
 
 `setResizeTarget(ResizeTarget{itemId, frame, box, handles})` / `std::nullopt`. Qt-free math in
 `fos/viewport/manipulator.hpp`; the widget only displays and requests, never changes the model.
@@ -189,7 +196,7 @@ feeds attribute locations 3–7. `MeshVertex` and the golden geometry hash are u
   signal; the rest of the press is swallowed). Handles are hidden and inactive in measure mode; replacing
   the target cancels a drag. A double click on a handle does nothing.
 
-## Section view (phase 15)
+## Section view
 
 `setSectionPlane(SectionPlane{axis, position mm, flip})` / `std::nullopt` (`fos/viewport/section.hpp`).
 `flip = false` keeps `coordinate <= position`, `true` keeps `>=`.
@@ -215,6 +222,10 @@ feeds attribute locations 3–7. `MeshVertex` and the golden geometry hash are u
 * `manipulator_tests.cpp`: anchors/directions of a rotated envelope, closest axis parameter (perpendicular and
   oblique rays, hand-computed; parallel ray refused), axis drag from two rays (800 + 112.4 → 912, Shift → 910,
   the −X handle enlarging outwards, minimum clamp), snapping, ghost box, handle hit test.
+* `navigation_tests.cpp` (pivot orbit, animation interpolation, ray/plane, adaptive grid, view cube),
+  `tool_tests.cpp` (tool extension point, navigation while a tool is active, hover, view cube clicks, zoom to
+  selection), `surface_tests.cpp` (Realistic-mode surface attributes), `shape_mesh_tests.cpp` (contoured-part
+  meshes and picking), `rect_golden_tests.cpp` (GPU buffers of rectangular parts unchanged).
 * `viewport_gl` (CTest label `gl`, run through `xvfb-run -a` when available): renders the fixture and
   checks pixels (part vs background, highlight colour, hidden part). Each test `GTEST_SKIP`s with the
   reason when no windowing platform / OpenGL 3.3 core context is available. Set
@@ -223,7 +234,8 @@ feeds attribute locations 3–7. `MeshVertex` and the golden geometry hash are u
 ## Limitations
 
 * Rectangular parts are drawn as finished-size boxes, contoured parts as flat-shaded extrusions (arcs look
-  faceted within the chord tolerance): no operations (holes, grooves), edge-band colours, textures or hardware.
+  faceted within the chord tolerance): no operations (holes, grooves) or hardware. Edge-band colours and material textures only in
+  `Realistic` mode.
 * No hidden-line removal in `Wireframe` (all edges are shown; use `HiddenLine`). X-ray blending is
   unsorted (order-dependent tint where faces overlap). The ground shadow is a vertical projection, not lit.
 * Hardware and operations (holes, grooves) are not drawn, so there are no show/hide toggles for them.

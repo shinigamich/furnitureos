@@ -5,6 +5,9 @@ rectangular stock sheets for routing. It is separate from `cutting` (guillotine 
 produces non-guillotine layouts. **It is a heuristic: results are never claimed optimal**
 (`NestResult::isHeuristic` is always true).
 
+Headers: `types.hpp` (`Job`, `Sheet`, `Part`, `NestOptions`, `NestResult`), `nest.hpp` (`nest`, `validateJob`, `placementArea`, `allowedRotations`),
+`validate.hpp` (`validateNest`), `svg.hpp` (`renderNestSvg`), `from_model.hpp` (adapter below).
+
 ## Model adapter (`fos::nesting_model`)
 
 `fos/nesting/from_model.hpp`: `nestingJobsFromModel(model, ModelSettings, diagnostics)` builds one

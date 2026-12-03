@@ -14,7 +14,7 @@ search for and never claims an optimal one (`CuttingResult::isProvenOptimal` is 
 | `fos/cutting/validate.hpp` | `validateLayout()` — independent checker | core |
 | `fos/cutting/offcuts.hpp` | `usableOffcuts(layout \| result, minLength, minWidth)` — offcuts worth keeping as remnant stock | core |
 | `fos/cutting/svg.hpp` | `renderSheetSvg()`, `xmlEscape()` | core |
-| `fos/cutting/from_model.hpp` | `jobsFromModel()` — adapter from `domain::Model` (target **`fos::cutting_model`**) | cutting, domain |
+| `fos/cutting/from_model.hpp` | `jobsFromModel()`, `cuttingFromModel()` — adapter from `domain::Model` (target **`fos::cutting_model`**) | cutting, domain |
 
 Two CMake targets: `fos::cutting` (optimiser core, links **fos::core only**) and
 `fos::cutting_model` (`from_model.cpp`; links `fos::cutting` + `fos::domain`). Code that calls
