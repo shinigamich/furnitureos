@@ -22,7 +22,7 @@ existing items' bounding boxes).
 | Header | Contents |
 |---|---|
 | `session.hpp` | `Session` (QObject): document + file path, `newProject`, `newFromTemplate`, `addFromTemplate`, `open`, `openRecovered`, `save`, `saveAs`, `autosave`, `execute`/`undo`/`redo`, `deleteItem`, `duplicateItem`, `resolved()`, lazily computed `productionReports()`, `cuttingPlans()`, `validationReport()`, `Selection` (item + part ids). Signals `documentReplaced`, `projectChanged`, `selectionChanged`, `savedStateChanged`. |
-| `templates.hpp` | `TemplateKind` (6 furniture templates), `templateTitle`, `defaultTemplateSize` (read from the template's graph), `makeTemplateItem` (W/H/D set in one atomic furniture edit), `nextItemId`, `uniqueItemName` |
+| `templates.hpp` | `TemplateKind` (13 templates: base, wall, tall, drawer unit with/without boxes, wardrobe, open shelving, blind and L corner, oven housing, dishwasher, desk, table), `templatePlinth`, `templateTitle`, `defaultTemplateSize` (read from the template's graph), `makeTemplateItem` (W/H/D set in one atomic furniture edit), `nextItemId`, `uniqueItemName` |
 | `parameter_rows.hpp` | `parameterGroups` (by `ParameterKind`; standard inputs, then derived, then custom), `kindTitle`, `unitSuffix`, `editText`, `valueText`, `parseParameterInput` (plain decimal → value, else expression), `parameterCommand`, `applyParameterInput` |
 | `browser_tree.hpp` | `buildBrowserTree`: item → assembly → parts |
 | `diagnostics_rows.hpp` | generation + validation findings with part / item links, `summarize` |
@@ -39,7 +39,7 @@ existing items' bounding boxes).
 | `component_browser.hpp` | Component library view-model: `defaultComponentFolder` (AppDataLocation`/components`, created on first use), `ComponentBrowserModel` (`rescan(folders)` → scan diagnostics, `rows(tag, search)` = categories with matching entries, uncategorised last), `ComponentDetails` / `componentDetails` (name, description, author, tags, "W × H × D mm" preview size, embedded materials / edge bands / hardware as "Name (id)"), `componentConflicts` (entries `planComponentInsert(RenameWithNewId)` would rename = same id, different content), `insertComponentIntoSession` (`insertComponent`, id `cab<n>` / `panel<n>`, placed at `rightEdge()`, selected, one undo step), `componentFileName`, `saveItemAsComponent` (`makeComponent` + `saveComponents` into `<folder>/<id>.foscomp`; `AlreadyExists` unless overwrite), `parseTagList` |
 | `batch_editor.hpp` | Production batch window view-model over `fos/project/batch.hpp`: `batchEntryPath` (relative to the batch file like `fos batch add`, absolute while untitled), `BatchEditor` (new / open / save / `saveAs` rebasing relative paths, `addProject` (re-adding adds to the quantity), `removeEntry`, `setQuantity` / `setKey` / `setNote`, `setMaterialSubstitutions`, `setCutListGroupAcrossAssemblies`; every edit checked by `checkBatch`; `settingsProject` + `executeSettingsCommand` run the project cutting / nesting settings commands on the batch settings; `evaluate` = `loadBatchProjects` + `mergeBatch` + `batchSummary`), `BatchEvaluation` (`incomplete` = merge errors), `batchDiagnosticRows` (with project key), `batchMaterialChoices`, `exportBatchCutListCsv` / `exportBatchLabels` (`labels-<n>.svg`) / `exportBatchCuttingPlans` (`<material>-sheet-<n>.svg`, `<material>-nest-<n>.svg`) |
 | `library_editor.hpp` | Library editor (Project ▸ Libraries…): `libraryRows` (with `usedBy` items), `validateMaterial/EdgeBand/Hardware` (translated problems), `newMaterial`/`newEdgeBand`, `duplicate*` (`<id>-copy`), `HardwareInput` + `applyHardwareInput` (kind, params, `dimensionsVerified` kept), `applyMaterial/EdgeBand/Hardware` (validate + `commands::upsert*`, one undo step), `removeLibraryEntry` (`commands::remove*`, refused while in use), `exportProjectLibrary` / `previewLibraryImport` / `importLibraryCommand` (`.foslib` via formats/library.hpp, one undo step, renamed entries `<id>-imported`), `LibraryText` |
-| `plan_view.hpp` | Plan workspace geometry (project XY, mm, seen from above): `PlanFootprint` / `planFootprints` (flat parts contribute their true outline, contours tessellated at 0.5 mm; other parts their XY box; union = footprint; `bounds` = XY of the assembly bounds), `planExtents`, `PlanRoom` + `checkPlanRoom` (session-only rectangle: the project file has no room/plan settings), `PlanGap` / `planGapsX` (nearest right neighbour sharing Y range, plus room walls; touching gaps <= 0.05 mm omitted), `PlanSnap` / `snapPlanMove` (min/max edges to other items' edges and room walls within a tolerance in mm = snap px / zoom; unsnapped axes rounded to a 1 mm grid), `movedPlacement`, `rotatedPlacement` (exact +90° about Z), `planMoveCommand` / `planRotateCommand` / `applyPlanMove` / `applyPlanRotate` (one `commands::setPlacement` = one undo step), `planItemAt`, `planSizeText`, `planLengthText` |
+| `plan_view.hpp` | Plan workspace geometry (project XY, mm, seen from above): `PlanFootprint` / `planFootprints` (flat parts contribute their true outline, contours tessellated at 0.5 mm; other parts their XY box; union = footprint; `bounds` = XY of the assembly bounds), `planExtents`, `PlanRoom` + `checkPlanRoom` (the project's room, `ProjectSettings::room`, saved with the project; `applyPlanRoom` = one undoable `commands::setRoom`), `PlanGap` / `planGapsX` (nearest right neighbour sharing Y range, plus room walls; touching gaps <= 0.05 mm omitted), `PlanSnap` / `snapPlanMove` (min/max edges to other items' edges and room walls within a tolerance in mm = snap px / zoom; unsnapped axes rounded to a 1 mm grid), `movedPlacement`, `rotatedPlacement` (exact +90° about Z), `planMoveCommand` / `planRotateCommand` / `applyPlanMove` / `applyPlanRotate` (one `commands::setPlacement` = one undo step), `planItemAt`, `planSizeText`, `planLengthText` |
 | `edit_tools.hpp` | Free modelling on whole items (project frame, mm; boxes = generated assembly AABBs): `groupCommands` (several commands = ONE undo step, all or nothing), `itemBounds` / `itemsBounds`, `rotationAbout` (exact quarter turns), `translateItemsCommand`, `moveItemsToCommand` (selection min corner to a point), `rotateItemsCommand` (about the box centre; X/Y for free panels only), `mirrorItemsCommand` (copies whose box is the mirror image; rectangular aligned panels exactly reflected with L1/L2 or W1/W2 bands swapped, others listed in `CopyPlan::notReflected`), `arrayItemsCommand`, `duplicateItemsCommand`, `removeItemsCommand`, `alignItemsCommand` (to the first item), `distributeItemsCommand` (equal gaps, outer items fixed); session helpers `deleteSelectedItems`, `duplicateSelectedItems`, `nudgeSelectedItems`. `Selection::extraItemIds` / `allItems()` + `Session::selectItems` / `toggleItemSelected` hold the multi-selection. |
 | `panel_tools.hpp` | Edit > Add panel…: `AddPanelRequest` (size, orientation, material, edge bands, `PanelPlacement`: origin, at / on top of / below / left / right / in front of / behind the selection, `FillGap` between two items), `planAddPanel` (gap = clearance along the separating axis × overlap along the others; thickness from the material, must fit), `makePanelItem`, `applyAddPanel` (one undo step). |
 | `tools3d_snap.hpp`, `tools3d_entry.hpp`, `tools3d_edit.hpp` | Interactive 3D modelling tools (widget-free): `SnapType`, `SnapBox` / `partSnapBoxes`, `snapMoveDelta` (box min/centre/max to nearby parts' planes per free axis, else absolute grid; 3/2/1 axes = Corner/Edge/Face, centre = Midpoint), `snapPlanePoint` (corners, midpoints, edge alignment, grid); typed entry `parseTypedLength` / `parseTypedSize` ("600x400") / `parseTypedAngle`, `TypedEntry`; `PickedFace` / `faceAt`, `DrawPlane`, `planRectanglePanel` + `applyRectanglePanel` ("Draw panel {0}"), `typedRectangleCorner`, `panelBetweenRequest` (FillGap of the two faces' items), `PushPullTarget` / `pushPullCommand` (free panels; -Z face keeps the top), `constrainToAxis`, `typedMoveDelta`, `moveOrCopyCommand` / `applyMoveOrCopy` (copy = arrayItemsCommand count 1, "Copy {0}"), `rotateItemsAboutCommand` (picked pivot), `boxSelectItems` (window / crossing). GUI: `src/gui/tool_*.{hpp,cpp}` (Tools3dController: Select Q, Move M/G, Rotate R, Draw panel P, Panel between B, Push/pull U; Measure moved to T, Perspective to Shift+P, Move/rotate dialog to Shift+G, Rotate 90° to Shift+R). |
@@ -50,6 +50,19 @@ existing items' bounding boxes).
 | `workshop_offcuts.hpp` | Workshop offcut stock (`.fosremnants`): QSettings keys, `loadWorkshopStore` (missing file = empty store when allowed), `workshopCuttingRun` (`cuttingPlansWithStore`, job name = project name), `plainCuttingRun`, `workshopRemnantRows` / `workshopRunSummary` (offered / used / skipped with reasons), `offcutImportOptions` (today, "offcut of '<name>' (<file>)"), `storeChangeLines` (listing of `commitStoreUse`) |
 | `panel_ops_rows.hpp` | Panel properties / machining editors (project `panel_ops.hpp`): `panelOpRows` / `panelOpSummary` / `panelFaceText` (translated), `panelOpAnchor` / `movePanelOp` / `newPanelOp` / `snapToGrid`, `panelPreview` (face A/B view: circles, slot and pocket polygons, opposite face hidden, edge-face marks), `fitPreview` (`PreviewMapping::toView` / `toFace`), `panelSizeFacts` (finished and cut size), `sameSizePanels`, `panelItemPart` |
 | `joint_rows.hpp` | "Connect panels…" dialog and inspector joint list (project `joints.hpp`): `jointRows` (detected contacts merged with saved joints, suggested connector), `connectorChoices`, `rowJoint`, `previewJoint` / `previewText` (connectors and holes, or why a joint cannot be placed), `applyJointRows` (one undoable `setJoints`), `itemJointRows` (state from the resolve diagnostics) |
+| `placement_fields.hpp` | Inspector "Placement" group: X / Y / Z of the box minimum corner, rotation, free-panel length / width (expressions accepted); one command per edit |
+| `tools3d_gaps.hpp` | Gap dimensions and oriented panels of the 3D view (distances to neighbouring panels; horizontal / vertical / frontal panel filling a cavity) |
+| `view_visibility.hpp` | View-only hide / isolate state of the 3D view (H, Shift+H, Alt+H); never changes the project |
+| `corner_rows.hpp`, `appliance_text.hpp`, `inner_drawer_rows.hpp` | Inspector texts and commands for corner cabinets, appliance housings and inner drawers |
+| `worktop_form.hpp`, `plinth_form.hpp`, `cabinet_run_form.hpp` | Edit ▸ Add worktop… / Add plinth… dialogs (preview text from `project::planWorktop` / `planPlinth`, one undo step) |
+| `quote_rows.hpp` | Quote view and pricing settings editor (all prices from `production::quote`) |
+| `edge_banding_rows.hpp`, `packing_rows.hpp`, `text_tree.hpp` | Production views: edge-banding jobs, packing lists and assembly sheets (computed by `production`) |
+| `job_pack_export.hpp`, `label_export.hpp` | File ▸ Export job pack (same composition as `fos jobpack`); part label export with barcode options |
+| `project_compare.hpp` | File ▸ Compare with… (`project::diffProjects` as a translated tree, export texts) |
+| `samples.hpp` | Bundled sample projects (kitchen run, wardrobe, desk), opened as untitled copies |
+| `theme.hpp` | Light, Dark and user colour themes (JSON), QSettings storage, derived QPalette |
+| `recovery_store.hpp` | Crash-recovery store (one recovery copy per open document plus sidecar) |
+| `relaunch.hpp` | Start-up arguments and restarting the application (e.g. after a language change) |
 | `recent_files.hpp`, `autosave.hpp`, `window_title.hpp`, `command_text.hpp`, `version.hpp` | MRU list in QSettings; `autosaveDue`, `recoveryOffer`, untitled autosave location; "name* — FurnitureOS"; translated undo labels with item names |
 
 ## Behaviour
@@ -57,12 +70,14 @@ existing items' bounding boxes).
 * **Lifecycle.** New / New from template (size dialog) / Open / Open recent / Save / Save As of `.fosp`;
   the dirty flag of `Document` drives the `*` in the title; closing or replacing a modified project asks
   Save / Discard / Cancel. Errors show the core's message verbatim.
-* **Autosave** every N minutes (Preferences, default 5, 0 = off) through `Document::autosave` to
-  `<file>.autosave`; untitled projects autosave to `<AppDataLocation>/autosave/untitled-<project id>.fosp.autosave`.
-  An autosave is written only when the project is modified and the revision changed since the last one.
-* **Recovery.** Opening a file whose newest autosave/backup (`formats::listRecoveryCandidates`) is newer than
-  the file offers to recover it (`project::recoverProject`); the recovered state is applied as one undoable
-  step on top of the saved file, so Undo returns to what is on disk. At start-up an untitled autosave is offered.
+* **Autosave** every N minutes (Preferences, default 5, 0 = off) into the crash-recovery store
+  (`recovery_store.hpp`: `<AppDataLocation>/recovery/<key>.fosp` + `<key>.json` sidecar; key = hash of the file
+  path, or `untitled-<project id>`); the user's own file is never written by autosave. An autosave is written only
+  when the project is modified and the revision changed since the last one; a legacy `<file>.autosave` is removed.
+* **Recovery.** Opening a file with a newer recovery copy offers Restore / Discard; otherwise a newer autosave or
+  backup next to the file (`formats::listRecoveryCandidates`) is offered (`project::recoverProject`), applied as
+  one undoable step on top of the saved file, so Undo returns to what is on disk. At start-up the recovery copies
+  of other documents (including untitled ones) are listed in a recovery dialog.
 * **Inspector.** Cabinet: name, then three tabs (the selected tab and interior section survive rebuilds):
   * *Parameters*: grouped by kind with units (number or expression, Enter commits; derived parameters are
     marked, a pinned one has Reset).
@@ -91,7 +106,7 @@ existing items' bounding boxes).
     drawer pedestal (side, width, drawers); **Apply desk settings** = `deskCommand` (one undo step); templates
     **Desk** and **Table** in New from template / Add cabinet (a table brings the generic leg).
   A refused edit shows the engine's message (under the field or under the action buttons) and changes nothing.
-  Panel item: name + parameters. Part: read-only finished size, cut size (`domain::cutSize`), material, grain,
+  Panel item: name, parameters, Placement fields, panel properties and machining (below). Part: read-only finished size, cut size (`domain::cutSize`), material, grain,
   edges, operation count; for a cabinet part an **override** editor (material, and each edge L1/L2/W1/W2 as
   cabinet rule / raw / an edge band of the library; Remove override, which keeps a contour) through
   `commands::setPartOverride`. Shaped parts show "shaped part (routed)" (or "rectangular outline, sawn"), outline
@@ -349,7 +364,7 @@ means Ukrainian for a Ukrainian system locale, English otherwise.
   data, not UI strings; they are not translated.
 * Components: no thumbnails, no plugin components (no plugin loading in the app), a component saved to an
   "other" folder is not added to the Preferences list, and inserted items are not linked to their component file.
-* Not editable in the UI yet (although the project commands exist): panel items' material / orientation,
+* Not editable in the UI yet (although the project commands exist): panel items' orientation,
   custom parameters (add / remove), the remaining cutting options (minimum remnant size,
   stages, first cut), project metadata. Drawing edits other than dimension offset / text / hide and user
   dimensions (text shifts, user texts, leaders, detail markers) are listed and removable but cannot be created
@@ -362,8 +377,9 @@ means Ukrainian for a Ukrainian system locale, English otherwise.
   when fronts overlap the carcass; click just outside the corner you mean.
 * The drawing edit list shows element ids (e.g. `cab1/view.front/dim.overall.width`); hardware and material
   combos show the library names (English data).
-* Library entries are edited in the Libraries window (Project ▸ Libraries…) and item placement in the Plan
-  workspace (move / rotate by 90°, each one undo step); there is no free 3D rotation or numeric placement editor.
+* Library entries are edited in the Libraries window (Project ▸ Libraries…). Item placement is edited in the
+  Plan workspace, with the 3D Move / Rotate tools or the inspector's Placement fields (rotation about X / Y only
+  for free panels).
 * Import items from project keeps the source placements (`MergeRequest::offset` is identity); imported items
   may overlap existing ones until moved in the Plan workspace. Stored drawing edits are not imported.
 * Workshop offcuts: the stock file is chosen per computer (QSettings), remnants reserved by the project name
@@ -372,12 +388,10 @@ means Ukrainian for a Ukrainian system locale, English otherwise.
 * The Help ▸ About source link is the CMake cache value `FOS_APP_SOURCE_URL`; set it for distributed builds.
 * Nesting: no "back to default nesting settings" button and no editor for the nesting minimum remnant length
   (both available as commands).
-* Shapes: free panels cannot be
-  created in the UI (only opened from files / added by commands), so their Shape section is reached that way; no
-  graphical outline preview inside the Shape editor (the 3D view and part drawings show the result after Apply).
-* Only Linux (X11 / offscreen) has been built and tested.
+* Shapes: no graphical outline preview inside the Shape editor (the 3D view and part drawings show the result
+  after Apply).
+* Built and tested on Linux (X11 / offscreen) and Windows (MSVC, CI); no macOS build.
 * Updates: in-place installation only on Windows (portable ZIP or the Inno Setup installer); the swap script is
   UTF-8 with `chcp 65001` (paths with exotic characters rely on that); no download resume; ZIP64 archives and
   methods other than stored/deflate are refused; a portable folder in a non-writable location (e.g. Program
-  Files) cannot be updated in place. The `.cmd` scripts are unit-tested as text only; they were not executed
-  on Windows in this environment.
+  Files) cannot be updated in place. The `.cmd` scripts are unit-tested as text only.

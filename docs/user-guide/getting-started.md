@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Getting started with FurnitureOS
 
-This guide describes the desktop application as it exists today. Everything mentioned here is implemented;
-features that are not mentioned are not available yet (see `src/app/README.md`, "Limitations").
+This guide is a short tour of the desktop application for people who build it from source. Everything
+mentioned here is implemented. It does not cover every feature (free 3D modelling, connecting panels, groups,
+the Drawing Studio, kitchen tools, quotes, packing, CAM): see the user guide below and `src/app/README.md`.
 
 **User guide.** A step-by-step guide for furniture makers covers every workspace, the kitchen tools, production
 documents, quotes, the experimental CAM and the safety limitations:
@@ -13,7 +14,8 @@ documents, quotes, the experimental CAM and the safety limitations:
 
 ## 1. Build and start
 
-Prerequisites (Ubuntu 24.04):
+Windows users can install a ready-made build instead (see [installing-windows.md](installing-windows.md)).
+Prerequisites for building on Ubuntu 24.04:
 
 ```bash
 sudo apt install g++ cmake ninja-build nlohmann-json3-dev libgtest-dev libgmock-dev \
@@ -36,7 +38,8 @@ Messages from the engineering core in the Diagnostics panel are always English.
 
 1. **File ▸ New from template** and pick a template: base cabinet, wall cabinet, tall cabinet, drawer unit,
    drawer unit with boxes, wardrobe section, open shelving, blind corner cabinet, L-shaped corner cabinet, tall oven
-   housing or dishwasher gap with decor front (details: [user guide, chapter 2](en/02-templates.md)).
+   housing, dishwasher gap with decor front, desk or table (details: [user guide, chapter 2](en/02-templates.md)).
+   The welcome dialog and the empty 3D view also offer bundled sample projects (kitchen run, wardrobe, desk).
 2. Enter width, height (including the plinth) and depth in millimetres. All other parameters keep the template
    defaults. An impossible size is refused with the reason.
 3. The cabinet appears in the **3D** workspace and in the **Project browser** (cabinet → assembly → parts with
@@ -44,8 +47,11 @@ Messages from the engineering core in the Diagnostics panel are always English.
 4. More cabinets: **Edit ▸ Add cabinet** places a new one to the right of the existing ones;
    **Edit ▸ Duplicate item** (Ctrl+D) copies the selected one; **Edit ▸ Delete item** removes it.
 
-3D view: View ▸ View presets (front, back, left, right, top, bottom, isometric), perspective / orthographic,
-shaded / shaded with edges / wireframe, Fit all (F). Mouse handling is that of the viewport module.
+3D view: View ▸ View presets (front, back, left, right, top, bottom, isometric) or the view cube, perspective /
+orthographic, display modes (shaded, shaded with edges, wireframe, realistic materials, hidden line; X-ray),
+Zoom extents (Home), Zoom to selection (F), hide / isolate parts (H, Shift+H, Alt+H). Left or right drag orbits,
+middle drag pans, the wheel zooms to the cursor. The 3D toolbar also has modelling tools (draw panel, move,
+rotate, push/pull, measure, section); see [user guide, chapter 1](en/01-first-steps.md).
 
 ## 3. Editing parameters
 
@@ -168,6 +174,9 @@ with the factor. Every sheet carries a **100 mm calibration mark**: after printi
 If it is not exactly 100 mm, the printer driver scaled the page (switch off "fit to page" in the driver); the
 application cannot detect driver scaling.
 
+The **Drawing Studio** tab is for your own drawing sheets: place model views at any scale, draw, dimension
+(dimensions anchored to the model follow later changes) and export PDF, SVG or DXF.
+
 ## 7. Production documents
 
 The **Production** workspace lists cut list, parts, materials, edge banding, hardware and machining, regenerated
@@ -175,8 +184,9 @@ from the current model. **Export table as CSV…** writes the shown table (UTF-8
 workspace are area lower bounds; real sheet counts come from the Cutting workspace.
 
 **File ▸ Export** also offers: cut list CSV, production sheet HTML (printable, for the selected or first
-cabinet), part labels SVG (A4 sheets of 70 × 37 mm labels) and the 3D model as OBJ (millimetres, Z up, parts as
-boxes, no machining).
+cabinet), part labels SVG (A4 sheets of 70 × 37 mm labels, optional Code 128 barcodes), a printable job pack
+(HTML) and the 3D model as OBJ (millimetres, Z up, shaped parts with their outline, no machining). Quotes,
+packing lists and assembly sheets have their own workspaces ([user guide, chapters 7 and 9](en/07-production.md)).
 
 ## 8. Cutting
 
@@ -191,8 +201,9 @@ sheets (label, length along the grain, width, quantity): **Add remnant** / **Rem
 re-optimise**; invalid values (e.g. a remnant of width 0) are refused with the reason. **Use project defaults for
 this material** removes the material's own settings. Each of these is an undoable project change.
 
-Shaped parts whose outline is not a plain rectangle are not cut on the saw: they are listed above the settings as
-**Routed parts — nested separately** (name, material, blank size) and are not part of the saw layouts.
+Shaped parts whose outline is not a plain rectangle are not cut on the saw: they are nested true-shape for routing
+(also a heuristic, checked by an independent validator) and shown as nesting plans next to the saw layouts.
+Workshop offcut stock, router nesting settings and more: [user guide, chapter 8](en/08-cutting-and-nesting.md).
 
 ## 8a. Component library
 
@@ -217,9 +228,9 @@ it can be reused in any project. Components live in `.foscomp` files in library 
 * **File ▸ Save / Save As** write a `.fosp` file atomically (a crash never leaves a half-written file) and keep
   rotating backups `<file>.bak1` … (3 by default). The window title shows `*` while there are unsaved changes;
   closing asks whether to save.
-* **Autosave** (Edit ▸ Preferences, default every 5 minutes, 0 = off) writes `<file>.autosave` while the project
-  has unsaved changes; projects that were never saved are autosaved in the application data folder.
-* **Recovery**: when you open a file and a newer autosave or backup exists, you are asked whether to recover it.
-  The recovered state is one undoable step — Undo returns to the saved file. At start-up the application offers
-  the autosave of a project that was never saved.
+* **Autosave** (Edit ▸ Preferences, default every 5 minutes, 0 = off) writes a recovery copy into the
+  application data folder while the project has unsaved changes; your own file is only written when you save.
+* **Recovery**: when you open a file and a newer recovery copy, autosave or backup exists, you are asked whether to
+  restore it. At start-up the application lists the recovery copies of projects that were not closed normally
+  (including projects that were never saved).
 * A damaged or newer-version file is refused with the exact reason; it is never partially loaded.
