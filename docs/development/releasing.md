@@ -60,6 +60,10 @@ The workflow refuses a tag that is not exactly `v` + `FOS_VERSION_STRING` from t
    git push origin v0.1.0
    ```
 
+   Or without a terminal: Actions ▸ Release ▸ **Run workflow**, choose the branch, tick **Publish** and
+   run it. The workflow tags the selected commit `v<version>` itself (refusing if that tag already
+   exists) and publishes the release when every job passes.
+
 7. Watch Actions ▸ Release. When it is green the release is on the Releases page with all files.
 
 ### If something goes wrong
