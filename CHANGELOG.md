@@ -8,6 +8,10 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
+### Added
+- Releases can be published from the Actions page (Release ▸ Run workflow ▸ Publish) without pushing a tag by hand.
+- Release notes end with install steps, the update channel, safety notes and links to the user guides.
+
 ## [0.1.0-beta.3] - 2026-12-02
 
 ### Interface redesign
