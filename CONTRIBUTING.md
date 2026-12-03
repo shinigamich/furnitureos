@@ -16,16 +16,20 @@ Thank you for helping build a free furniture CAD/CAM platform.
 ## Building and testing
 
 Prerequisites: a C++20 compiler (GCC 13+, Clang 16+ or MSVC 2022), CMake 3.24+, Ninja, Qt 6.4+
-(Widgets, OpenGLWidgets, PrintSupport, Svg), nlohmann/json 3.11+, GoogleTest.
+(Widgets, OpenGLWidgets, PrintSupport, Svg, LinguistTools), nlohmann/json 3.11+, GoogleTest. The Ubuntu
+package list is in [`README.md`](README.md#build-and-test).
 
 ```bash
-cmake -S . -B build -G Ninja
+cmake -S . -B build -G Ninja -DFOS_WERROR=ON
 cmake --build build
-ctest --test-dir build --output-on-failure
+xvfb-run -a ctest --test-dir build --output-on-failure   # GUI tests need a display
 ```
 
 Headless core only (no Qt): add `-DFOS_BUILD_GUI=OFF`. A subset of modules:
-`-DFOS_MODULES="core;geometry;domain;cutting"`.
+`-DFOS_MODULES="core;geometry;domain;cutting"`. CI (`.github/workflows/ci.yml`) builds every push with
+`-DFOS_WERROR=ON` on Linux (GCC with Qt, all tests; Clang headless) and on Windows (MSVC, portable package and
+CLI smoke test). Releases: [`docs/development/releasing.md`](docs/development/releasing.md); add user-visible
+changes to [`CHANGELOG.md`](CHANGELOG.md) under "Unreleased".
 
 ## Workflow
 
@@ -35,7 +39,7 @@ Headless core only (no Qt): add `-DFOS_BUILD_GUI=OFF`. A subset of modules:
    agreement on the interface first.
 4. Add tests. Engineering tests must compare against independently derived expectations (write the
    arithmetic in a comment), not against whatever the code currently returns.
-5. `cmake --build` must be warning-free; `ctest` must pass. Do not disable failing tests.
+5. `cmake --build` must be warning-free (`-DFOS_WERROR=ON`); `ctest` must pass. Do not disable failing tests.
 6. Significant technical decisions get an ADR in `docs/decisions/`.
 
 ## Code style
