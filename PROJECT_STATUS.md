@@ -133,6 +133,14 @@ plugins 35 · project 33 · viewport 16 + 2 (OpenGL) · app 27 + GUI smoke · cl
 | T-085 | Language change relaunches the app; first-run Welcome dialog with sample projects | Done | relaunch + samples tests |
 | T-086 | User guide in English and Ukrainian | Done | link check |
 | T-087 | QA walkthrough GUI test over every workspace and dialog; fixes found by it | Done | 1539 tests pass |
+| T-088 | Instant start, light/dark/custom themes | Done | 8 theme tests |
+| T-089 | 3D navigation: view cube, animated standard views, adaptive grid, hidden-line, X-ray, hide/isolate; viewport tool API | Done | 65 viewport + 6 GL tests |
+| T-090 | 3D modelling tools: box select, move/copy with snapping, rotate, draw panel, panel between, push/pull | Done | 17 app core tests |
+| T-091 | Connecting free panels with connectors (confirmat, dowels, cam locks, shelf pins, screws) | Done (axis-aligned panels) | 10 project tests |
+| T-092 | Groups with parameters bound to member dimensions; group components | Done | 13 project + 3 app tests |
+| T-093 | Panel properties and user machining (holes, hole rows, grooves, pockets) | Done | 11 project + 4 app tests |
+| T-094 | Drawing Studio: user sheets, placed views, drafting tools, live dimensions, layers, export | Done | drawings + 4 app tests |
+| T-095 | Interface redesign: icon set, per-workspace toolbars, value box, placement fields, typed handles, gap dimensions, H/V/F panel tools, compact Properties | Done | 1658 tests pass |
 
 ## Independent review 2026-11-12 (calculation-critical modules)
 
