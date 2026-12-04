@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-11-25._ This file is the authoritative statement of what exists. It is updated only
+_Last updated: 2026-12-04._ This file is the authoritative statement of what exists. It is updated only
 with facts verified by building and running tests.
 
 ## Overall
@@ -196,6 +196,6 @@ envelope checks, CLI exit 1 on incomplete output, single bounded plugin read, pi
 ## Next priorities
 
 1. Remove the remaining quadratic costs (pairwise hole validation, hardware placement scans) so model limits can be raised.
-2. A first tagged pre-release with checksums (Windows portable ZIP and Linux build).
+2. Feedback from workshop testing of the 0.1.0 betas; fix what blocks daily use.
 3. Verified data: one real hinge/connector system and one controller (e.g. LinuxCNC simulation) end to end.
 4. macOS build.
