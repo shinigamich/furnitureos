@@ -55,7 +55,7 @@ Revisit as the scope grows: ADR-0002 (own kernel vs OCCT for solids, phase 13), 
 `.fosp` archive once textures/meshes are stored, phase 13/20), ADR-0007 (code plugins, phase 22),
 ARCHITECTURE.md §4.3 (finished vs cut size for contoured and curved parts, phase 12).
 
-## Current state (2026-11-25)
+## Current state (2026-12-04)
 
 | Phase | State |
 |---|---|
@@ -68,10 +68,10 @@ ARCHITECTURE.md §4.3 (finished vs cut size for contoured and curved parts, phas
 | 8 CAM foundation | Done; no machine-specific adapter verified (→ phase 19) |
 | 9 Website and backend | v1 done; feature data synced 2026-11-24 |
 | 10 Plugins and interoperability | Data plugins done; interoperability → phase 21; code plugins → phase 22 |
-| 11 Production hardening | Linux done (GCC + Clang, warnings as errors); Windows done (MSVC, portable ZIP in CI, T-025); macOS, installers, signing not started |
+| 11 Production hardening | Linux and Windows done; Windows installer, release workflow and in-app updates (T-082, T-083); first public betas published; macOS and code signing not started |
 | 12 Geometry kernel II | Done for lines and arcs (T-027–T-034); splines remain |
-| 14 Parametric assemblies | Started: reusable component library and desktop browser (T-041, T-046); no constraint solver |
-| 15 Direct modelling | Started: measure/section tools, resize drag handles, plan view with snapping (T-040, T-043, T-056) |
+| 14 Parametric assemblies | Started: component library, groups with parameters bound to member dimensions (T-041, T-046, T-092); no constraint solver |
+| 15 Direct modelling | In progress: 3D tools (draw panel, move/rotate with snapping, push/pull, H/V/F panels), typed values and gap dimensions, view cube and navigation, plan view (T-040, T-043, T-056, T-089, T-090, T-095) |
 | 16 Universal furniture domains | Started: sliding-door wardrobes, kitchen worktops and plinths (T-044, T-052, T-055); generic hardware only |
 | 18 Linear cutting | Done: 1D optimiser + validator, edge-band rolls; production batches across projects (T-037, T-045, T-048) |
 | 20 Rendering | Realistic display mode only (T-043) |
