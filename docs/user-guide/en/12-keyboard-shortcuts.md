@@ -25,17 +25,33 @@ standard keys and therefore differ between Windows and Linux.
 
 | Key | Command |
 |---|---|
-| F | Fit all |
-| P | Perspective |
+| Home | Zoom extents |
+| F | Zoom to selection |
+| Shift+P | Perspective |
 | O | Orthographic |
-| 1 | Shaded |
-| 2 | Shaded with edges |
-| 3 | Wireframe |
-| 4 | Realistic materials |
-| M | Measure (on / off) |
+| 1 / 2 / 3 / 4 / 5 | Shaded / shaded with edges / wireframe / realistic / hidden line |
+| Alt+X | X-ray |
+| H / Shift+H / Alt+H | Hide selected / isolate selected / show all (view only, the project is unchanged) |
+| T | Measure (on / off) |
 | S | Section plane (on / off) |
-| Esc | Measure: clear points; second Esc leaves measure mode. Resize: cancel the drag |
+| Esc | Cancel the current tool or drag; measure: clear points, second Esc leaves measure mode |
 | Shift (while dragging a resize handle) | 10 mm steps instead of 1 mm |
+
+## 3D tools
+
+| Key | Tool |
+|---|---|
+| Q | Select (drag on empty space for a selection box) |
+| M or G | Move (Ctrl = copy; X/Y/Z locks an axis) |
+| R | Rotate |
+| P | Draw panel |
+| B | Panel between two faces |
+| U | Push/pull a panel face |
+| Ctrl+Shift+H / V / F | Horizontal / vertical / frontal panel in the free space (Space changes the base point) |
+| Tab / Shift+Tab | Next / previous field in the value box |
+| Enter | Apply the typed value |
+| Shift+G | Move/rotate dialog |
+| Shift+R | Rotate 90° |
 
 ## Mouse
 
