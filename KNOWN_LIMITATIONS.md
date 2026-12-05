@@ -67,3 +67,11 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 - **Language:** changing the language needs an app restart (only the Welcome dialog switches live). Engine messages, packing/worktop notes and generated part names stay in English.
 - **Free modelling:** the 3D view has no drag-move; move items with the Move/rotate dialog or in the Plan view. Mirror truly reflects only rectangular panels aligned with the mirror plane; cabinets and shaped panels get a mirrored position only.
 - **Drawings:** recessed grip pockets are not drawn in the 3D view and are left out of DXF export (with a warning).
+
+## Modelling tools, joints and Drawing Studio (0.1.0-beta.3)
+
+- **3D tools:** faces must be square to the project axes; snapping and gap dimensions use part bounding boxes and only nearby parts; Move shows an outline preview rather than moving the model live.
+- **Oriented panels (Ctrl+Shift+H/V/F):** where a cavity is open on one side (e.g. an open front) its edge is estimated from the surrounding panels; a typed thickness needs a library material of exactly that thickness.
+- **Joints:** panels are treated as bounding boxes (shaped outlines are ignored) and only axis-aligned panels are detected; face-to-face screws go in one row; project compare and merge do not include joints yet.
+- **Groups:** there is no automatic `thickness` parameter (add it to the group); a formula typed into a panel's length/width in Placement is stored as the resulting number.
+- **Drawing Studio:** layer colours are screen-only (exports and prints are black); DXF is exported at paper scale; dimensions snapped to points other than corners/midpoints keep their relative position in the part box; ordinate dimensions, trim, offset and fillet are not available.
