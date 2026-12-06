@@ -13,7 +13,10 @@
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QResizeEvent>
+#include <QShowEvent>
 #include <QSurfaceFormat>
+#include <QTimer>
 #include <QWheelEvent>
 
 #include <algorithm>
@@ -277,15 +280,80 @@ void ViewportWidget::cancelResizeDrag() {
 void ViewportWidget::initializeGL() {
     std::string error;
     d->glInitialized = true;
+    d->glInfo = currentGlInfo();
+    const std::string details = glInfoText(d->glInfo).replace(QLatin1Char('\n'), QStringLiteral("; ")).toStdString();
     if (!d->renderer.initialize(error)) {
-        core::logWarning("viewport", error);
+        core::logWarning("viewport", error + " The 3D view shows a message instead; all other functions keep "
+                                     "working. " + details);
+        setGlFailure(QString::fromStdString(error));
     } else {
-        const auto f = context()->format();
-        core::logInfo("viewport", "OpenGL " + std::to_string(f.majorVersion()) + "." +
-                                      std::to_string(f.minorVersion()) + " context, " +
-                                      std::to_string(format().samples()) + " MSAA samples requested.");
+        core::logInfo("viewport", details + "; " + std::to_string(format().samples()) + " MSAA samples requested.");
+        d->glError.clear();
+        if (d->glMessage) d->glMessage->hide();
+        emit glStatusChanged(true);
     }
     d->geometryDirty = d->stateDirty = true;
+}
+
+GlInfo ViewportWidget::glInfo() const { return d->glInfo; }
+
+QString ViewportWidget::glError() const { return d->glError; }
+
+void ViewportWidget::setGlUnavailableTexts(const QString& title, const QString& advice) {
+    d->glTitle = title;
+    d->glAdvice = advice;
+    if (!d->glError.isEmpty()) setGlFailure(d->glError); // refresh the shown message
+}
+
+void ViewportWidget::setGlFailure(const QString& reason) {
+    d->glError = reason;
+    if (!d->glMessage) {
+        // A plain child widget, not QPainter output: it is also shown when no OpenGL context
+        // exists at all (then paintGL() never runs). Selectable, so testers can copy the reason.
+        d->glMessage = new QLabel(this);
+        d->glMessage->setObjectName(QStringLiteral("glUnavailableMessage"));
+        d->glMessage->setWordWrap(true);
+        d->glMessage->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        d->glMessage->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        d->glMessage->setAutoFillBackground(true);
+        d->glMessage->setBackgroundRole(QPalette::Base);
+        d->glMessage->setFrameShape(QFrame::StyledPanel);
+        d->glMessage->setMargin(16);
+        d->glMessage->setCursor(Qt::IBeamCursor);
+    }
+    d->glMessage->setText(d->glTitle + QStringLiteral("\n\n") + reason + QStringLiteral("\n\n") + d->glAdvice);
+    layoutGlMessage();
+    d->glMessage->show();
+    d->glMessage->raise();
+    emit glStatusChanged(false);
+}
+
+void ViewportWidget::layoutGlMessage() {
+    if (!d->glMessage) return;
+    // Near the top edge: the application's centred overlays (e.g. the empty-project card)
+    // stay readable below it.
+    const int w = std::max(64, std::min(width() - 32, 560));
+    const int h = std::min(height(), d->glMessage->heightForWidth(w));
+    d->glMessage->setGeometry((width() - w) / 2, std::min(16, std::max(0, height() - h)), w, h);
+}
+
+void ViewportWidget::resizeEvent(QResizeEvent* event) {
+    QOpenGLWidget::resizeEvent(event);
+    layoutGlMessage();
+}
+
+void ViewportWidget::showEvent(QShowEvent* event) {
+    QOpenGLWidget::showEvent(event);
+    // QOpenGLWidget creates its context on the first resize/paint while visible. When that
+    // fails (no usable OpenGL at all) initializeGL() is never called; detect it once the
+    // show has been processed (a short delay, so a slow but working start is not reported).
+    QTimer::singleShot(300, this, [this] {
+        if (d->glInitialized || !isVisible() || size().isEmpty() || isValid()) return;
+        d->glInfo = GlInfo{};
+        d->glInfo.error = QStringLiteral("no OpenGL context could be created for the 3D view");
+        core::logWarning("viewport", "No OpenGL context could be created; the 3D view shows a message instead.");
+        setGlFailure(QStringLiteral("No OpenGL context could be created (no usable OpenGL driver)."));
+    });
 }
 
 void ViewportWidget::resizeGL(int w, int h) { d->camera.setViewportSize(w, h); }
@@ -470,11 +538,18 @@ void ViewportWidget::mouseReleaseEvent(QMouseEvent* event) {
         return;
     }
     const bool wasClick = !d->dragging && d->dragButton == Qt::LeftButton;
+    const bool wasRightClick = !d->dragging && d->dragButton == Qt::RightButton;
     d->dragButton = Qt::NoButton;
     d->dragging = false;
     d->pivot.reset();
     const auto cube = d->cubePress;
     d->cubePress.reset();
+    if (wasRightClick) { // below the click threshold: a context menu, not an orbit
+        event->accept();
+        const QPoint p = event->position().toPoint();
+        emit contextMenuRequested(QString::fromStdString(partAt(p)), p);
+        return;
+    }
     if (wasClick && cube) {
         if (!d->suppressNextClick) animateViewDirection(cube->direction());
         d->suppressNextClick = false;

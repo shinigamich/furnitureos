@@ -2,6 +2,7 @@
 #pragma once
 /// \file
 /// Persistent user preferences (QSettings, organisation/application "FurnitureOS").
+#include "fos/app/gl_rendering.hpp"
 #include "fos/app/label_export.hpp"
 #include "fos/app/theme.hpp"
 #include "fos/app/update_plan.hpp"
@@ -29,6 +30,9 @@ struct Preferences {
     ThemeMode theme = ThemeMode::System;
     /// Name of the custom theme used when `theme` is Custom ("ui/customTheme").
     QString customTheme;
+    /// Preferences > 3D view > Rendering ("view/rendering"); read again by main() before the
+    /// QApplication exists (gl_startup.hpp), so a change takes effect after a restart.
+    RenderingMode rendering = RenderingMode::Automatic;
 
     static Preferences load();
     void save() const;

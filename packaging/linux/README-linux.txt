@@ -16,7 +16,11 @@ Running
 * Extract anywhere:  tar xzf FurnitureOS-*-linux-x86_64.tar.gz
 * Desktop application:  bin/furnitureos
 * Command-line tool:    bin/fos --help
-* If the 3D view stays empty (no OpenGL 3.3):  QT_OPENGL=software bin/furnitureos
+* The 3D view needs OpenGL 3.3. Without it FurnitureOS switches to Mesa's
+  software renderer automatically; to force that, choose Preferences > 3D view >
+  Rendering: Software (compatible), or start:  LIBGL_ALWAYS_SOFTWARE=1 bin/furnitureos
+  (needs the Mesa drivers, e.g. sudo apt install libgl1-mesa-dri).
+  Help > About > Show Details lists the graphics details for a bug report.
 
 CNC output is a generic G-code dialect that is NOT verified for any machine, and
 hardware drilling data is generic: check everything before production.

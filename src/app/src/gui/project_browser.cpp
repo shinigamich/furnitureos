@@ -4,8 +4,12 @@
 #include "fos/app/browser_tree.hpp"
 #include "fos/app/group_actions.hpp"
 #include "fos/app/session.hpp"
+#include "fos/project/group_commands.hpp"
 
 #include <QHeaderView>
+#include <QKeyEvent>
+#include <QTimer>
+#include <QToolTip>
 #include <QTreeWidgetItemIterator>
 
 #include <algorithm>
@@ -27,6 +31,7 @@ void addNode(QTreeWidgetItem* parent, QTreeWidget* tree, const BrowserNode& node
     item->setText(1, QString::fromStdString(node.detail));
     switch (node.kind) {
     case BrowserNode::Kind::Item:
+        item->setFlags(item->flags() | Qt::ItemIsEditable); // inline rename (double-click, F2)
         item->setToolTip(0, node.isCabinet ? ProjectBrowser::tr("Cabinet %1").arg(QString::fromStdString(node.id))
                                            : ProjectBrowser::tr("Panel %1").arg(QString::fromStdString(node.id)));
         // The item's description can be long: shown elided, in full as the tooltip.
@@ -55,6 +60,7 @@ void addGroup(QTreeWidgetItem* parent, QTreeWidget* tree, const project::Project
     auto* item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree);
     item->setData(0, kKindRole, kGroupKind);
     item->setData(0, kIdRole, QString::fromStdString(groupId));
+    item->setFlags(item->flags() | Qt::ItemIsEditable);
     item->setText(0, QString::fromStdString(g->name));
     item->setText(1, ProjectBrowser::tr("group, %1 items").arg(project::groupItems(project, groupId).size()));
     item->setToolTip(0, ProjectBrowser::tr("Group %1: selecting it selects all its items").arg(QString::fromStdString(groupId)));
@@ -79,6 +85,12 @@ ProjectBrowser::ProjectBrowser(Session& session, QWidget* parent) : QTreeWidget(
     setTextElideMode(Qt::ElideRight);
     header()->setStretchLastSection(false);
     setSelectionMode(QAbstractItemView::ExtendedSelection);
+    // Only item and group rows are editable (their names); parts are generated.
+    setEditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::EditKeyPressed);
+    setContextMenuPolicy(Qt::CustomContextMenu); // ContextMenuController shows the menu
+    connect(this, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem* row, int column) {
+        if (!syncing_ && column == 0) commitRename(row);
+    });
     connect(&session_, &Session::projectChanged, this, &ProjectBrowser::rebuild);
     connect(&session_, &Session::selectionChanged, this, &ProjectBrowser::syncFromSession);
     connect(this, &QTreeWidget::itemSelectionChanged, this, &ProjectBrowser::pushToSession);
@@ -90,6 +102,67 @@ int ProjectBrowser::partCount() const {
     for (QTreeWidgetItemIterator it(const_cast<ProjectBrowser*>(this)); *it; ++it)
         if ((*it)->data(0, kKindRole).toInt() == static_cast<int>(BrowserNode::Kind::Part)) ++n;
     return n;
+}
+
+bool ProjectBrowser::renameSelected() {
+    const Selection& sel = session_.selection();
+    const std::string group = sel.partIds.empty() ? selectedGroup(session_.project(), sel.allItems()) : std::string{};
+    const int kind = group.empty() ? static_cast<int>(BrowserNode::Kind::Item) : kGroupKind;
+    const QString id = QString::fromStdString(group.empty() ? sel.itemId : group);
+    if (id.isEmpty()) return false;
+    for (QTreeWidgetItemIterator it(this); *it; ++it) {
+        if ((*it)->data(0, kKindRole).toInt() == kind && (*it)->data(0, kIdRole).toString() == id) {
+            scrollToItem(*it);
+            setCurrentItem(*it, 0, QItemSelectionModel::NoUpdate);
+            editItem(*it, 0);
+            return true;
+        }
+    }
+    return false;
+}
+
+void ProjectBrowser::commitRename(QTreeWidgetItem* row) {
+    const int kind = row->data(0, kKindRole).toInt();
+    const std::string id = row->data(0, kIdRole).toString().toStdString();
+    const std::string text = row->text(0).trimmed().toStdString();
+    const auto& project = session_.project();
+    std::string current;
+    if (kind == kGroupKind) {
+        if (const project::Group* g = project.findGroup(id)) current = g->name;
+    } else if (kind == static_cast<int>(BrowserNode::Kind::Item)) {
+        if (const project::Item* item = project.findItem(id)) current = item->name();
+    } else {
+        return;
+    }
+    if (text == current) return;
+    // Executed after the editor has closed: the change rebuilds the tree (also restoring the old
+    // name when the command is refused, e.g. for an empty name).
+    QTimer::singleShot(0, this, [this, kind, id, text] {
+        const auto command = kind == kGroupKind ? project::commands::renameGroup(id, text)
+                                                : project::commands::renameItem(id, text);
+        if (auto r = session_.execute(command); !r) {
+            rebuild();
+            QToolTip::showText(mapToGlobal(QPoint(0, 0)), QString::fromStdString(r.error().message), this);
+        }
+    });
+}
+
+void ProjectBrowser::keyPressEvent(QKeyEvent* event) {
+    if (state() != QAbstractItemView::EditingState) {
+        if (event->matches(QKeySequence::SelectAll)) {
+            std::vector<std::string> ids;
+            for (const auto& item : session_.project().items) ids.push_back(item.id());
+            session_.selectItems(ids);
+            event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_Escape && event->modifiers() == Qt::NoModifier) {
+            session_.setSelection({});
+            event->accept();
+            return;
+        }
+    }
+    QTreeWidget::keyPressEvent(event);
 }
 
 void ProjectBrowser::rebuild() {

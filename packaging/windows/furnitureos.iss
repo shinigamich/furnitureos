@@ -98,7 +98,10 @@ Type: filesandordirs; Name: "{app}\networkinformation"
 Type: filesandordirs; Name: "{app}\tls"
 
 [Files]
-Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; The whole checked portable folder, including opengl32sw.dll (software OpenGL used when the
+; graphics driver lacks OpenGL 3.3); the explicit line below makes a missing file fail the build.
+Source: "{#StageDir}\*"; DestDir: "{app}"; Excludes: "opengl32sw.dll"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#StageDir}\opengl32sw.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{userdocs}"

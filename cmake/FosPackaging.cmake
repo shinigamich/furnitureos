@@ -24,8 +24,13 @@ if(WIN32 AND FOS_BUILD_GUI AND FOS_DEPLOY_QT AND TARGET furnitureos)
     endif()
     if(FOS_WINDEPLOYQT)
         # --compiler-runtime copies the MSVC runtime DLLs (vcruntime/msvcp) so the folder also
-        # runs on machines without the Visual C++ Redistributable. opengl32sw.dll (software
-        # OpenGL) is deployed for machines without a usable OpenGL driver.
+        # runs on machines without the Visual C++ Redistributable.
+        # opengl32sw.dll (Mesa llvmpipe software OpenGL 3.3+, from the Qt bin folder) MUST be
+        # deployed: the application switches to it at start-up when the graphics driver gives
+        # less than OpenGL 3.3 (old Intel graphics, Remote Desktop, VMs; src/app/src/gui/
+        # gl_startup.cpp). windeployqt copies it by default: never pass --no-opengl-sw. When it
+        # did not (older windeployqt), it is copied from the Qt bin folder below; a missing file
+        # is reported here and fails packaging/windows/check-deployment.ps1.
         install(CODE "
             execute_process(
                 COMMAND \"${FOS_WINDEPLOYQT}\" --release --compiler-runtime --no-system-d3d-compiler
@@ -34,6 +39,14 @@ if(WIN32 AND FOS_BUILD_GUI AND FOS_DEPLOY_QT AND TARGET furnitureos)
                 RESULT_VARIABLE _fos_deploy_result)
             if(NOT _fos_deploy_result EQUAL 0)
                 message(FATAL_ERROR \"windeployqt failed with \${_fos_deploy_result}\")
+            endif()
+            if(NOT EXISTS \"\${CMAKE_INSTALL_PREFIX}/opengl32sw.dll\")
+                if(EXISTS \"${_fos_qt_bin}/opengl32sw.dll\")
+                    file(INSTALL \"${_fos_qt_bin}/opengl32sw.dll\" DESTINATION \"\${CMAKE_INSTALL_PREFIX}\")
+                else()
+                    message(WARNING \"opengl32sw.dll is not in ${_fos_qt_bin}: computers without OpenGL 3.3 \"
+                                    \"will have no 3D view. Install Qt with its opengl32sw package.\")
+                endif()
             endif()")
     else()
         message(WARNING "windeployqt not found: the installed application will lack the Qt runtime.")

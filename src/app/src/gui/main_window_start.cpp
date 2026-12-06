@@ -69,6 +69,17 @@ void MainWindow::offerRestartForLanguage() {
     if (box.clickedButton() == restart) restartApplication();
 }
 
+void MainWindow::offerRestartForRendering() {
+    QMessageBox box(QMessageBox::Question, tr("3D view rendering"),
+                    tr("The new rendering setting is used after FurnitureOS restarts. Restart now?"),
+                    QMessageBox::NoButton, this);
+    QPushButton* restart = box.addButton(tr("Restart now"), QMessageBox::AcceptRole);
+    box.addButton(tr("Later"), QMessageBox::RejectRole);
+    box.setDefaultButton(restart);
+    box.exec();
+    if (box.clickedButton() == restart) restartApplication();
+}
+
 bool MainWindow::restartApplication() {
     preferences_.save();
     // The normal close flow (closeEvent: unsaved batch / project -> Save, Discard or Cancel).

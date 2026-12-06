@@ -56,6 +56,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), preferences_(Pref
     viewport_ = new viewport::ViewportWidget(tabs_);
     viewport_->setObjectName(QStringLiteral("viewport"));
     applyStoredViewSettings(*viewport_);
+    viewport_->setGlUnavailableTexts(
+        tr("The 3D view is not available"),
+        tr("Choose Edit > Preferences > 3D view > Rendering: Software (compatible) and restart FurnitureOS. "
+           "On Linux you can also start it with LIBGL_ALWAYS_SOFTWARE=1 (Mesa software rendering). "
+           "Help > About shows the graphics details for a bug report. Everything except the 3D view keeps working."));
     drawings_ = new DrawingsWorkspace(session_, tabs_);
     production_ = new ProductionWorkspace(session_, tabs_);
     cutting_ = new CuttingWorkspace(session_, tabs_);
@@ -120,8 +125,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), preferences_(Pref
         if (!additive || session_.itemOfPart(pid) != sel.itemId) sel.itemId.clear();
         session_.setSelection(sel);
     });
-    connect(viewport_, &viewport::ViewportWidget::partDoubleClicked, this,
-            [this](const QString& id) { session_.selectItem(session_.itemOfPart(id.toStdString())); });
+    // Double click on a part, right-click menus, F2 / Ctrl+A / Esc: ContextMenuController (buildMenus).
     // Direct modelling: the viewport only requests; the size change is one undoable command and a
     // refused value leaves the model as it is (the core message goes to the status bar).
     connect(viewport_, &viewport::ViewportWidget::resizeRequested, this,

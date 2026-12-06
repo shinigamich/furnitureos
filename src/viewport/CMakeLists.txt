@@ -5,6 +5,7 @@ fos_add_module(viewport
     SOURCES
         include/fos/viewport/viewport_widget.hpp
         include/fos/viewport/viewport_tool.hpp
+        include/fos/viewport/gl_support.hpp
         src/camera.cpp
         src/grid.cpp
         src/view_cube.cpp
@@ -21,6 +22,7 @@ fos_add_module(viewport
         src/dimension_overlay.cpp
         src/measure_overlay.cpp
         src/material_textures.cpp
+        src/gl_support.cpp
         src/gl_renderer.cpp
         src/viewport_widget.cpp
     DEPS fos::geometry fos::domain Qt6::Widgets Qt6::OpenGLWidgets
@@ -42,7 +44,8 @@ if(FOS_BUILD_TESTS)
         tests/manipulator_tests.cpp
         tests/surface_tests.cpp
         tests/navigation_tests.cpp
-        tests/tool_tests.cpp)
+        tests/tool_tests.cpp
+        tests/gl_support_tests.cpp)
     target_link_libraries(fos_viewport_tests PRIVATE fos::viewport GTest::gtest GTest::gmock)
     target_include_directories(fos_viewport_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     fos_set_warnings(fos_viewport_tests PRIVATE)

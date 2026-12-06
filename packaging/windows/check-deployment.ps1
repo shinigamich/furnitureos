@@ -22,6 +22,8 @@ foreach ($exe in 'furnitureos.exe', 'fos.exe') {
     if (-not (Test-Path (Join-Path $Folder $exe))) { $missing += "missing executable $exe" }
 }
 if (-not (Test-Path (Join-Path $Folder 'platforms\qwindows.dll'))) { $missing += 'missing Qt platform plugin platforms\qwindows.dll' }
+# Software OpenGL (Mesa llvmpipe): used at start-up when the graphics driver lacks OpenGL 3.3.
+if (-not (Test-Path (Join-Path $Folder 'opengl32sw.dll'))) { $missing += 'missing software OpenGL opengl32sw.dll (windeployqt must not get --no-opengl-sw)' }
 if ($missing.Count -gt 0) {
     Write-Host "Deployment is NOT self-contained:"; $missing | ForEach-Object { Write-Host "  $_" }; exit 1
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Menus, toolbar and actions of the main window.
 #include "component_browser.hpp"
+#include "context_menu.hpp"
 #include "dialogs.hpp"
 #include "drawings_workspace.hpp"
 #include "edit_tools_controller.hpp"
@@ -92,6 +93,8 @@ void MainWindow::buildActions() {
     a_.addPlinth->setToolTip(tr("Add a kitchen plinth under a straight run of cabinets on feet"));
     a_.deleteItem = make(tr("&Delete item"), QKeySequence::Delete);
     a_.duplicateItem = make(tr("D&uplicate item"), QKeySequence(Qt::CTRL | Qt::Key_D));
+    a_.deleteItem->setObjectName(QStringLiteral("actionDeleteItem"));
+    a_.duplicateItem->setObjectName(QStringLiteral("actionDuplicateItem"));
     a_.saveAsComponent = make(tr("Save as &component…"));
     a_.saveAsComponent->setObjectName(QStringLiteral("actionSaveAsComponent"));
     a_.preferences = make(tr("&Preferences…"), QKeySequence::Preferences);
@@ -253,7 +256,9 @@ void MainWindow::buildMenus() {
             if (std::find(folders.begin(), folders.end(), folder) == folders.end()) folders.push_back(folder);
             components_->setFolders(folders);
         });
-    addConnectPanelsAction(edit, session_, this, browser_); // joint_dialog.hpp (also right-click in the browser)
+    addConnectPanelsAction(edit, session_, this, nullptr); // joint_dialog.hpp (also in the context menus)
+    contextMenus_ = new ContextMenuController(*this, session_, *viewport_, *browser_, *inspector_,
+                                              [this](TemplateKind kind) { addFromTemplateDialog(kind); }, allActions_);
     edit->addSeparator();
     edit->addAction(a_.preferences);
 

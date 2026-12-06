@@ -45,6 +45,7 @@ public:
 
 private:
     QWidget* buildAppearancePage(const Preferences& current);
+    QWidget* buildViewPage(const Preferences& current);
     void fillCustomThemes(const QString& select);
     void previewTheme();
 
@@ -55,6 +56,7 @@ private:
     QListWidget* componentFolders_; ///< Empty list = default per-user folder.
     QCheckBox* checkUpdates_;
     QComboBox* updateChannel_;
+    QComboBox* rendering_; ///< 3D view rendering (RenderingMode)
     UpdateConsent initialConsent_; ///< kept as "not asked" unless the box is toggled
 };
 

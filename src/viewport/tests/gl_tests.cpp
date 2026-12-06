@@ -2,6 +2,7 @@
 // OpenGL smoke tests. They need a windowing Qt platform (e.g. xcb under xvfb-run) and an
 // OpenGL 3.3 core context; otherwise every test is SKIPPED with the reason.
 #include "fos/viewport/camera.hpp"
+#include "fos/viewport/gl_support.hpp"
 #include "fos/viewport/viewport_widget.hpp"
 
 #include "fos/domain/fixtures.hpp"
@@ -12,6 +13,7 @@
 #include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QImage>
+#include <QLabel>
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
@@ -327,4 +329,29 @@ TEST(ViewportGl, DisplayModesAndOverlays) {
     EXPECT_GT(g.pixelColor(5, 1).red(), 150);
     EXPECT_GT(g.pixelColor(5, g.height() - 2).blue(), 150);
     EXPECT_LT(g.pixelColor(5, g.height() - 2).red(), 40);
+}
+
+// The start-up probe (used by the application to choose software OpenGL) agrees with the
+// widget's own context, and a working context shows no "not available" message.
+TEST(ViewportGl, ProbeMatchesWidgetContextAndNoMessageWhenReady) {
+    REQUIRE_GL();
+    const viewport::GlInfo probe = viewport::probeOpenGl();
+    ASSERT_TRUE(probe.contextCreated) << probe.error.toStdString();
+    EXPECT_TRUE(viewport::meetsViewportRequirement(probe)) << viewport::glInfoText(probe).toStdString();
+    EXPECT_FALSE(probe.renderer.isEmpty());
+    EXPECT_FALSE(probe.version.isEmpty());
+
+    ViewportWidget w;
+    w.resize(200, 150);
+    EXPECT_FALSE(w.glInfo().contextCreated); // not initialised before the first show
+    render(w);
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < 500) QCoreApplication::processEvents(); // past the context-failure check
+    EXPECT_TRUE(w.glError().isEmpty()) << w.glError().toStdString();
+    const viewport::GlInfo info = w.glInfo();
+    EXPECT_TRUE(viewport::meetsViewportRequirement(info)) << viewport::glInfoText(info).toStdString();
+    EXPECT_EQ(info.renderer, probe.renderer);
+    const auto* message = w.findChild<QLabel*>(QStringLiteral("glUnavailableMessage"));
+    EXPECT_TRUE(message == nullptr || !message->isVisible());
 }

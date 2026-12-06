@@ -10,6 +10,7 @@
 #include "gl_renderer.hpp"
 
 #include <QColor>
+#include <QLabel>
 #include <QElapsedTimer>
 #include <QPalette>
 #include <QPointF>
@@ -28,6 +29,14 @@ struct ViewportWidget::Impl {
     DisplayMode mode = DisplayMode::ShadedWithEdges;
     detail::GlRenderer renderer;
     bool glInitialized = false;
+    GlInfo glInfo;
+    QString glError;          ///< Empty while rendering works.
+    QString glTitle = QStringLiteral("The 3D view is not available");
+    QString glAdvice = QStringLiteral(
+        "Try software rendering: Edit > Preferences > 3D view > Rendering: Software (compatible), then restart. "
+        "On Linux you can also start the application with LIBGL_ALWAYS_SOFTWARE=1. "
+        "Everything except the 3D view keeps working.");
+    QLabel* glMessage = nullptr; ///< Child label shown instead of the 3D view (glError non-empty).
     bool geometryDirty = true;
     bool stateDirty = true;
 

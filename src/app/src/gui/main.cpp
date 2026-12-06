@@ -2,6 +2,7 @@
 // FurnitureOS desktop application entry point.
 #include "fos/app/relaunch.hpp"
 #include "fos/app/version.hpp"
+#include "gl_startup.hpp"
 #include "main_window.hpp"
 #include "settings.hpp"
 #include "theme_manager.hpp"
@@ -11,9 +12,13 @@
 
 int main(int argc, char** argv) {
     using namespace fos::app::gui;
+    // Names first: the OpenGL choice below reads QSettings before the application exists.
+    QCoreApplication::setOrganizationName(QString::fromLatin1(fos::app::kOrganization));
+    QCoreApplication::setApplicationName(QString::fromLatin1(fos::app::kApplicationName));
+    // Software OpenGL (opengl32sw.dll / Mesa llvmpipe) when the graphics driver cannot give the
+    // 3D view OpenGL 3.3, or when Preferences > 3D view says so; only possible before QApplication.
+    configureOpenGl(argc, argv);
     QApplication app(argc, argv);
-    QApplication::setOrganizationName(QString::fromLatin1(fos::app::kOrganization));
-    QApplication::setApplicationName(QString::fromLatin1(fos::app::kApplicationName));
     QApplication::setApplicationVersion(QString::fromLatin1(fos::app::applicationVersion()));
 
     // Language: Preferences, otherwise the system locale (Ukrainian -> uk, anything else -> en);

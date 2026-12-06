@@ -23,6 +23,7 @@ class ViewportWidget;
 namespace fos::app::gui {
 
 class ComponentBrowser;
+class ContextMenuController;
 class BatchWindow;
 class CuttingWorkspace;
 class DiagnosticsPanel;
@@ -64,6 +65,8 @@ public:
     /// Free-modelling actions (Add panel, copy/paste, transform, mirror, array, align).
     EditToolsController* editTools() const noexcept { return editTools_; }
     Tools3dController* tools3d() const noexcept { return tools3d_; }
+    /// Right-click menus of the 3D view and the browser, double-click editing, F2 / Ctrl+A / Esc.
+    ContextMenuController* contextMenus() const noexcept { return contextMenus_; }
 
     /// Opens a project file (with recovery offer when a newer autosave/backup exists);
     /// errors are shown with the core's message. Returns true when the file was opened.
@@ -136,6 +139,10 @@ private:
     void showPreferences();
     /// After a change of the effective language: offers to restart now (restartApplication).
     void offerRestartForLanguage(); // main_window_start.cpp
+    /// After a change of Preferences > 3D view > Rendering: offers to restart now.
+    void offerRestartForRendering(); // main_window_start.cpp
+    /// Version, system, rendering choice and OpenGL details (plain English) for Help > About.
+    QString systemInformation() const;
     void showAbout();
     void deleteSelectedItem();
     void duplicateSelectedItem();
@@ -170,6 +177,7 @@ private:
     EditToolsController* editTools_ = nullptr;
     GroupController* groups_ = nullptr; ///< Group / Ungroup, group dock (group_controller.hpp).
     Tools3dController* tools3d_ = nullptr;
+    ContextMenuController* contextMenus_ = nullptr;
     bool fitOnNextModel_ = true;
     bool restarting_ = false; ///< restartApplication() started the new process.
 

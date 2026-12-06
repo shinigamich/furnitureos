@@ -50,7 +50,7 @@ bool GlRenderer::initialize(std::string& error, std::pair<int, int> minimum) {
         error = "Viewport needs OpenGL " + std::to_string(minimum.first) + "." + std::to_string(minimum.second) +
                 " (desktop); got " + std::string(ctx->isOpenGLES() ? "OpenGL ES " : "OpenGL ") +
                 std::to_string(fmt.majorVersion()) + "." + std::to_string(fmt.minorVersion()) +
-                ". The 3D view stays empty; picking and all other functions keep working.";
+                ".";
         return false;
     }
     if (!build(meshProgram_, kMeshVs, kMeshFs, error) || !build(lineProgram_, kLineVs, kColorFs, error) ||

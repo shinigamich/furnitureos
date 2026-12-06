@@ -6,11 +6,13 @@
 #include "component_browser.hpp"
 #include "fos/app/project_compare.hpp"
 #include "dialogs.hpp"
+#include "gl_startup.hpp"
 #include "fos/app/autosave.hpp"
 #include "fos/app/edit_tools.hpp"
 #include "fos/app/production_text.hpp"
 #include "fos/app/version.hpp"
 #include "fos/formats/obj_export.hpp"
+#include "fos/viewport/viewport_widget.hpp"
 #include "fos/production/csv.hpp"
 #include "main_window.hpp"
 #include "plinth_dialog.hpp"
@@ -18,6 +20,7 @@
 #include "worktop_dialog.hpp"
 
 #include <QApplication>
+#include <QClipboard>
 #include <QDateTime>
 #include <QDir>
 #include <QFileDialog>
@@ -27,6 +30,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QSysInfo>
 #include <QTimer>
 
 #include <algorithm>
@@ -261,23 +265,59 @@ void MainWindow::showPreferences() {
     PreferencesDialog dialog(preferences_, this);
     if (dialog.exec() != QDialog::Accepted) return;
     const QString oldLanguage = effectiveLanguage(preferences_);
+    const RenderingMode oldRendering = preferences_.rendering;
     preferences_ = dialog.preferences();
     preferences_.save();
     applyPreferences();
+    // One question even when both changed: the restart applies both.
     if (effectiveLanguage(preferences_) != oldLanguage) offerRestartForLanguage();
+    else if (preferences_.rendering != oldRendering) offerRestartForRendering();
+}
+
+QString MainWindow::systemInformation() const {
+    // Plain English on purpose: testers paste it into bug reports.
+    const GlStartup& gl = glStartup();
+    QStringList lines;
+    lines << QStringLiteral("FurnitureOS %1, Qt %2 (built with %3)")
+                 .arg(QString::fromLatin1(applicationVersion()), QString::fromLatin1(qVersion()),
+                      QStringLiteral(QT_VERSION_STR))
+          << QStringLiteral("System: %1 (%2)").arg(QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture())
+          << QStringLiteral("Qt platform: %1").arg(QGuiApplication::platformName())
+          << QStringLiteral("Rendering setting: %1").arg(renderingModeKey(gl.mode))
+          << QStringLiteral("Rendering used: %1").arg(glDecisionText(gl.decision));
+    if (gl.probe)
+        lines << QStringLiteral("Graphics driver probe:") << viewport::glInfoText(*gl.probe);
+    lines << QStringLiteral("3D view context:") << viewport::glInfoText(viewport_->glInfo());
+    if (!viewport_->glError().isEmpty()) lines << QStringLiteral("3D view error: %1").arg(viewport_->glError());
+    return lines.join(QLatin1Char('\n'));
 }
 
 void MainWindow::showAbout() {
-    QMessageBox::about(
-        this, tr("About FurnitureOS"),
-        tr("<h3>FurnitureOS %1</h3>"
-           "<p>Free and open-source parametric furniture CAD/CAM.</p>"
-           "<p>License: GNU Affero General Public License v3.0 only (%2). This program comes with ABSOLUTELY NO "
-           "WARRANTY.</p>"
-           "<p>Source code: <a href=\"%3\">%3</a></p>"
-           "<p>Uses Qt %4 (LGPL-3.0).</p>")
-            .arg(QString::fromLatin1(applicationVersion()), QString::fromLatin1(kLicense),
-                 QString::fromLatin1(sourceUrl()), QString::fromLatin1(qVersion())));
+    QMessageBox box(this);
+    box.setWindowTitle(tr("About FurnitureOS"));
+    box.setTextFormat(Qt::RichText);
+    box.setTextInteractionFlags(Qt::TextBrowserInteraction);
+    const QIcon icon = windowIcon().isNull() ? QApplication::windowIcon() : windowIcon();
+    if (!icon.isNull()) box.setIconPixmap(icon.pixmap(64, 64));
+    box.setText(tr("<h3>FurnitureOS %1</h3>"
+                   "<p>Free and open-source parametric furniture CAD/CAM.</p>"
+                   "<p>License: GNU Affero General Public License v3.0 only (%2). This program comes with ABSOLUTELY NO "
+                   "WARRANTY.</p>"
+                   "<p>Source code: <a href=\"%3\">%3</a></p>"
+                   "<p>Uses Qt %4 (LGPL-3.0).</p>")
+                    .arg(QString::fromLatin1(applicationVersion()), QString::fromLatin1(kLicense),
+                         QString::fromLatin1(sourceUrl()), QString::fromLatin1(qVersion())) +
+                tr("<p>3D view: %1</p>").arg(glDecisionDisplayText(glStartup().decision).toHtmlEscaped()));
+    const QString info = systemInformation();
+    box.setInformativeText(tr("Graphics and system details for bug reports are under \"Show Details\"."));
+    box.setDetailedText(info);
+    QPushButton* copy = box.addButton(tr("Copy details"), QMessageBox::ActionRole);
+    box.addButton(QMessageBox::Close);
+    box.exec();
+    if (box.clickedButton() == copy) {
+        QGuiApplication::clipboard()->setText(info);
+        statusBar()->showMessage(tr("System details copied to the clipboard."), 5000);
+    }
 }
 
 void MainWindow::deleteSelectedItem() {

@@ -28,6 +28,7 @@ Preferences Preferences::load() {
     p.includePrereleases = s.value(QStringLiteral("updates/includePrereleases"), false).toBool();
     p.theme = themeModeFromKey(s.value(QStringLiteral("ui/theme")).toString());
     p.customTheme = s.value(QStringLiteral("ui/customTheme")).toString();
+    p.rendering = renderingModeFromKey(s.value(QStringLiteral("view/rendering")).toString());
     return p;
 }
 
@@ -40,6 +41,7 @@ void Preferences::save() const {
     s.setValue(QStringLiteral("updates/includePrereleases"), includePrereleases);
     s.setValue(QStringLiteral("ui/theme"), themeModeKey(theme));
     s.setValue(QStringLiteral("ui/customTheme"), customTheme);
+    s.setValue(QStringLiteral("view/rendering"), renderingModeKey(rendering));
 }
 
 LabelBarcodeSettings loadLabelBarcodeSettings() {

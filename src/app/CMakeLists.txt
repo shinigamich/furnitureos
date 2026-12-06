@@ -72,6 +72,8 @@ add_library(fos_app_core STATIC
     src/core/view_visibility.cpp
     src/core/theme.cpp
     src/core/group_actions.cpp
+    src/core/context_actions.cpp
+    src/core/gl_rendering.cpp
     resources/samples.qrc)
 add_library(fos::app_core ALIAS fos_app_core)
 # moc (Qt 6.4) cannot parse libstdc++ C++20 concepts with the compiler predefines (see viewport).
@@ -127,7 +129,9 @@ if(FOS_BUILD_TESTS)
         tests/core/joint_rows_tests.cpp
         tests/core/relaunch_tests.cpp
         tests/core/view_visibility_tests.cpp
-        tests/core/group_tests.cpp)
+        tests/core/context_actions_tests.cpp
+        tests/core/group_tests.cpp
+        tests/core/gl_rendering_tests.cpp)
     target_link_libraries(fos_app_core_tests PRIVATE fos::app_core Qt6::Test GTest::gtest GTest::gmock)
     fos_set_warnings(fos_app_core_tests PRIVATE)
     gtest_discover_tests(fos_app_core_tests DISCOVERY_TIMEOUT 60
@@ -152,6 +156,9 @@ set(FOS_APP_GUI_SOURCES
     src/gui/edit_tools_controller.cpp
     src/gui/group_controller.hpp
     src/gui/group_controller.cpp
+    src/gui/context_menu.hpp
+    src/gui/context_menu.cpp
+    src/gui/context_menu_panel.cpp
     src/gui/tool_base.hpp
     src/gui/tool_base.cpp
     src/gui/value_box.hpp
@@ -214,6 +221,8 @@ set(FOS_APP_GUI_SOURCES
     src/gui/recovery_dialog.cpp
     src/gui/settings.hpp
     src/gui/settings.cpp
+    src/gui/gl_startup.hpp
+    src/gui/gl_startup.cpp
     src/gui/theme_manager.hpp
     src/gui/theme_manager.cpp
     src/gui/theme_editor.hpp
@@ -321,7 +330,7 @@ if(FOS_BUILD_TESTS)
     # display the test skips itself (label `gui`).
     add_executable(fos_app_gui_tests tests/gui/gui_smoke_tests.cpp tests/gui/shape_gui_tests.cpp
         tests/gui/drawer_gui_tests.cpp tests/gui/edit_tools_gui_tests.cpp tests/gui/walkthrough_gui_tests.cpp
-        tests/gui/toolbar_gui_tests.cpp)
+        tests/gui/toolbar_gui_tests.cpp tests/gui/context_menu_gui_tests.cpp tests/gui/workflow_gui_tests.cpp)
     target_link_libraries(fos_app_gui_tests PRIVATE fos_app_gui Qt6::Test GTest::gtest)
     fos_set_warnings(fos_app_gui_tests PRIVATE)
     # The test loads the compiled Ukrainian catalogue from the build tree.

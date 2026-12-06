@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include "fos/domain/model.hpp"
+#include "fos/viewport/gl_support.hpp"
 #include "fos/viewport/manipulator.hpp"
 #include "fos/viewport/section.hpp"
 #include "fos/viewport/snap.hpp"
@@ -195,6 +196,17 @@ public:
     /// View-cube region under `position` (nullopt when outside the cube or the cube is off).
     std::optional<ViewCubeRegion> viewCubeAt(const QPoint& position) const;
 
+    /// OpenGL of the widget's context, read when it was initialised (contextCreated = false
+    /// before the widget was first shown, and when no context could be created).
+    GlInfo glInfo() const;
+    /// Empty while the 3D view can render; otherwise why it cannot (English). The widget then
+    /// shows a message (headline, this reason, advice) instead of an empty area; picking,
+    /// tools' state and every other function keep working.
+    QString glError() const;
+    /// Headline and advice of that message (the application passes translations and names its
+    /// own settings; defaults are English).
+    void setGlUnavailableTexts(const QString& title, const QString& advice);
+
 signals:
     /// Left click on a part (empty id = click on empty space). `additive` = Ctrl/Shift held.
     void partClicked(const QString& partId, bool additive);
@@ -217,6 +229,11 @@ signals:
     void activeToolChanged(fos::viewport::ViewportTool* tool);
     /// The part under the cursor changed (hover highlight; empty = none).
     void hoveredPartChanged(const QString& partId);
+    /// Right click without dragging (a right DRAG orbits): `partId` under the cursor (empty =
+    /// empty space) at widget-local `position`. The application shows its context menu.
+    void contextMenuRequested(const QString& partId, const QPoint& position);
+    /// OpenGL initialisation finished: `ready` = the 3D view renders; otherwise glError() says why.
+    void glStatusChanged(bool ready);
 
 protected:
     void initializeGL() override;
@@ -230,6 +247,8 @@ protected:
     void keyPressEvent(QKeyEvent* event) override;
     void leaveEvent(QEvent* event) override;
     void changeEvent(QEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
+    void showEvent(QShowEvent* event) override;
 
 private:
     void initNavigation();
@@ -240,6 +259,8 @@ private:
     std::optional<geometry::Vec3> orbitPivotAt(QPointF position) const;
     void hoverMove(QMouseEvent* event);
     void setHoveredPart(std::optional<std::size_t> index);
+    void setGlFailure(const QString& reason);
+    void layoutGlMessage();
 
     struct Impl;
     std::unique_ptr<Impl> d;

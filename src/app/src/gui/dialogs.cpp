@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "dialogs.hpp"
 
+#include "gl_startup.hpp"
 #include "theme_editor.hpp"
 #include "theme_manager.hpp"
 
@@ -201,6 +202,7 @@ PreferencesDialog::PreferencesDialog(const Preferences& current, QWidget* parent
     pages->setObjectName(QStringLiteral("preferencesPages"));
     pages->addTab(general, tr("General"));
     pages->addTab(buildAppearancePage(current), tr("Appearance"));
+    pages->addTab(buildViewPage(current), tr("3D view"));
     auto* layout = new QVBoxLayout(this);
     layout->addWidget(pages);
     layout->addWidget(okCancel(this));
@@ -256,6 +258,36 @@ QWidget* PreferencesDialog::buildAppearancePage(const Preferences& current) {
     return page;
 }
 
+QWidget* PreferencesDialog::buildViewPage(const Preferences& current) {
+    auto* page = new QWidget(this);
+    rendering_ = new QComboBox(page);
+    rendering_->setObjectName(QStringLiteral("rendering"));
+    rendering_->addItem(tr("Automatic"), static_cast<int>(RenderingMode::Automatic));
+    rendering_->addItem(tr("Hardware"), static_cast<int>(RenderingMode::Hardware));
+    rendering_->addItem(tr("Software (compatible)"), static_cast<int>(RenderingMode::Software));
+    rendering_->setCurrentIndex(std::max(0, rendering_->findData(static_cast<int>(current.rendering))));
+    auto* form = new QFormLayout;
+    form->addRow(tr("Rendering:"), rendering_);
+    auto* note = new QLabel(tr("The 3D view needs OpenGL 3.3. Automatic uses the graphics driver when it provides "
+                               "that, otherwise software rendering. Software rendering works on every computer "
+                               "(old graphics, Remote Desktop, virtual machines) but is slower; choose it when the "
+                               "3D view stays empty or shows errors. A change is used after the application "
+                               "restarts; you are asked whether to restart now."),
+                            page);
+    note->setWordWrap(true);
+    setTextRole(note, TextRole::Muted);
+    auto* now = new QLabel(tr("This start uses: %1").arg(glDecisionDisplayText(glStartup().decision)), page);
+    now->setObjectName(QStringLiteral("renderingNow"));
+    now->setWordWrap(true);
+    now->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    auto* layout = new QVBoxLayout(page);
+    layout->addLayout(form);
+    layout->addWidget(note);
+    layout->addWidget(now);
+    layout->addStretch(1);
+    return page;
+}
+
 void PreferencesDialog::fillCustomThemes(const QString& select) {
     const QSignalBlocker block(customTheme_);
     customTheme_->clear();
@@ -291,6 +323,7 @@ Preferences PreferencesDialog::preferences() const {
     p.includePrereleases = updateChannel_->currentData().toBool();
     p.theme = static_cast<ThemeMode>(theme_->currentData().toInt());
     p.customTheme = p.theme == ThemeMode::Custom ? customTheme_->currentText() : QString();
+    p.rendering = static_cast<RenderingMode>(rendering_->currentData().toInt());
     return p;
 }
 

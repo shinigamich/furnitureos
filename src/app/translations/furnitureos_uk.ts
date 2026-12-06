@@ -567,6 +567,41 @@
     </message>
 </context>
 <context>
+    <name>GlStartup</name>
+    <message>
+        <source>Software rendering</source>
+        <translation>Програмне відображення</translation>
+    </message>
+    <message>
+        <source>Graphics driver (hardware)</source>
+        <translation>Драйвер відеокарти (апаратне)</translation>
+    </message>
+    <message>
+        <source>requested by the environment variable QT_OPENGL or LIBGL_ALWAYS_SOFTWARE</source>
+        <translation>задано змінною середовища QT_OPENGL або LIBGL_ALWAYS_SOFTWARE</translation>
+    </message>
+    <message>
+        <source>requested by the environment variable QT_OPENGL</source>
+        <translation>задано змінною середовища QT_OPENGL</translation>
+    </message>
+    <message>
+        <source>chosen in Preferences</source>
+        <translation>вибрано в параметрах</translation>
+    </message>
+    <message>
+        <source>automatic: the graphics driver provides OpenGL 3.3</source>
+        <translation>автоматично: драйвер відеокарти підтримує OpenGL 3.3</translation>
+    </message>
+    <message>
+        <source>automatic: the graphics driver provides less than OpenGL 3.3</source>
+        <translation>автоматично: драйвер відеокарти підтримує лише версію, нижчу за OpenGL 3.3</translation>
+    </message>
+    <message>
+        <source>automatic</source>
+        <translation>автоматично</translation>
+    </message>
+</context>
+<context>
     <name>HardwareText</name>
     <message>
         <source>Hinge:</source>
@@ -3894,6 +3929,185 @@
     <message>
         <source>Find touching panels and connect them with confirmats, dowels, cam locks, shelf pins or screws</source>
         <translation>Знайти деталі, що торкаються, і з&apos;єднати їх конфірматами, шкантами, ексцентриковими стяжками, полицетримачами або шурупами</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ContextMenuController</name>
+    <message>
+        <source>Re&amp;name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select &amp;all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Properties</source>
+        <translation type="unfinished">Властивості</translation>
+    </message>
+    <message>
+        <source>Edit size…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished">Перейменувати</translation>
+    </message>
+    <message>
+        <source>Move…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotate 90°</source>
+        <translation type="unfinished">Повернути на 90°</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished">Копіювати</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paste here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation type="unfinished">Вставити</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation type="unfinished">Дублювати</translation>
+    </message>
+    <message>
+        <source>Mirror copy</source>
+        <translation type="unfinished">Дзеркальна копія</translation>
+    </message>
+    <message>
+        <source>Array…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n items</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Machining…</source>
+        <translation type="unfinished">Обробка…</translation>
+    </message>
+    <message>
+        <source>Connect to neighbours…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation type="unfinished">Група</translation>
+    </message>
+    <message>
+        <source>Ungroup</source>
+        <translation type="unfinished">Розгрупувати</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished">Приховати</translation>
+    </message>
+    <message>
+        <source>Isolate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Interior…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add shelf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One more adjustable shelf; the shelves stay evenly spaced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add divider</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Divide the interior into two equal columns with a vertical partition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as component…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add from template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom extents</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished">Матеріал</translation>
+    </message>
+    <message>
+        <source>%1 (%2 mm)</source>
+        <translation type="unfinished">%1 (%2 мм)</translation>
+    </message>
+    <message>
+        <source>Edge bands</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No edge bands (raw edges)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Long edge L1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Long edge L2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Short edge W1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Short edge W2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Raw (no band)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -7800,6 +8014,38 @@ Replace it?</source>
         <source>Projection and display mode (O, Shift+P, 1–5)</source>
         <translation>Проєкція та режим відображення (O, Shift+P, 1–5)</translation>
     </message>
+    <message>
+        <source>The 3D view is not available</source>
+        <translation>3D-вигляд недоступний</translation>
+    </message>
+    <message>
+        <source>Choose Edit &gt; Preferences &gt; 3D view &gt; Rendering: Software (compatible) and restart FurnitureOS. On Linux you can also start it with LIBGL_ALWAYS_SOFTWARE=1 (Mesa software rendering). Help &gt; About shows the graphics details for a bug report. Everything except the 3D view keeps working.</source>
+        <translation>Виберіть «Редагування &gt; Параметри &gt; 3D-вигляд &gt; Відображення: Програмне (сумісне)» і перезапустіть FurnitureOS. У Linux можна також запустити програму з LIBGL_ALWAYS_SOFTWARE=1 (програмне відображення Mesa). «Довідка &gt; Про FurnitureOS» показує відомості про графіку для звіту про помилку. Усе, крім 3D-вигляду, працює як звичайно.</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;3D view: %1&lt;/p&gt;</source>
+        <translation>&lt;p&gt;3D-вигляд: %1&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>Graphics and system details for bug reports are under &quot;Show Details&quot;.</source>
+        <translation>Відомості про графіку й систему для звітів про помилки — за кнопкою «Показати подробиці».</translation>
+    </message>
+    <message>
+        <source>Copy details</source>
+        <translation>Копіювати подробиці</translation>
+    </message>
+    <message>
+        <source>System details copied to the clipboard.</source>
+        <translation>Відомості про систему скопійовано в буфер обміну.</translation>
+    </message>
+    <message>
+        <source>3D view rendering</source>
+        <translation>Відображення 3D-вигляду</translation>
+    </message>
+    <message>
+        <source>The new rendering setting is used after FurnitureOS restarts. Restart now?</source>
+        <translation>Нове налаштування відображення застосується після перезапуску FurnitureOS. Перезапустити зараз?</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -8882,6 +9128,34 @@ Replace it?</source>
     <message>
         <source>System uses the look of your operating system. Light, Dark and Custom use the same look on every system with the chosen colours. Changes are shown at once; Cancel undoes them.</source>
         <translation>«Системна» використовує вигляд вашої операційної системи. «Світла», «Темна» та «Власна» мають однаковий вигляд на всіх системах із вибраними кольорами. Зміни показуються одразу; «Скасувати» їх відміняє.</translation>
+    </message>
+    <message>
+        <source>3D view</source>
+        <translation>3D-вигляд</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматично</translation>
+    </message>
+    <message>
+        <source>Hardware</source>
+        <translation>Апаратне</translation>
+    </message>
+    <message>
+        <source>Software (compatible)</source>
+        <translation>Програмне (сумісне)</translation>
+    </message>
+    <message>
+        <source>Rendering:</source>
+        <translation>Відображення:</translation>
+    </message>
+    <message>
+        <source>The 3D view needs OpenGL 3.3. Automatic uses the graphics driver when it provides that, otherwise software rendering. Software rendering works on every computer (old graphics, Remote Desktop, virtual machines) but is slower; choose it when the 3D view stays empty or shows errors. A change is used after the application restarts; you are asked whether to restart now.</source>
+        <translation>3D-вигляду потрібен OpenGL 3.3. «Автоматично» використовує драйвер відеокарти, якщо він це підтримує, інакше — програмне відображення. Програмне відображення працює на будь-якому комп’ютері (стара графіка, віддалений робочий стіл, віртуальні машини), але повільніше; вибирайте його, якщо 3D-вигляд порожній або показує помилки. Зміна застосується після перезапуску програми; вас запитають, чи перезапустити зараз.</translation>
+    </message>
+    <message>
+        <source>This start uses: %1</source>
+        <translation>Під час цього запуску використано: %1</translation>
     </message>
 </context>
 <context>

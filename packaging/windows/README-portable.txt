@@ -15,8 +15,12 @@ Running
 
 If the 3D view stays empty
 --------------------------
-Older or virtual machines may lack OpenGL 3.3. Start the application with
-software rendering:  set QT_OPENGL=software  then  furnitureos.exe
+The 3D view needs OpenGL 3.3. When the graphics driver provides less (old
+Intel graphics, Remote Desktop, virtual machines, missing drivers), FurnitureOS
+switches automatically to the included software renderer (opengl32sw.dll).
+To force it: Edit > Preferences > 3D view > Rendering: Software (compatible),
+then restart (or start with  set QT_OPENGL=software  then  furnitureos.exe).
+Help > About > Show Details lists the graphics details for a bug report.
 
 Printing
 --------

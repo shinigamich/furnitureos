@@ -16,6 +16,7 @@ authoritative geometry.
 | `manipulator.hpp` | Qt-free math of the resize handles |
 | `section.hpp` | axis-aligned section plane |
 | `shape_mesh.hpp` | display meshes of contoured parts (outline extruded, through cut-outs) |
+| `gl_support.hpp` | OpenGL 3.3 requirement, start-up probe (`probeOpenGl`), copyable `glInfoText`; `ViewportWidget::glInfo()/glError()` and a selectable "not available" message instead of an empty view |
 
 ## Tool extension point (`viewport_tool.hpp`) — for interactive 3D tools
 
