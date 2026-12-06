@@ -82,8 +82,10 @@ struct PointSnap {
 
 /// Snaps a point on a drawing plane (`planeAxis` 0/1/2 = the plane's normal X/Y/Z; the point's
 /// coordinate along it never changes). Candidates, in priority order:
-/// 1. corners (Corner) and edge midpoints / face centres (Midpoint) of target boxes, projected
-///    onto the plane, nearest within `tolerance` (in-plane distance; ties: target order);
+/// 1. corners (Corner) of target boxes, projected onto the plane, nearest within `tolerance`
+///    (in-plane distance; ties: target order); only when no corner is in tolerance, the nearest
+///    edge midpoint / face centre (Midpoint) (endpoint priority: on an 18 mm edge face the short
+///    edge's midpoint is always next to the corner aimed at);
 /// 2. per in-plane axis, alignment with a box min / max plane of a target within `tolerance` of
 ///    the point (Edge when at least one axis aligns);
 /// 3. the grid on the in-plane axes (Grid).

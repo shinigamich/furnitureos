@@ -4529,6 +4529,18 @@
         <source>Both sides of the panel must be greater than 0 mm (now %1 x %2 mm).</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Floor plane (Z = 0), Tab: front plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front plane (Y = 0), Tab: side plane</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side plane (X = 0), Tab: floor plane</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::DrawingStudio</name>
@@ -5433,6 +5445,14 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     </message>
     <message>
         <source>Distribute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Co&amp;nnect panels…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add connectors (confirmats, dowels, cam locks, …) between touching panels of the selection, or of the whole project when fewer than two items are selected</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

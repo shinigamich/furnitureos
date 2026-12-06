@@ -88,6 +88,11 @@ DrawingStudio::DrawingStudio(Session& session, QWidget* parent) : QWidget(parent
     tool(tr("Ø"), Tool::DimDiameter, tr("Diameter dimension"));
     tool(tr("Angle"), Tool::DimAngular, tr("Angular dimension"));
     QAction* placeTool = tool(tr("Place view"), Tool::PlaceView, tr("Place a model view on the sheet"));
+    // A new project has no sheet, and the canvas ignores clicks without one: placing a view
+    // starts the first sheet.
+    connect(placeTool, &QAction::triggered, this, [this] {
+        if (doc_.sheets.empty()) addSheet();
+    });
     tools->addSeparator();
     auto* snapButton = new QToolButton(tools);
     snapButton->setText(tr("Snap"));
@@ -258,7 +263,12 @@ DrawingStudio::DrawingStudio(Session& session, QWidget* parent) : QWidget(parent
     splitter->addWidget(leftScroll);
     splitter->addWidget(canvas_);
     splitter->addWidget(right);
+    splitter->setStretchFactor(0, 0);
     splitter->setStretchFactor(1, 1);
+    splitter->setStretchFactor(2, 0);
+    // The side panels' size hints are wide: without explicit sizes the sheet got what was left
+    // (under 200 px in a 1500 px window with the docks open).
+    splitter->setSizes({240, 2000, 240});
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(tools);
@@ -300,6 +310,7 @@ DrawingStudio::DrawingStudio(Session& session, QWidget* parent) : QWidget(parent
     connect(downB, &QPushButton::clicked, this, [this] { moveSheet(1); });
     connect(applySheet, &QPushButton::clicked, this, &DrawingStudio::applySheetFields);
     connect(placeB, &QPushButton::clicked, this, [this, placeTool] {
+        if (doc_.sheets.empty()) addSheet();
         placeTool->setChecked(true);
         canvas_->setTool(Tool::PlaceView);
     });

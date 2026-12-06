@@ -23,6 +23,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QInputDialog>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPainter>
 #include <QPushButton>
@@ -66,7 +67,7 @@ public:
     void shot(const QString& name) {
         settle(150);
         QImage image = w.grab().toImage();
-        {
+        if (vp->isVisible()) {
             // The window grab leaves out what the 3D view paints over the model (tool overlays,
             // value box): put the view's own frame buffer on top.
             QPainter p(&image);
@@ -177,6 +178,8 @@ TEST(WorkflowGui, CarcassFromScratchShelfDoorConnectGroupDrawing) {
     ui.key(Qt::Key_Tab); // front
     ui.key(Qt::Key_Tab); // side (X = 0)
     EXPECT_TRUE(ui.status().contains(QStringLiteral("side"))) << ui.status().toStdString();
+    ui.hover({0, 250, 300});
+    ui.shot(QStringLiteral("side-plane"));
     ui.click({0, 0, 0});
     ui.type(QStringLiteral("560x720"));
     ui.shot(QStringLiteral("left-side-typed"));
@@ -307,11 +310,10 @@ TEST(WorkflowGui, CarcassFromScratchShelfDoorConnectGroupDrawing) {
     // --- 9. Connect panels: confirmats between the carcass panels (not the door / back). -------
     s.selectItem(left);
     settle();
-    QPushButton* connectButton = nullptr;
-    for (auto* b : inspector->findChildren<QPushButton*>())
-        if (b->text().startsWith(QStringLiteral("Connect panels"))) connectButton = b;
-    ASSERT_NE(connectButton, nullptr) << "no Connect panels button for a selected panel";
-    withModal([&] { QTest::mouseClick(connectButton, Qt::LeftButton); }, [&](QWidget* modal) {
+    QAction* connectAction = ui.w.findChild<QAction*>(QStringLiteral("actionConnectPanels"));
+    ASSERT_NE(connectAction, nullptr) << "no Edit > Connect panels";
+    ASSERT_TRUE(connectAction->isEnabled());
+    withModal([&] { connectAction->trigger(); }, [&](QWidget* modal) {
         ui.shot(QStringLiteral("connect-dialog"));
         auto* table = modal->findChild<QTableWidget*>();
         ASSERT_NE(table, nullptr);
@@ -330,6 +332,9 @@ TEST(WorkflowGui, CarcassFromScratchShelfDoorConnectGroupDrawing) {
         modal->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
     });
     settle();
+    // Without a window manager (xvfb) the main window is not re-activated after a modal dialog.
+    ui.w.activateWindow();
+    EXPECT_TRUE(QTest::qWaitForWindowActive(&ui.w));
     EXPECT_GE(s.project().joints.size(), 6u) << "sides x (bottom, top, shelf)";
     ui.shot(QStringLiteral("connected"));
 
@@ -357,8 +362,12 @@ TEST(WorkflowGui, CarcassFromScratchShelfDoorConnectGroupDrawing) {
     ASSERT_GE(widthRow, 0);
     EXPECT_EQ(params->item(widthRow, 2)->text().left(3), QStringLiteral("600"));
     {
-        const QRect cell = params->visualItemRect(params->item(widthRow, 1));
         params->scrollToItem(params->item(widthRow, 1));
+        inspector->ensureWidgetVisible(params);
+        settle();
+        const QRect cell = params->visualItemRect(params->item(widthRow, 1));
+        QTest::mouseClick(params->viewport(), Qt::LeftButton, {}, cell.center());
+        settle(50);
         QTest::mouseDClick(params->viewport(), Qt::LeftButton, {}, cell.center());
         settle();
         QWidget* editor = QApplication::focusWidget();
@@ -429,7 +438,9 @@ TEST(WorkflowGui, CarcassFromScratchShelfDoorConnectGroupDrawing) {
         if (e.measure) measured.push_back(e.measure->value);
     ASSERT_EQ(measured.size(), 2u);
     EXPECT_NEAR(measured[0], 800, 0.5);
-    EXPECT_NEAR(measured[1], 720, 0.5);
+    // The door corners (2 mm gaps) lie 2 mm (a fraction of a paper mm) from the carcass corners:
+    // the snap may take either.
+    EXPECT_NEAR(measured[1], 719, 1.01);
     ui.shot(QStringLiteral("drawing-dimensions"));
 
     // --- 12. Cut list: 8 parts with the intended sizes. -----------------------------------------
@@ -440,6 +451,12 @@ TEST(WorkflowGui, CarcassFromScratchShelfDoorConnectGroupDrawing) {
     int parts = 0;
     for (const auto& row : cut.rows) parts += row.quantity;
     EXPECT_EQ(parts, 7);
+    bool doorRow = false;
+    for (const auto& row : cut.rows)
+        if (row.materialId.str() == project::defaults::kMdf18 && std::abs(row.length - 800) < 0.01 &&
+            std::abs(row.width - 716) < 0.01)
+            doorRow = true;
+    EXPECT_TRUE(doorRow) << "the door (MDF, 800 x 716 after the width change) is not in the cut list";
     (void)top;
     (void)bottom;
     (void)right;

@@ -25,7 +25,9 @@ QWidget* collapsibleSection(QGroupBox* box, const QString& key, bool openByDefau
 
     auto* header = new QToolButton(section);
     header->setObjectName(QStringLiteral("sectionHeader:") + key);
-    header->setText(box->title());
+    // "Material & edges": a lone '&' before a space is meant literally (as a button mnemonic it
+    // showed as "Material_edges").
+    header->setText(QString(box->title()).replace(QStringLiteral("& "), QStringLiteral("&& ")));
     header->setCheckable(true);
     header->setAutoRaise(true);
     header->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);

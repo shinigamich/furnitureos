@@ -280,6 +280,19 @@ TEST(Hardware, UnknownDefinitionPartsAndQuantity) {
     EXPECT_EQ(count(r, "validation.hardware.unverified_dimensions"), 0u); // the unknown one is not "used"
 }
 
+TEST(Hardware, FittingJoiningPartsOfTwoAssembliesIsValid) {
+    // A joint between two free panels: the fitting is owned by the first item and also names
+    // a part of the second one.
+    domain::Model m = domain::fixtures::basicCabinet();
+    m.assemblies.push_back(m.assemblies[0]);
+    m.assemblies[1].id = domain::AssemblyId("cab2");
+    m.assemblies[1].placement.origin = {2000, 0, 0};
+    for (auto& p : m.assemblies[1].parts) p.id = domain::PartId("cab2/" + p.id.str().substr(5));
+    m.assemblies[1].hardware.clear();
+    m.assemblies[0].hardware[0].parts.push_back(domain::PartId("cab2/top"));
+    EXPECT_EQ(count(validateModel(m), "validation.hardware.unknown_part"), 0u);
+}
+
 TEST(Hardware, UnverifiedIsOneInfoPerDefinition) {
     domain::Model m = domain::fixtures::basicCabinet();
     domain::HardwareInstance second = m.assemblies[0].hardware[0];

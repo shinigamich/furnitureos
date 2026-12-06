@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "edit_tools_controller.hpp"
+#include "joint_dialog.hpp"
 
 #include "add_panel_dialog.hpp"
 #include "fos/app/edit_tools.hpp"
@@ -38,6 +39,10 @@ EditToolsController::EditToolsController(Session& session, QWidget* window, QLis
     rotate90_ = make(tr("&Rotate 90°"), QStringLiteral("actionRotate90"), QKeySequence(Qt::SHIFT | Qt::Key_R));
     rotate90_->setToolTip(tr("Rotate the selection 90° counter-clockwise about the vertical axis"));
     array_ = make(tr("&Array…"), QStringLiteral("actionArray"));
+    connect_ = make(tr("Co&nnect panels…"), QStringLiteral("actionConnectPanels"));
+    connect_->setToolTip(tr("Add connectors (confirmats, dowels, cam locks, …) between touching panels of the "
+                            "selection, or of the whole project when fewer than two items are selected"));
+    connect(connect_, &QAction::triggered, this, &EditToolsController::connectPanels);
     const QString axes[3] = {tr("Mirror across X (left ↔ right)"), tr("Mirror across Y (front ↔ back)"),
                              tr("Mirror across Z (top ↔ bottom)")};
     for (int i = 0; i < 3; ++i) {
@@ -80,6 +85,7 @@ void EditToolsController::populateMenu(QMenu* edit) {
     QMenu* mirror = edit->addMenu(tr("M&irror copy"));
     mirror->addActions(mirror_);
     edit->addAction(array_);
+    edit->addAction(connect_);
     QMenu* align = edit->addMenu(tr("A&lign to first selected"));
     align->addActions(align_);
     QMenu* distribute = edit->addMenu(tr("Distribute &evenly"));
@@ -87,7 +93,7 @@ void EditToolsController::populateMenu(QMenu* edit) {
 }
 
 QList<QAction*> EditToolsController::multiSelectionActions() const {
-    return {transform_, rotate90_, array_, mirror_[0], align_[0], align_[4], distribute_[0], copy_, cut_};
+    return {connect_, transform_, rotate90_, array_, mirror_[0], align_[0], align_[4], distribute_[0], copy_, cut_};
 }
 
 void EditToolsController::updateEnabled() {
@@ -114,6 +120,12 @@ void EditToolsController::addPanel() {
     AddPanelDialog dialog(session_, session_.selection().allItems(), window_);
     if (dialog.exec() != QDialog::Accepted) return;
     if (auto r = applyAddPanel(session_, dialog.request()); !r) report(tr("Add panel"), err(r.error()));
+}
+
+void EditToolsController::connectPanels() {
+    const auto items = session_.selection().allItems();
+    ConnectPanelsDialog dialog(session_, items.size() >= 2 ? items : std::vector<std::string>{}, window_);
+    dialog.exec();
 }
 
 void EditToolsController::copy() {

@@ -34,6 +34,9 @@ public:
     QAction* cutAction() const noexcept { return cut_; }
     QAction* pasteAction() const noexcept { return paste_; }
     QAction* transformAction() const noexcept { return transform_; }
+    /// Edit > Connect panels… (connectors between touching panels of the selection, or of the
+    /// whole project without a multi-selection).
+    QAction* connectAction() const noexcept { return connect_; }
 
     /// Runs the tools (also used by tests).
     void addPanel();
@@ -46,6 +49,7 @@ public:
     void array();
     void align(int edge);
     void distribute(int axis);
+    void connectPanels();
 
 private:
     void updateEnabled();
@@ -54,7 +58,7 @@ private:
     Session& session_;
     QWidget* window_;
     QAction *addPanel_ = nullptr, *copy_ = nullptr, *cut_ = nullptr, *paste_ = nullptr;
-    QAction *transform_ = nullptr, *rotate90_ = nullptr, *array_ = nullptr;
+    QAction *transform_ = nullptr, *rotate90_ = nullptr, *array_ = nullptr, *connect_ = nullptr;
     QList<QAction*> mirror_, align_, distribute_;
 };
 

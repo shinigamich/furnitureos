@@ -192,6 +192,46 @@ void DrawPanelTool::commit(geometry::Vec3 corner) {
 }
 
 void DrawPanelTool::paintOverlay(viewport::ToolContext& ctx, QPainter& p) {
+    if (!anchored_ && !hoverFace_ && hover_) {
+        // On the grid plane: show WHICH plane (floor / front / side) a click will draw on, as a
+        // tinted 1 m patch with 100 mm lines around the cursor (Tab switches it).
+        const auto [u, v] = planeAxes(gridPlane_);
+        const geometry::Vec3 c = hover_->point;
+        const double cu = std::round(coord(c, u) / 100) * 100, cv = std::round(coord(c, v) / 100) * 100;
+        auto at = [&](double du, double dv) {
+            geometry::Vec3 w = c;
+            setCoord(w, u, cu + du);
+            setCoord(w, v, cv + dv);
+            setCoord(w, gridPlane_, 0.0);
+            return ctx.toScreen(w);
+        };
+        p.save();
+        const QColor tint = gridPlane_ == Axis::Z ? QColor(40, 90, 230) : gridPlane_ == Axis::Y ? QColor(40, 170, 40)
+                                                                                                : QColor(220, 40, 40);
+        QPolygonF patch;
+        for (const auto& [du, dv] : {std::pair{-500.0, -500.0}, {500.0, -500.0}, {500.0, 500.0}, {-500.0, 500.0}})
+            if (const auto s = at(du, dv)) patch << *s;
+        if (patch.size() == 4) {
+            QColor fill = tint;
+            fill.setAlpha(28);
+            p.setBrush(fill);
+            QColor line = tint;
+            line.setAlpha(90);
+            p.setPen(QPen(line, 1));
+            p.drawPolygon(patch);
+            for (double d = -400; d <= 400; d += 100) {
+                const auto a1 = at(d, -500), b1 = at(d, 500), a2 = at(-500, d), b2 = at(500, d);
+                if (a1 && b1) p.drawLine(*a1, *b1);
+                if (a2 && b2) p.drawLine(*a2, *b2);
+            }
+        }
+        p.restore();
+        if (const auto s = ctx.toScreen(c))
+            paintLabel(p, *s + QPointF(0, 18),
+                       gridPlane_ == Axis::Z   ? tr("Floor plane (Z = 0), Tab: front plane")
+                       : gridPlane_ == Axis::Y ? tr("Front plane (Y = 0), Tab: side plane")
+                                               : tr("Side plane (X = 0), Tab: floor plane"));
+    }
     if (!anchored_ && hoverFace_) {
         p.save();
         p.setPen(QPen(QColor(0, 160, 255, 160), 1, Qt::DotLine));

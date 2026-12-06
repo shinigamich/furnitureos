@@ -34,8 +34,23 @@ std::string contextGroup(const project::Project& project, const std::vector<std:
 std::vector<parametric::ParameterDef> defaultGroupParameters(const project::Resolved* resolved,
                                                              const std::vector<std::string>& itemIds);
 
+/// Stretch bindings of a new group (a HEURISTIC, as the stretch rule of panel CAD programs), so
+/// that changing the group's width / depth / height resizes a carcass built from free panels.
+/// For each FREE PANEL among `itemIds` whose placement has no rotation and whose bound
+/// parameters are constants, per axis (X width, Y depth, Z height) with the union box
+/// [g0, g1] of the items (size G, middle c) and the panel's box [m0, m1]:
+///  * the panel crosses the middle (m0 < c < m1) and has a size parameter along the axis
+///    (length / width by orientation, never the thickness): that parameter = "<P> - (G - size)";
+///  * otherwise, when its middle lies above c: its position parameter (x / y / z) =
+///    "<P> - (G - position)" (it moves with the far side);
+///  * otherwise nothing (it stays with the near side).
+/// The expressions evaluate to the current values, so grouping changes nothing. Item order.
+std::vector<project::GroupBinding> stretchBindings(const project::Project& project, const project::Resolved& resolved,
+                                                   const std::vector<std::string>& itemIds);
+
 /// Groups the selected items (one undo step) as "<name>" (empty name = "Group <n>") with
-/// defaultGroupParameters(); the selection is kept. Returns the new group id.
+/// defaultGroupParameters() and stretchBindings(); the selection is kept. Returns the new
+/// group id.
 core::Result<std::string> groupSelection(Session& session, const std::string& name = {});
 /// Ungroups selectedGroup() of the selection, else the group of the single selected item.
 core::Result<void> ungroupSelection(Session& session);

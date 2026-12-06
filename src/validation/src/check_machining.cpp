@@ -97,8 +97,14 @@ void checkHardware(Context& c) {
                       "Hardware instance '" + hid + "' has quantity " + std::to_string(h.quantity) +
                           "; it must be at least 1.",
                       hid, aid);
+            // A fitting may join parts of two items (a joint between two free panels is owned by
+            // the first one): a part of another assembly of the model is fine.
+            const auto inModel = [&](const domain::PartId& pid) {
+                return std::any_of(c.model.assemblies.begin(), c.model.assemblies.end(),
+                                   [&](const domain::Assembly& other) { return other.findPart(pid) != nullptr; });
+            };
             for (const auto& pid : h.parts)
-                if (!a.findPart(pid))
+                if (!a.findPart(pid) && !inModel(pid))
                     c.add(Severity::Error, "validation.hardware.unknown_part",
                           "Hardware instance '" + hid + "' refers to part '" + pid.str() + "', which is not in " +
                               label(a) + ".",

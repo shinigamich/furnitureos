@@ -138,9 +138,11 @@ PointSnap snapPlanePoint(geometry::Vec3 raw, int planeAxis, const std::vector<Sn
                 const SnapType type = centres == 0 ? SnapType::Corner : SnapType::Midpoint;
                 const double d = inPlaneDistance(p);
                 if (d > tol) continue;
-                // Corners beat midpoints at equal distance.
-                const bool better = d < best - 1e-9 ||
-                                    (std::abs(d - best) <= 1e-9 && type == SnapType::Corner && out.type != SnapType::Corner);
+                // Any corner in tolerance beats every midpoint (endpoint priority: on an 18 mm
+                // edge face the midpoint of the short edge is always close to the corner a
+                // user aims at); among points of one type the nearest wins.
+                const bool better = (type == SnapType::Corner && out.type != SnapType::Corner) ||
+                                    (type == out.type && d < best - 1e-9) || out.type == SnapType::None;
                 if (!better) continue;
                 best = d;
                 out = {onPlane(p), type, t.partId};

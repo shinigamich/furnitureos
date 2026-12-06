@@ -153,6 +153,13 @@ TEST(Tools3dSnap, PlanePointCornerMidpointEdgeGrid) {
     s = snapPlanePoint({302, 397, 18}, 2, t, st);
     EXPECT_EQ(s.type, SnapType::Midpoint);
     expectVec(s.point, {300, 400, 18});
+    // On the 18 mm front edge face (plane Y = 0, in-plane X / Z): aiming at (6, 6) the midpoint
+    // (9, 0) of the short edge is nearer (sqrt(9 + 36) = 6.7) than the corner (0, 0)
+    // (sqrt(72) = 8.5), but a corner in tolerance always wins.
+    const std::vector<SnapBox> side{{"s", "s", {{0, 0, 0}, {18, 560, 720}}}};
+    s = snapPlanePoint({6, 0, 6}, 1, side, st);
+    EXPECT_EQ(s.type, SnapType::Corner);
+    expectVec(s.point, {0, 0, 0});
     // Edge: y 404 aligns with the box max y 400 (4 mm); x 150 is free -> grid 150.
     s = snapPlanePoint({153, 404, 18}, 2, t, st);
     EXPECT_EQ(s.type, SnapType::Edge);
