@@ -249,6 +249,23 @@ core::Result<geometry::Aabb> cavityAt(const std::vector<SnapBox>& boxes, geometr
     return out;
 }
 
+std::optional<RayCavity> cavityAlongRay(const std::vector<SnapBox>& boxes, const geometry::Ray3& ray, double step) {
+    if (boxes.empty() || !(step > 0)) return std::nullopt;
+    geometry::Aabb all;
+    for (const auto& b : boxes) all.expand(b.box);
+    const auto range = geometry::intersectRayAabb(ray, all);
+    const double len = geometry::length(ray.direction);
+    if (!range || !(len > 0)) return std::nullopt;
+    const double dt = step / len;
+    const double span = range->tMax - range->tMin;
+    const int samples = static_cast<int>(std::min(2000.0, std::floor(span / dt)));
+    for (int i = 1; i <= samples; ++i) {
+        const geometry::Vec3 p = ray.at(range->tMin + dt * i);
+        if (auto cavity = cavityAt(boxes, p)) return RayCavity{cavity.value(), p};
+    }
+    return std::nullopt;
+}
+
 geometry::Vec3 pointInFrontOf(const PickedFace& face, geometry::Vec3 hit, double clearance) {
     set(hit, face.axis, face.offset + (face.positive ? clearance : -clearance));
     return hit;

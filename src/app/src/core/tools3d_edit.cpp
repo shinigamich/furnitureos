@@ -190,18 +190,25 @@ core::Result<std::string> applyRectanglePanel(Session& session, const RectangleP
 core::Result<AddPanelRequest> panelBetweenRequest(const project::Project& project, const project::Resolved& resolved,
                                                   const PickedFace& first, const PickedFace& second,
                                                   geometry::Vec3 click, const std::string& materialId,
-                                                  std::optional<furniture::PanelOrientation> orientation) {
+                                                  std::optional<furniture::PanelOrientation> orientation,
+                                                  double step) {
     if (first.axis != second.axis)
         return invalid("The two faces are not parallel: pick two faces that look at each other across a gap.");
     if (first.itemId == second.itemId)
         return invalid("Both faces belong to the same item '" + first.itemId +
                        "': Panel between fills the gap between two items (use Draw panel inside one item).");
-    const PickedFace& lo = first.offset <= second.offset ? first : second;
-    const PickedFace& hi = first.offset <= second.offset ? second : first;
-    if (!(lo.positive && !hi.positive && hi.offset > lo.offset))
-        return invalid("The two faces do not face each other across a gap (" + mm(lo.offset) + " and " +
-                       mm(hi.offset) + " mm).");
     const Axis gap = first.axis;
+    const auto boxA = itemBounds(resolved, first.itemId);
+    const auto boxB = itemBounds(resolved, second.itemId);
+    if (!boxA || !boxB)
+        return core::makeError(core::ErrorCode::NotFound, "An item of the picked faces has no generated geometry.");
+    // Any face of each item along the same axis will do (from most views only one inner face is
+    // visible): the gap is between the two items' boxes.
+    const double gapLo = std::min(get(boxA->max, gap), get(boxB->max, gap));
+    const double gapHi = std::max(get(boxA->min, gap), get(boxB->min, gap));
+    if (!(gapHi > gapLo))
+        return invalid("The two items overlap along " + std::string(gap == Axis::X ? "X" : gap == Axis::Y ? "Y" : "Z") + " (" + mm(gapHi) + " to " +
+                       mm(gapLo) + " mm): there is no gap between them to fill.");
     const auto o = orientation.value_or(gap == Axis::Z ? furniture::PanelOrientation::VerticalSide
                                                        : furniture::PanelOrientation::Horizontal);
     const Axis t = thicknessAxis(o);
@@ -210,10 +217,6 @@ core::Result<AddPanelRequest> panelBetweenRequest(const project::Project& projec
     if (!material)
         return core::makeError(core::ErrorCode::NotFound, "Material '" + materialId + "' is not in the project libraries.",
                                materialId);
-    const auto boxA = itemBounds(resolved, first.itemId);
-    const auto boxB = itemBounds(resolved, second.itemId);
-    if (!boxA || !boxB)
-        return core::makeError(core::ErrorCode::NotFound, "An item of the picked faces has no generated geometry.");
     const double overlapMin = std::max(get(boxA->min, t), get(boxB->min, t));
     const double overlapMax = std::min(get(boxA->max, t), get(boxB->max, t));
     const double room = std::max(0.0, overlapMax - overlapMin - material->thickness);
@@ -223,7 +226,13 @@ core::Result<AddPanelRequest> panelBetweenRequest(const project::Project& projec
     r.orientation = o;
     r.placement = PanelPlacement::FillGap;
     r.referenceIds = {first.itemId, second.itemId};
-    r.thicknessOffset = std::clamp(get(click, t) - material->thickness / 2 - overlapMin, 0.0, room);
+    // Centred on the click; within one thickness of either end it is flush with that end (a
+    // bottom / top is never left a few mm off), elsewhere rounded to `step`.
+    double offset = std::clamp(get(click, t) - material->thickness / 2 - overlapMin, 0.0, room);
+    if (offset <= material->thickness) offset = 0;
+    else if (offset >= room - material->thickness) offset = room;
+    else if (step > 0) offset = std::clamp(std::round(offset / step) * step, 0.0, room);
+    r.thicknessOffset = offset;
     return r;
 }
 

@@ -124,16 +124,16 @@ TEST(ContextMenuGui, PanelMenuMaterialEdgeBandsDeleteAndKeys) {
     w.contextMenus()->editPart(QStringLiteral("p1/panel"));
     settle();
     EXPECT_EQ(s.selection().itemId, "p1");
-    if (QApplication::focusWidget() != nullptr)
+    if (QApplication::focusWidget() != nullptr) {
         EXPECT_TRUE(QApplication::focusWidget()->objectName().endsWith(QStringLiteral("length")))
             << QApplication::focusWidget()->objectName().toStdString();
+    }
 
     // F2: inline rename in the browser.
     w.findChild<QAction*>(QStringLiteral("actionRename"))->trigger();
     settle();
-    EXPECT_EQ(w.browser()->state(), QAbstractItemView::EditingState);
-    QTest::keyClick(w.browser()->viewport()->focusWidget() ? w.browser()->viewport()->focusWidget() : w.browser(),
-                    Qt::Key_Escape);
+    EXPECT_TRUE(w.browser()->isRenaming());
+    if (QWidget* editor = QApplication::focusWidget()) QTest::keyClick(editor, Qt::Key_Escape);
     settle();
 
     // Empty space: creation entries, no Delete.

@@ -83,16 +83,20 @@ core::Result<std::string> applyRectanglePanel(Session& session, const RectangleP
 
 // --- Panel between two faces --------------------------------------------------------------
 
-/// Add-panel request filling the gap between the items of two facing parallel faces (FillGap of
-/// panel_tools.hpp; the gap is measured between the two ITEMS' boxes). Orientation: gap along X
-/// or Y -> Horizontal (a shelf), along Z -> VerticalSide (a divider); `orientation` overrides it
-/// (must not have its thickness along the gap). The panel's thickness position follows `click`
-/// (centred on it, clamped into the overlap). InvalidArgument: faces not parallel, not facing
-/// each other, or on the same item.
+/// Add-panel request filling the gap between the items of two parallel faces (FillGap of
+/// panel_tools.hpp; the gap is measured between the two ITEMS' boxes, so either face of each item
+/// will do: from most views only one inner face is visible). Orientation: gap along X or Y ->
+/// Horizontal (a shelf), along Z -> VerticalSide (a divider); `orientation` overrides it (must
+/// not have its thickness along the gap). The panel's thickness position follows `click`
+/// (centred on it, clamped into the overlap); within one material thickness of either end of the
+/// overlap it is flush with that end, elsewhere the offset is rounded to `step` mm (<= 0: not
+/// rounded). InvalidArgument: faces not parallel, on the same item, or the two items overlap
+/// along the axis (no gap).
 core::Result<AddPanelRequest> panelBetweenRequest(const project::Project& project, const project::Resolved& resolved,
                                                   const PickedFace& first, const PickedFace& second,
                                                   geometry::Vec3 click, const std::string& materialId,
-                                                  std::optional<furniture::PanelOrientation> orientation = {});
+                                                  std::optional<furniture::PanelOrientation> orientation = {},
+                                                  double step = 0);
 
 // --- Push / pull ---------------------------------------------------------------------------
 

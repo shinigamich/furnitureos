@@ -59,6 +59,9 @@ public:
     void zoomToFit();
     /// Paper mm per screen pixel inverse (pixels per paper mm).
     double pixelsPerMm() const noexcept { return scale_; }
+    /// Widget position of paper point `p` (mm, y up), e.g. for tests clicking a model corner.
+    QPointF paperToWidget(geometry::Vec2 p) const { return toWidget(p); }
+    const drawings::DraftSheetRender* render() const noexcept { return render_; }
 
     /// Same as a left click (snapping applied) at paper point `p` with the current tool; for
     /// the select tool `p2` (if given) is the release point of a drag. Used by tests too.

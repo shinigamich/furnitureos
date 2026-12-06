@@ -255,7 +255,8 @@ bool PanelBetweenTool::mousePress(viewport::ToolContext& ctx, const viewport::To
         return true;
     }
     const auto request = panelBetweenRequest(session_.project(), *resolved, *first_, *face, hit->point,
-                                             settings_.materialId, orientation_);
+                                             settings_.materialId, orientation_,
+                                             settings_.snap && !(e.modifiers & Qt::AltModifier) ? settings_.grid : 0.0);
     if (!request) {
         reportError(request.error());
     } else if (const auto id = applyAddPanel(session_, request.value()); !id) {

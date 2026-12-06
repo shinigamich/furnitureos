@@ -3935,179 +3935,179 @@
     <name>fos::app::gui::ContextMenuController</name>
     <message>
         <source>Re&amp;name</source>
-        <translation type="unfinished"></translation>
+        <translation>Перей&amp;менувати</translation>
     </message>
     <message>
         <source>Select &amp;all</source>
-        <translation type="unfinished"></translation>
+        <translation>Виділити &amp;все</translation>
     </message>
     <message>
         <source>Properties</source>
-        <translation type="unfinished">Властивості</translation>
+        <translation>Властивості</translation>
     </message>
     <message>
         <source>Edit size…</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити розмір…</translation>
     </message>
     <message>
         <source>Rename</source>
-        <translation type="unfinished">Перейменувати</translation>
+        <translation>Перейменувати</translation>
     </message>
     <message>
         <source>Move…</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити…</translation>
     </message>
     <message>
         <source>Rotate 90°</source>
-        <translation type="unfinished">Повернути на 90°</translation>
+        <translation>Повернути на 90°</translation>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished">Копіювати</translation>
+        <translation>Копіювати</translation>
     </message>
     <message>
         <source>Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>Вирізати</translation>
     </message>
     <message>
         <source>Paste here</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити сюди</translation>
     </message>
     <message>
         <source>Paste</source>
-        <translation type="unfinished">Вставити</translation>
+        <translation>Вставити</translation>
     </message>
     <message>
         <source>Duplicate</source>
-        <translation type="unfinished">Дублювати</translation>
+        <translation>Дублювати</translation>
     </message>
     <message>
         <source>Mirror copy</source>
-        <translation type="unfinished">Дзеркальна копія</translation>
+        <translation>Дзеркальна копія</translation>
     </message>
     <message>
         <source>Array…</source>
-        <translation type="unfinished"></translation>
+        <translation>Масив…</translation>
     </message>
     <message>
         <source>Delete “%1”</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити «%1»</translation>
     </message>
     <message numerus="yes">
         <source>Delete %n items</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Видалити %n елемент</numerusform>
+            <numerusform>Видалити %n елементи</numerusform>
+            <numerusform>Видалити %n елементів</numerusform>
         </translation>
     </message>
     <message>
         <source>Machining…</source>
-        <translation type="unfinished">Обробка…</translation>
+        <translation>Обробка…</translation>
     </message>
     <message>
         <source>Connect to neighbours…</source>
-        <translation type="unfinished"></translation>
+        <translation>З’єднати із сусідніми…</translation>
     </message>
     <message>
         <source>Group</source>
-        <translation type="unfinished">Група</translation>
+        <translation>Згрупувати</translation>
     </message>
     <message>
         <source>Ungroup</source>
-        <translation type="unfinished">Розгрупувати</translation>
+        <translation>Розгрупувати</translation>
     </message>
     <message>
         <source>Hide</source>
-        <translation type="unfinished">Приховати</translation>
+        <translation>Сховати</translation>
     </message>
     <message>
         <source>Isolate</source>
-        <translation type="unfinished"></translation>
+        <translation>Ізолювати</translation>
     </message>
     <message>
         <source>Show all</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати все</translation>
     </message>
     <message>
         <source>Interior…</source>
-        <translation type="unfinished"></translation>
+        <translation>Внутрішнє наповнення…</translation>
     </message>
     <message>
         <source>Add shelf</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати полицю</translation>
     </message>
     <message>
         <source>One more adjustable shelf; the shelves stay evenly spaced</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще одна знімна полиця; полиці залишаються рівномірно розподіленими</translation>
     </message>
     <message>
         <source>Add divider</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати перегородку</translation>
     </message>
     <message>
         <source>Divide the interior into two equal columns with a vertical partition</source>
-        <translation type="unfinished"></translation>
+        <translation>Поділити внутрішній простір вертикальною перегородкою на дві рівні секції</translation>
     </message>
     <message>
         <source>Save as component…</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти як компонент…</translation>
     </message>
     <message>
         <source>Draw panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Накреслити панель</translation>
     </message>
     <message>
         <source>Add from template</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати із шаблону</translation>
     </message>
     <message>
         <source>Zoom extents</source>
-        <translation type="unfinished"></translation>
+        <translation>Показати все (масштаб)</translation>
     </message>
     <message>
         <source>Select all</source>
-        <translation type="unfinished"></translation>
+        <translation>Виділити все</translation>
     </message>
     <message>
         <source>Material</source>
-        <translation type="unfinished">Матеріал</translation>
+        <translation>Матеріал</translation>
     </message>
     <message>
         <source>%1 (%2 mm)</source>
-        <translation type="unfinished">%1 (%2 мм)</translation>
+        <translation>%1 (%2 мм)</translation>
     </message>
     <message>
         <source>Edge bands</source>
-        <translation type="unfinished"></translation>
+        <translation>Крайки</translation>
     </message>
     <message>
         <source>All edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі торці</translation>
     </message>
     <message>
         <source>No edge bands (raw edges)</source>
-        <translation type="unfinished"></translation>
+        <translation>Без крайок (необроблені торці)</translation>
     </message>
     <message>
         <source>Long edge L1</source>
-        <translation type="unfinished"></translation>
+        <translation>Довгий торець L1</translation>
     </message>
     <message>
         <source>Long edge L2</source>
-        <translation type="unfinished"></translation>
+        <translation>Довгий торець L2</translation>
     </message>
     <message>
         <source>Short edge W1</source>
-        <translation type="unfinished"></translation>
+        <translation>Короткий торець W1</translation>
     </message>
     <message>
         <source>Short edge W2</source>
-        <translation type="unfinished"></translation>
+        <translation>Короткий торець W2</translation>
     </message>
     <message>
         <source>Raw (no band)</source>
-        <translation type="unfinished"></translation>
+        <translation>Без крайки</translation>
     </message>
 </context>
 <context>

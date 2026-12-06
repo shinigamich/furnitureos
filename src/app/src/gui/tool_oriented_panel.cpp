@@ -88,9 +88,10 @@ bool OrientedPanelTool::mouseMove(viewport::ToolContext& ctx, const viewport::To
     if (resolved && !values_.anyTyped()) {
         cavity_.reset();
         problem_.clear();
+        const auto boxes = partSnapBoxes(*resolved);
         if (const auto hit = ctx.pick(e.pos)) {
             if (const auto face = faceAt(*resolved, ctx.partId(hit->index), hit->point)) {
-                const auto cav = cavityAt(partSnapBoxes(*resolved), pointInFrontOf(*face, hit->point));
+                const auto cav = cavityAt(boxes, pointInFrontOf(*face, hit->point));
                 if (cav) {
                     cavity_ = cav.value();
                     cursorAlong_ = along(hit->point, panelThicknessAxis(orientation_));
@@ -99,6 +100,14 @@ bool OrientedPanelTool::mouseMove(viewport::ToolContext& ctx, const viewport::To
                 }
             }
         }
+        // No inner face under the cursor (looking into the open front, or at the outside of a
+        // closed box): the first cavity along the view ray.
+        if (!cavity_)
+            if (const auto along_ = cavityAlongRay(boxes, e.ray)) {
+                cavity_ = along_->cavity;
+                cursorAlong_ = along(along_->point, panelThicknessAxis(orientation_));
+                problem_.clear();
+            }
     }
     updatePreview();
     ctx.update();

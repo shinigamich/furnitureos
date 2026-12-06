@@ -263,12 +263,30 @@ TEST(Tools3dPanels, PanelBetweenTwoFacesFillsTheGap) {
     const auto top = panelBetweenRequest(s.project(), *s.resolved(), inL, inR, {300, 200, 699}, kMat);
     ASSERT_TRUE(top.ok());
     EXPECT_DOUBLE_EQ(top.value().thicknessOffset, 682.0);
+    // A click 14 mm above the floor (offset 14 - 9 = 5 <= 18 thickness): flush with the bottom;
+    // at z 670 (offset 661, below 682 - 18 = 664): rounded to the 10 mm step -> 660; with step 0
+    // it stays 661.
+    EXPECT_DOUBLE_EQ(panelBetweenRequest(s.project(), *s.resolved(), inL, inR, {300, 200, 14}, kMat).value().thicknessOffset, 0.0);
+    EXPECT_DOUBLE_EQ(panelBetweenRequest(s.project(), *s.resolved(), inL, inR, {300, 200, 670}, kMat, {}, 10).value().thicknessOffset, 660.0);
+    EXPECT_DOUBLE_EQ(panelBetweenRequest(s.project(), *s.resolved(), inL, inR, {300, 200, 670}, kMat).value().thicknessOffset, 661.0);
+    // 690 -> offset 681 >= 664: flush with the top (682).
+    EXPECT_DOUBLE_EQ(panelBetweenRequest(s.project(), *s.resolved(), inL, inR, {300, 200, 690}, kMat, {}, 10).value().thicknessOffset, 682.0);
 
-    // Outer faces do not look at each other; same item; not parallel.
+    // From most views only one inner face is visible: any face of each item along the same
+    // axis fills the gap between the two items (clicked at z 0 -> offset clamped to 0).
     const auto outL = face(s, left, {0, 200, 350});
     const auto outR = face(s, right, {600, 200, 350});
-    EXPECT_FALSE(panelBetweenRequest(s.project(), *s.resolved(), outL, outR, {}, kMat).ok());
+    const auto outer = panelBetweenRequest(s.project(), *s.resolved(), inL, outR, {300, 200, 0}, kMat);
+    ASSERT_TRUE(outer.ok()) << outer.error().message;
+    EXPECT_DOUBLE_EQ(outer.value().thicknessOffset, 0.0);
+    EXPECT_TRUE(panelBetweenRequest(s.project(), *s.resolved(), outL, outR, {300, 200, 350}, kMat).ok());
+    // Same item; not parallel; items overlapping along the axis (a shelf [18, 582] against the
+    // left side [0, 18] along X touches it: no gap).
     EXPECT_FALSE(panelBetweenRequest(s.project(), *s.resolved(), inL, outL, {}, kMat).ok());
+    const auto shelfFace = face(s, id.value(), {582, 200, 350});
+    const auto touching = panelBetweenRequest(s.project(), *s.resolved(), outL, shelfFace, {}, kMat);
+    ASSERT_FALSE(touching.ok());
+    EXPECT_NE(touching.error().message.find("no gap"), std::string::npos) << touching.error().message;
     const auto topL = face(s, left, {9, 200, 700});
     EXPECT_FALSE(panelBetweenRequest(s.project(), *s.resolved(), topL, inR, {}, kMat).ok());
 }

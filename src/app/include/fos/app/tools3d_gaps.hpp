@@ -84,6 +84,20 @@ Axis panelThicknessAxis(furniture::PanelOrientation orientation) noexcept;
 /// when the point lies inside a box, or a side stays open (the message names the side).
 core::Result<geometry::Aabb> cavityAt(const std::vector<SnapBox>& boxes, geometry::Vec3 point);
 
+/// A free-space point along a ray and the cavity around it.
+struct RayCavity {
+    geometry::Aabb cavity;
+    geometry::Vec3 point; ///< The first point along the ray inside `cavity`.
+};
+
+/// The first closed cavity (cavityAt) the ray passes through inside the union box of `boxes`:
+/// for pointing into a carcass where no inner face is under the cursor (looking straight into
+/// the open front, or through a panel). Samples the ray every `step` mm (at most 2000 samples)
+/// from where it enters the union box; points inside a box or in open space are skipped.
+/// nullopt when no sample lies in a closed cavity.
+std::optional<RayCavity> cavityAlongRay(const std::vector<SnapBox>& boxes, const geometry::Ray3& ray,
+                                        double step = 5);
+
 /// A point just off a picked face, in the free space in front of it (offset `clearance` mm
 /// along the outward normal), for cavityAt().
 geometry::Vec3 pointInFrontOf(const PickedFace& face, geometry::Vec3 hit, double clearance = 0.5);

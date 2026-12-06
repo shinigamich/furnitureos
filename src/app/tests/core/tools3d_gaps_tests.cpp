@@ -174,6 +174,27 @@ TEST(Tools3dGaps, CavityIsBoundedByTheNearestPanels) {
     EXPECT_NE(open.error().message.find("+Z"), std::string::npos) << open.error().message;
 }
 
+TEST(Tools3dGaps, CavityAlongTheViewRay) {
+    Carcass c;
+    draw(c.s, {Axis::Z, 300, true}, {18, 0, 300}, {582, 400, 300}); // shelf z [300, 318]
+    const auto boxes = partSnapBoxes(*c.s.resolved());
+    // Looking straight into the open front at z 500 (ray along +Y from y -1000): the union box
+    // is entered at y 0; the first 5 mm sample (y 5) lies above the shelf -> that cavity.
+    const auto front = cavityAlongRay(boxes, {{300, -1000, 500}, {0, 1, 0}});
+    ASSERT_TRUE(front.has_value());
+    expectBox(front->cavity, {18, 0, 318}, {582, 400, 682});
+    expectVec(front->point, {300, 5, 500});
+    // From above through the top panel (z 682 .. 700) at x 300: the first free sample below the
+    // top is in the upper cavity (samples above the top are open towards +Z and skipped).
+    const auto down = cavityAlongRay(boxes, {{300, 200, 2000}, {0, 0, -2}});
+    ASSERT_TRUE(down.has_value());
+    expectBox(down->cavity, {18, 0, 318}, {582, 400, 682});
+    EXPECT_LT(down->point.z, 682.0);
+    // Passing beside the carcass: nothing.
+    EXPECT_FALSE(cavityAlongRay(boxes, {{900, -1000, 500}, {0, 1, 0}}).has_value());
+    EXPECT_FALSE(cavityAlongRay({}, {{300, -1000, 500}, {0, 1, 0}}).has_value());
+}
+
 TEST(Tools3dGaps, OrientedPanelsFillTheCavityAtTheBaseOffset) {
     Carcass c;
     const Aabb cavity{{18, 0, 318}, {582, 400, 682}};

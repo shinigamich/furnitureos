@@ -123,8 +123,10 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
 
     hint_ = new QLabel(window);
     hint_->setObjectName(QStringLiteral("tools3dHint"));
+    // Never shown / hidden explicitly: QStatusBar hides its normal widgets while a temporary
+    // message (a tool's result) is shown and shows them again afterwards; an explicit
+    // setVisible() would paint the hint over that message.
     statusBar_->addWidget(hint_, 3);
-    hint_->setVisible(false);
 
     // Typed values on resize handles and gap dimensions of the selected free panel.
     dimensions_ = new DimensionEditController(session_, viewport_, settings_, statusBar_, this);
@@ -195,7 +197,6 @@ void Tools3dController::showHint() {
         if (static_cast<const viewport::ViewportTool*>(t) == active) text = t->hint();
     if (static_cast<const viewport::ViewportTool*>(dimensions_->tool()) == active) text = dimensions_->tool()->hint();
     hint_->setText(text);
-    hint_->setVisible(!text.isEmpty());
 }
 
 void Tools3dController::refreshMaterials() {

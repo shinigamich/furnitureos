@@ -23,6 +23,8 @@ public:
     /// Starts inline editing of the name of the selected group, else of the primary selected
     /// item (also when one of its parts is selected). Returns false when nothing can be renamed.
     bool renameSelected();
+    /// True while a name is being edited inline.
+    bool isRenaming() const { return state() == QAbstractItemView::EditingState; }
 
 protected:
     void keyPressEvent(QKeyEvent* event) override;
