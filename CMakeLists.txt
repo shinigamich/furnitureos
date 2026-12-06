@@ -34,6 +34,9 @@ if(MSVC)
     # Conforming preprocessor everywhere (also for third-party test code): the legacy one
     # mis-parses raw string literals inside macro arguments (e.g. EXPECT_EQ(x, R"(...)")).
     add_compile_options(/Zc:preprocessor /utf-8)
+    # The standard C functions used here (strerror, getenv, _wfopen) are called correctly;
+    # MSVC's "use the _s variant" deprecation warnings (C4996) are noise for portable code.
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
 endif()
 if(MINGW)
     # Self-contained executables: no libstdc++/libgcc/winpthread DLLs to ship.
