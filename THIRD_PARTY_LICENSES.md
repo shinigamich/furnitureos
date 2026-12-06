@@ -60,3 +60,10 @@ Summary of obligations (verify with the licence text and legal review):
 4. Legal review of OCCT (LGPL-2.1 + exception) combined with AGPL-3.0-only.
 5. Legal review of plugin licensing implications (ADR-0007).
 6. Add automated dependency licence scanning (SPDX/REUSE) to CI.
+
+## Mesa (opengl32sw.dll, Windows packages only)
+
+The Windows packages include `opengl32sw.dll` from the Qt distribution: a build of Mesa's llvmpipe
+software OpenGL renderer, used only when the graphics driver cannot provide OpenGL 3.3.
+Mesa is licensed under the MIT licence (main code; some parts under other permissive licences — see
+https://docs.mesa3d.org/license.html). It is loaded dynamically and is compatible with AGPL-3.0-only.
