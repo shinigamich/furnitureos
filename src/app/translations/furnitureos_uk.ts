@@ -2769,6 +2769,22 @@
         <source>Mirror machining of panel {0} side to side</source>
         <translation>Віддзеркалити обробку панелі {0} по ширині</translation>
     </message>
+    <message>
+        <source>Connect panels ({0} joints)</source>
+        <translation>З’єднати панелі ({0} з’єднань)</translation>
+    </message>
+    <message>
+        <source>Connect panels with {0}</source>
+        <translation>З’єднати панелі: {0}</translation>
+    </message>
+    <message>
+        <source>Connect {0} and {1}</source>
+        <translation>З’єднати {0} і {1}</translation>
+    </message>
+    <message>
+        <source>Remove joint {0}</source>
+        <translation>Видалити з’єднання {0}</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::GroupActions</name>

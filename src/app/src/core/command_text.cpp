@@ -67,6 +67,22 @@ namespace {
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Copy machining of panel {0} to {1} panels"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Mirror machining of panel {0} end to end"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Mirror machining of panel {0} side to side"),
+    // project/joint_commands.hpp (Connect panels)
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Connect panels ({0} joints)"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Connect panels with {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Connect {0} and {1}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Remove joint {0}"),
+    // project/group_commands.hpp (groups and group parameters)
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Group {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Ungroup {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Delete group {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Rename group {0} to {1}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Group copies"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Apply parameters of group {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Set {1} of group {0} to {2}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Remove parameter {1} of group {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Bind {2} of {1} in group {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Unbind {2} of {1} in group {0}"),
 };
 
 } // namespace

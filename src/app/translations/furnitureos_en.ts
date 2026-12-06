@@ -2755,6 +2755,22 @@
         <source>Mirror machining of panel {0} side to side</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Connect panels ({0} joints)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect panels with {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect {0} and {1}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove joint {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::GroupActions</name>
