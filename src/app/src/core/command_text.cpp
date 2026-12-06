@@ -61,6 +61,12 @@ namespace {
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Reset pricing settings"),
     // project/worktop.hpp (Edit > Add worktop…)
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Add worktop {0} over {1}"),
+    // project/panel_ops.hpp (panel properties and machining)
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Change properties of panel {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Edit machining of panel {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Copy machining of panel {0} to {1} panels"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Mirror machining of panel {0} end to end"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Mirror machining of panel {0} side to side"),
 };
 
 } // namespace

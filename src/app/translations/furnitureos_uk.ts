@@ -2749,6 +2749,26 @@
         <source>Add drawing object</source>
         <translation>Додати об’єкт креслення</translation>
     </message>
+    <message>
+        <source>Change properties of panel {0}</source>
+        <translation>Змінити властивості панелі {0}</translation>
+    </message>
+    <message>
+        <source>Edit machining of panel {0}</source>
+        <translation>Змінити обробку панелі {0}</translation>
+    </message>
+    <message>
+        <source>Copy machining of panel {0} to {1} panels</source>
+        <translation>Копіювати обробку панелі {0} на {1} панелей</translation>
+    </message>
+    <message>
+        <source>Mirror machining of panel {0} end to end</source>
+        <translation>Віддзеркалити обробку панелі {0} по довжині</translation>
+    </message>
+    <message>
+        <source>Mirror machining of panel {0} side to side</source>
+        <translation>Віддзеркалити обробку панелі {0} по ширині</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::GroupActions</name>
