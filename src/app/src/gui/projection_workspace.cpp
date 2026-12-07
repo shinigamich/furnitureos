@@ -177,13 +177,13 @@ void ProjectionWorkspace::buildToolBar() {
     hidden->setCheckable(true);
     connect(hidden, &QAction::toggled, controller_, &ProjectionController::setShowHidden);
     toolBar_->addAction(hidden);
-    QAction* snap = make(tr("Snap"), "actionProjSnap", nullptr,
+    QAction* snap = make(tr("Snap"), "actionProjSnap", "proj-snap",
                          tr("Snap to the other parts' edges and the 10 mm grid (hold Alt while dragging to turn it off)"));
     snap->setCheckable(true);
     snap->setChecked(true);
     connect(snap, &QAction::toggled, controller_, &ProjectionController::setSnapping);
     toolBar_->addAction(snap);
-    QAction* colours = make(tr("Material colours"), "actionProjMaterialColours", nullptr,
+    QAction* colours = make(tr("Material colours"), "actionProjMaterialColours", "proj-material",
                             tr("Fill parts with their material colour instead of the colour of their role"));
     colours->setCheckable(true);
     connect(colours, &QAction::toggled, this, [this](bool on) {

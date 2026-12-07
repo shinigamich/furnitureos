@@ -50,6 +50,8 @@
         <file alias="proj-draw-rect.svg">icons/proj-draw-rect.svg</file>
         <file alias="proj-hidden.svg">icons/proj-hidden.svg</file>
         <file alias="proj-single-view.svg">icons/proj-single-view.svg</file>
+        <file alias="proj-material.svg">icons/proj-material.svg</file>
+        <file alias="proj-snap.svg">icons/proj-snap.svg</file>
         <file alias="proj-three-views.svg">icons/proj-three-views.svg</file>
         <file alias="projections.svg">icons/projections.svg</file>
         <file alias="tool-mirror.svg">icons/tool-mirror.svg</file>
