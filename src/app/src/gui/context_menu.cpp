@@ -9,6 +9,7 @@
 #include "interior_editor.hpp"
 #include "panel_ops_dialog.hpp"
 #include "project_browser.hpp"
+#include "tool_draw_panel.hpp"
 
 #include <QAction>
 #include <QApplication>
@@ -145,7 +146,9 @@ void ContextMenuController::showViewportMenu(const QString& partId, const QPoint
     std::optional<geometry::Vec3> floor;
     viewport::Camera camera = viewport_.camera();
     camera.setViewportSize(viewport_.width(), viewport_.height());
-    floor = viewport::intersectRayPlane(camera.rayThroughPixel(position.x(), position.y()), {0, 0, 0}, {0, 0, 1});
+    menuRay_ = camera.rayThroughPixel(position.x(), position.y());
+    menuPartId_ = partId.toStdString();
+    floor = viewport::intersectRayPlane(menuRay_, {0, 0, 0}, {0, 0, 1});
     execMenu(buildMenu(&viewport_, floor), viewport_.mapToGlobal(position));
 }
 
@@ -262,7 +265,19 @@ void ContextMenuController::addEntry(QMenu* menu, ContextAction action, const st
         })->setToolTip(tr("Divide the interior into two equal columns with a vertical partition"));
         break;
     case A::SaveAsComponent: reuse(tr("Save as component…"), "ctxSaveAsComponent", "actionSaveAsComponent"); break;
-    case A::DrawPanelHere: reuse(tr("Draw panel"), "ctxDrawPanelHere", "actionToolDrawPanel"); break;
+    case A::DrawPanelHere:
+        if (floorPoint) { // from the 3D view: the first corner at the clicked point
+            entry(tr("Draw panel here"), "ctxDrawPanelHere", [this, ray = menuRay_, part = menuPartId_] {
+                if (QAction* tool = named("actionToolDrawPanel")) tool->trigger();
+                if (auto* draw = dynamic_cast<DrawPanelTool*>(viewport_.activeTool())) {
+                    viewport_.setFocus(Qt::OtherFocusReason);
+                    if (draw->beginAt(ray, part)) viewport_.update();
+                }
+            })->setShortcut(QKeySequence(Qt::Key_P));
+        } else {
+            reuse(tr("Draw panel"), "ctxDrawPanelHere", "actionToolDrawPanel");
+        }
+        break;
     case A::AddFromTemplate: {
         QMenu* sub = menu->addMenu(tr("Add from template"));
         sub->menuAction()->setObjectName(QStringLiteral("ctxAddFromTemplate"));

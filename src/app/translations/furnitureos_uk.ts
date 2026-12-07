@@ -4109,6 +4109,10 @@
         <source>Raw (no band)</source>
         <translation>Без крайки</translation>
     </message>
+    <message>
+        <source>Draw panel here</source>
+        <translation>Намалювати панель тут</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::CuttingWorkspace</name>
@@ -4515,22 +4519,6 @@
 <context>
     <name>fos::app::gui::DrawPanelTool</name>
     <message>
-        <source>Draw panel: click a panel face (or the grid plane; Tab switches floor / front / side plane) and drag a rectangle. Thickness comes from the current material and grows away from the face.</source>
-        <translation>Малювання панелі: клацніть грань панелі (або площину сітки; Tab перемикає площину підлоги / фронту / боку) і протягніть прямокутник. Товщина береться з поточного матеріалу й відкладається від грані.</translation>
-    </message>
-    <message>
-        <source>Grid plane: floor (Z = 0)</source>
-        <translation>Площина сітки: підлога (Z = 0)</translation>
-    </message>
-    <message>
-        <source>Grid plane: front (Y = 0)</source>
-        <translation>Площина сітки: фронт (Y = 0)</translation>
-    </message>
-    <message>
-        <source>Grid plane: side (X = 0)</source>
-        <translation>Площина сітки: бік (X = 0)</translation>
-    </message>
-    <message>
         <source>Drew panel %1: %2 x %3 x %4 mm</source>
         <translation>Намальовано панель %1: %2 x %3 x %4 мм</translation>
     </message>
@@ -4543,24 +4531,48 @@
         <translation>Розмір</translation>
     </message>
     <message>
-        <source>Draw panel: drag or click the opposite corner, or type the size in the value box (e.g. 600x400 or 600 Tab 400) and press Enter; Esc cancels.</source>
-        <translation>Малювання панелі: перетягніть або клацніть протилежний кут чи введіть розмір у полі значень (напр. 600x400 або 600 Tab 400) і натисніть Enter; Esc — скасувати.</translation>
-    </message>
-    <message>
         <source>Both sides of the panel must be greater than 0 mm (now %1 x %2 mm).</source>
         <translation>Обидві сторони панелі мають бути більшими за 0 мм (зараз %1 x %2 мм).</translation>
     </message>
     <message>
-        <source>Floor plane (Z = 0), Tab: front plane</source>
-        <translation>Площина підлоги (Z = 0), Tab: фронтальна площина</translation>
+        <source>floor</source>
+        <translation>підлога</translation>
     </message>
     <message>
-        <source>Front plane (Y = 0), Tab: side plane</source>
-        <translation>Фронтальна площина (Y = 0), Tab: бічна площина</translation>
+        <source>front</source>
+        <translation>фасад</translation>
     </message>
     <message>
-        <source>Side plane (X = 0), Tab: floor plane</source>
-        <translation>Бічна площина (X = 0), Tab: площина підлоги</translation>
+        <source>side</source>
+        <translation>бік</translation>
+    </message>
+    <message>
+        <source>Draw panel: drag or click the opposite corner, or type the size in the value box (e.g. 600x400 or 600 Tab 400) and press Enter; Space flips the thickness side; Esc cancels.</source>
+        <translation>Малювання панелі: протягніть або клацніть протилежний кут чи введіть розмір у поле значень (напр. 600x400 або 600 Tab 400) і натисніть Enter; Пробіл перемикає бік товщини; Esc скасовує.</translation>
+    </message>
+    <message>
+        <source>Draw panel: click a panel face or the floor and drag a rectangle. Tab turns the plane (floor / front / side) through the point under the cursor, Space flips the side the thickness grows to.</source>
+        <translation>Малювання панелі: клацніть грань панелі або підлогу й протягніть прямокутник. Tab повертає площину (підлога / фасад / бік) навколо точки під курсором, Пробіл перемикає бік, у який росте товщина.</translation>
+    </message>
+    <message>
+        <source>Drawing plane: %1 (%2), through the point under the cursor</source>
+        <translation>Площина малювання: «%1» (%2), через точку під курсором</translation>
+    </message>
+    <message>
+        <source>The thickness grows towards %1%2</source>
+        <translation>Товщина росте в напрямку %1%2</translation>
+    </message>
+    <message>
+        <source>%1 plane %2 = %3</source>
+        <translation>Площина «%1», %2 = %3</translation>
+    </message>
+    <message>
+        <source>%1 · Tab: %2 plane · Space: flip</source>
+        <translation>%1 · Tab: площина «%2» · Пробіл: інший бік</translation>
+    </message>
+    <message>
+        <source>On the face (%1) · Tab: %2 plane</source>
+        <translation>На грані (%1) · Tab: площина «%2»</translation>
     </message>
 </context>
 <context>
@@ -5881,10 +5893,6 @@ Replace it?</source>
         <translation>Назва:</translation>
     </message>
     <message>
-        <source>Parameters (number or expression, e.g. “width - 2 * thickness”):</source>
-        <translation>Параметри (число або вираз, напр. «width - 2 * thickness»):</translation>
-    </message>
-    <message>
         <source>Name</source>
         <translation>Назва</translation>
     </message>
@@ -5901,10 +5909,6 @@ Replace it?</source>
         <translation>Додати параметр…</translation>
     </message>
     <message>
-        <source>Remove parameter</source>
-        <translation>Видалити параметр</translation>
-    </message>
-    <message>
         <source>Add parameter</source>
         <translation>Додати параметр</translation>
     </message>
@@ -5915,10 +5919,6 @@ Replace it?</source>
     <message>
         <source>Value or expression:</source>
         <translation>Значення або вираз:</translation>
-    </message>
-    <message>
-        <source>Bound member parameters:</source>
-        <translation>Прив’язані параметри складових:</translation>
     </message>
     <message>
         <source>Member</source>
@@ -6005,6 +6005,30 @@ Leave empty to remove the binding.</source>
             <numerusform>Група «%1»: %n елементи</numerusform>
             <numerusform>Група «%1»: %n елементів</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Parameters</source>
+        <translation>Параметри</translation>
+    </message>
+    <message>
+        <source>A new group parameter (e.g. thickness) that bound member parameters can use</source>
+        <translation>Новий параметр групи (напр. thickness), який можуть використовувати пов’язані параметри елементів</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Removes the parameter of the current row</source>
+        <translation>Видаляє параметр поточного рядка</translation>
+    </message>
+    <message>
+        <source>Click a value, type a number or an expression (e.g. “width - 2 * thickness”) and press Enter.</source>
+        <translation>Клацніть значення, введіть число або вираз (напр. «width - 2 * thickness») і натисніть Enter.</translation>
+    </message>
+    <message>
+        <source>Bound member parameters</source>
+        <translation>Пов’язані параметри елементів</translation>
     </message>
 </context>
 <context>
@@ -8066,6 +8090,10 @@ Replace it?</source>
         <source>The new rendering setting is used after FurnitureOS restarts. Restart now?</source>
         <translation>Нове налаштування відображення застосується після перезапуску FurnitureOS. Перезапустити зараз?</translation>
     </message>
+    <message>
+        <source>Projections</source>
+        <translation>Проєкції</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -9303,14 +9331,6 @@ Replace it?</source>
         <translation>не згенеровано — див. «Діагностика»</translation>
     </message>
     <message>
-        <source>Assembly (%1 parts)</source>
-        <translation>Виріб (деталей: %1)</translation>
-    </message>
-    <message>
-        <source>Envelope W × D × H, mm</source>
-        <translation>Габарити Ш × Г × В, мм</translation>
-    </message>
-    <message>
         <source>Finished size L × W × T, mm</source>
         <translation>Чистовий розмір Д × Ш × Т, мм</translation>
     </message>
@@ -9329,6 +9349,267 @@ Replace it?</source>
     <message>
         <source>Group %1: selecting it selects all its items</source>
         <translation>Група %1: її вибір вибирає всі її вироби</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProjectionCanvas</name>
+    <message>
+        <source>grid %1 mm</source>
+        <translation>сітка %1 мм</translation>
+    </message>
+    <message>
+        <source>Nothing to show: add a cabinet or draw a panel (R).</source>
+        <translation>Нічого показати: додайте корпус або накресліть панель (R).</translation>
+    </message>
+    <message>
+        <source>The project could not be resolved.</source>
+        <translation>Не вдалося побудувати проєкт.</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Ширина</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Висота</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Відстань</translation>
+    </message>
+    <message>
+        <source>Gap</source>
+        <translation>Зазор</translation>
+    </message>
+    <message>
+        <source>Edge</source>
+        <translation>Край</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Розмір</translation>
+    </message>
+    <message>
+        <source>Grow by</source>
+        <translation>Збільшити на</translation>
+    </message>
+    <message>
+        <source>Resize</source>
+        <translation>Зміна розміру</translation>
+    </message>
+    <message>
+        <source>Drag a rectangle (or type its size, e.g. 600x400 Enter) to draw a panel.</source>
+        <translation>Протягніть прямокутник (або введіть його розмір, напр. 600x400 Enter), щоб накреслити панель.</translation>
+    </message>
+    <message>
+        <source>Draw panel refused: the project has no material for new panels.</source>
+        <translation>Креслення панелі відхилено: у проєкті немає матеріалу для нових панелей.</translation>
+    </message>
+    <message>
+        <source>Draw panel refused: %1</source>
+        <translation>Креслення панелі відхилено: %1</translation>
+    </message>
+    <message>
+        <source>Draw panel</source>
+        <translation>Накреслити панель</translation>
+    </message>
+    <message>
+        <source>Select the parts first (Select tool), then pick the point.</source>
+        <translation>Спершу виділіть деталі (інструмент «Вибір»), потім вкажіть точку.</translation>
+    </message>
+    <message>
+        <source>Mirror</source>
+        <translation>Дзеркало</translation>
+    </message>
+    <message>
+        <source>Scale to</source>
+        <translation>Масштабувати до</translation>
+    </message>
+    <message>
+        <source>W</source>
+        <translation>Ш</translation>
+    </message>
+    <message>
+        <source>H</source>
+        <translation>В</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>Масштаб</translation>
+    </message>
+    <message>
+        <source>Type the new width and / or height (Tab switches), Enter scales about the point.</source>
+        <translation>Введіть нову ширину та / або висоту (Tab перемикає), Enter масштабує відносно точки.</translation>
+    </message>
+    <message>
+        <source>Panel</source>
+        <translation>Панель</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Перемістити</translation>
+    </message>
+    <message>
+        <source>→</source>
+        <translation>→</translation>
+    </message>
+    <message>
+        <source>↑</source>
+        <translation>↑</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копіювати</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProjectionController</name>
+    <message>
+        <source>%1 refused: %2</source>
+        <translation>%1 відхилено: %2</translation>
+    </message>
+    <message>
+        <source>%1: %2 copy(ies) placed mirrored without reflecting their content (cabinets, shaped or rotated panels).</source>
+        <translation>%1: копій розміщено дзеркально без віддзеркалення їхнього вмісту (корпуси, фігурні або повернуті панелі): %2.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копіювати</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Перемістити</translation>
+    </message>
+    <message>
+        <source>Select the parts to delete first.</source>
+        <translation>Спершу виділіть деталі, які треба видалити.</translation>
+    </message>
+    <message>
+        <source>Delete refused: %1</source>
+        <translation>Видалення відхилено: %1</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProjectionWorkspace</name>
+    <message>
+        <source>Front</source>
+        <translation>Спереду</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Ззаду</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Зліва</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Справа</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Зверху</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Знизу</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Projections&lt;/b&gt;&lt;br&gt;Third-angle layout: top view above the front view, right side view to its right; all three share one scale and their axes line up.&lt;br&gt;&lt;br&gt;Click a part to select it (Ctrl adds), click an edge to select the edge. Drag an edge to resize it (snaps to other edges and the grid; Alt: no snapping) or type its size; drag a part to move it (Ctrl: copy); arrow keys nudge by 1 mm (Shift: 10 mm). Wheel zooms about the cursor, middle or right drag pans, Home fits.</source>
+        <translation>&lt;b&gt;Проєкції&lt;/b&gt;&lt;br&gt;Розташування за третім кутом: вид зверху над видом спереду, вид справа праворуч від нього; усі три мають один масштаб, їхні осі вирівняні.&lt;br&gt;&lt;br&gt;Клацніть деталь, щоб виділити її (Ctrl додає), клацніть край, щоб виділити край. Перетягніть край, щоб змінити розмір (прилипає до інших країв і сітки; Alt — без прилипання), або введіть розмір; перетягніть деталь, щоб перемістити (Ctrl — копія); стрілки зсувають на 1 мм (Shift — 10 мм). Колесо масштабує відносно курсора, середня або права кнопка — панорамування, Home — показати все.</translation>
+    </message>
+    <message>
+        <source>S select · R draw panel · M mirror (Shift: horizontal line, Ctrl: move instead of copy) · K scale · Del delete · Ctrl+1..6 views · Ctrl+0 three views · Esc cancels</source>
+        <translation>S вибір · R накреслити панель · M дзеркало (Shift — горизонтальна лінія, Ctrl — перемістити замість копіювати) · K масштаб · Del видалити · Ctrl+1..6 види · Ctrl+0 три види · Esc скасовує</translation>
+    </message>
+    <message>
+        <source>Projections</source>
+        <translation>Проєкції</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Вибір</translation>
+    </message>
+    <message>
+        <source>Select parts and edges; drag edges to resize, parts to move (Ctrl: copy)</source>
+        <translation>Виділення деталей і країв; перетягуйте краї для зміни розміру, деталі — для переміщення (Ctrl — копія)</translation>
+    </message>
+    <message>
+        <source>Draw panel</source>
+        <translation>Накреслити панель</translation>
+    </message>
+    <message>
+        <source>Draw a new panel as a rectangle in the view (type 600x400 Enter for an exact size)</source>
+        <translation>Накреслити нову панель прямокутником у виді (введіть 600x400 Enter для точного розміру)</translation>
+    </message>
+    <message>
+        <source>Mirror</source>
+        <translation>Дзеркало</translation>
+    </message>
+    <message>
+        <source>Mirror copies of the selection about a vertical line through the clicked point (Shift: horizontal line, Ctrl: mirror without keeping the originals)</source>
+        <translation>Дзеркальні копії виділеного відносно вертикальної лінії через клацнуту точку (Shift — горизонтальна лінія, Ctrl — віддзеркалити без збереження оригіналів)</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>Масштаб</translation>
+    </message>
+    <message>
+        <source>Scale the selected free panels: click the base point, type the new width and / or height</source>
+        <translation>Масштабувати виділені вільні панелі: клацніть базову точку, введіть нову ширину та / або висоту</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Delete the selected items (one undo step)</source>
+        <translation>Видалити виділені об’єкти (один крок скасування)</translation>
+    </message>
+    <message>
+        <source>View shown in the single view (Ctrl+1..6)</source>
+        <translation>Вид в одиночному поданні (Ctrl+1..6)</translation>
+    </message>
+    <message>
+        <source>Three views</source>
+        <translation>Три види</translation>
+    </message>
+    <message>
+        <source>Front, top and right side views laid out like a technical drawing</source>
+        <translation>Види спереду, зверху і справа, розташовані як на кресленні</translation>
+    </message>
+    <message>
+        <source>Hidden edges</source>
+        <translation>Невидимі краї</translation>
+    </message>
+    <message>
+        <source>Show the edges of parts behind other parts as dashed lines</source>
+        <translation>Показувати краї деталей за іншими деталями штриховими лініями</translation>
+    </message>
+    <message>
+        <source>Snap</source>
+        <translation>Прив’язка</translation>
+    </message>
+    <message>
+        <source>Snap to the other parts&apos; edges and the 10 mm grid (hold Alt while dragging to turn it off)</source>
+        <translation>Прив’язка до країв інших деталей і сітки 10 мм (утримуйте Alt під час перетягування, щоб вимкнути)</translation>
+    </message>
+    <message>
+        <source>Material colours</source>
+        <translation>Кольори матеріалів</translation>
+    </message>
+    <message>
+        <source>Fill parts with their material colour instead of the colour of their role</source>
+        <translation>Заливати деталі кольором матеріалу замість кольору їхньої ролі</translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation>Показати все</translation>
+    </message>
+    <message>
+        <source>Fit the model into the views (Home)</source>
+        <translation>Вмістити модель у види (Home)</translation>
     </message>
 </context>
 <context>

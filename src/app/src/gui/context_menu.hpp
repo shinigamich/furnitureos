@@ -12,6 +12,7 @@
 /// orbits; only a right click below the drag threshold opens the menu.
 #include "fos/app/context_actions.hpp"
 #include "fos/app/templates.hpp"
+#include "fos/geometry/ray.hpp"
 
 #include <QObject>
 #include <QPoint>
@@ -19,6 +20,7 @@
 
 #include <functional>
 #include <optional>
+#include <string>
 
 class QAction;
 class QMainWindow;
@@ -90,6 +92,8 @@ private:
     InspectorPanel& inspector_;
     std::function<void(TemplateKind)> addFromTemplate_;
     ContextMenuPlan plan_;
+    geometry::Ray3 menuRay_;   ///< Cursor ray of the last 3D-view menu ("Draw panel here").
+    std::string menuPartId_;   ///< Part under that cursor (empty: empty space).
 };
 
 } // namespace fos::app::gui

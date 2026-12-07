@@ -6,6 +6,7 @@
 /// helpers and status-bar hints. The tools only build commands with fos::app (tools3d_edit.hpp)
 /// and execute them on the Session (one undo step per action); the viewport only displays.
 #include "fos/app/tools3d_entry.hpp"
+#include "fos/app/tools3d_pick.hpp"
 #include "fos/app/tools3d_snap.hpp"
 #include "fos/viewport/viewport_tool.hpp"
 
@@ -62,6 +63,12 @@ protected:
     /// Tab / Shift+Tab to the next / previous field. `allowSize`: a size separator ('x')
     /// after a digit moves to the next field. True when consumed.
     bool feedEntry(QKeyEvent& event, bool allowSize);
+    /// Screen tolerance (logical pixels) within which a narrow edge face of a panel is picked.
+    static constexpr double kEdgePickPx = 6;
+    /// Axis-aligned face under the cursor (and the point on it): the surface hit by the cursor ray,
+    /// except that an edge face of a part seen within kEdgePickPx of the cursor wins
+    /// (pickWithEdgeTolerance, tools3d_pick.hpp). nullopt over empty space / without a model.
+    std::optional<FacePick> pickFace(const viewport::ToolContext& ctx, QPointF pos) const;
     /// Remembers the cursor position (the value box floats next to it).
     void noteCursor(QPointF pos) { cursor_ = pos; }
     /// Reports a refusal / result.
@@ -73,6 +80,9 @@ protected:
     static void paintLabel(QPainter& p, QPointF at, const QString& text);
     /// Box edges of `box` projected (wireframe preview).
     static void paintBox(QPainter& p, const viewport::ToolContext& ctx, const geometry::Aabb& box);
+    /// Hover highlight of a face before clicking: translucent fill and a solid outline.
+    static void paintFaceHighlight(QPainter& p, const viewport::ToolContext& ctx, const PickedFace& face,
+                                   const QColor& color = QColor(0, 140, 255));
     /// Closed polygon through world points.
     static void paintPolygon(QPainter& p, const viewport::ToolContext& ctx, const std::vector<geometry::Vec3>& points);
     /// The on-canvas value box (value_box.hpp) next to the last cursor position (bottom centre

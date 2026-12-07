@@ -22,6 +22,8 @@ constexpr int kKindRole = Qt::UserRole;
 constexpr int kIdRole = Qt::UserRole + 1;
 /// kKindRole value of group rows (groups are not BrowserNode kinds; group_actions.hpp).
 constexpr int kGroupKind = 100;
+/// Item rows of a one-part item (a free panel): the part id (the row stands for the part too).
+constexpr int kSinglePartRole = Qt::UserRole + 2;
 
 void addNode(QTreeWidgetItem* parent, QTreeWidget* tree, const BrowserNode& node) {
     auto* item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree);
@@ -36,14 +38,11 @@ void addNode(QTreeWidgetItem* parent, QTreeWidget* tree, const BrowserNode& node
                                            : ProjectBrowser::tr("Panel %1").arg(QString::fromStdString(node.id)));
         // The item's description can be long: shown elided, in full as the tooltip.
         if (!node.detail.empty()) item->setToolTip(1, QString::fromStdString(node.detail));
+        if (!node.singlePartId.empty()) item->setData(0, kSinglePartRole, QString::fromStdString(node.singlePartId));
         if (!node.generated) {
             item->setText(1, ProjectBrowser::tr("not generated - see Diagnostics"));
             item->setForeground(1, Qt::red);
         }
-        break;
-    case BrowserNode::Kind::Assembly:
-        item->setText(0, ProjectBrowser::tr("Assembly (%1 parts)").arg(node.children.size()));
-        item->setToolTip(1, ProjectBrowser::tr("Envelope W × D × H, mm"));
         break;
     case BrowserNode::Kind::Part:
         item->setToolTip(0, QString::fromStdString(node.id));
@@ -100,7 +99,9 @@ ProjectBrowser::ProjectBrowser(Session& session, QWidget* parent) : QTreeWidget(
 int ProjectBrowser::partCount() const {
     int n = 0;
     for (QTreeWidgetItemIterator it(const_cast<ProjectBrowser*>(this)); *it; ++it)
-        if ((*it)->data(0, kKindRole).toInt() == static_cast<int>(BrowserNode::Kind::Part)) ++n;
+        if ((*it)->data(0, kKindRole).toInt() == static_cast<int>(BrowserNode::Kind::Part) ||
+            !(*it)->data(0, kSinglePartRole).toString().isEmpty())
+            ++n;
     return n;
 }
 
@@ -178,12 +179,12 @@ void ProjectBrowser::rebuild() {
         if (top.empty()) addNode(nullptr, this, node);
         else if (emitted.insert(top).second) addGroup(nullptr, this, project, top, byId);
     }
-    expandToDepth(1);
-    for (QTreeWidgetItemIterator it(this); *it; ++it) // groups open down to their items
+    // Groups open down to their members; items with several parts stay closed (one row each).
+    for (QTreeWidgetItemIterator it(this); *it; ++it)
         if ((*it)->data(0, kKindRole).toInt() == kGroupKind) (*it)->setExpanded(true);
     int sizeWidth = header()->sectionSizeHint(1);
     for (QTreeWidgetItemIterator it(this); *it; ++it)
-        if ((*it)->data(0, kKindRole).toInt() != static_cast<int>(BrowserNode::Kind::Item))
+        if ((*it)->data(0, kKindRole).toInt() != kGroupKind)
             sizeWidth = std::max(sizeWidth, fontMetrics().horizontalAdvance((*it)->text(1)) + 16);
     header()->resizeSection(1, sizeWidth);
     syncing_ = false;
@@ -210,6 +211,9 @@ void ProjectBrowser::syncFromSession() {
             (kind == BrowserNode::Kind::Part &&
              std::find(sel.partIds.begin(), sel.partIds.end(), id) != sel.partIds.end()) ||
             (kind == BrowserNode::Kind::Item && sel.partIds.empty() && id == sel.itemId) ||
+            (kind == BrowserNode::Kind::Item &&
+             std::find(sel.partIds.begin(), sel.partIds.end(),
+                       (*it)->data(0, kSinglePartRole).toString().toStdString()) != sel.partIds.end()) ||
             (kind == BrowserNode::Kind::Item &&
              std::find(sel.extraItemIds.begin(), sel.extraItemIds.end(), id) != sel.extraItemIds.end());
         if (selected) {

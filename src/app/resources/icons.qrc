@@ -46,5 +46,13 @@
         <file alias="xray.svg">icons/xray.svg</file>
         <file alias="zoom-extents.svg">icons/zoom-extents.svg</file>
         <file alias="zoom-selection.svg">icons/zoom-selection.svg</file>
+        <file alias="delete.svg">icons/delete.svg</file>
+        <file alias="proj-draw-rect.svg">icons/proj-draw-rect.svg</file>
+        <file alias="proj-hidden.svg">icons/proj-hidden.svg</file>
+        <file alias="proj-single-view.svg">icons/proj-single-view.svg</file>
+        <file alias="proj-three-views.svg">icons/proj-three-views.svg</file>
+        <file alias="projections.svg">icons/projections.svg</file>
+        <file alias="tool-mirror.svg">icons/tool-mirror.svg</file>
+        <file alias="tool-scale.svg">icons/tool-scale.svg</file>
     </qresource>
 </RCC>

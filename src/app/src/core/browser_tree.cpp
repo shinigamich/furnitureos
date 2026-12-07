@@ -30,21 +30,25 @@ std::vector<BrowserNode> buildBrowserTree(const project::Project& project, const
         const domain::Assembly* assembly = resolved ? resolved->model.findAssembly(domain::AssemblyId(item.id())) : nullptr;
         if (assembly) {
             node.generated = true;
-            BrowserNode a;
-            a.kind = BrowserNode::Kind::Assembly;
-            a.id = assembly->id.str();
-            a.label = assembly->name;
-            const auto size = assembly->bounds().size();
-            a.detail = sizeText(size.x, size.y, size.z);
-            for (const auto& part : assembly->parts) {
-                BrowserNode p;
-                p.kind = BrowserNode::Kind::Part;
-                p.id = part.id.str();
-                p.label = part.name;
-                p.detail = sizeText(part.length, part.width, part.thickness);
-                a.children.push_back(std::move(p));
+            if (assembly->parts.size() == 1) {
+                // A free panel: one row for the item and its part.
+                const auto& part = assembly->parts.front();
+                node.singlePartId = part.id.str();
+                if (node.detail.empty()) node.detail = sizeText(part.length, part.width, part.thickness);
+            } else {
+                if (node.detail.empty()) {
+                    const auto size = assembly->bounds().size();
+                    node.detail = sizeText(size.x, size.y, size.z);
+                }
+                for (const auto& part : assembly->parts) {
+                    BrowserNode p;
+                    p.kind = BrowserNode::Kind::Part;
+                    p.id = part.id.str();
+                    p.label = part.name;
+                    p.detail = sizeText(part.length, part.width, part.thickness);
+                    node.children.push_back(std::move(p));
+                }
             }
-            node.children.push_back(std::move(a));
         }
         nodes.push_back(std::move(node));
     }

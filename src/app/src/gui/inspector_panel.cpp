@@ -63,11 +63,15 @@ void InspectorPanel::rebuild() {
     // The editor that triggered a change may still be inside its signal: delete later.
     if (QWidget* old = takeWidget()) old->deleteLater();
     editors_.clear();
+    groupBuilt_ = false;
     cabinetTabs_ = nullptr;
     interior_ = nullptr;
     auto* content = new QWidget;
     auto* layout = new QVBoxLayout(content);
     const Selection& sel = session_.selection();
+    // A whole group selected: its parameters come first (the group is what is being edited).
+    const bool wholeGroup = sel.partIds.empty() && !selectedGroup(session_.project(), sel.allItems()).empty();
+    if (wholeGroup) buildGroup(layout);
     if (const auto items = sel.allItems(); items.size() > 1) {
         // Multi-selection: the common editing tools; the property editors work on one item.
         auto* box = new QGroupBox(tr("%1 items selected").arg(items.size()), content);
@@ -85,7 +89,8 @@ void InspectorPanel::rebuild() {
                                 box);
         hint->setWordWrap(true);
         boxLayout->addWidget(hint);
-        layout->addWidget(box);
+        // Under the group's parameters the editing tools start folded.
+        layout->addWidget(wholeGroup ? collapsibleSection(box, QStringLiteral("multiSelection"), false) : box);
     } else if (sel.partIds.size() == 1) {
         buildPart(layout, sel.partIds.front());
     } else if (sel.partIds.size() > 1) {
@@ -98,7 +103,8 @@ void InspectorPanel::rebuild() {
         hint->setWordWrap(true);
         layout->addWidget(hint);
     }
-    if (session_.project().findItem(sel.itemId) == nullptr || sel.allItems().size() > 1 || !sel.partIds.empty())
+    if (!wholeGroup &&
+        (session_.project().findItem(sel.itemId) == nullptr || sel.allItems().size() > 1 || !sel.partIds.empty()))
         buildGroup(layout); // a single item shows it under its name (buildNameEditor)
     layout->addStretch(1);
     setWidget(content);
@@ -260,7 +266,8 @@ void InspectorPanel::buildShape(QVBoxLayout* layout, const std::string& itemId, 
 
 void InspectorPanel::buildGroup(QVBoxLayout* layout) {
     const Selection& sel = session_.selection();
-    if (contextGroup(session_.project(), sel.allItems()).empty()) return;
+    if (groupBuilt_ || contextGroup(session_.project(), sel.allItems()).empty()) return;
+    groupBuilt_ = true;
     // The group of the selection (or of the selected member): its own section, shown only then.
     auto* box = new QGroupBox(tr("Group"), layout->parentWidget());
     box->setObjectName(QStringLiteral("groupSection"));

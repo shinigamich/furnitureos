@@ -5,6 +5,7 @@
 #include "fos/app/group_actions.hpp"
 #include "fos/app/session.hpp"
 #include "fos/parametric/expression.hpp"
+#include "theme_manager.hpp"
 
 #include <QAction>
 #include <QDialog>
@@ -22,6 +23,7 @@
 #include <QPushButton>
 #include <QStatusBar>
 #include <QTableWidget>
+#include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -31,6 +33,13 @@ namespace fos::app::gui {
 namespace {
 
 QString q(const std::string& s) { return QString::fromStdString(s); }
+
+/// Shows every row of a short table without an inner scroll bar (at least two rows high).
+void fitHeight(QTableWidget* table) {
+    const int rowHeight = table->verticalHeader()->defaultSectionSize();
+    const int rows = std::max(2, table->rowCount());
+    table->setFixedHeight(table->horizontalHeader()->sizeHint().height() + rows * rowHeight + 2 * table->frameWidth() + 2);
+}
 
 /// Parameter command for `text`: a number gives a constant, anything else an expression.
 project::Command parameterCommand(const project::Project& p, const std::string& groupId, const std::string& name,
@@ -80,28 +89,47 @@ GroupInspector::GroupInspector(Session& session, QWidget* parent) : QWidget(pare
             run(project::commands::renameGroup(groupId_, name_->text().toStdString()));
     });
 
-    auto* parametersLabel = new QLabel(tr("Parameters (number or expression, e.g. “width - 2 * thickness”):"), this);
-    parametersLabel->setWordWrap(true);
-    layout->addWidget(parametersLabel);
+    // Parameters: heading with the add / remove buttons, then the table edited in place (one
+    // click on a value starts editing, Enter applies it as ONE undo step).
+    auto* paramHeader = new QHBoxLayout;
+    auto* parametersLabel = new QLabel(tr("Parameters"), this);
+    QFont bold = parametersLabel->font();
+    bold.setBold(true);
+    parametersLabel->setFont(bold);
+    paramHeader->addWidget(parametersLabel);
+    paramHeader->addStretch(1);
+    auto* add = new QPushButton(tr("Add parameter…"), this);
+    add->setObjectName(QStringLiteral("groupAddParameter"));
+    add->setToolTip(tr("A new group parameter (e.g. thickness) that bound member parameters can use"));
+    auto* remove = new QPushButton(tr("Remove"), this);
+    remove->setObjectName(QStringLiteral("groupRemoveParameter"));
+    remove->setToolTip(tr("Removes the parameter of the current row"));
+    paramHeader->addWidget(add);
+    paramHeader->addWidget(remove);
+    layout->addLayout(paramHeader);
+    auto* parametersHint =
+        new QLabel(tr("Click a value, type a number or an expression (e.g. “width - 2 * thickness”) and press Enter."),
+                   this);
+    parametersHint->setWordWrap(true);
+    setTextRole(parametersHint, TextRole::Muted);
+    layout->addWidget(parametersHint);
     parameters_ = new QTableWidget(0, 3, this);
     parameters_->setObjectName(QStringLiteral("groupParameters"));
     parameters_->setHorizontalHeaderLabels({tr("Name"), tr("Value or expression"), tr("Current value")});
     parameters_->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     parameters_->verticalHeader()->hide();
-    parameters_->setMinimumHeight(110);
-    layout->addWidget(parameters_, 1);
+    parameters_->setEditTriggers(QAbstractItemView::AllEditTriggers);
+    parameters_->setSelectionMode(QAbstractItemView::SingleSelection);
+    parameters_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    layout->addWidget(parameters_);
     connect(parameters_, &QTableWidget::itemChanged, this, [this](QTableWidgetItem* cell) {
         if (filling_ || cell->column() != 1) return;
         const QString name = parameters_->item(cell->row(), 0)->text();
-        if (!submitParameter(name, cell->text())) rebuild();
+        // After the editor has closed: the change rebuilds the table.
+        QTimer::singleShot(0, this, [this, name, text = cell->text()] {
+            if (!submitParameter(name, text)) rebuild();
+        });
     });
-    auto* paramButtons = new QHBoxLayout;
-    auto* add = new QPushButton(tr("Add parameter…"), this);
-    auto* remove = new QPushButton(tr("Remove parameter"), this);
-    paramButtons->addWidget(add);
-    paramButtons->addWidget(remove);
-    paramButtons->addStretch(1);
-    layout->addLayout(paramButtons);
     connect(add, &QPushButton::clicked, this, [this] {
         if (groupId_.empty()) return;
         bool ok = false;
@@ -119,7 +147,8 @@ GroupInspector::GroupInspector(Session& session, QWidget* parent) : QWidget(pare
         run(project::commands::removeGroupParameter(groupId_, parameters_->item(row, 0)->text().toStdString()));
     });
 
-    auto* bindingsLabel = new QLabel(tr("Bound member parameters:"), this);
+    auto* bindingsLabel = new QLabel(tr("Bound member parameters"), this);
+    bindingsLabel->setFont(bold);
     bindingsLabel->setWordWrap(true);
     layout->addWidget(bindingsLabel);
     bindings_ = new QTableWidget(0, 3, this);
@@ -234,6 +263,7 @@ void GroupInspector::rebuild() {
         valueCell->setFlags(valueCell->flags() & ~Qt::ItemIsEditable);
         parameters_->setItem(row, 2, valueCell);
     }
+    fitHeight(parameters_);
     for (const auto& b : g->bindings) {
         const int row = bindings_->rowCount();
         bindings_->insertRow(row);

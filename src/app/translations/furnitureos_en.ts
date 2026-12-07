@@ -4089,6 +4089,10 @@
         <source>Raw (no band)</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Draw panel here</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::CuttingWorkspace</name>
@@ -4494,22 +4498,6 @@
 <context>
     <name>fos::app::gui::DrawPanelTool</name>
     <message>
-        <source>Draw panel: click a panel face (or the grid plane; Tab switches floor / front / side plane) and drag a rectangle. Thickness comes from the current material and grows away from the face.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Grid plane: floor (Z = 0)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Grid plane: front (Y = 0)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Grid plane: side (X = 0)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Drew panel %1: %2 x %3 x %4 mm</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4522,23 +4510,47 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Draw panel: drag or click the opposite corner, or type the size in the value box (e.g. 600x400 or 600 Tab 400) and press Enter; Esc cancels.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Both sides of the panel must be greater than 0 mm (now %1 x %2 mm).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Floor plane (Z = 0), Tab: front plane</source>
+        <source>floor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Front plane (Y = 0), Tab: side plane</source>
+        <source>front</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Side plane (X = 0), Tab: floor plane</source>
+        <source>side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw panel: drag or click the opposite corner, or type the size in the value box (e.g. 600x400 or 600 Tab 400) and press Enter; Space flips the thickness side; Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw panel: click a panel face or the floor and drag a rectangle. Tab turns the plane (floor / front / side) through the point under the cursor, Space flips the side the thickness grows to.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing plane: %1 (%2), through the point under the cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The thickness grows towards %1%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 plane %2 = %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · Tab: %2 plane · Space: flip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the face (%1) · Tab: %2 plane</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5845,10 +5857,6 @@ Replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Parameters (number or expression, e.g. “width - 2 * thickness”):</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5865,10 +5873,6 @@ Replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Remove parameter</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Add parameter</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5878,10 +5882,6 @@ Replace it?</source>
     </message>
     <message>
         <source>Value or expression:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Bound member parameters:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5967,6 +5967,30 @@ Leave empty to remove the binding.</source>
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A new group parameter (e.g. thickness) that bound member parameters can use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removes the parameter of the current row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a value, type a number or an expression (e.g. “width - 2 * thickness”) and press Enter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bound member parameters</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -8021,6 +8045,10 @@ Replace it?</source>
         <source>The new rendering setting is used after FurnitureOS restarts. Restart now?</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Projections</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -9257,14 +9285,6 @@ Replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Assembly (%1 parts)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Envelope W × D × H, mm</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Finished size L × W × T, mm</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9282,6 +9302,267 @@ Replace it?</source>
     </message>
     <message>
         <source>Group %1: selecting it selects all its items</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProjectionCanvas</name>
+    <message>
+        <source>grid %1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing to show: add a cabinet or draw a panel (R).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The project could not be resolved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grow by</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a rectangle (or type its size, e.g. 600x400 Enter) to draw a panel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw panel refused: the project has no material for new panels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw panel refused: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select the parts first (Select tool), then pick the point.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>W</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>H</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the new width and / or height (Tab switches), Enter scales about the point.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>→</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>↑</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProjectionController</name>
+    <message>
+        <source>%1 refused: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 copy(ies) placed mirrored without reflecting their content (cabinets, shaped or rotated panels).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select the parts to delete first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete refused: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProjectionWorkspace</name>
+    <message>
+        <source>Front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Projections&lt;/b&gt;&lt;br&gt;Third-angle layout: top view above the front view, right side view to its right; all three share one scale and their axes line up.&lt;br&gt;&lt;br&gt;Click a part to select it (Ctrl adds), click an edge to select the edge. Drag an edge to resize it (snaps to other edges and the grid; Alt: no snapping) or type its size; drag a part to move it (Ctrl: copy); arrow keys nudge by 1 mm (Shift: 10 mm). Wheel zooms about the cursor, middle or right drag pans, Home fits.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>S select · R draw panel · M mirror (Shift: horizontal line, Ctrl: move instead of copy) · K scale · Del delete · Ctrl+1..6 views · Ctrl+0 three views · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Projections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select parts and edges; drag edges to resize, parts to move (Ctrl: copy)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a new panel as a rectangle in the view (type 600x400 Enter for an exact size)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror copies of the selection about a vertical line through the clicked point (Shift: horizontal line, Ctrl: mirror without keeping the originals)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale the selected free panels: click the base point, type the new width and / or height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete the selected items (one undo step)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View shown in the single view (Ctrl+1..6)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Three views</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front, top and right side views laid out like a technical drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hidden edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the edges of parts behind other parts as dashed lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snap to the other parts&apos; edges and the 10 mm grid (hold Alt while dragging to turn it off)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill parts with their material colour instead of the colour of their role</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit the model into the views (Home)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

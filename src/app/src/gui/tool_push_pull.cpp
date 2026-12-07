@@ -40,10 +40,10 @@ bool PushPullTool::mousePress(viewport::ToolContext& ctx, const viewport::ToolMo
         return true;
     }
     const project::Resolved* resolved = session_.resolved();
-    const auto hit = ctx.pick(e.pos);
-    if (!resolved || !hit) return false;
-    const auto face = faceAt(*resolved, ctx.partId(hit->index), hit->point);
-    if (!face) return true;
+    if (!resolved) return false;
+    const auto pick = pickFace(ctx, e.pos);
+    if (!pick) return ctx.pick(e.pos).has_value(); // empty space: not consumed
+    const std::optional<PickedFace> face = pick->face;
     const auto t = pushPullTarget(session_.project(), *face);
     if (!t) {
         reportError(t.error());
@@ -54,7 +54,7 @@ bool PushPullTool::mousePress(viewport::ToolContext& ctx, const viewport::ToolMo
     values_.define({{tr("Change"), ValueKind::Length, 0, {}},
                     {resizeLabel(target_->parameter), ValueKind::Length, target_->value, {}}});
     noteCursor(e.pos);
-    base_ = hit->point;
+    base_ = pick->point;
     distance_ = 0;
     dragging_ = true;
     pressPos_ = e.pos;
@@ -68,13 +68,11 @@ bool PushPullTool::mouseMove(viewport::ToolContext& ctx, const viewport::ToolMou
     if (!target_) {
         hover_.reset();
         QString problem;
-        if (session_.resolved())
-            if (const auto hit = ctx.pick(e.pos)) {
-                hover_ = faceAt(*session_.resolved(), ctx.partId(hit->index), hit->point);
-                if (hover_)
-                    if (const auto t = pushPullTarget(session_.project(), *hover_); !t)
-                        problem = QString::fromStdString(t.error().message);
-            }
+        if (const auto pick = pickFace(ctx, e.pos)) {
+            hover_ = pick->face;
+            if (const auto t = pushPullTarget(session_.project(), *hover_); !t)
+                problem = QString::fromStdString(t.error().message);
+        }
         if (problem != hoverProblem_) {
             hoverProblem_ = problem;
             emit hintChanged();
@@ -155,7 +153,7 @@ void PushPullTool::commit(double distance) {
 
 void PushPullTool::paintOverlay(viewport::ToolContext& ctx, QPainter& p) {
     if (!target_) {
-        if (hover_ && hoverProblem_.isEmpty()) paintPolygon(p, ctx, faceCorners(*hover_));
+        if (hover_ && hoverProblem_.isEmpty()) paintFaceHighlight(p, ctx, *hover_);
         return;
     }
     PickedFace moved = *face_;

@@ -4,7 +4,9 @@
 #include "fos/app/cutting_rows.hpp"
 #include "fos/app/diagnostics_rows.hpp"
 #include "fos/app/drawing_request.hpp"
+#include "fos/app/panel_tools.hpp"
 #include "fos/app/production_text.hpp"
+#include "fos/core/units.hpp"
 #include "test_support.hpp"
 
 #include <fstream>
@@ -22,7 +24,23 @@ std::string readFile(const fs::path& p) {
     return ss.str();
 }
 
-TEST(BrowserTree, ItemsAssembliesParts) {
+TEST(BrowserTree, FreePanelIsOneRow) {
+    Session s;
+    s.newProject();
+    AddPanelRequest r;
+    r.materialId = project::defaults::kParticleboard18;
+    r.length = 600;
+    r.width = 400;
+    const auto id = applyAddPanel(s, r);
+    ASSERT_TRUE(id.ok()) << id.error().message;
+    const auto tree = buildBrowserTree(s.project(), s.resolved());
+    ASSERT_EQ(tree.size(), 1u);
+    EXPECT_TRUE(tree[0].children.empty());
+    EXPECT_EQ(tree[0].singlePartId, id.value() + "/panel");
+    EXPECT_EQ(tree[0].detail, "600 \u00D7 400 \u00D7 18"); // finished L x W x T
+}
+
+TEST(BrowserTree, ItemsAndParts) {
     Session s;
     ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
     const auto tree = buildBrowserTree(s.project(), s.resolved());
@@ -33,16 +51,21 @@ TEST(BrowserTree, ItemsAssembliesParts) {
     EXPECT_EQ(item.label, "Base cabinet");
     EXPECT_TRUE(item.isCabinet);
     EXPECT_TRUE(item.generated);
-    ASSERT_EQ(item.children.size(), 1u);
-    const auto& assembly = item.children[0];
-    EXPECT_EQ(assembly.kind, BrowserNode::Kind::Assembly);
+    EXPECT_TRUE(item.singlePartId.empty());
+    // The parts directly under the item (no extra assembly row), envelope as the item's detail.
     const auto& model = s.resolved()->model.assemblies[0];
-    ASSERT_EQ(assembly.children.size(), model.parts.size());
+    ASSERT_EQ(item.children.size(), model.parts.size());
     // 2 sides, bottom, 2 rails, plinth, back, shelf, 2 doors = 10 parts (project scenario test).
-    EXPECT_EQ(assembly.children.size(), 10u);
-    for (std::size_t i = 0; i < model.parts.size(); ++i) EXPECT_EQ(assembly.children[i].id, model.parts[i].id.str());
+    EXPECT_EQ(item.children.size(), 10u);
+    for (std::size_t i = 0; i < model.parts.size(); ++i) {
+        EXPECT_EQ(item.children[i].kind, BrowserNode::Kind::Part);
+        EXPECT_EQ(item.children[i].id, model.parts[i].id.str());
+    }
+    const auto envelope = model.bounds().size();
+    EXPECT_EQ(item.detail, core::formatLength(envelope.x) + " \u00D7 " + core::formatLength(envelope.y) + " \u00D7 " +
+                               core::formatLength(envelope.z));
     // Side: finished 820 x 560 x 18.
-    for (const auto& p : assembly.children) {
+    for (const auto& p : item.children) {
         if (p.id == "cab1/side.left") {
             EXPECT_EQ(p.detail, "820 \u00D7 560 \u00D7 18");
         }

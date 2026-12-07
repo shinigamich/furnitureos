@@ -25,6 +25,7 @@ add_library(fos_app_core STATIC
     src/core/placement_fields.cpp
     src/core/tools3d_edit.cpp
     src/core/tools3d_gaps.cpp
+    src/core/tools3d_pick.cpp
     src/core/item_clipboard.cpp
     src/core/parameter_rows.cpp
     src/core/browser_tree.cpp
@@ -74,6 +75,9 @@ add_library(fos_app_core STATIC
     src/core/group_actions.cpp
     src/core/context_actions.cpp
     src/core/gl_rendering.cpp
+    src/core/projection_edit.cpp
+    src/core/projection_edit_ops.cpp
+    src/core/projection_edit_snap.cpp
     resources/samples.qrc)
 add_library(fos::app_core ALIAS fos_app_core)
 # moc (Qt 6.4) cannot parse libstdc++ C++20 concepts with the compiler predefines (see viewport).
@@ -94,6 +98,7 @@ if(FOS_BUILD_TESTS)
         tests/core/panel_tools_tests.cpp
         tests/core/tools3d_tests.cpp
         tests/core/tools3d_gaps_tests.cpp
+        tests/core/tools3d_pick_tests.cpp
         tests/core/placement_tests.cpp
         tests/core/parameter_tests.cpp
         tests/core/views_tests.cpp
@@ -131,7 +136,8 @@ if(FOS_BUILD_TESTS)
         tests/core/view_visibility_tests.cpp
         tests/core/context_actions_tests.cpp
         tests/core/group_tests.cpp
-        tests/core/gl_rendering_tests.cpp)
+        tests/core/gl_rendering_tests.cpp
+        tests/core/projection_edit_tests.cpp)
     target_link_libraries(fos_app_core_tests PRIVATE fos::app_core Qt6::Test GTest::gtest GTest::gmock)
     fos_set_warnings(fos_app_core_tests PRIVATE)
     gtest_discover_tests(fos_app_core_tests DISCOVERY_TIMEOUT 60
@@ -267,6 +273,13 @@ set(FOS_APP_GUI_SOURCES
     src/gui/plan_workspace.cpp
     src/gui/plan_canvas.hpp
     src/gui/plan_canvas.cpp
+    src/gui/projection_controller.hpp
+    src/gui/projection_controller.cpp
+    src/gui/projection_canvas.hpp
+    src/gui/projection_canvas.cpp
+    src/gui/projection_canvas_input.cpp
+    src/gui/projection_workspace.hpp
+    src/gui/projection_workspace.cpp
     src/gui/edge_banding_view.hpp
     src/gui/edge_banding_view.cpp
     src/gui/compare_dialog.hpp
@@ -330,7 +343,8 @@ if(FOS_BUILD_TESTS)
     # display the test skips itself (label `gui`).
     add_executable(fos_app_gui_tests tests/gui/gui_smoke_tests.cpp tests/gui/shape_gui_tests.cpp
         tests/gui/drawer_gui_tests.cpp tests/gui/edit_tools_gui_tests.cpp tests/gui/walkthrough_gui_tests.cpp
-        tests/gui/toolbar_gui_tests.cpp tests/gui/context_menu_gui_tests.cpp tests/gui/workflow_gui_tests.cpp)
+        tests/gui/toolbar_gui_tests.cpp tests/gui/context_menu_gui_tests.cpp tests/gui/workflow_gui_tests.cpp
+        tests/gui/projection_gui_tests.cpp)
     target_link_libraries(fos_app_gui_tests PRIVATE fos_app_gui Qt6::Test GTest::gtest)
     fos_set_warnings(fos_app_gui_tests PRIVATE)
     # The test loads the compiled Ukrainian catalogue from the build tree.

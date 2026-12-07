@@ -86,8 +86,9 @@ struct PointSnap {
 ///    (in-plane distance; ties: target order); only when no corner is in tolerance, the nearest
 ///    edge midpoint / face centre (Midpoint) (endpoint priority: on an 18 mm edge face the short
 ///    edge's midpoint is always next to the corner aimed at);
-/// 2. per in-plane axis, alignment with a box min / max plane of a target within `tolerance` of
-///    the point (Edge when at least one axis aligns);
+/// 2. per in-plane axis, alignment with a box min / max plane of a target whose box, projected
+///    onto the plane, is within `tolerance` of the point (Edge when at least one axis aligns);
+///    so a panel drawn in a plane away from the others still lines up with their edges;
 /// 3. the grid on the in-plane axes (Grid).
 PointSnap snapPlanePoint(geometry::Vec3 raw, int planeAxis, const std::vector<SnapBox>& targets,
                          const SnapSettings& settings);

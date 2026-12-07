@@ -84,6 +84,7 @@ private:
     std::map<std::string, Editor> editors_;
     QPointer<QTabWidget> cabinetTabs_;
     QPointer<InteriorEditor> interior_;
+    bool groupBuilt_ = false; ///< The Group section is in the current content (shown once).
     int cabinetTab_ = 0;          ///< Kept across rebuilds.
     std::string interiorItem_;    ///< Cabinet whose interior selection interiorPath_ is.
     std::string interiorPath_;

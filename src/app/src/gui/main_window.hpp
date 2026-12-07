@@ -35,6 +35,7 @@ class ProjectBrowser;
 class QuoteWorkspace;
 class PackingWorkspace;
 class PlanWorkspace;
+class ProjectionWorkspace;
 class SectionToolBar;
 class EditToolsController;
 class GroupController;
@@ -57,6 +58,8 @@ public:
     QuoteWorkspace* quoteWorkspace() const noexcept { return quote_; }
     PackingWorkspace* packingWorkspace() const noexcept { return packing_; }
     PlanWorkspace* planWorkspace() const noexcept { return plan_; }
+    /// The bCAD-style 2D projection editor (projection_workspace.hpp).
+    ProjectionWorkspace* projectionWorkspace() const noexcept { return projections_; }
     /// The library editor window (nullptr until Project > Libraries… was used).
     LibraryWindow* libraryWindow() const noexcept { return libraries_; }
     ComponentBrowser* componentBrowser() const noexcept { return components_; }
@@ -164,6 +167,7 @@ private:
     QuoteWorkspace* quote_ = nullptr;
     PackingWorkspace* packing_ = nullptr;
     PlanWorkspace* plan_ = nullptr;
+    ProjectionWorkspace* projections_ = nullptr;
     BatchWindow* batch_ = nullptr;
     LibraryWindow* libraries_ = nullptr;
     ProjectBrowser* browser_ = nullptr;

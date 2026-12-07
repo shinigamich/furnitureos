@@ -14,7 +14,11 @@
 #include "inspector_panel.hpp"
 #include "production_workspace.hpp"
 #include "main_window.hpp"
+#include "project_browser.hpp"
 #include "tool_controller.hpp"
+#include "tool_draw_panel.hpp"
+#include "context_menu.hpp"
+#include "fos/viewport/camera.hpp"
 
 #include <QAction>
 #include <QApplication>
@@ -25,6 +29,8 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMenu>
+#include <QTreeWidget>
 #include <QPainter>
 #include <QPushButton>
 #include <QRegularExpression>
@@ -204,22 +210,59 @@ TEST(WorkflowGui, CarcassFromScratchShelfDoorConnectGroupDrawing) {
     ui.view(viewport::ViewPreset::Isometric);
     ui.shot(QStringLiteral("right-side"));
 
-    // --- 3. Bottom: Panel between (B) the inner faces of the two sides, near the floor. -------
-    ui.key(Qt::Key_B);
-    ui.click({18, 300, 4});
-    ui.click({582, 300, 4});
+    // --- 3. Bottom: Draw panel (P) from the inner front-bottom corner of the right side; Tab
+    //        turns the plane about THAT point until it is the floor (the label says which). ----
+    ui.key(Qt::Key_P);
+    auto* drawTool = dynamic_cast<DrawPanelTool*>(vp->activeTool());
+    ASSERT_NE(drawTool, nullptr);
+    {
+        // A narrow 18 mm edge is picked within 6 px: 4 px left of the front edge of the left
+        // side (on its big outer face) highlights the edge face.
+        QTest::mouseMove(vp, ui.px({0, 0, 360}) + QPoint(-4, 0));
+        settle(40);
+        const auto edge = drawTool->hoverFace();
+        ASSERT_TRUE(edge.has_value());
+        EXPECT_EQ(edge->itemId, left);
+        EXPECT_EQ(edge->axis, Axis::Y);
+        EXPECT_FALSE(edge->positive);
+        ui.shot(QStringLiteral("edge-face-highlight"));
+    }
+    ui.hover({582, 0, 0});
+    for (int i = 0; i < 3 && !(drawTool->hoverPlane() && drawTool->hoverPlane()->axis == Axis::Z); ++i)
+        ui.key(Qt::Key_Tab);
+    ASSERT_TRUE(drawTool->hoverPlane().has_value());
+    EXPECT_EQ(drawTool->hoverPlane()->axis, Axis::Z);
+    EXPECT_NEAR(drawTool->hoverPlane()->offset, 0, 1e-9) << "the floor plane through the picked corner";
+    ui.shot(QStringLiteral("bottom-plane"));
+    ui.click({582, 0, 0});
+    ASSERT_TRUE(drawTool->anchored());
+    ui.hover({300, 300, 0});
+    ui.type(QStringLiteral("564x560"));
+    ui.key(Qt::Key_Return);
     ASSERT_EQ(s.project().items.size(), 3u) << ui.status().toStdString();
     const std::string bottom = s.project().items.back().id();
     expectBox(ui.box(bottom), {18, 0, 0}, {582, 560, 18}, "bottom");
     ui.shot(QStringLiteral("bottom"));
 
-    // --- 4. Top: Panel between near the top edge. -----------------------------------------------
+    // --- 4. Top: Panel between (B) near the top edge. ------------------------------------------
+    ui.key(Qt::Key_B);
     ui.click({18, 300, 690});
     ui.click({582, 300, 690});
     ASSERT_EQ(s.project().items.size(), 4u) << ui.status().toStdString();
     const std::string top = s.project().items.back().id();
     expectBox(ui.box(top), {18, 0, 702}, {582, 560, 720}, "top");
     ui.shot(QStringLiteral("top"));
+    {
+        // Project browser: one row per free panel, no "Assembly (1 parts)" level.
+        auto* tree = ui.w.browser();
+        ASSERT_EQ(tree->topLevelItemCount(), 4);
+        for (int i = 0; i < tree->topLevelItemCount(); ++i) {
+            EXPECT_EQ(tree->topLevelItem(i)->childCount(), 0) << tree->topLevelItem(i)->text(0).toStdString();
+            EXPECT_FALSE(tree->topLevelItem(i)->text(0).startsWith(QStringLiteral("Assembly")));
+        }
+        EXPECT_EQ(tree->topLevelItem(0)->text(1), QStringLiteral("720 \u00D7 560 \u00D7 18"));
+        EXPECT_EQ(tree->partCount(), 4);
+    }
 
     // --- 5. Back: Frontal panel (Ctrl+Shift+F) into the box, base = back, offset 0, 3 mm thick
     //        (Tab to the thickness field: the 3 mm HDF of the library is used). ---------------
@@ -362,20 +405,33 @@ TEST(WorkflowGui, CarcassFromScratchShelfDoorConnectGroupDrawing) {
     ASSERT_GE(widthRow, 0);
     EXPECT_EQ(params->item(widthRow, 2)->text().left(3), QStringLiteral("600"));
     {
+        // The group's members appear directly under the group row (one row each).
+        auto* tree = ui.w.browser();
+        ASSERT_EQ(tree->topLevelItemCount(), 1);
+        EXPECT_EQ(tree->topLevelItem(0)->childCount(), 7);
+        for (int i = 0; i < 7; ++i) EXPECT_EQ(tree->topLevelItem(0)->child(i)->childCount(), 0);
+        // The Group section leads Properties, its Add parameter button in view.
+        auto* section = inspector->findChild<QWidget*>(QStringLiteral("groupSection"));
+        ASSERT_NE(section, nullptr);
+        auto* addParam = inspector->findChild<QPushButton*>(QStringLiteral("groupAddParameter"));
+        ASSERT_NE(addParam, nullptr);
+        EXPECT_TRUE(addParam->isVisible());
+        EXPECT_LT(addParam->mapTo(inspector, QPoint(0, 0)).y(), inspector->height()) << "Add parameter is scrolled away";
+        // ONE click on the value starts editing; Enter applies it as one undo step.
         params->scrollToItem(params->item(widthRow, 1));
         inspector->ensureWidgetVisible(params);
         settle();
+        const auto undoBefore = s.document().undoCount();
         const QRect cell = params->visualItemRect(params->item(widthRow, 1));
         QTest::mouseClick(params->viewport(), Qt::LeftButton, {}, cell.center());
-        settle(50);
-        QTest::mouseDClick(params->viewport(), Qt::LeftButton, {}, cell.center());
         settle();
-        QWidget* editor = QApplication::focusWidget();
-        ASSERT_NE(editor, nullptr);
-        if (auto* line = qobject_cast<QLineEdit*>(editor)) line->selectAll();
-        QTest::keyClicks(editor, QStringLiteral("800"));
-        QTest::keyClick(editor, Qt::Key_Return);
+        auto* line = qobject_cast<QLineEdit*>(QApplication::focusWidget());
+        ASSERT_NE(line, nullptr) << "a single click did not open the editor";
+        line->selectAll();
+        QTest::keyClicks(line, QStringLiteral("800"));
+        QTest::keyClick(line, Qt::Key_Return);
         settle();
+        EXPECT_EQ(s.document().undoCount(), undoBefore + 1);
     }
     ui.view(viewport::ViewPreset::Isometric);
     ui.shot(QStringLiteral("group-width-800"));
@@ -457,6 +513,51 @@ TEST(WorkflowGui, CarcassFromScratchShelfDoorConnectGroupDrawing) {
             std::abs(row.width - 716) < 0.01)
             doorRow = true;
     EXPECT_TRUE(doorRow) << "the door (MDF, 800 x 716 after the width change) is not in the cut list";
+
+    // --- 13. "Draw panel here" (right click on empty floor) starts the panel at that point. -----
+    ui.w.workspaces()->setCurrentIndex(0);
+    settle(300);
+    s.setSelection({});
+    ui.view(viewport::ViewPreset::Isometric);
+    QPoint empty{-1, -1};
+    for (int y = vp->height() - 40; y > 40 && empty.x() < 0; y -= 20)
+        for (int x = 40; x < vp->width() / 3 && empty.x() < 0; x += 20)
+            if (vp->partAt({x, y}).empty() && !vp->viewCubeAt({x, y})) empty = {x, y};
+    ASSERT_GE(empty.x(), 0);
+    auto cam = vp->camera();
+    cam.setViewportSize(vp->width(), vp->height());
+    const auto floorHit = viewport::intersectRayPlane(cam.rayThroughPixel(empty.x(), empty.y()), {0, 0, 0}, {0, 0, 1});
+    ASSERT_TRUE(floorHit.has_value());
+    const Vec3 start{std::round(floorHit->x / 10) * 10, std::round(floorHit->y / 10) * 10, 0};
+    bool menuShown = false;
+    auto conn = QObject::connect(ui.w.contextMenus(), &ContextMenuController::menuAboutToShow, &ui.w, [&](QMenu* menu) {
+        menuShown = true;
+        QTimer::singleShot(50, menu, [menu] {
+            QAction* a = menu->findChild<QAction*>(QStringLiteral("ctxDrawPanelHere"));
+            EXPECT_NE(a, nullptr);
+            if (a) a->trigger();
+            menu->close();
+        });
+    });
+    QTest::mouseClick(vp, Qt::RightButton, Qt::NoModifier, empty);
+    settle(200);
+    QObject::disconnect(conn);
+    ASSERT_TRUE(menuShown);
+    auto* hereTool = dynamic_cast<DrawPanelTool*>(vp->activeTool());
+    ASSERT_NE(hereTool, nullptr);
+    ASSERT_TRUE(hereTool->anchored()) << "Draw panel here did not start at the clicked point";
+    ui.type(QStringLiteral("300x200"));
+    ui.key(Qt::Key_Return);
+    ASSERT_EQ(s.project().items.size(), 8u) << ui.status().toStdString();
+    const auto here = ui.box(s.project().items.back().id());
+    ASSERT_TRUE(here.has_value());
+    EXPECT_NEAR(here->size().x, 300, 0.01);
+    EXPECT_NEAR(here->size().y, 200, 0.01);
+    // No mouse move after the menu: the typed size extends to +X / +Y from the clicked point.
+    EXPECT_NEAR(here->min.x, start.x, 0.01);
+    EXPECT_NEAR(here->min.y, start.y, 0.01);
+    EXPECT_NEAR(here->min.z, 0, 0.01);
+    ui.shot(QStringLiteral("draw-panel-here"));
     (void)top;
     (void)bottom;
     (void)right;

@@ -29,6 +29,61 @@ std::vector<std::string> ModelingTool::selectedItems() const {
     return items;
 }
 
+std::optional<FacePick> ModelingTool::pickFace(const viewport::ToolContext& ctx, QPointF pos) const {
+    const project::Resolved* resolved = session_.resolved();
+    if (!resolved) return std::nullopt;
+    std::optional<FacePick> direct;
+    double directT = 0;
+    std::vector<PickedFace> nearby; // one face per part hit at or around the cursor
+    auto note = [&](const std::optional<viewport::Scene::PickHit>& hit) -> std::optional<PickedFace> {
+        if (!hit) return std::nullopt;
+        const std::string partId = ctx.partId(hit->index);
+        for (const auto& f : nearby)
+            if (f.partId == partId) return std::nullopt;
+        auto face = faceAt(*resolved, partId, hit->point);
+        if (face) nearby.push_back(*face);
+        return face;
+    };
+    if (const auto hit = ctx.pick(pos))
+        if (const auto face = note(hit)) {
+            direct = FacePick{*face, hit->point};
+            directT = hit->t;
+        }
+    // Parts just beside the cursor: their narrow edges are candidates too.
+    const double r = kEdgePickPx;
+    for (const QPointF d : {QPointF(r, 0), QPointF(-r, 0), QPointF(0, r), QPointF(0, -r), QPointF(r, r) * 0.7,
+                            QPointF(-r, r) * 0.7, QPointF(r, -r) * 0.7, QPointF(-r, -r) * 0.7})
+        note(ctx.pick(pos + d));
+    const ScreenProjector project = [&ctx](geometry::Vec3 w) -> std::optional<geometry::Vec2> {
+        const auto s = ctx.toScreen(w);
+        if (!s) return std::nullopt;
+        return geometry::Vec2{s->x(), s->y()};
+    };
+    return pickWithEdgeTolerance(direct, directT, nearby, ctx.ray(pos), {pos.x(), pos.y()}, project, kEdgePickPx);
+}
+
+void ModelingTool::paintFaceHighlight(QPainter& p, const viewport::ToolContext& ctx, const PickedFace& face,
+                                      const QColor& color) {
+    const auto [u, v] = planeAxes(face.axis);
+    auto setAxis = [](geometry::Vec3& w, Axis a, double value) { (a == Axis::X ? w.x : a == Axis::Y ? w.y : w.z) = value; };
+    auto axisOf = [](geometry::Vec3 w, Axis a) { return a == Axis::X ? w.x : a == Axis::Y ? w.y : w.z; };
+    geometry::Vec3 c[4] = {face.rect.min, face.rect.min, face.rect.max, face.rect.min};
+    setAxis(c[1], u, axisOf(face.rect.max, u));
+    setAxis(c[3], v, axisOf(face.rect.max, v));
+    QPolygonF poly;
+    for (const auto& w : c)
+        if (const auto s = ctx.toScreen(w)) poly << *s;
+    if (poly.size() != 4) return;
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing);
+    QColor fill = color;
+    fill.setAlpha(70);
+    p.setBrush(fill);
+    p.setPen(QPen(color, 2));
+    p.drawPolygon(poly);
+    p.restore();
+}
+
 std::string ModelingTool::itemOfPart(viewport::ToolContext& ctx, std::size_t index) const {
     const auto id = ctx.partId(index);
     return id.empty() ? std::string{} : session_.itemOfPart(id);

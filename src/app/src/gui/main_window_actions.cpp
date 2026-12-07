@@ -14,6 +14,7 @@
 #include "fos/viewport/viewport_widget.hpp"
 #include "view_navigation.hpp"
 #include "main_window.hpp"
+#include "projection_workspace.hpp"
 #include "merge_dialog.hpp"
 #include "project_browser.hpp"
 #include "packing_workspace.hpp"
@@ -414,13 +415,15 @@ void MainWindow::buildWorkspaceToolBars() {
         {cutting_, contextBar(tr("Cutting"), "cuttingToolbar", {a_.exportCsv, a_.exportLabels, nullptr, a_.exportJobPack})},
         {quote_, contextBar(tr("Quote"), "quoteToolbar", {a_.pricingSettings, a_.libraries})},
         {packing_, contextBar(tr("Packing"), "packingToolbar", {a_.exportJobPack})},
+        {projections_, projections_->toolBar()},
     };
     std::vector<std::pair<QWidget*, QToolBar*>> list(std::begin(bars), std::end(bars));
+    addToolBar(projections_->toolBar());
 
     // Workspace tab icons (the same set).
     const std::pair<int, const char*> tabIcons[] = {{0, "model-3d"}, {1, "drawings"},  {2, "production-sheet"},
                                                     {3, "cutting"},  {4, "pricing"},   {5, "job-pack"},
-                                                    {6, "plan"},     {7, "drawing-studio"}};
+                                                    {6, "plan"},     {7, "drawing-studio"}, {8, "projections"}};
     for (const auto& [index, icon] : tabIcons)
         if (index < tabs_->count()) tabs_->setTabIcon(index, fosIcon(QString::fromLatin1(icon)));
 

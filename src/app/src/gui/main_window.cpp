@@ -17,11 +17,14 @@
 #include "fos/viewport/viewport_widget.hpp"
 #include "view_navigation.hpp"
 #include "view_tools.hpp"
+#include "context_menu.hpp"
 #include "inspector_panel.hpp"
+#include "tool_controller.hpp"
 #include "production_workspace.hpp"
 #include "project_browser.hpp"
 #include "packing_workspace.hpp"
 #include "plan_workspace.hpp"
+#include "projection_workspace.hpp"
 #include "quote_workspace.hpp"
 
 #include <QAction>
@@ -32,6 +35,7 @@
 #include <QDir>
 #include <QDockWidget>
 #include <QLabel>
+#include <QMenu>
 #include <QMessageBox>
 #include <QSettings>
 #include <QStandardPaths>
@@ -75,6 +79,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), preferences_(Pref
     tabs_->addTab(packing_, tr("Packing"));
     tabs_->addTab(plan_, tr("Plan"));
     tabs_->addTab(new DrawingStudio(session_, tabs_), tr("Drawing Studio"));
+    projections_ = new ProjectionWorkspace(session_, tabs_);
+    tabs_->addTab(projections_, tr("Projections"));
     setCentralWidget(tabs_);
 
     buildDocks();
@@ -139,6 +145,21 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), preferences_(Pref
                                              10000);
             });
     connect(diagnostics_, &DiagnosticsPanel::summaryChanged, this, &MainWindow::updateStatus);
+    // Projections workspace: refused edits in the status bar; new panels in the 3D tools' material;
+    // the application's right-click menu (the view selected the part under the cursor first).
+    connect(projections_, &ProjectionWorkspace::statusMessage, this, [this](const QString& text, bool error) {
+        if (text.isEmpty()) statusBar()->clearMessage();
+        else statusBar()->showMessage(text, error ? 10000 : 5000);
+    });
+    projections_->setMaterialProvider([this] { return tools3d_ ? tools3d_->settings().materialId : std::string{}; });
+    projections_->setContextMenuProvider([this](QWidget* menuParent, const QPoint& global, const std::string& partId) {
+        if (!contextMenus_) return;
+        session_.setSelection(contextSelection(session_, partId));
+        QMenu* menu = contextMenus_->buildMenu(menuParent);
+        emit contextMenus_->menuAboutToShow(menu);
+        menu->exec(global);
+        menu->deleteLater();
+    });
 
     autosaveTimer_ = new QTimer(this);
     connect(autosaveTimer_, &QTimer::timeout, this, &MainWindow::autosaveTick);

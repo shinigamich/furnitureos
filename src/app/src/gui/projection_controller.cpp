@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#include "projection_controller.hpp"
+
+#include "fos/app/session.hpp"
+#include "projection_canvas.hpp"
+
+#include <QCoreApplication>
+
+#include <algorithm>
+#include <cmath>
+
+namespace fos::app::gui {
+
+void ProjectionCamera::set(double scale, geometry::Vec3 centre) {
+    scale = std::clamp(std::isfinite(scale) ? scale : scale_, kMinScale, kMaxScale);
+    if (!std::isfinite(centre.x) || !std::isfinite(centre.y) || !std::isfinite(centre.z)) centre = centre_;
+    if (scale == scale_ && centre.x == centre_.x && centre.y == centre_.y && centre.z == centre_.z) return;
+    scale_ = scale;
+    centre_ = centre;
+    emit changed();
+}
+
+QString projectionViewName(ProjectionView view) {
+    switch (view) {
+    case ProjectionView::Front: return QCoreApplication::translate("fos::app::gui::ProjectionWorkspace", "Front");
+    case ProjectionView::Back: return QCoreApplication::translate("fos::app::gui::ProjectionWorkspace", "Back");
+    case ProjectionView::Left: return QCoreApplication::translate("fos::app::gui::ProjectionWorkspace", "Left");
+    case ProjectionView::Right: return QCoreApplication::translate("fos::app::gui::ProjectionWorkspace", "Right");
+    case ProjectionView::Top: return QCoreApplication::translate("fos::app::gui::ProjectionWorkspace", "Top");
+    case ProjectionView::Bottom: return QCoreApplication::translate("fos::app::gui::ProjectionWorkspace", "Bottom");
+    }
+    return {};
+}
+
+ProjectionController::ProjectionController(Session& session, QObject* parent)
+    : QObject(parent), session_(session), camera_(this) {
+    connect(&camera_, &ProjectionCamera::changed, this, &ProjectionController::changed);
+    connect(&session_, &Session::selectionChanged, this, [this] {
+        if (edge_) {
+            const auto items = session_.selection().allItems();
+            if (std::find(items.begin(), items.end(), edge_->itemId) == items.end()) edge_.reset();
+        }
+        emit changed();
+    });
+    connect(&session_, &Session::documentReplaced, this, [this] { edge_.reset(); });
+}
+
+void ProjectionController::setTool(ProjectionTool tool) {
+    if (tool_ == tool) return;
+    tool_ = tool;
+    emit toolChanged();
+    emit changed();
+}
+
+void ProjectionController::setSelectedEdge(std::optional<ProjectionEdgeKey> edge) {
+    edge_ = std::move(edge);
+    emit changed();
+}
+
+SnapSettings ProjectionController::snapSettings(double pixelsPerMm) const {
+    SnapSettings s;
+    s.tolerance = snapping_ ? ProjectionCanvas::kSnapPixels / std::max(pixelsPerMm, 1e-6) : 0.0;
+    s.grid = snapping_ ? grid_ : 0.0;
+    return s;
+}
+
+void ProjectionController::setSnapping(bool on) {
+    snapping_ = on;
+    emit changed();
+}
+
+void ProjectionController::setGrid(double mm) {
+    grid_ = std::max(0.0, mm);
+    emit changed();
+}
+
+void ProjectionController::setShowHidden(bool on) {
+    showHidden_ = on;
+    emit changed();
+}
+
+void ProjectionController::setColouring(ProjectionColouring colouring) {
+    colouring_ = colouring;
+    emit changed();
+}
+
+std::string ProjectionController::newPanelMaterial() const {
+    if (materialProvider_) {
+        std::string id = materialProvider_();
+        if (!id.empty()) return id;
+    }
+    if (const auto* r = session_.resolved(); r && !r->model.materials.empty()) return r->model.materials.front().id.str();
+    return {};
+}
+
+void ProjectionController::showContextMenu(QWidget* parent, const QPoint& global, const std::string& partId) {
+    if (contextMenu_) contextMenu_(parent, global, partId);
+}
+
+std::vector<std::string> ProjectionController::selectedItems() const { return session_.selection().allItems(); }
+
+bool ProjectionController::run(const QString& what, const core::Result<project::Command>& command) {
+    const auto r = applyItemsCommand(session_, command);
+    if (!r) {
+        emit message(tr("%1 refused: %2").arg(what, QString::fromStdString(r.error().message)), true);
+        return false;
+    }
+    emit message(QString(), false);
+    return true;
+}
+
+bool ProjectionController::runCopy(const QString& what, const core::Result<CopyPlan>& plan, bool selectCopies) {
+    if (!plan) {
+        emit message(tr("%1 refused: %2").arg(what, QString::fromStdString(plan.error().message)), true);
+        return false;
+    }
+    if (!selectCopies) return run(what, plan.value().command);
+    const auto r = applyCopyPlan(session_, plan);
+    if (!r) {
+        emit message(tr("%1 refused: %2").arg(what, QString::fromStdString(r.error().message)), true);
+        return false;
+    }
+    if (!plan.value().notReflected.empty())
+        emit message(tr("%1: %2 copy(ies) placed mirrored without reflecting their content (cabinets, shaped or "
+                        "rotated panels).")
+                         .arg(what)
+                         .arg(plan.value().notReflected.size()),
+                     false);
+    else
+        emit message(QString(), false);
+    return true;
+}
+
+bool ProjectionController::moveSelection(ProjectionView view, geometry::Vec2 delta, bool copy) {
+    const auto items = selectedItems();
+    if (items.empty()) return false;
+    return runCopy(copy ? tr("Copy") : tr("Move"), moveInViewCommand(session_.project(), items, view, delta, copy), copy);
+}
+
+bool ProjectionController::deleteSelection() {
+    const auto items = selectedItems();
+    if (items.empty()) {
+        emit message(tr("Select the parts to delete first."), false);
+        return false;
+    }
+    const auto r = deleteSelectedItems(session_);
+    if (!r) {
+        emit message(tr("Delete refused: %1").arg(QString::fromStdString(r.error().message)), true);
+        return false;
+    }
+    edge_.reset();
+    emit message(QString(), false);
+    return true;
+}
+
+bool ProjectionController::fit(const std::vector<ProjectionCanvas*>& canvases) {
+    if (!session_.resolved()) return false;
+    // Model box from two views: Front gives X and Z, Top gives X and Y.
+    const Projection front = projectParts(session_, ProjectionView::Front);
+    const Projection top = projectParts(session_, ProjectionView::Top);
+    if (front.bounds.empty() || top.bounds.empty()) return false;
+    geometry::Aabb box;
+    box.expand(geometry::Vec3{front.bounds.min.x, top.bounds.min.y, front.bounds.min.y});
+    box.expand(geometry::Vec3{front.bounds.max.x, top.bounds.max.y, front.bounds.max.y});
+    double scale = ProjectionCamera::kMaxScale;
+    bool any = false;
+    for (const ProjectionCanvas* c : canvases) {
+        if (!c || c->width() <= 0 || c->height() <= 0) continue;
+        const geometry::Rect2 r = viewRect(c->view(), box);
+        constexpr double margin = 56; // px: room for the overall dimensions
+        const double w = std::max(r.width(), 1.0), h = std::max(r.height(), 1.0);
+        const double s = std::min((c->width() - 2 * margin) / w, (c->height() - 2 * margin) / h);
+        scale = std::min(scale, std::max(s, ProjectionCamera::kMinScale));
+        any = true;
+    }
+    if (any) camera_.set(scale, box.center());
+    return any;
+}
+
+} // namespace fos::app::gui

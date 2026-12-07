@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 /// \file
-/// Project browser dock content: items -> assembly -> parts (fos::app::buildBrowserTree),
+/// Project browser dock content: items -> parts (a one-part item is one row) (fos::app::buildBrowserTree),
 /// selection synchronised with the Session. Item and group rows are renamed inline (double-click,
 /// F2; one renameItem / renameGroup command); Ctrl+A selects all items, Esc clears the selection.
 /// The right-click menu is shown by ContextMenuController (customContextMenuRequested).

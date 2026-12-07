@@ -155,8 +155,13 @@ PointSnap snapPlanePoint(geometry::Vec3 raw, int planeAxis, const std::vector<Sn
             if (k == planeAxis) continue;
             double bestCorr = std::numeric_limits<double>::infinity();
             for (const auto& t : targets) {
-                geometry::Aabb probe{raw, raw};
-                if (boxDistance(probe, t.box) > tol) continue;
+                // In-plane nearness (the box projected onto the drawing plane, as the corners
+                // above): a panel drawn in a plane away from the others still lines up with
+                // their edges.
+                geometry::Vec3 q = raw;
+                if (planeAxis >= 0 && planeAxis < 3)
+                    set(q, planeAxis, std::clamp(get(raw, planeAxis), get(t.box.min, planeAxis), get(t.box.max, planeAxis)));
+                if (boxDistance(geometry::Aabb{q, q}, t.box) > tol) continue;
                 for (double v : {get(t.box.min, k), get(t.box.max, k)}) {
                     const double corr = v - get(raw, k);
                     if (std::abs(corr) <= tol && std::abs(corr) < std::abs(bestCorr)) {
