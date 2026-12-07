@@ -12,6 +12,24 @@ The release workflow publishes the section whose heading matches the tag as the 
 - Releases can be published from the Actions page (Release ▸ Run workflow ▸ Publish) without pushing a tag by hand.
 - Release notes end with install steps, the update channel, safety notes and links to the user guides.
 
+## [0.1.0-beta.4] - 2026-12-07
+
+### Projections workspace (2D editing like bCAD)
+- New **Projections** tab: front/top/left/right/back/bottom views (Ctrl+1…6) or a three-view layout (Ctrl+0) at one scale; edits in any view update the others and the 3D model.
+- Click a part or one of its edges; drag an edge to resize (snaps to other edges and the grid) or type the size; drag to move (Ctrl copies), arrow keys nudge; draw panels as rectangles, mirror, scale and delete; live dimensions you can click and type.
+- Free panels are fully editable; cabinets and desks change their overall size from their outline edges.
+
+### Building furniture from scratch
+- Right-click menus in the 3D view and project browser (size, move, rotate, copy/paste, duplicate, mirror, array, delete, material, edge bands, machining, connect, group, hide/isolate, add shelf/divider, draw panel here).
+- Draw panel starts on the clicked face or floor point; Tab changes the plane, Space flips the thickness side; narrow edges are easier to pick.
+- Panel between accepts any faces and places panels flush; horizontal/vertical/frontal panels work inside closed carcasses; corners win over midpoints when snapping.
+- Grouping makes the group width stretch the carcass; group parameters are edited directly in Properties.
+- Double-click a part to edit its size, F2 renames, Ctrl+A selects all, Esc clears the selection.
+- Cleaner project browser (one row per free panel); Drawing Studio creates the first sheet automatically.
+
+### Works on more PCs
+- The 3D view no longer stays empty on graphics drivers below OpenGL 3.3: the app switches to built-in software rendering automatically; Preferences ▸ 3D view lets you choose; Help ▸ About shows graphics details.
+
 ## [0.1.0-beta.3] - 2026-12-02
 
 ### Interface redesign
