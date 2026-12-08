@@ -12,16 +12,13 @@ The release workflow publishes the section whose heading matches the tag as the 
 - Releases can be published from the Actions page (Release ▸ Run workflow ▸ Publish) without pushing a tag by hand.
 - Release notes end with install steps, the update channel, safety notes and links to the user guides.
 
-## [0.1.0-beta.5] - 2026-12-08
-
-beta.4 was not published: a test failed on Windows only (a test bug, not an app bug). beta.5 contains everything listed for beta.4 below, plus 3D tool labels that stay inside the view and faster Windows builds.
-
-## [0.1.0-beta.4] - 2026-12-07 (not published)
+## [0.1.0-beta.4] - 2026-12-08
 
 ### Projections workspace (2D editing like bCAD)
 - New **Projections** tab: front/top/left/right/back/bottom views (Ctrl+1…6) or a three-view layout (Ctrl+0) at one scale; edits in any view update the others and the 3D model.
 - Click a part or one of its edges; drag an edge to resize (snaps to other edges and the grid) or type the size; drag to move (Ctrl copies), arrow keys nudge; draw panels as rectangles, mirror, scale and delete; live dimensions you can click and type.
 - Free panels are fully editable; cabinets and desks change their overall size from their outline edges.
+- 3D tool labels stay inside the view near its edges.
 
 ### Building furniture from scratch
 - Right-click menus in the 3D view and project browser (size, move, rotate, copy/paste, duplicate, mirror, array, delete, material, edge bands, machining, connect, group, hide/isolate, add shelf/divider, draw panel here).
