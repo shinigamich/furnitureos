@@ -12,6 +12,15 @@ The release workflow publishes the section whose heading matches the tag as the 
 - Releases can be published from the Actions page (Release ▸ Run workflow ▸ Publish) without pushing a tag by hand.
 - Release notes end with install steps, the update channel, safety notes and links to the user guides.
 
+## [0.1.0-beta.5] - 2026-12-08
+
+### Several projects at once
+- Project tabs in one window: Ctrl+N opens a new project tab, Open uses a new tab (or switches to an open file), Ctrl+Tab / Ctrl+Shift+Tab switch, Ctrl+W closes with the usual save prompt; tabs can be reordered.
+
+### New top bar
+- Menus, the centred "FurnitureOS / project name" with the version tag and an unsaved-changes dot, a command search (Ctrl+K) that finds and runs any menu action, and a quick theme switch.
+- New projects get real names ("Project 1", "Project 2"…) instead of "Untitled"; Save As proposes that name.
+
 ## [0.1.0-beta.4] - 2026-12-08
 
 ### Projections workspace (2D editing like bCAD)
