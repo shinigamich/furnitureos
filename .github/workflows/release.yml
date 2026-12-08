@@ -276,12 +276,17 @@ jobs:
           PRERELEASE: ${{ needs.version.outputs.prerelease }}
           TAG: ${{ needs.version.outputs.tag }}
         run: |
+          # Version-less copy of the installer so .../releases/latest/download/FurnitureOS-Setup.exe
+          # always serves the newest version (used by short download links).
+          cp release/FurnitureOS-*-windows-x64-setup.exe release/FurnitureOS-Setup.exe
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG exists (re-run): replacing its files."
             gh release upload "$TAG" release/* --clobber
           else
             flags=()
-            if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); else flags+=(--latest); fi
+            # Betas are published as the latest release (not "pre-release") so the permanent
+            # latest-download link and the app's stable update channel both serve them.
+            flags+=(--latest)
             if [ "$GITHUB_REF_TYPE" = "tag" ]; then flags+=(--verify-tag); else
               flags+=(--target "$GITHUB_SHA")
               # Tag left behind by a failed run without a release: remove it so it is recreated here.
