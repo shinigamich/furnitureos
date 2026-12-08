@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/window_title.hpp"
 
-#include <QCoreApplication>
-#include <QFileInfo>
-
 namespace fos::app {
 
-QString windowTitle(const QString& filePath, bool dirty) {
-    const QString name = filePath.isEmpty() ? QCoreApplication::translate("fos::app::WindowTitle", "Untitled")
-                                            : QFileInfo(filePath).fileName();
-    return QStringLiteral("%1%2 — FurnitureOS").arg(name, dirty ? QStringLiteral("*") : QString());
+QString windowTitle(const QString& projectName, bool dirty, const QString& version) {
+    QString title = QStringLiteral("%1%2 — FurnitureOS").arg(projectName, dirty ? QStringLiteral("*") : QString());
+    if (!version.isEmpty()) title += QLatin1Char(' ') + version;
+    return title;
 }
 
 } // namespace fos::app

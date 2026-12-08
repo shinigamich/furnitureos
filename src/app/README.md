@@ -22,6 +22,8 @@ existing items' bounding boxes).
 | Header | Contents |
 |---|---|
 | `session.hpp` | `Session` (QObject): document + file path, `newProject`, `newFromTemplate`, `addFromTemplate`, `open`, `openRecovered`, `save`, `saveAs`, `autosave`, `execute`/`undo`/`redo`, `deleteItem`, `duplicateItem`, `resolved()`, lazily computed `productionReports()`, `cuttingPlans()`, `validationReport()`, `Selection` (item + part ids). Signals `documentReplaced`, `projectChanged`, `selectionChanged`, `savedStateChanged`. |
+| `project_name.hpp` | `numberedProjectName`, `nextProjectNumber`, `isAutomaticProjectName`, `projectDisplayName`, `suggestedFileName`, `modifiedMarker` |
+| `command_search.hpp` | `CommandCandidate`, `commandDisplayText`, `searchCommands` (ranking of the Ctrl+K command search) |
 | `templates.hpp` | `TemplateKind` (13 templates: base, wall, tall, drawer unit with/without boxes, wardrobe, open shelving, blind and L corner, oven housing, dishwasher, desk, table), `templatePlinth`, `templateTitle`, `defaultTemplateSize` (read from the template's graph), `makeTemplateItem` (W/H/D set in one atomic furniture edit), `nextItemId`, `uniqueItemName` |
 | `parameter_rows.hpp` | `parameterGroups` (by `ParameterKind`; standard inputs, then derived, then custom), `kindTitle`, `unitSuffix`, `editText`, `valueText`, `parseParameterInput` (plain decimal → value, else expression), `parameterCommand`, `applyParameterInput` |
 | `browser_tree.hpp` | `buildBrowserTree`: item → parts (a free panel is one row, `singlePartId`) |
@@ -204,6 +206,27 @@ existing items' bounding boxes).
   (`setPanelOperations`). **Copy to panels…** lists the panels of the same finished size (replace or append; one undo
   step). Free-form cut-outs stay in the Shape section. Cabinet parts keep the material / edge-band override editor
   of the part inspector (no user machining on cabinet parts).
+
+### Header, project tabs and names
+
+* **Project tabs** (`gui/shell_window.hpp`, the window `main()` shows): several projects open at once, one per
+  browser-like tab (name, modified dot, close button, reorderable, `+` corner button). Each tab is an embedded
+  `MainWindow` (`Qt::Widget`, given a `ProjectHost`, `gui/project_host.hpp`) with its own `Session`, undo stack,
+  selection, workspaces, docks, toolbars and autosave / recovery entry. File ▸ New (Ctrl+N) opens a new tab;
+  Open / Open recent / command-line files open in a new tab or focus the tab that has the file; templates,
+  samples and recovery copies reuse an untouched tab (`MainWindow::isPristine`). Ctrl+Tab / Ctrl+Shift+Tab
+  switch tabs, Ctrl+W closes one (save question), closing the window asks for every modified tab. A language /
+  rendering restart reopens every saved tab (`relaunchArguments` with a list). Standalone `MainWindow` (no host,
+  as in the GUI tests) keeps the single-project behaviour.
+* **Header row** (`gui/header_bar.hpp`): the active tab's menus on the left, a centred pill
+  "FurnitureOS / <project> •" with the version in a small tag, the command search (Ctrl+K,
+  `gui/command_palette.hpp`: every menu / toolbar action of the active tab, ranked by
+  `fos::app::searchCommands`, Enter runs it) and the theme quick switch (click: light ⇄ dark; arrow: every
+  theme). Native window frame; title "<project>* — FurnitureOS <version>". Theme-aware (ThemeManager).
+* **Names** (`project_name.hpp`): new projects are "Project 1", "Project 2", … (uk "Проєкт 1"; the number
+  is never reused in a process; an untouched new project keeps its name when a template replaces it). Save As
+  proposes "<name>.fosp". Saved projects show the file's base name, or the project's metadata name when the
+  user gave one (not an automatic name such as "Project 3" / "Untitled project").
 
 ### Toolbars, icons and the empty 3D view
 

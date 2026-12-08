@@ -6,6 +6,8 @@
 #include "component_browser.hpp"
 #include "fos/app/project_compare.hpp"
 #include "dialogs.hpp"
+#include "fos/app/project_name.hpp"
+#include "project_host.hpp"
 #include "gl_startup.hpp"
 #include "fos/app/autosave.hpp"
 #include "fos/app/edit_tools.hpp"
@@ -55,7 +57,7 @@ fs::path toPath(const QString& s) { return fs::path(s.toStdString()); }
 bool MainWindow::maybeSave() {
     if (!session_.isDirty()) return true;
     const auto answer = QMessageBox::warning(
-        this, tr("Unsaved changes"), tr("The project has unsaved changes. Save them?"),
+        this, tr("Unsaved changes"), tr("The project “%1” has unsaved changes. Save them?").arg(displayName()),
         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
     if (answer == QMessageBox::Cancel) return false;
     if (answer == QMessageBox::Save) return save();
@@ -64,6 +66,10 @@ bool MainWindow::maybeSave() {
 }
 
 void MainWindow::newProject() {
+    if (host_) {
+        host_->newProjectTab();
+        return;
+    }
     if (!maybeSave()) return;
     session_.newProject();
 }
@@ -78,10 +84,12 @@ bool MainWindow::newFromTemplate(TemplateKind kind, const std::optional<Template
 }
 
 void MainWindow::newFromTemplateDialog(TemplateKind kind) {
-    if (!maybeSave()) return;
+    if (!host_ && !maybeSave()) return;
     TemplateSizeDialog dialog(kind, this);
     if (dialog.exec() != QDialog::Accepted) return;
-    newFromTemplate(kind, dialog.size());
+    // Project tabs: this tab when it is untouched, otherwise a new tab.
+    MainWindow* target = host_ ? host_->documentTarget() : this;
+    if (target) target->newFromTemplate(kind, dialog.size());
 }
 
 void MainWindow::addFromTemplateDialog(TemplateKind kind) {
@@ -92,10 +100,16 @@ void MainWindow::addFromTemplateDialog(TemplateKind kind) {
 }
 
 void MainWindow::openDialog() {
-    if (!maybeSave()) return;
+    if (!host_ && !maybeSave()) return;
+    {
+        QSettings settings; // another tab may have opened files since
+        recent_.load(settings);
+    }
     const QString start = recent_.entries().isEmpty() ? QDir::homePath() : QFileInfo(recent_.entries().front()).path();
     const QString file = QFileDialog::getOpenFileName(this, tr("Open project"), start, projectFilter());
-    if (!file.isEmpty()) openFile(file);
+    if (file.isEmpty()) return;
+    if (host_) host_->openProjectFile(file); // a tab of its own (or the tab that has it open)
+    else openFile(file);
 }
 
 bool MainWindow::openFile(const QString& path, bool offerRecovery) {
@@ -185,8 +199,7 @@ bool MainWindow::save() {
 
 bool MainWindow::saveAs() {
     QString suggestion = session_.filePath().empty()
-                             ? QDir(QDir::homePath()).filePath(QString::fromStdString(session_.project().metadata.name) +
-                                                               QStringLiteral(".fosp"))
+                             ? QDir(QDir::homePath()).filePath(suggestedFileName(displayName()))
                              : QString::fromStdString(session_.filePath().string());
     QString file = QFileDialog::getSaveFileName(this, tr("Save project as"), suggestion, projectFilter());
     if (file.isEmpty()) return false;
@@ -220,13 +233,20 @@ void MainWindow::autosaveTick() {
 void MainWindow::offerStartupRecovery() {
     const RecoveryStore store = session_.recoveryStore();
     auto entries = store.list();
-    // The copy of the document opened from the command line was already offered by openFile.
-    const std::string own = session_.recoveryKey();
-    entries.erase(std::remove_if(entries.begin(), entries.end(), [&](const RecoveryEntry& e) { return e.key == own; }),
-                      entries.end());
+    // The copies of the documents opened from the command line were already offered by openFile.
+    const std::vector<std::string> own = host_ ? host_->openRecoveryKeys() : std::vector<std::string>{session_.recoveryKey()};
+    entries.erase(std::remove_if(entries.begin(), entries.end(),
+                                 [&](const RecoveryEntry& e) {
+                                     return std::find(own.begin(), own.end(), e.key) != own.end();
+                                 }),
+                  entries.end());
     if (entries.empty()) return;
     RecoveryDialog dialog(store, std::move(entries), this);
     if (dialog.exec() != QDialog::Accepted || !dialog.chosen()) return;
+    if (host_) {
+        if (MainWindow* target = host_->documentTarget()) target->restoreRecovery(*dialog.chosen());
+        return;
+    }
     if (!maybeSave()) return;
     restoreRecovery(*dialog.chosen());
 }
@@ -261,6 +281,11 @@ void MainWindow::applyPreferences() {
     components_->setFolders(effectiveComponentFolders(preferences_));
 }
 
+void MainWindow::reloadPreferences() {
+    preferences_ = Preferences::load();
+    applyPreferences();
+}
+
 void MainWindow::showPreferences() {
     PreferencesDialog dialog(preferences_, this);
     if (dialog.exec() != QDialog::Accepted) return;
@@ -269,6 +294,7 @@ void MainWindow::showPreferences() {
     preferences_ = dialog.preferences();
     preferences_.save();
     applyPreferences();
+    if (host_) host_->preferencesChanged(this);
     // One question even when both changed: the restart applies both.
     if (effectiveLanguage(preferences_) != oldLanguage) offerRestartForLanguage();
     else if (preferences_.rendering != oldRendering) offerRestartForRendering();

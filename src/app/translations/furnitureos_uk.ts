@@ -2879,6 +2879,13 @@
     </message>
 </context>
 <context>
+    <name>fos::app::ProjectName</name>
+    <message>
+        <source>Project %1</source>
+        <translation>Проєкт %1</translation>
+    </message>
+</context>
+<context>
     <name>fos::app::Resize</name>
     <message>
         <source>W</source>
@@ -3046,13 +3053,6 @@
     <message>
         <source>back</source>
         <translation>зад</translation>
-    </message>
-</context>
-<context>
-    <name>fos::app::WindowTitle</name>
-    <message>
-        <source>Untitled</source>
-        <translation>Без назви</translation>
     </message>
 </context>
 <context>
@@ -3693,6 +3693,13 @@
     <message>
         <source>Batch labels</source>
         <translation>Етикетки партії</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::CommandPalette</name>
+    <message>
+        <source>Type a command, e.g. &quot;save&quot;, &quot;export pdf&quot;, &quot;measure&quot;</source>
+        <translation>Введіть команду, напр. «зберегти», «експорт pdf», «виміряти»</translation>
     </message>
 </context>
 <context>
@@ -6032,6 +6039,25 @@ Leave empty to remove the binding.</source>
     </message>
 </context>
 <context>
+    <name>fos::app::gui::HeaderBar</name>
+    <message>
+        <source>Search commands</source>
+        <translation>Пошук команд</translation>
+    </message>
+    <message>
+        <source>Find any command by name and run it (Ctrl+K)</source>
+        <translation>Знайти будь-яку команду за назвою та виконати її (Ctrl+K)</translation>
+    </message>
+    <message>
+        <source>Switch between the light and the dark theme (the arrow offers every theme)</source>
+        <translation>Перемкнути світлу й темну тему (стрілка відкриває всі теми)</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Незбережені зміни</translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::ImportDxfDialog</name>
     <message>
         <source>Import DXF outline</source>
@@ -7373,10 +7399,6 @@ Leave empty to remove the binding.</source>
         <translation>Незбережені зміни</translation>
     </message>
     <message>
-        <source>The project has unsaved changes. Save them?</source>
-        <translation>У проєкті є незбережені зміни. Зберегти їх?</translation>
-    </message>
-    <message>
         <source>New from template</source>
         <translation>Створити з шаблону</translation>
     </message>
@@ -8093,6 +8115,10 @@ Replace it?</source>
     <message>
         <source>Projections</source>
         <translation>Проєкції</translation>
+    </message>
+    <message>
+        <source>The project “%1” has unsaved changes. Save them?</source>
+        <translation>У проєкті «%1» є незбережені зміни. Зберегти їх?</translation>
     </message>
 </context>
 <context>
@@ -10035,6 +10061,57 @@ Circle: X, Y = centre, Radius.</source>
     <message>
         <source>Remove shape</source>
         <translation>Видалити контур</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ShellWindow</name>
+    <message>
+        <source>New project in a new tab (Ctrl+N)</source>
+        <translation>Новий проєкт у новій вкладці (Ctrl+N)</translation>
+    </message>
+    <message>
+        <source>&amp;Close project tab</source>
+        <translation>Закрити &amp;вкладку проєкту</translation>
+    </message>
+    <message>
+        <source>Close the current project tab (asks to save changes)</source>
+        <translation>Закрити поточну вкладку проєкту (з пропозицією зберегти зміни)</translation>
+    </message>
+    <message>
+        <source>&amp;Next project tab</source>
+        <translation>&amp;Наступна вкладка проєкту</translation>
+    </message>
+    <message>
+        <source>P&amp;revious project tab</source>
+        <translation>П&amp;опередня вкладка проєкту</translation>
+    </message>
+    <message>
+        <source>Search commands…</source>
+        <translation>Пошук команд…</translation>
+    </message>
+    <message>
+        <source>Restart</source>
+        <translation>Перезапуск</translation>
+    </message>
+    <message>
+        <source>FurnitureOS could not be started again (%1). Your settings are saved; close the application and start it again to use them.</source>
+        <translation>Не вдалося знову запустити FurnitureOS (%1). Налаштування збережено; закрийте програму та запустіть її знову, щоб їх застосувати.</translation>
+    </message>
+    <message>
+        <source>%1 — not saved yet</source>
+        <translation>%1 — ще не збережено</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Системна</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Світла</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Темна</translation>
     </message>
 </context>
 <context>

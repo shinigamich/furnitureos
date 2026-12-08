@@ -20,10 +20,11 @@ namespace fs = std::filesystem;
 
 void touch(const fs::path& p, const std::string& text = "x") { std::ofstream(p) << text; }
 
-TEST(WindowTitle, FileNameAndDirtyMarker) {
-    EXPECT_EQ(windowTitle("/home/a/kitchen.fosp", false), QString::fromUtf8("kitchen.fosp — FurnitureOS"));
-    EXPECT_EQ(windowTitle("/home/a/kitchen.fosp", true), QString::fromUtf8("kitchen.fosp* — FurnitureOS"));
-    EXPECT_EQ(windowTitle({}, true), QString::fromUtf8("Untitled* — FurnitureOS"));
+TEST(WindowTitle, ProjectNameDirtyMarkerAndVersion) {
+    EXPECT_EQ(windowTitle("kitchen", false), QString::fromUtf8("kitchen — FurnitureOS"));
+    EXPECT_EQ(windowTitle("kitchen", true), QString::fromUtf8("kitchen* — FurnitureOS"));
+    EXPECT_EQ(windowTitle("Project 2", true, "0.1.0-beta.4"), QString::fromUtf8("Project 2* — FurnitureOS 0.1.0-beta.4"));
+    EXPECT_EQ(windowTitle("kitchen", false, "1.0.0"), QString::fromUtf8("kitchen — FurnitureOS 1.0.0"));
 }
 
 TEST(Version, MatchesProject) {

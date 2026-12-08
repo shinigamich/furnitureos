@@ -2865,6 +2865,13 @@
     </message>
 </context>
 <context>
+    <name>fos::app::ProjectName</name>
+    <message>
+        <source>Project %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::Resize</name>
     <message>
         <source>W</source>
@@ -3031,13 +3038,6 @@
     </message>
     <message>
         <source>back</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>fos::app::WindowTitle</name>
-    <message>
-        <source>Untitled</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3677,6 +3677,13 @@
     </message>
     <message>
         <source>Batch labels</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::CommandPalette</name>
+    <message>
+        <source>Type a command, e.g. &quot;save&quot;, &quot;export pdf&quot;, &quot;measure&quot;</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5994,6 +6001,25 @@ Leave empty to remove the binding.</source>
     </message>
 </context>
 <context>
+    <name>fos::app::gui::HeaderBar</name>
+    <message>
+        <source>Search commands</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find any command by name and run it (Ctrl+K)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch between the light and the dark theme (the arrow offers every theme)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::ImportDxfDialog</name>
     <message>
         <source>Import DXF outline</source>
@@ -7334,10 +7360,6 @@ Leave empty to remove the binding.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The project has unsaved changes. Save them?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>New from template</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8047,6 +8069,10 @@ Replace it?</source>
     </message>
     <message>
         <source>Projections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The project “%1” has unsaved changes. Save them?</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9985,6 +10011,57 @@ Circle: X, Y = centre, Radius.</source>
     </message>
     <message>
         <source>Remove shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ShellWindow</name>
+    <message>
+        <source>New project in a new tab (Ctrl+N)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Close project tab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close the current project tab (asks to save changes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Next project tab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>P&amp;revious project tab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search commands…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FurnitureOS could not be started again (%1). Your settings are saved; close the application and start it again to use them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 — not saved yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

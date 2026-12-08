@@ -2,6 +2,7 @@
 #include "fos/app/session.hpp"
 
 #include "fos/app/autosave.hpp"
+#include "fos/app/project_name.hpp"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -16,10 +17,10 @@ namespace fs = std::filesystem;
 
 namespace {
 
-project::Metadata freshMetadata() {
+project::Metadata freshMetadata(std::string name) {
     project::Metadata m;
     m.id = QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
-    m.name = QCoreApplication::translate("fos::app::Session", "Untitled project").toStdString();
+    m.name = std::move(name);
     m.createdAt = QDateTime::currentDateTimeUtc().toString(Qt::ISODate).toStdString();
     m.modifiedAt = m.createdAt;
     return m;
@@ -33,7 +34,7 @@ core::Error notOpen() {
 } // namespace
 
 Session::Session(QObject* parent) : QObject(parent) {
-    document_ = std::make_unique<project::Document>(project::newProject(freshMetadata()));
+    document_ = std::make_unique<project::Document>(project::newProject(freshMetadata(freshProjectName())));
     attachObserver();
     refresh();
 }
@@ -79,10 +80,19 @@ void Session::replaceDocument(project::Project project, fs::path path) {
     emit savedStateChanged();
 }
 
-void Session::newProject() { replaceDocument(project::newProject(freshMetadata()), {}); }
+std::string Session::freshProjectName() const {
+    // An untouched new project (the empty "Project 1" at start-up) keeps its name when it is
+    // replaced by another new project or a template; otherwise the next number.
+    if (document_ && path_.empty() && !isDirty() && project().items.empty() &&
+        isAutomaticProjectName(QString::fromStdString(project().metadata.name)))
+        return project().metadata.name;
+    return numberedProjectName(nextProjectNumber()).toStdString();
+}
+
+void Session::newProject() { replaceDocument(project::newProject(freshMetadata(freshProjectName())), {}); }
 
 core::Result<void> Session::newFromTemplate(TemplateKind kind, const std::optional<TemplateSize>& size) {
-    project::Project p = project::newProject(freshMetadata());
+    project::Project p = project::newProject(freshMetadata(freshProjectName()));
     auto item = makeTemplateItem(kind, nextItemId(p), templateTitle(kind).toStdString(), p.libraries, size);
     if (!item) return item.error();
     addRequiredGenericHardware(p.libraries, item.value()); // a table's generic leg
@@ -131,7 +141,7 @@ core::Result<core::Diagnostics> Session::openUntitledCopy(std::string_view text,
     core::Diagnostics diagnostics = loaded.value().diagnostics;
     project::Project p = std::move(loaded.value().project);
     // A copy, not the original: its own id (recovery key) and dates; name and libraries kept.
-    const project::Metadata fresh = freshMetadata();
+    const project::Metadata fresh = freshMetadata({});
     p.metadata.id = fresh.id;
     p.metadata.createdAt = fresh.createdAt;
     p.metadata.modifiedAt = fresh.modifiedAt;

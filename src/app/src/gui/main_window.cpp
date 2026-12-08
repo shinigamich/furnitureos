@@ -12,6 +12,7 @@
 #include "fos/app/autosave.hpp"
 #include "fos/app/command_text.hpp"
 #include "fos/app/resize.hpp"
+#include "fos/app/project_name.hpp"
 #include "fos/app/window_title.hpp"
 #include "fos/core/units.hpp"
 #include "fos/viewport/viewport_widget.hpp"
@@ -35,18 +36,28 @@
 #include <QDir>
 #include <QDockWidget>
 #include <QLabel>
+#include <QCoreApplication>
 #include <QMenu>
+#include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QTabWidget>
 #include <QTimer>
+#include <QToolBar>
 
 namespace fos::app::gui {
 
-MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), preferences_(Preferences::load()) {
+MainWindow::MainWindow(QWidget* parent, ProjectHost* host)
+    : QMainWindow(parent), host_(host), preferences_(Preferences::load()) {
     setObjectName(QStringLiteral("mainWindow"));
+    if (host_) {
+        // A project tab: a child widget; the shell's header shows the menus (menuActions()).
+        setWindowFlags(Qt::Widget);
+        menuBar()->setNativeMenuBar(false);
+        menuBar()->hide();
+    }
     {
         QSettings settings;
         recent_.load(settings);
@@ -88,6 +99,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), preferences_(Pref
     buildMenus();
     buildStatusBar();
     buildViewTools();
+    if (host_) {
+        // Project tab under the shell's header: one fixed, compact toolbar row.
+        for (QToolBar* bar : findChildren<QToolBar*>(Qt::FindDirectChildrenOnly)) {
+            bar->setMovable(false);
+            bar->setFloatable(false);
+            bar->setIconSize(QSize(20, 20));
+        }
+    }
 
     connect(&session_, &Session::documentReplaced, this, [this] { fitOnNextModel_ = true; });
     connect(&session_, &Session::projectChanged, this, [this] {
@@ -111,6 +130,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), preferences_(Pref
         updateUndoRedo();
     });
     connect(&session_, &Session::savedStateChanged, this, &MainWindow::updateTitle);
+    connect(&session_, &Session::documentReplaced, this, &MainWindow::updateTitle);
     connect(viewport_, &viewport::ViewportWidget::partClicked, this, [this](const QString& id, bool additive) {
         if (id.isEmpty()) {
             if (!additive) session_.setSelection({});
@@ -234,8 +254,23 @@ void MainWindow::buildStatusBar() {
     statusBar()->addPermanentWidget(validationLabel_);
 }
 
+QString MainWindow::displayName() const {
+    return projectDisplayName(QString::fromStdU16String(session_.filePath().u16string()),
+                              QString::fromStdString(session_.project().metadata.name));
+}
+
+bool MainWindow::isPristine() const {
+    return session_.filePath().empty() && !session_.isDirty() && session_.project().items.empty();
+}
+
+QList<QAction*> MainWindow::menuActions() const { return menuBar()->actions(); }
+
 void MainWindow::updateTitle() {
-    setWindowTitle(fos::app::windowTitle(QString::fromStdString(session_.filePath().string()), session_.isDirty()));
+    const QString title =
+        fos::app::windowTitle(displayName(), session_.isDirty(), QCoreApplication::applicationVersion());
+    if (title == windowTitle()) return;
+    setWindowTitle(title);
+    emit titleChanged();
 }
 
 void MainWindow::updateStatus() {
@@ -319,13 +354,18 @@ void MainWindow::showError(const QString& title, const core::Error& error) {
     QMessageBox::critical(this, title, QString::fromStdString(error.message));
 }
 
+bool MainWindow::prepareToClose() {
+    if ((batch_ && !batch_->maybeSave()) || !maybeSave()) return false;
+    // Leaving deliberately (saved or changes discarded): the recovery copy is no longer needed.
+    session_.discardAutosave();
+    return true;
+}
+
 void MainWindow::closeEvent(QCloseEvent* event) {
-    if ((batch_ && !batch_->maybeSave()) || !maybeSave()) {
+    if (!prepareToClose()) {
         event->ignore();
         return;
     }
-    // Leaving deliberately (saved or changes discarded): the recovery copy is no longer needed.
-    session_.discardAutosave();
     event->accept();
 }
 

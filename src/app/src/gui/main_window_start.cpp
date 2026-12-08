@@ -3,6 +3,7 @@
 #include "fos/app/relaunch.hpp"
 #include "fos/app/samples.hpp"
 #include "main_window.hpp"
+#include "project_host.hpp"
 
 #include <QApplication>
 #include <QDir>
@@ -21,6 +22,7 @@ void MainWindow::showWelcome() {
     if (dialog.language() != oldLanguage) {
         preferences_.language = dialog.language();
         preferences_.save();
+        if (host_) host_->preferencesChanged(this);
         offerRestartForLanguage();
         if (restarting_) return;
     }
@@ -33,7 +35,12 @@ void MainWindow::runWelcomeAction(const WelcomeChoice& choice) {
     case WelcomeChoice::Action::NewFromTemplate: newFromTemplateDialog(choice.templateKind); return;
     case WelcomeChoice::Action::OpenFile: openDialog(); return;
     case WelcomeChoice::Action::OpenSample:
-        if (maybeSave()) openSample(choice.sampleKey);
+        if (host_) {
+            // This tab when it is untouched, otherwise a new tab.
+            if (MainWindow* target = host_->documentTarget()) target->openSample(choice.sampleKey);
+        } else if (maybeSave()) {
+            openSample(choice.sampleKey);
+        }
         return;
     }
 }
@@ -82,6 +89,7 @@ void MainWindow::offerRestartForRendering() {
 
 bool MainWindow::restartApplication() {
     preferences_.save();
+    if (host_) return host_->restartApplication(); // every project tab is asked and reopened
     // The normal close flow (closeEvent: unsaved batch / project -> Save, Discard or Cancel).
     // Closing the last window must not end the event loop yet: the restart may still fail.
     const bool quitOnLast = QApplication::quitOnLastWindowClosed();

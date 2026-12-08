@@ -56,5 +56,8 @@
         <file alias="projections.svg">icons/projections.svg</file>
         <file alias="tool-mirror.svg">icons/tool-mirror.svg</file>
         <file alias="tool-scale.svg">icons/tool-scale.svg</file>
+        <file alias="search.svg">icons/search.svg</file>
+        <file alias="tab-new.svg">icons/tab-new.svg</file>
+        <file alias="theme.svg">icons/theme.svg</file>
     </qresource>
 </RCC>

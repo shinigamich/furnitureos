@@ -349,7 +349,7 @@ bool UpdateController::launchScriptAndQuit(const QString& scriptText, const std:
                                            tr("The update is ready. FurnitureOS will now close (you will be asked "
                                               "about unsaved changes), install it and start again.\n\nContinue?"),
                                            QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Yes);
-    if (ask != QMessageBox::Yes || (window_ && !window_->close())) {
+    if (ask != QMessageBox::Yes || (window_ && !window_->window()->close())) {
         onAbort();
         QFile::remove(scriptPath);
         QMessageBox::information(window_, tr("Update"), tr("The update was cancelled; nothing was changed."));

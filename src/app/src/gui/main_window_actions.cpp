@@ -14,6 +14,7 @@
 #include "fos/viewport/viewport_widget.hpp"
 #include "view_navigation.hpp"
 #include "main_window.hpp"
+#include "project_host.hpp"
 #include "projection_workspace.hpp"
 #include "merge_dialog.hpp"
 #include "project_browser.hpp"
@@ -155,7 +156,8 @@ void MainWindow::buildActions() {
     connect(a_.save, &QAction::triggered, this, [this] { save(); });
     connect(a_.saveAs, &QAction::triggered, this, [this] { saveAs(); });
     connect(a_.print, &QAction::triggered, drawings_, &DrawingsWorkspace::print);
-    connect(a_.quit, &QAction::triggered, this, &QWidget::close);
+    // The whole application: window() is the shell when this is a project tab.
+    connect(a_.quit, &QAction::triggered, this, [this] { window()->close(); });
     connect(a_.exportCsv, &QAction::triggered, this, &MainWindow::exportCutListCsv);
     connect(a_.exportHtml, &QAction::triggered, this, &MainWindow::exportProductionHtml);
     connect(a_.exportLabels, &QAction::triggered, this, &MainWindow::exportLabelsSvg);
@@ -205,16 +207,19 @@ void MainWindow::buildMenus() {
     file->addAction(a_.open);
     recentMenu_ = file->addMenu(tr("Open &recent"));
     // Files deleted or moved while the application runs disappear from the list when it opens.
+    // The list is shared by every project tab: read again before it is shown.
     connect(recentMenu_, &QMenu::aboutToShow, this, [this] {
-        if (recent_.pruneMissing() > 0) {
-            QSettings settings;
-            recent_.save(settings);
-            rebuildRecentMenu();
-        }
+        QSettings settings;
+        recent_.load(settings);
+        rebuildRecentMenu();
     });
     file->addSeparator();
     file->addAction(a_.save);
     file->addAction(a_.saveAs);
+    if (host_) {
+        const QList<QAction*> tabs = host_->tabActions();
+        if (!tabs.isEmpty()) file->addAction(tabs.front()); // Close tab
+    }
     file->addSeparator();
     file->addAction(a_.compare);
     file->addAction(a_.importDxf);
@@ -298,6 +303,10 @@ void MainWindow::buildMenus() {
     labels->setCheckable(true);
     labels->setChecked(QSettings().value(QStringLiteral("view/toolbarLabels"), false).toBool());
     for (QDockWidget* dock : findChildren<QDockWidget*>()) view->addAction(dock->toggleViewAction());
+    if (host_ && host_->tabActions().size() > 1) {
+        view->addSeparator();
+        for (QAction* a : host_->tabActions().mid(1)) view->addAction(a); // next / previous project tab
+    }
 
     QMenu* projectMenu = menuBar()->addMenu(tr("&Project"));
     projectMenu->addAction(a_.libraries);
@@ -474,8 +483,10 @@ void MainWindow::rebuildRecentMenu() {
         recent_.save(settings);
     }
     for (const QString& path : recent_.entries())
-        recentMenu_->addAction(QFileInfo(path).fileName() + QStringLiteral("  —  ") + path, this,
-                               [this, path] { if (maybeSave()) openFile(path); });
+        recentMenu_->addAction(QFileInfo(path).fileName() + QStringLiteral("  —  ") + path, this, [this, path] {
+            if (host_) host_->openProjectFile(path); // its own tab
+            else if (maybeSave()) openFile(path);
+        });
     recentMenu_->setEnabled(!recent_.entries().isEmpty());
     if (!recent_.entries().isEmpty()) {
         recentMenu_->addSeparator();

@@ -30,6 +30,17 @@ QString projectFileArgument(const QStringList& arguments);
 ///          -> {"-style", "fusion", "/p/new.fosp"}.
 QStringList relaunchArguments(const QStringList& arguments, const QString& documentPath);
 
+/// Every positional argument after argv[0] (the project files given on the command line, in
+/// order; empty strings skipped), with the same option rules as projectFileArgument().
+/// Example: {"furnitureos", "-style", "fusion", "a.fosp", "b.fosp"} -> {"a.fosp", "b.fosp"}.
+QStringList projectFileArguments(const QStringList& arguments);
+
+/// Several documents (one per open project tab): the options as above, then the non-empty
+/// `documentPaths` in order, preceded by one "--" when any of them starts with '-'.
+/// Example: ({"furnitureos", "-style", "fusion", "old.fosp"}, {"/p/a.fosp", "/p/b.fosp"})
+///          -> {"-style", "fusion", "/p/a.fosp", "/p/b.fosp"}.
+QStringList relaunchArguments(const QStringList& arguments, const QStringList& documentPaths);
+
 /// The executable to start for a relaunch: `appImagePath` (the APPIMAGE environment variable
 /// of an AppImage, whose mounted applicationFilePath() disappears when the process exits)
 /// when it is non-empty and names an existing file, otherwise `applicationFilePath`.

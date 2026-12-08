@@ -3,6 +3,7 @@
 
 #include <QFileInfo>
 
+#include <algorithm>
 #include <array>
 
 namespace fos::app {
@@ -57,14 +58,28 @@ QString projectFileArgument(const QStringList& arguments) {
     return file;
 }
 
+QStringList projectFileArguments(const QStringList& arguments) {
+    QStringList files;
+    scan(arguments, [](const QString&) {}, [&](const QString& a) {
+        if (!a.isEmpty()) files << a;
+    });
+    return files;
+}
+
 QStringList relaunchArguments(const QStringList& arguments, const QString& documentPath) {
+    return relaunchArguments(arguments, documentPath.isEmpty() ? QStringList() : QStringList{documentPath});
+}
+
+QStringList relaunchArguments(const QStringList& arguments, const QStringList& documentPaths) {
     QStringList out;
     scan(arguments, [&](const QString& a) { out << a; }, [](const QString&) {});
-    if (!documentPath.isEmpty()) {
-        // A document whose name starts with '-' must not be read as an option.
-        if (isOption(documentPath)) out << QStringLiteral("--");
-        out << documentPath;
-    }
+    QStringList documents;
+    for (const QString& d : documentPaths)
+        if (!d.isEmpty()) documents << d;
+    // A document whose name starts with '-' must not be read as an option: everything after
+    // "--" is positional.
+    if (std::any_of(documents.begin(), documents.end(), isOption)) out << QStringLiteral("--");
+    out << documents;
     return out;
 }
 

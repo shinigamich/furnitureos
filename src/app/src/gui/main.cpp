@@ -3,8 +3,8 @@
 #include "fos/app/relaunch.hpp"
 #include "fos/app/version.hpp"
 #include "gl_startup.hpp"
-#include "main_window.hpp"
 #include "settings.hpp"
+#include "shell_window.hpp"
 #include "theme_manager.hpp"
 
 #include <QApplication>
@@ -28,18 +28,19 @@ int main(int argc, char** argv) {
     // Theme before the first widget exists (the manager records the native style first).
     ThemeManager::instance().apply(preferences.theme, preferences.customTheme);
 
-    // Project file given on the command line (options such as "-style fusion" are skipped).
-    const QString file = fos::app::projectFileArgument(QApplication::arguments());
+    // Project files given on the command line (options such as "-style fusion" are skipped);
+    // each opens in a project tab of its own.
+    const QStringList files = fos::app::projectFileArguments(QApplication::arguments());
 
-    // Straight into the main window with an empty new project (or the file); everything that
-    // may ask or wait runs after the window is shown.
-    MainWindow window;
+    // Straight into the window with an empty new project ("Project 1") or the files; everything
+    // that may ask or wait runs after the window is shown.
+    ShellWindow window;
     window.show();
-    if (!file.isEmpty()) window.openFile(file);
+    window.openFiles(files);
     QTimer::singleShot(0, &window, [&window] {
         window.offerStartupRecovery();
         // Opt-in update check: asks once, never checks without consent, offline use unaffected.
-        QTimer::singleShot(1500, &window, &MainWindow::startupUpdateCheck);
+        QTimer::singleShot(1500, &window, &ShellWindow::startupUpdateCheck);
     });
     return app.exec();
 }

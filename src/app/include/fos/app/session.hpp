@@ -152,6 +152,9 @@ signals:
     void validationChanged();
 
 private:
+    /// Name of a new project (project_name.hpp): "Project N" with the next number, or the
+    /// current automatic name while the current project is untouched (unsaved, unchanged, empty).
+    std::string freshProjectName() const;
     void replaceDocument(project::Project project, std::filesystem::path path);
     void attachObserver();
     void refresh();

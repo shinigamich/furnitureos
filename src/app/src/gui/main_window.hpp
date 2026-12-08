@@ -2,7 +2,9 @@
 #pragma once
 /// \file
 /// Main window: menus, toolbar, status bar, docks (browser, inspector, diagnostics) and the
-/// workspaces (3D, Drawings, Production, Cutting). Owns the Session.
+/// workspaces (3D, Drawings, Production, Cutting). Owns the Session: one project.
+/// Standalone it is a top-level window; with a ProjectHost (shell_window.hpp) it is a child
+/// widget shown as one project tab, whose menus the shell's header shows.
 #include "fos/app/recent_files.hpp"
 #include "fos/app/session.hpp"
 #include "settings.hpp"
@@ -41,14 +43,31 @@ class EditToolsController;
 class GroupController;
 class Tools3dController;
 class UpdateController;
+class ProjectHost;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
-    explicit MainWindow(QWidget* parent = nullptr);
+    /// `host` null: a standalone top-level window. Otherwise an embedded project tab (child
+    /// widget, Qt::Widget flags) whose New / Open / restart go through the host.
+    explicit MainWindow(QWidget* parent = nullptr, ProjectHost* host = nullptr);
     ~MainWindow() override;
 
+    /// The name shown for the project (project_name.hpp: "Project 2", the file's base name, …).
+    QString displayName() const;
+    /// True for an untouched new project: never saved, no changes, no items. A pristine tab is
+    /// reused by Open / templates / samples instead of opening another tab.
+    bool isPristine() const;
+    /// The normal close questions (unsaved batch, unsaved project: Save / Discard / Cancel);
+    /// when not cancelled, the recovery copy is discarded. Returns false when cancelled.
+    bool prepareToClose();
+    /// Reads the stored preferences again (another tab changed them) and applies them.
+    void reloadPreferences();
+    /// The top-level menus (File, Edit, View, Project, 3D tools, Help) as menu actions.
+    QList<QAction*> menuActions() const;
+
     Session& session() noexcept { return session_; }
+    const Session& session() const noexcept { return session_; }
     ProjectBrowser* browser() const noexcept { return browser_; }
     InspectorPanel* inspector() const noexcept { return inspector_; }
     DiagnosticsPanel* diagnostics() const noexcept { return diagnostics_; }
@@ -99,6 +118,10 @@ public:
     /// When the new process cannot be started, the window stays open and a message explains
     /// it. Returns false when cancelled or failed.
     bool restartApplication();
+
+signals:
+    /// The project name or its modified state changed (window title updated).
+    void titleChanged();
 
 protected:
     void closeEvent(QCloseEvent* event) override;
@@ -153,6 +176,7 @@ private:
     void addPlinthDialog();
     void saveSelectedAsComponent();
 
+    ProjectHost* host_ = nullptr;
     Session session_;
     Preferences preferences_;
     RecentFiles recent_;
