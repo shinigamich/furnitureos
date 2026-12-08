@@ -12,7 +12,11 @@ The release workflow publishes the section whose heading matches the tag as the 
 - Releases can be published from the Actions page (Release ▸ Run workflow ▸ Publish) without pushing a tag by hand.
 - Release notes end with install steps, the update channel, safety notes and links to the user guides.
 
-## [0.1.0-beta.4] - 2026-12-07
+## [0.1.0-beta.5] - 2026-12-08
+
+beta.4 was not published: a test failed on Windows only (a test bug, not an app bug). beta.5 contains everything listed for beta.4 below, plus 3D tool labels that stay inside the view and faster Windows builds.
+
+## [0.1.0-beta.4] - 2026-12-07 (not published)
 
 ### Projections workspace (2D editing like bCAD)
 - New **Projections** tab: front/top/left/right/back/bottom views (Ctrl+1…6) or a three-view layout (Ctrl+0) at one scale; edits in any view update the others and the 3D model.
