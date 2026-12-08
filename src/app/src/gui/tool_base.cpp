@@ -166,6 +166,14 @@ void ModelingTool::paintLabel(QPainter& p, QPointF at, const QString& text) {
     const QFontMetricsF fm(p.font());
     QRectF r = fm.boundingRect(text).adjusted(-4, -2, 4, 2);
     r.moveTopLeft(at + QPointF(10, 10));
+    // Keep the label inside the view: flip it above / left of the cursor near the edges.
+    if (const QPaintDevice* dev = p.device()) {
+        const QRectF bounds(0, 0, dev->width() / dev->devicePixelRatioF(), dev->height() / dev->devicePixelRatioF());
+        if (r.bottom() > bounds.bottom()) r.moveBottom(at.y() - 10);
+        if (r.right() > bounds.right()) r.moveRight(at.x() - 10);
+        if (r.top() < bounds.top()) r.moveTop(bounds.top());
+        if (r.left() < bounds.left()) r.moveLeft(bounds.left());
+    }
     p.setPen(Qt::NoPen);
     p.setBrush(QColor(255, 255, 220, 230));
     p.drawRoundedRect(r, 3, 3);
