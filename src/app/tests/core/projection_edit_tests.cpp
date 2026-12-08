@@ -139,7 +139,8 @@ TEST(ProjectionEdit, FreePanelRectsAndEdgeMappingsInEveryView) {
     OnePanel f;
     // Box [100,900] x [50,450] x [300,318].
     {
-        const auto& p = partOf(projectParts(f.s, PV::Front), f.id);
+        const Projection proj1 = projectParts(f.s, PV::Front);
+        const auto& p = partOf(proj1, f.id);
         expectRect(p.rect, {100, 300}, {900, 318}); // (x, z)
         EXPECT_DOUBLE_EQ(p.depthNear, -50);          // depth = -y
         EXPECT_DOUBLE_EQ(p.depthFar, -450);
@@ -159,7 +160,8 @@ TEST(ProjectionEdit, FreePanelRectsAndEdgeMappingsInEveryView) {
         EXPECT_DOUBLE_EQ(p.edge(ViewSide::Right).extentMax, 318);
     }
     {
-        const auto& p = partOf(projectParts(f.s, PV::Top), f.id);
+        const Projection proj2 = projectParts(f.s, PV::Top);
+        const auto& p = partOf(proj2, f.id);
         expectRect(p.rect, {100, 50}, {900, 450});
         EXPECT_EQ(p.aspect, drawings::PanelAspect::FaceOn);
         EXPECT_DOUBLE_EQ(p.depthNear, 318);
@@ -169,7 +171,8 @@ TEST(ProjectionEdit, FreePanelRectsAndEdgeMappingsInEveryView) {
     }
     {
         // Left: u = -y in [-450, -50]; the u-min edge faces +Y (the back), the u-max edge -Y.
-        const auto& p = partOf(projectParts(f.s, PV::Left), f.id);
+        const Projection proj3 = projectParts(f.s, PV::Left);
+        const auto& p = partOf(proj3, f.id);
         expectRect(p.rect, {-450, 300}, {-50, 318});
         EXPECT_DOUBLE_EQ(p.depthNear, -100); // depth = -x
         EXPECT_EQ(p.edge(ViewSide::Left).mapping.parameter, "width");
@@ -178,19 +181,22 @@ TEST(ProjectionEdit, FreePanelRectsAndEdgeMappingsInEveryView) {
     }
     {
         // Back: u = -x in [-900, -100]; the u-min edge faces +X.
-        const auto& p = partOf(projectParts(f.s, PV::Back), f.id);
+        const Projection proj4 = projectParts(f.s, PV::Back);
+        const auto& p = partOf(proj4, f.id);
         expectRect(p.rect, {-900, 300}, {-100, 318});
         EXPECT_EQ(p.edge(ViewSide::Left).mapping.parameter, "length");
         EXPECT_FALSE(p.edge(ViewSide::Left).mapping.assemblyNegative);
     }
     {
-        const auto& p = partOf(projectParts(f.s, PV::Right), f.id);
+        const Projection proj5 = projectParts(f.s, PV::Right);
+        const auto& p = partOf(proj5, f.id);
         expectRect(p.rect, {50, 300}, {450, 318});
         EXPECT_TRUE(p.edge(ViewSide::Left).mapping.assemblyNegative);
     }
     {
         // Bottom: v = -y in [-450, -50]; the v-min edge faces +Y.
-        const auto& p = partOf(projectParts(f.s, PV::Bottom), f.id);
+        const Projection proj6 = projectParts(f.s, PV::Bottom);
+        const auto& p = partOf(proj6, f.id);
         expectRect(p.rect, {100, -450}, {900, -50});
         EXPECT_DOUBLE_EQ(p.depthNear, -300); // depth = -z
         EXPECT_FALSE(p.edge(ViewSide::Bottom).mapping.assemblyNegative);
