@@ -63,6 +63,11 @@ The workflow refuses a tag that is not exactly `v` + `FOS_VERSION_STRING` from t
    Or without a terminal: Actions ▸ Release ▸ **Run workflow**, choose the branch, tick **Publish** and
    run it. The workflow tags the selected commit `v<version>` itself (refusing if that tag already
    exists) and publishes the release when every job passes.
+   Two more options make a release faster: **Run the full test suite** (off by default, because CI
+   already tests every push to `development`; without it only the app and `fos` are built) and
+   **Also build the Linux tarball** (off by default: Windows only). A tag left behind by a failed run,
+   with no release, is moved to the selected commit automatically. A tag pushed by hand always runs
+   the full tests and builds Windows only.
 
 7. Watch Actions ▸ Release. When it is green the release is on the Releases page with all files.
 

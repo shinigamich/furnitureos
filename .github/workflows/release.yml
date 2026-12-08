@@ -14,6 +14,14 @@ on:
         description: 'Publish: tag this commit v<CMake version> and create the GitHub Release'
         type: boolean
         default: false
+      run_tests:
+        description: 'Run the full test suite (CI already tests every push; off = faster release)'
+        type: boolean
+        default: false
+      linux:
+        description: 'Also build the Linux tarball'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,6 +46,7 @@ jobs:
         shell: bash
         env:
           PUBLISH_INPUT: ${{ inputs.publish }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             python3 packaging/release/read_version.py --check-tag "$GITHUB_REF_NAME" --github-output
@@ -46,9 +55,10 @@ jobs:
           elif [ "$PUBLISH_INPUT" = "true" ]; then
             python3 packaging/release/read_version.py --github-output
             ver=$(grep '^version=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2)
-            if git ls-remote --exit-code --tags origin "refs/tags/v$ver" >/dev/null; then
-              echo "::error::Tag v$ver already exists: bump the version in CMakeLists.txt first."; exit 1
+            if gh release view "v$ver" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "::error::Release v$ver already exists: bump the version in CMakeLists.txt first."; exit 1
             fi
+            # A tag left by a failed run (no release) is moved to this commit when publishing.
             echo "publish=true" >> "$GITHUB_OUTPUT"
             echo "tag=v$ver" >> "$GITHUB_OUTPUT"
             echo "::notice::Publishing v$ver from $GITHUB_SHA."
@@ -90,8 +100,15 @@ jobs:
           $configured = (Get-Content build/fos-version.txt -Raw).Trim()
           if ($configured -ne $env:FOS_VERSION) { Write-Host "CMake configured '$configured', expected '$env:FOS_VERSION'"; exit 1 }
       - name: Build
-        run: cmake --build build -- -k 0
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.run_tests }}" != "true" ]; then
+            cmake --build build --target furnitureos fos   # tests skipped: CI tests every push
+          else
+            cmake --build build -- -k 0
+          fi
       - name: Test
+        if: github.event_name != 'workflow_dispatch' || inputs.run_tests
         run: ctest --test-dir build --output-on-failure -j 4
       - name: Crash diagnostics for the GUI smoke test
         if: failure()
@@ -183,6 +200,7 @@ jobs:
   linux:
     name: Linux (GCC, Qt 6) tarball
     needs: version
+    if: github.event_name == 'workflow_dispatch' && inputs.linux
     runs-on: ubuntu-24.04
     env:
       FOS_VERSION: ${{ needs.version.outputs.version }}
@@ -220,6 +238,8 @@ jobs:
   publish:
     name: Checksums, update.json, GitHub Release
     needs: [version, windows, linux]
+    # The Linux tarball is optional: publish when Windows succeeded and Linux succeeded or was skipped.
+    if: always() && needs.version.result == 'success' && needs.windows.result == 'success' && (needs.linux.result == 'success' || needs.linux.result == 'skipped')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -262,7 +282,13 @@ jobs:
           else
             flags=()
             if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); else flags+=(--latest); fi
-            if [ "$GITHUB_REF_TYPE" = "tag" ]; then flags+=(--verify-tag); else flags+=(--target "$GITHUB_SHA"); fi
+            if [ "$GITHUB_REF_TYPE" = "tag" ]; then flags+=(--verify-tag); else
+              flags+=(--target "$GITHUB_SHA")
+              # Tag left behind by a failed run without a release: remove it so it is recreated here.
+              if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+                echo "Removing leftover tag $TAG (no release exists)."; git push origin ":refs/tags/$TAG"
+              fi
+            fi
             gh release create "$TAG" release/* \
               --title "FurnitureOS $FOS_VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
           fi
