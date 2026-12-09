@@ -30,6 +30,7 @@
 #include "plan_workspace.hpp"
 #include "projection_workspace.hpp"
 #include "quote_workspace.hpp"
+#include "render_workspace.hpp"
 
 #include <QAction>
 #include <QCheckBox>
@@ -95,6 +96,20 @@ MainWindow::MainWindow(QWidget* parent, ProjectHost* host)
     tabs_->addTab(new DrawingStudio(session_, tabs_), tr("Drawing Studio"));
     projections_ = new ProjectionWorkspace(session_, tabs_);
     tabs_->addTab(projections_, tr("Projections"));
+    render_ = new RenderWorkspace(
+        session_,
+        [this] {
+            const viewport::Camera& c = viewport_->camera();
+            render::RenderCamera rc;
+            rc.eye = c.eye();
+            rc.target = c.target();
+            rc.up = c.basis().up;
+            rc.fovYDeg = viewport::Camera::kFovYDeg;
+            return rc;
+        },
+        tabs_);
+    render_->setObjectName(QStringLiteral("renderWorkspace"));
+    tabs_->addTab(render_, tr("Render"));
     setCentralWidget(tabs_);
 
     buildDocks();

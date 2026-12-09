@@ -310,6 +310,8 @@ set(FOS_APP_GUI_SOURCES
     src/gui/projection_canvas_input.cpp
     src/gui/projection_workspace.hpp
     src/gui/projection_workspace.cpp
+    src/gui/render_workspace.hpp
+    src/gui/render_workspace.cpp
     src/gui/edge_banding_view.hpp
     src/gui/edge_banding_view.cpp
     src/gui/compare_dialog.hpp
