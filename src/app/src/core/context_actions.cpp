@@ -126,6 +126,7 @@ ContextMenuPlan planContextMenu(const Session& session, const ContextQuery& quer
         separator();
         if (!cab->desk && !cab->applianceGap) add({A::Interior});
         if (canTakeShelf(project, sel.itemId)) add({A::AddShelf, A::AddDivider});
+        if (single) add({A::ConvertToPanels}); // every part hand-editable (project/explode.hpp)
     }
     separator();
     add({A::ConnectNeighbours, A::Group});

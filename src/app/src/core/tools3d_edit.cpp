@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/tools3d_edit.hpp"
 
+#include "fos/app/group_actions.hpp"
+
 #include "edit_tools_detail.hpp"
 #include "fos/app/parameter_rows.hpp"
 #include "fos/app/session.hpp"
@@ -328,6 +330,8 @@ core::Result<std::vector<std::string>> applyMoveOrCopy(Session& session, const s
                                                        geometry::Vec3 delta, bool copy) {
     auto plan = moveOrCopyCommand(session.project(), itemIds, delta, copy);
     if (!plan) return plan.error();
+    // Copies of grouped items are grouped like their originals or join their group (group_actions.hpp).
+    if (copy) plan = withGroupCopies(session.project(), itemIds, plan.value());
     if (auto r = session.execute(plan.value().command); !r) return r.error();
     if (!copy) return itemIds;
     session.selectItems(plan.value().newIds);

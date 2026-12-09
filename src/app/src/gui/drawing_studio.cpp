@@ -180,7 +180,8 @@ DrawingStudio::DrawingStudio(Session& session, QWidget* parent) : QWidget(parent
     viewKind_ = new QComboBox(viewBox);
     for (auto k : {drawings::SheetViewKind::Front, drawings::SheetViewKind::Back, drawings::SheetViewKind::Left,
                    drawings::SheetViewKind::Right, drawings::SheetViewKind::Top, drawings::SheetViewKind::Bottom,
-                   drawings::SheetViewKind::Isometric, drawings::SheetViewKind::Exploded})
+                   drawings::SheetViewKind::Isometric, drawings::SheetViewKind::Exploded,
+                   drawings::SheetViewKind::ProjectElevation, drawings::SheetViewKind::ProjectPlan})
         viewKind_->addItem(DrawingStudioText::kindName(k), static_cast<int>(k));
     viewScale_ = scaleCombo(viewBox);
     viewAutoDims_ = new QCheckBox(tr("Automatic dimensions"), viewBox);
@@ -608,7 +609,7 @@ void DrawingStudio::placeViewAt(geometry::Vec2 paper) {
         return;
     }
     if (auto* v = drawings::findView(d.sheets[static_cast<std::size_t>(sheet_)], r.value()))
-        v->autoDimensions = viewAutoDims_->isChecked() && !drawings::isPictorial(kind);
+        v->autoDimensions = (viewAutoDims_->isChecked() || drawings::isProjectView(kind)) && kind != drawings::SheetViewKind::Exploded;
     commit(std::move(d), {"Place drawing view", {}});
     canvas_->selectView(r.value());
 }

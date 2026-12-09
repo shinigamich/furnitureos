@@ -58,6 +58,7 @@ add_library(fos_app_core STATIC
     src/core/plinth_form.cpp
     src/core/packing_rows.cpp
     src/core/plan_view.cpp
+    src/core/room_edit.cpp
     src/core/label_export.cpp
     src/core/edge_banding_rows.cpp
     src/core/project_compare.cpp
@@ -81,12 +82,14 @@ add_library(fos_app_core STATIC
     src/core/projection_edit.cpp
     src/core/projection_edit_ops.cpp
     src/core/projection_edit_snap.cpp
+    src/core/part_editing.cpp
+    src/core/render_setup.cpp
     resources/samples.qrc)
 add_library(fos::app_core ALIAS fos_app_core)
 # moc (Qt 6.4) cannot parse libstdc++ C++20 concepts with the compiler predefines (see viewport).
 set_target_properties(fos_app_core PROPERTIES AUTOMOC ON AUTOMOC_COMPILER_PREDEFINES OFF AUTORCC ON)
 target_include_directories(fos_app_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(fos_app_core PUBLIC fos::project fos::validation fos::printing Qt6::Core Qt6::Gui)
+target_link_libraries(fos_app_core PUBLIC fos::project fos::validation fos::printing fos::render Qt6::Core Qt6::Gui)
 target_compile_definitions(fos_app_core PRIVATE
     FOS_APP_VERSION="${FOS_VERSION_STRING}" FOS_APP_SOURCE_URL="${FOS_APP_SOURCE_URL}")
 fos_set_warnings(fos_app_core PRIVATE)
@@ -126,6 +129,7 @@ if(FOS_BUILD_TESTS)
         tests/core/plinth_tests.cpp
         tests/core/packing_tests.cpp
         tests/core/plan_view_tests.cpp
+        tests/core/room_edit_tests.cpp
         tests/core/label_export_tests.cpp
         tests/core/production_extras_tests.cpp
         tests/core/inner_drawer_tests.cpp
@@ -141,7 +145,8 @@ if(FOS_BUILD_TESTS)
         tests/core/group_tests.cpp
         tests/core/gl_rendering_tests.cpp
         tests/core/projection_edit_tests.cpp
-        tests/core/project_tabs_tests.cpp)
+        tests/core/project_tabs_tests.cpp
+        tests/core/part_editing_tests.cpp)
     target_link_libraries(fos_app_core_tests PRIVATE fos::app_core Qt6::Test GTest::gtest GTest::gmock)
     fos_set_warnings(fos_app_core_tests PRIVATE)
     gtest_discover_tests(fos_app_core_tests DISCOVERY_TIMEOUT 60
@@ -291,6 +296,8 @@ set(FOS_APP_GUI_SOURCES
     src/gui/plan_workspace.cpp
     src/gui/plan_canvas.hpp
     src/gui/plan_canvas.cpp
+    src/gui/room_dialog.hpp
+    src/gui/room_dialog.cpp
     src/gui/projection_controller.hpp
     src/gui/projection_controller.cpp
     src/gui/projection_canvas.hpp
@@ -367,7 +374,7 @@ if(FOS_BUILD_TESTS)
         tests/gui/drawer_gui_tests.cpp tests/gui/edit_tools_gui_tests.cpp tests/gui/walkthrough_gui_tests.cpp
         tests/gui/toolbar_gui_tests.cpp tests/gui/context_menu_gui_tests.cpp tests/gui/workflow_gui_tests.cpp
         tests/gui/projection_gui_tests.cpp tests/gui/shell_gui_tests.cpp tests/gui/style_gui_tests.cpp
-        tests/gui/chrome_gui_tests.cpp)
+        tests/gui/chrome_gui_tests.cpp tests/gui/room_gui_tests.cpp)
     target_link_libraries(fos_app_gui_tests PRIVATE fos_app_gui Qt6::Test GTest::gtest)
     fos_set_warnings(fos_app_gui_tests PRIVATE)
     # The test loads the compiled Ukrainian catalogue from the build tree.

@@ -33,6 +33,8 @@ constexpr const char* kAssemblyPrefix = "A:";
 constexpr const char* kPartPrefix = "P:";
 constexpr const char* kIsoPrefix = "I:";
 constexpr const char* kExplodedPrefix = "E:";
+constexpr const char* kOverviewPrefix = "O:";
+constexpr const char* kOverviewId = "O:project";
 
 QString filesText(const WrittenFiles& files) {
     QStringList names;
@@ -168,6 +170,8 @@ void DrawingsWorkspace::refillTargets() {
     target_->blockSignals(true);
     target_->clear();
     if (const project::Resolved* r = session_.resolved()) {
+        if (!r->model.assemblies.empty())
+            target_->addItem(tr("Project overview — dimensioned elevations, plan and isometric"), QString::fromLatin1(kOverviewId));
         const std::string selectedItem = session_.selection().itemId;
         for (const auto& a : r->model.assemblies) {
             const QString name = QString::fromStdString(a.name);
@@ -190,7 +194,8 @@ void DrawingsWorkspace::updatePictorialFields() {
     const QString selected = target_->currentData().toString();
     const bool iso = selected.startsWith(QLatin1String(kIsoPrefix));
     const bool exploded = selected.startsWith(QLatin1String(kExplodedPrefix));
-    direction_->setEnabled(iso || exploded);
+    const bool overview = selected.startsWith(QLatin1String(kOverviewPrefix));
+    direction_->setEnabled(iso || exploded || overview);
     balloons_->setEnabled(iso || exploded);
     explode_->setEnabled(exploded);
     dxf_->setEnabled(!iso && !exploded);
@@ -204,6 +209,7 @@ std::optional<DrawingRequest> DrawingsWorkspace::request() const {
     r.kind = selected.startsWith(QLatin1String(kPartPrefix))       ? DrawingRequest::Kind::Part
              : selected.startsWith(QLatin1String(kIsoPrefix))      ? DrawingRequest::Kind::Isometric
              : selected.startsWith(QLatin1String(kExplodedPrefix)) ? DrawingRequest::Kind::Exploded
+             : selected.startsWith(QLatin1String(kOverviewPrefix)) ? DrawingRequest::Kind::Overview
                                                                    : DrawingRequest::Kind::Assembly;
     r.direction = static_cast<drawings::IsoDirection>(direction_->currentData().toInt());
     r.explodeFactor = explode_->value();
@@ -271,7 +277,7 @@ void DrawingsWorkspace::renderSheet() {
     }
     // The panel follows the drawing and sheet shown (its overlay is drawn by showOverlay()).
     std::optional<DrawingRequest> req = drawing_ ? request() : std::nullopt;
-    if (req && isPictorial(*req)) req.reset(); // pictorial views carry no annotation edits
+    if (req && (isPictorial(*req) || isOverview(*req))) req.reset(); // these views carry no annotation edits
     annotations_->setDrawing(drawing_ && req ? &*drawing_ : nullptr, req, static_cast<std::size_t>(std::max(0, index)));
     showOverlay();
 }

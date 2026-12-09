@@ -176,6 +176,8 @@ private:
     void duplicateSelectedItem();
     void addWorktopDialog();
     void addPlinthDialog();
+    /// Sends the project room to the 3D view (floor, walls without those facing the camera ...).
+    void updateViewportRoom();
     void saveSelectedAsComponent();
 
     ProjectHost* host_ = nullptr;
@@ -214,6 +216,7 @@ private:
     struct Actions {
         QAction *newProject, *open, *save, *saveAs, *print, *quit, *batch;
         QAction *exportCsv, *exportHtml, *exportLabels, *exportPdf, *exportSvg, *exportDxf, *exportObj, *importDxf, *compare, *exportJobPack;
+        QAction *editRoom, *hideFacingWalls;
         QAction *undo, *redo, *addWorktop, *addPlinth, *deleteItem, *duplicateItem, *saveAsComponent, *preferences;
         QAction *fitAll, *perspective, *orthographic, *shaded, *shadedEdges, *wireframe, *realistic;
         QAction *measure, *section;

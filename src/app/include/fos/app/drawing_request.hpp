@@ -21,7 +21,11 @@ namespace fos::app {
 struct DrawingRequest {
     /// Isometric / Exploded: one pictorial sheet of the item's assembly (drawings/pictorial.hpp);
     /// hidden lines omitted, no dimensions, no stored annotation edits.
-    enum class Kind { Assembly, Part, Isometric, Exploded };
+    /// Overview: the project overview (drawings/overview.hpp): elevation and plan of every straight
+    /// run with dimension chains plus a dimensioned isometric of all items, arranged on one or more
+    /// sheets; `id` is unused, `direction` selects the isometric direction, `balloons` is ignored.
+    /// SVG, PDF and DXF export (DXF: one file per elevation / plan and one for the isometric).
+    enum class Kind { Assembly, Part, Isometric, Exploded, Overview };
     Kind kind = Kind::Assembly;
     std::string id; ///< Item id (Assembly, Isometric, Exploded) or part id (Part).
     drawings::PaperFormat format = drawings::PaperFormat::A3;
@@ -39,12 +43,16 @@ struct DrawingRequest {
 
 /// True for Kind::Isometric and Kind::Exploded.
 bool isPictorial(const DrawingRequest& request) noexcept;
+/// True for Kind::Overview.
+bool isOverview(const DrawingRequest& request) noexcept;
 
 class DrawingText {
     Q_DECLARE_TR_FUNCTIONS(DrawingText)
 public:
     /// Title-block captions in the UI language.
     static drawings::TitleBlockLabels titleLabels();
+    /// Title of the project overview sheets.
+    static std::string overviewTitle();
     /// Calibration-mark unit and note lines in the UI language.
     static drawings::CalibrationOptions calibration();
 };
@@ -66,7 +74,8 @@ using WrittenFiles = std::vector<std::filesystem::path>;
 core::Result<WrittenFiles> exportDrawingSvg(const drawings::DrawingResult& drawing, const std::filesystem::path& path);
 /// One DXF per generated view (drawings::viewToDxf: model space 1:1, mm; annotation sizes
 /// multiplied by the inverse of the sheet scale so they keep their paper size relative to
-/// the geometry): `path` for a single view, otherwise "<stem>-<view index><ext>".
+/// the geometry), then one per isometric view of an overview (its model-space primitives):
+/// `path` for a single file, otherwise "<stem>-<index><ext>" (1, 2, ...).
 core::Result<WrittenFiles> exportDrawingDxf(const drawings::DrawingResult& drawing, const std::filesystem::path& path);
 /// All sheets as a multi-page vector PDF at exact scale (printing::exportPdf).
 core::Result<void> exportDrawingPdf(const drawings::DrawingResult& drawing, const std::filesystem::path& path,

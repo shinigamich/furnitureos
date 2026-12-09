@@ -211,8 +211,8 @@ std::vector<Run> detectRuns(const domain::Model& model, const OverviewOptions& o
                 if (k.assembly == m) c = &k;
             RunItem item = makeItem(run.toRun, *m, options, c != nullptr && c->attached,
                                     c != nullptr ? c->role : domain::PartRole::Generic);
-            run.bounds.expand({item.x0, item.y0, item.z0});
-            run.bounds.expand({item.x1, item.y1, item.z1});
+            run.bounds.expand(Vec3{item.x0, item.y0, item.z0});
+            run.bounds.expand(Vec3{item.x1, item.y1, item.z1});
             run.items.push_back(std::move(item));
         }
         std::stable_sort(run.items.begin(), run.items.end(),

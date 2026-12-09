@@ -225,6 +225,13 @@ core::Result<DrawingResult> generateOverviewDrawing(const domain::Model& model, 
         // Rows were pushed as elevation row then plan row per run only when both lists have the run.
         for (const auto& row : all.rows) all.order.insert(all.order.end(), row.begin(), row.end());
         attempts.push_back({all});
+        if (runs.size() == 1 && isoIndex && !elevations.empty() && !plans.empty()) {
+            // Isometric view beside the elevation, plan below it.
+            SheetPlan beside;
+            beside.rows = {{elevations.front(), *isoIndex}, {plans.front()}};
+            for (const auto& row : beside.rows) beside.order.insert(beside.order.end(), row.begin(), row.end());
+            attempts.push_back({beside});
+        }
 
         std::vector<SheetPlan> perRun;
         for (std::size_t r = 0; r < runs.size(); ++r) {

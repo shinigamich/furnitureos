@@ -24,6 +24,13 @@ struct ExtraSolid {
     SolidKind kind = SolidKind::Other;
     geometry::TriangleMesh mesh; ///< Project frame, mm, outward CCW triangles.
     std::optional<Appearance> appearance; ///< nullopt = the SceneOptions default for `kind`.
+    /// Unit direction into the room seen from this solid (e.g. -outward normal of a wall, +Z for
+    /// the floor): triangles whose normal points within 60 degrees of it face the interior.
+    /// nullopt = decided by the room interior centre (SceneOptions::roomInterior).
+    std::optional<geometry::Vec3> inward;
+    /// Room geometry (kFlagRoom: seen by the camera only from the room side). False for e.g.
+    /// furniture-like extra objects.
+    bool room = true;
 };
 
 /// Surface finishes of the room (UI choices).
@@ -43,8 +50,9 @@ struct SceneOptions {
     /// and room solids exist, the bounding box of the solids is used.
     std::optional<geometry::Aabb> roomInterior;
     RoomFinish finish;
-    /// Adds a floor slab (20 mm thick, 6 m beyond the furniture on every side, top at z = 0)
-    /// when no solid of kind Floor is given.
+    /// Adds a ground slab (20 mm thick, 6 m beyond the furniture and room on every side): its top
+    /// is the floor at z = 0 (finish.floor) when no solid of kind Floor is given, otherwise it
+    /// lies at z = -60 as grey outdoor paving around the room.
     bool defaultFloor = true;
     /// Draw stand-ins for hardware: bar handles (HardwareKind::Handle) as a bar on two posts.
     bool hardware = true;

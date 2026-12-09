@@ -4,8 +4,10 @@
 #include "flow_layout.hpp"
 #include "fos/app/edit_tools.hpp"
 #include "fos/app/plan_view.hpp"
+#include "fos/app/room_edit.hpp"
 #include "fos/app/session.hpp"
 #include "plan_canvas.hpp"
+#include "room_dialog.hpp"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -65,6 +67,34 @@ PlanWorkspace::PlanWorkspace(Session& session, QWidget* parent) : QWidget(parent
                       QStringLiteral("planAddRoom"));
     removeRoom_ = button(tr("Remove room"), tr("Remove the room from the project (undoable)"),
                          QStringLiteral("planRemoveRoom"));
+    roomDialog_ = button(tr("Room…"), tr("Edit all room settings: outline, ceiling, finishes, windows and doors"),
+                         QStringLiteral("planRoomDialog"));
+    addWindow_ = button(tr("Add window"), tr("Click a wall to place a window (then type its numbers)"),
+                        QStringLiteral("planAddWindow"));
+    addDoor_ = button(tr("Add door"), tr("Click a wall to place a door (then type its numbers)"),
+                      QStringLiteral("planAddDoor"));
+    editOpening_ = button(tr("Edit opening…"), tr("Edit the selected window or door (also: double-click it)"),
+                          QStringLiteral("planEditOpening"));
+    removeOpening_ = button(tr("Remove opening"), tr("Remove the selected window or door"),
+                            QStringLiteral("planRemoveOpening"));
+    for (QPushButton* b : {addWindow_, addDoor_}) b->setCheckable(true);
+    connect(roomDialog_, &QPushButton::clicked, this, &PlanWorkspace::editRoomDialog);
+    connect(addWindow_, &QPushButton::toggled, this,
+            [this](bool on) { armOpening(project::RoomOpening::Kind::Window, on); });
+    connect(addDoor_, &QPushButton::toggled, this, [this](bool on) { armOpening(project::RoomOpening::Kind::Door, on); });
+    connect(editOpening_, &QPushButton::clicked, this,
+            [this] { editOpening(QString::fromStdString(canvas_->selectedOpening())); });
+    connect(removeOpening_, &QPushButton::clicked, this, [this] {
+        const auto r = applyRemoveOpening(session_, canvas_->selectedOpening());
+        showMessage(r ? QString() : tr("Opening refused: %1").arg(QString::fromStdString(r.error().message)));
+    });
+    connect(canvas_, &PlanCanvas::wallClicked, this, &PlanWorkspace::addOpeningAt);
+    connect(canvas_, &PlanCanvas::openingSelected, this, [this] { syncOpeningButtons(); });
+    connect(canvas_, &PlanCanvas::openingDoubleClicked, this, &PlanWorkspace::editOpening);
+    connect(canvas_, &PlanCanvas::openingMoveRequested, this, [this](const QString& id, double offset) {
+        const auto r = applyMoveOpening(session_, id.toStdString(), offset);
+        showMessage(r ? QString() : tr("Opening refused: %1").arg(QString::fromStdString(r.error().message)));
+    });
     roomWidth_ = mmBox(3000, 1, this);
     roomDepth_ = mmBox(2000, 1, this);
     roomHeight_ = mmBox(0, 0, this);
@@ -90,7 +120,8 @@ PlanWorkspace::PlanWorkspace(Session& session, QWidget* parent) : QWidget(parent
     auto* tools = new FlowLayout;
     tools->addWidget(flowGroup(this, {}, {fit, zoomIn, zoomOut, rotate_, svg}));
     auto* room = new FlowLayout;
-    room->addWidget(flowGroup(this, {}, {addRoom_, removeRoom_}));
+    room->addWidget(flowGroup(this, {}, {addRoom_, removeRoom_, roomDialog_}));
+    room->addWidget(flowGroup(this, {}, {addWindow_, addDoor_, editOpening_, removeOpening_}));
     room->addWidget(flowGroup(this, tr("W"), {roomWidth_}));
     room->addWidget(flowGroup(this, tr("D"), {roomDepth_}));
     room->addWidget(flowGroup(this, tr("H"), {roomHeight_}));
@@ -103,7 +134,8 @@ PlanWorkspace::PlanWorkspace(Session& session, QWidget* parent) : QWidget(parent
     message_->setWordWrap(true);
     auto* hint = new QLabel(tr("Drag an item to move it (snaps to item edges and walls); wheel zooms, middle or "
                                "right button pans. Ctrl+click selects several items; arrow keys move the selection by 1 mm (Shift: "
-                               "10 mm). Each move or rotation is one undo step."),
+                               "10 mm). Each move or rotation is one undo step. Windows and doors: use Add window / Add door and click a wall, "
+                               "then drag them along the wall or double-click to type their numbers."),
                             this);
     hint->setWordWrap(true);
 
@@ -163,12 +195,18 @@ void PlanWorkspace::refresh() {
 void PlanWorkspace::applyRoomFields() {
     // Editing the fields of a project without a room changes nothing until "Add room".
     if (!planRoom(session_) && sender() != addRoom_) return;
-    project::RoomSettings room;
+    project::RoomSettings room = planRoom(session_).value_or(project::RoomSettings{});
     room.width = roomWidth_->value();
     room.depth = roomDepth_->value();
     if (roomHeight_->value() > 0) room.height = roomHeight_->value();
     room.wallThickness = roomWall_->value();
     room.origin = {roomX_->value(), roomY_->value()};
+    if (!room.outline.empty()) { // polygon room: the extent follows the outline (edited in the Room dialog)
+        room.width = planRoom(session_)->width;
+        room.depth = planRoom(session_)->depth;
+        room.origin = planRoom(session_)->origin;
+    }
+    if (room.ceiling && !room.height) room.ceiling = false;
     const auto r = applyPlanRoom(session_, room);
     showMessage(r ? QString() : tr("Room refused: %1").arg(QString::fromStdString(r.error().message)));
     if (!r) syncRoom(); // back to the project's values
@@ -191,9 +229,74 @@ void PlanWorkspace::syncRoom() {
     }
     for (QDoubleSpinBox* box : {roomWidth_, roomDepth_, roomHeight_, roomWall_, roomX_, roomY_})
         box->setEnabled(room.has_value());
+    if (room && !room->outline.empty())
+        for (QDoubleSpinBox* box : {roomWidth_, roomDepth_, roomX_, roomY_}) box->setEnabled(false);
+    roomDialog_->setEnabled(true);
+    if (!room && canvas_->addOpeningMode()) armOpening(*canvas_->addOpeningMode(), false);
     addRoom_->setEnabled(!room);
     removeRoom_->setEnabled(room.has_value());
     canvas_->setRoom(room);
+    if (!room || !std::any_of(room->openings.begin(), room->openings.end(),
+                              [&](const auto& o) { return o.id == canvas_->selectedOpening(); }))
+        canvas_->setSelectedOpening({});
+    syncOpeningButtons();
+}
+
+void PlanWorkspace::syncOpeningButtons() {
+    const bool room = planRoom(session_).has_value();
+    addWindow_->setEnabled(room);
+    addDoor_->setEnabled(room);
+    const bool selected = !canvas_->selectedOpening().empty();
+    editOpening_->setEnabled(selected);
+    removeOpening_->setEnabled(selected);
+}
+
+void PlanWorkspace::armOpening(project::RoomOpening::Kind kind, bool on) {
+    const bool window = kind == project::RoomOpening::Kind::Window;
+    QPushButton* own = window ? addWindow_ : addDoor_;
+    QPushButton* other = window ? addDoor_ : addWindow_;
+    if (!on && canvas_->addOpeningMode() != kind) return; // the other kind is armed: leave it
+    {
+        const QSignalBlocker b(own), b2(other);
+        own->setChecked(on);
+        if (on) other->setChecked(false);
+    }
+    canvas_->setAddOpeningMode(on ? std::optional<project::RoomOpening::Kind>(kind) : std::nullopt);
+    if (on) showMessage(window ? tr("Click a wall to place the window.") : tr("Click a wall to place the door."));
+}
+
+void PlanWorkspace::addOpeningAt(int wall, double offset) {
+    const auto& room = planRoom(session_);
+    const auto kind = canvas_->addOpeningMode();
+    if (!room || !kind) return;
+    armOpening(*kind, false);
+    project::RoomOpening o = defaultOpening(*room, *kind, wall, offset);
+    OpeningDialog dialog(o, *room, this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    const auto r = applyAddOpening(session_, dialog.opening());
+    showMessage(r ? QString() : tr("Opening refused: %1").arg(QString::fromStdString(r.error().message)));
+    if (r) canvas_->setSelectedOpening(dialog.opening().id);
+    syncOpeningButtons();
+}
+
+void PlanWorkspace::editOpening(const QString& id) {
+    const auto& room = planRoom(session_);
+    if (!room) return;
+    const auto it = std::find_if(room->openings.begin(), room->openings.end(),
+                                 [&](const auto& o) { return o.id == id.toStdString(); });
+    if (it == room->openings.end()) return;
+    OpeningDialog dialog(*it, *room, this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    const auto r = applyReplaceOpening(session_, dialog.opening());
+    showMessage(r ? QString() : tr("Opening refused: %1").arg(QString::fromStdString(r.error().message)));
+}
+
+void PlanWorkspace::editRoomDialog() {
+    RoomDialog dialog(planRoom(session_), this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    const auto r = applyRoomSettings(session_, dialog.removeRequested() ? std::nullopt
+                                                                          : std::optional(dialog.room()));
+    showMessage(r ? QString() : tr("Room refused: %1").arg(QString::fromStdString(r.error().message)));
 }
 
 void PlanWorkspace::updateButtons() {

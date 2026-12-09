@@ -264,6 +264,7 @@ void ContextMenuController::addEntry(QMenu* menu, ContextAction action, const st
             runCommand(tr("Add divider"), addDividerCommand(session_.project(), id));
         })->setToolTip(tr("Divide the interior into two equal columns with a vertical partition"));
         break;
+    case A::ConvertToPanels: reuse(tr("Convert to panels"), "ctxConvertToPanels", "actionConvertToPanels"); break;
     case A::SaveAsComponent: reuse(tr("Save as component…"), "ctxSaveAsComponent", "actionSaveAsComponent"); break;
     case A::DrawPanelHere:
         if (floorPoint) { // from the 3D view: the first corner at the clicked point

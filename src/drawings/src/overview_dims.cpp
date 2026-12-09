@@ -229,11 +229,11 @@ std::vector<Dimension> runPlanDimensions(const Run& run, const View& view, doubl
     if (view.bounds.empty() || run.items.empty() || !(scale > 0)) return out;
     addHorizontal(run, view, scale, style, options, false, out);
 
-    struct Line {
+    struct YLine {
         double y;
         const char* label;
     };
-    std::vector<Line> ys;
+    std::vector<YLine> ys;
     const auto range = [&](const char* name, bool (*is)(RunItemClass)) {
         double lo = 1e300, hi = -1e300;
         for (const RunItem& i : run.items)
@@ -249,9 +249,9 @@ std::vector<Dimension> runPlanDimensions(const Run& run, const View& view, doubl
     range("floor", [](RunItemClass c) { return c == RunItemClass::Base || c == RunItemClass::Tall; });
     range("wall", [](RunItemClass c) { return c == RunItemClass::Wall; });
     range("worktop", [](RunItemClass c) { return c == RunItemClass::Worktop; });
-    std::stable_sort(ys.begin(), ys.end(), [](const Line& l, const Line& r) { return l.y < r.y; });
+    std::stable_sort(ys.begin(), ys.end(), [](const YLine& l, const YLine& r) { return l.y < r.y; });
     std::vector<double> bounds;
-    for (const Line& l : ys)
+    for (const YLine& l : ys)
         if (bounds.empty() || l.y - bounds.back() > core::kLengthEps) bounds.push_back(l.y);
     std::vector<std::vector<Dimension>> entries;
     if (bounds.size() > 2) {

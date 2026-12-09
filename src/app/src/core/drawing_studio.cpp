@@ -78,6 +78,8 @@ QString DrawingStudioText::kindName(drawings::SheetViewKind kind) {
     case K::Bottom: return tr("Bottom");
     case K::Isometric: return tr("Isometric");
     case K::Exploded: return tr("Exploded");
+    case K::ProjectElevation: return tr("Project elevation");
+    case K::ProjectPlan: return tr("Project plan");
     }
     return {};
 }

@@ -85,7 +85,8 @@ core::Result<void> applySetRoomOutline(Session& session, std::vector<geometry::V
 /// Replaces the whole room (nullopt removes it): the Project > Room dialog.
 core::Result<void> applyRoomSettings(Session& session, std::optional<project::RoomSettings> room);
 
-/// "Window 1200 x 1200, sill 900, 300 from the start of wall 1" (English, mm; for lists).
+/// "Window 1200 mm × 1200 mm, sill 900 mm, 300 mm from the start of wall 2" for lists (walls are
+/// numbered from 1 in text, from 0 in the data).
 QString describeOpening(const project::RoomOpening& opening);
 
 } // namespace fos::app

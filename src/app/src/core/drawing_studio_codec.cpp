@@ -41,14 +41,16 @@ constexpr std::array<std::pair<PaperFormat, const char*>, 5> kFormats{{{PaperFor
                                                                        {PaperFormat::Custom, "custom"}}};
 constexpr std::array<std::pair<PaperOrientation, const char*>, 2> kOrientations{
     {{PaperOrientation::Landscape, "landscape"}, {PaperOrientation::Portrait, "portrait"}}};
-constexpr std::array<std::pair<SheetViewKind, const char*>, 8> kViewKinds{{{SheetViewKind::Front, "front"},
+constexpr std::array<std::pair<SheetViewKind, const char*>, 10> kViewKinds{{{SheetViewKind::Front, "front"},
                                                                            {SheetViewKind::Back, "back"},
                                                                            {SheetViewKind::Left, "left"},
                                                                            {SheetViewKind::Right, "right"},
                                                                            {SheetViewKind::Top, "top"},
                                                                            {SheetViewKind::Bottom, "bottom"},
                                                                            {SheetViewKind::Isometric, "isometric"},
-                                                                           {SheetViewKind::Exploded, "exploded"}}};
+                                                                           {SheetViewKind::Exploded, "exploded"},
+                                                                           {SheetViewKind::ProjectElevation, "projectElevation"},
+                                                                           {SheetViewKind::ProjectPlan, "projectPlan"}}};
 constexpr std::array<std::pair<IsoDirection, const char*>, 2> kDirections{
     {{IsoDirection::FrontLeft, "frontLeft"}, {IsoDirection::FrontRight, "frontRight"}}};
 constexpr std::array<std::pair<HiddenLineMode, const char*>, 2> kHidden{

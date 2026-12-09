@@ -4,11 +4,14 @@
 /// The "3D tools" of the main window (bCAD-style modelling in the 3D view): Select (Q, default;
 /// click / Ctrl+click / box select: drag left-to-right = window, right-to-left = crossing,
 /// starting on empty space), Move (M, G), Rotate (R), Draw panel (P), Panel between (B),
-/// Push/pull (U), Horizontal / Vertical / Frontal panel (Ctrl+Shift+H / V / F). Owns the actions (exclusive, toolbar "3D tools" with the material and grid of
+/// Push/pull (U), Horizontal / Vertical / Frontal panel (Ctrl+Shift+H / V / F), and the selection
+/// mode "Select: Items | Parts | Edges" (Tab). Move / Rotate / Push/pull on a part of a template
+/// cabinet offer "Convert to panels" first (part_convert.hpp). Owns the actions (exclusive, toolbar "3D tools" with the material and grid of
 /// new panels), shows each tool's hint in the status bar and keeps the measure tool and the
 /// modelling tools mutually exclusive (the viewport runs one at a time).
 #include "tool_base.hpp"
 
+#include "fos/app/part_editing.hpp"
 #include "fos/viewport/viewport_widget.hpp"
 
 #include <QList>
@@ -33,6 +36,7 @@ class RotateTool;
 class DrawPanelTool;
 class PanelBetweenTool;
 class PushPullTool;
+class FaceEditTool;
 class DimensionEditController;
 
 class Tools3dController : public QObject {
@@ -57,6 +61,12 @@ public:
     /// Typed handle values and gap dimensions (dimension_edit.hpp).
     DimensionEditController* dimensions() const noexcept { return dimensions_; }
 
+    /// "Select: Items | Parts | Edges" (part_editing.hpp; toolbar switch, Tab cycles it while the
+    /// Select tool runs). Parts is the default. Edges runs the face tool (tool_face_edit.hpp).
+    SelectMode selectMode() const noexcept { return selectMode_; }
+    void setSelectMode(SelectMode mode);
+    FaceEditTool* faceTool() const noexcept { return faceTool_; }
+
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
@@ -66,6 +76,7 @@ private:
     void syncActions();
     bool boxSelectEvent(QEvent* event);
     void finishBoxSelect(QPointF from, QPointF to, bool additive);
+    void syncSelectMode();
 
     Session& session_;
     QPointer<viewport::ViewportWidget> viewport_;
@@ -76,6 +87,10 @@ private:
     QActionGroup* group_ = nullptr;
     std::vector<ModelingTool*> tools_; ///< Index 1..8 of actions_ (owned via QObject parent).
     DimensionEditController* dimensions_ = nullptr;
+    QWidget* window_ = nullptr;
+    SelectMode selectMode_ = SelectMode::Parts;
+    FaceEditTool* faceTool_ = nullptr;
+    QList<QAction*> modeActions_; ///< Items, Parts, Edges.
     QToolBar* toolBar_ = nullptr;
     QComboBox* material_ = nullptr;
     QDoubleSpinBox* grid_ = nullptr;

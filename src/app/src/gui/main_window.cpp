@@ -24,6 +24,7 @@
 #include "production_workspace.hpp"
 #include "project_browser.hpp"
 #include "packing_workspace.hpp"
+#include "fos/project/room_geometry.hpp"
 #include "plan_workspace.hpp"
 #include "projection_workspace.hpp"
 #include "quote_workspace.hpp"
@@ -117,6 +118,7 @@ MainWindow::MainWindow(QWidget* parent, ProjectHost* host)
         } else {
             viewport_->setModel(domain::Model{}, false);
         }
+        updateViewportRoom();
         sectionBar_->updateRange();
         syncViewportSelection();
         updateResizeHandles();
@@ -367,6 +369,35 @@ void MainWindow::closeEvent(QCloseEvent* event) {
         return;
     }
     event->accept();
+}
+
+} // namespace fos::app::gui
+
+namespace fos::app::gui {
+
+void MainWindow::updateViewportRoom() {
+    std::vector<viewport::RoomDisplaySolid> out;
+    const auto& room = session_.project().settings.room;
+    if (room) {
+        const auto segs = project::roomWallSegments(*room);
+        for (auto& s : project::roomSolids(session_.project())) {
+            viewport::RoomDisplaySolid d;
+            d.mesh = std::move(s.mesh);
+            d.color = s.color;
+            using Kind = project::RoomSolid::Kind;
+            switch (s.kind) {
+            case Kind::Floor: d.alpha = 1.0f; break;
+            case Kind::Wall: d.alpha = 0.55f; break;
+            case Kind::Skirting: d.alpha = 1.0f; break;
+            case Kind::Ceiling: d.alpha = 0.25f; break;
+            case Kind::Opening: d.alpha = s.surfaceName == "Door" ? 0.6f : 0.35f; break;
+            }
+            if (s.wall >= 0 && static_cast<std::size_t>(s.wall) < segs.size())
+                d.outward = segs[static_cast<std::size_t>(s.wall)].outward;
+            out.push_back(std::move(d));
+        }
+    }
+    viewport_->setRoom(std::move(out), a_.hideFacingWalls->isChecked());
 }
 
 } // namespace fos::app::gui

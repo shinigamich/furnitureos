@@ -48,7 +48,7 @@ public:
     /// World mesh with planar mapping by the dominant normal axis (floor: x/y; walls: along the
     /// wall / z). `interior` (optional) sets kFlagInteriorFacing.
     void addMesh(const geometry::TriangleMesh& m, std::uint32_t app, float seed, std::uint32_t flags,
-                 const geometry::Aabb* interior) {
+                 const geometry::Aabb* interior, const std::optional<Vec3>& inward = std::nullopt) {
         for (std::size_t t = 0; t < m.triangleCount(); ++t) {
             const Vec3 a = m.positions[m.indices[3 * t]], b = m.positions[m.indices[3 * t + 1]],
                        c = m.positions[m.indices[3 * t + 2]];
@@ -60,7 +60,9 @@ public:
                 v = {0, 0, 1};
             }
             std::uint32_t f = flags;
-            if (interior != nullptr) {
+            if (inward) {
+                if (geometry::dot(n, *inward) > 0.5) f |= kFlagInteriorFacing;
+            } else if (interior != nullptr) {
                 const Vec3 centroid = (a + b + c) * (1.0 / 3.0);
                 if (geometry::dot(n, interior->center() - centroid) > 0) f |= kFlagInteriorFacing;
             }
@@ -228,14 +230,17 @@ Scene buildScene(const domain::Model& model, const SceneOptions& options) {
         hasFloor = hasFloor || s.kind == SolidKind::Floor;
         scene.hasCeiling = scene.hasCeiling || s.kind == SolidKind::Ceiling;
         const geometry::Aabb* interior = scene.roomInterior ? &*scene.roomInterior : nullptr;
-        b.addMesh(s.mesh, b.appearance(a), seedOf(1000 + solidIndex++), kFlagRoom, interior);
+        b.addMesh(s.mesh, b.appearance(a), seedOf(1000 + solidIndex++), s.room ? kFlagRoom : 0u, interior, s.inward);
     }
-    if (!hasFloor && options.defaultFloor) {
+    if (options.defaultFloor) {
+        // Ground slab. With a room floor it lies 60 mm lower (outdoor paving seen through the
+        // windows and around the walls), otherwise its top is the floor at z = 0.
         geometry::Aabb f = furniture.empty() ? geometry::Aabb{{-500, -500, 0}, {500, 500, 0}} : furniture;
         if (scene.roomInterior) f.expand(*scene.roomInterior);
-        const double margin = 6000;
-        const Vec3 lo{f.min.x - margin, f.min.y - margin, -20}, size{f.size().x + 2 * margin, f.size().y + 2 * margin, 20};
-        b.addBox(Transform::translation(lo), size, b.appearance(options.finish.floor), 0.37f);
+        const double margin = 6000, top = hasFloor ? -60.0 : 0.0;
+        const Vec3 lo{f.min.x - margin, f.min.y - margin, top - 20}, size{f.size().x + 2 * margin, f.size().y + 2 * margin, 20};
+        const Appearance paving{Finish::Matte, {0.30f, 0.29f, 0.27f}, 1.0f, TextureKind::Concrete};
+        b.addBox(Transform::translation(lo), size, b.appearance(hasFloor ? paving : options.finish.floor), 0.37f);
     }
     scene.bvh.build(b.takeTriangles());
     return scene;

@@ -2,6 +2,7 @@
 #include "fos/app/drawing_request.hpp"
 
 #include "fos/drawings/dxf.hpp"
+#include "fos/drawings/overview.hpp"
 #include "fos/drawings/svg.hpp"
 #include "fos/printing/pdf.hpp"
 #include "fos/production/csv.hpp"
@@ -31,6 +32,8 @@ drawings::TitleBlockLabels DrawingText::titleLabels() {
     return l;
 }
 
+std::string DrawingText::overviewTitle() { return s(tr("Project overview")); }
+
 drawings::CalibrationOptions DrawingText::calibration() {
     drawings::CalibrationOptions c;
     c.unit = s(tr("mm"));
@@ -42,6 +45,8 @@ drawings::CalibrationOptions DrawingText::calibration() {
 bool isPictorial(const DrawingRequest& request) noexcept {
     return request.kind == DrawingRequest::Kind::Isometric || request.kind == DrawingRequest::Kind::Exploded;
 }
+
+bool isOverview(const DrawingRequest& request) noexcept { return request.kind == DrawingRequest::Kind::Overview; }
 
 core::Result<drawings::DrawingResult> generateDrawing(const project::Project& project, const project::Resolved& resolved,
                                                       const DrawingRequest& request) {
@@ -55,6 +60,13 @@ core::Result<drawings::DrawingResult> generateDrawing(const project::Project& pr
     sheet.title.date = request.date;
     sheet.scale = request.scale ? drawings::ScaleRequest::explicitScale(request.scale->numerator, request.scale->denominator)
                                 : drawings::ScaleRequest::fit();
+    if (isOverview(request)) {
+        drawings::OverviewOptions options;
+        options.sheet = sheet;
+        options.sheet.title.title = DrawingText::overviewTitle();
+        options.isoDirection = request.direction;
+        return drawings::generateOverviewDrawing(resolved.model, options);
+    }
     if (isPictorial(request)) {
         const domain::AssemblyId assemblyId(request.id);
         if (!resolved.model.findAssembly(assemblyId))
@@ -100,9 +112,11 @@ core::Result<WrittenFiles> exportDrawingSvg(const drawings::DrawingResult& drawi
 }
 
 core::Result<WrittenFiles> exportDrawingDxf(const drawings::DrawingResult& drawing, const fs::path& path) {
-    if (drawing.views.empty())
+    const std::size_t total = drawing.views.size() + drawing.pictorials.size();
+    if (total == 0)
         return core::makeError(core::ErrorCode::InvalidArgument, "The drawing has no view to export.");
     WrittenFiles written;
+    const auto fileFor = [&](std::size_t i) { return total == 1 ? path : numbered(path, i + 1); };
     for (std::size_t i = 0; i < drawing.views.size(); ++i) {
         const auto& v = drawing.views[i];
         double annotationScale = 1.0;
@@ -110,9 +124,17 @@ core::Result<WrittenFiles> exportDrawingDxf(const drawings::DrawingResult& drawi
             const double f = drawing.sheets[v.sheetIndex].scale.factor();
             if (f > 0) annotationScale = 1.0 / f;
         }
-        const fs::path file = drawing.views.size() == 1 ? path : numbered(path, i + 1);
+        const fs::path file = fileFor(i);
         const std::string text = drawings::viewToDxf(v.view, v.annotations, {}, annotationScale);
         if (auto r = production::writeTextFile(file, text); !r) return r.error();
+        written.push_back(file);
+    }
+    for (std::size_t k = 0; k < drawing.pictorials.size(); ++k) {
+        const auto& p = drawing.pictorials[k];
+        drawings::DxfOptions options;
+        options.linetypeScale = p.annotationScale;
+        const fs::path file = fileFor(drawing.views.size() + k);
+        if (auto r = production::writeTextFile(file, drawings::toDxf(p.modelSpace, options)); !r) return r.error();
         written.push_back(file);
     }
     return written;

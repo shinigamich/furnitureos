@@ -30,8 +30,6 @@ QPainterPath unionPath(const PlanFootprint& f) {
     return path.simplified();
 }
 
-QRectF toQt(const geometry::Rect2& r) { return QRectF(QPointF(r.min.x, r.min.y), QPointF(r.max.x, r.max.y)); }
-
 /// Horizontal or vertical dimension line between device points a and b with end ticks and a label.
 void dimension(QPainter& p, QPointF a, QPointF b, const QString& text, double tick) {
     p.drawLine(a, b);
@@ -80,6 +78,18 @@ void PlanCanvas::setRoom(std::optional<project::RoomSettings> room) {
 void PlanCanvas::setSelectedItem(const std::string& itemId) {
     if (selected_ == itemId) return;
     selected_ = itemId;
+    update();
+}
+
+void PlanCanvas::setAddOpeningMode(std::optional<project::RoomOpening::Kind> kind) {
+    addKind_ = kind;
+    if (kind) setCursor(Qt::CrossCursor);
+    else unsetCursor();
+}
+
+void PlanCanvas::setSelectedOpening(const std::string& openingId) {
+    if (selectedOpening_ == openingId) return;
+    selectedOpening_ = openingId;
     update();
 }
 
@@ -161,20 +171,62 @@ void PlanCanvas::render(QPainter& p, double scale, QPointF origin, double textPi
             for (auto& poly : f.outlines) poly = geometry::translated(poly, moveBy);
         }
 
-    // Room: walls outside the inner rectangle.
+    // Room: walls (with thickness, outside the interior), openings, hidden walls dashed.
     const bool hasRoom = room_ && project::checkRoomSettings(*room_).ok();
     if (hasRoom) {
-        const QRectF inner = world.mapRect(toQt(planRoomInner(*room_)));
-        const QRectF outer = world.mapRect(toQt(planRoomInner(*room_).inflated(room_->wallThickness)));
-        QPainterPath walls;
-        walls.addRect(outer);
-        walls.addRect(inner);
-        walls.setFillRule(Qt::OddEvenFill);
-        p.setPen(QPen(ink(QColor(60, 60, 60), 0.2), 1.2));
-        p.setBrush(QBrush(ink(QColor(150, 150, 150), 0.55), Qt::BDiagPattern));
-        p.drawPath(walls);
+        project::RoomSettings shownRoom = *room_;
+        if (interactive && drag_ == Drag::Opening)
+            for (auto& o : shownRoom.openings)
+                if (o.id == dragOpening_) o.offset = dragOpeningOffset_;
+        const auto toPoly = [&](const std::array<geometry::Vec2, 4>& q) {
+            QPolygonF poly;
+            for (const auto& v : q) poly << map(v.x, v.y);
+            return poly;
+        };
+        const QColor wallInk = ink(QColor(60, 60, 60), 0.2);
+        const QColor hatchInk = ink(QColor(150, 150, 150), 0.55);
+        const auto shapes = planRoomShapes(shownRoom);
+        for (const auto& piece : shapes.pieces) {
+            p.setPen(QPen(piece.hidden ? ink(QColor(150, 150, 150), 0.6) : wallInk, 1.2,
+                          piece.hidden ? Qt::DashLine : Qt::SolidLine));
+            p.setBrush(piece.hidden ? Qt::NoBrush : QBrush(hatchInk, Qt::BDiagPattern));
+            p.drawPolygon(toPoly(piece.corners));
+        }
+        // The inner room outline (also the only wall drawing when the thickness is 0).
+        QPolygonF inner;
+        for (const auto& v : shownRoom.interior()) inner << map(v.x, v.y);
+        p.setPen(QPen(wallInk, 1.2));
         p.setBrush(Qt::NoBrush);
-        p.drawRect(inner);
+        p.drawPolygon(inner);
+        const QColor openInk = dark ? QColor(150, 200, 255) : QColor(30, 100, 190);
+        for (const auto& o : shapes.openings) {
+            const bool sel = o.id == selectedOpening_;
+            const QColor col = sel ? (dark ? QColor(255, 170, 60) : QColor(220, 110, 0)) : openInk;
+            const QPolygonF q = toPoly(o.corners);
+            p.setPen(QPen(col, sel ? 2.2 : 1.2, o.hidden ? Qt::DashLine : Qt::SolidLine));
+            p.setBrush(QBrush(sel ? QColor(255, 190, 90, 90) : QColor(120, 180, 240, 60)));
+            p.drawPolygon(q);
+            p.setBrush(Qt::NoBrush);
+            const QPointF a = map(o.start.x, o.start.y), b = map(o.end.x, o.end.y);
+            if (o.kind == project::RoomOpening::Kind::Window) {
+                // Glass: a centre line between the inner and outer face lines.
+                p.drawLine((q[0] + q[3]) / 2.0, (q[1] + q[2]) / 2.0);
+            } else {
+                // Door leaf hinged at the start of the opening, open 90 degrees into the room, and its swing.
+                const double w = std::hypot(o.end.x - o.start.x, o.end.y - o.start.y);
+                const geometry::Vec2 tip{o.start.x + o.inward.x * w, o.start.y + o.inward.y * w};
+                const QPointF t = map(tip.x, tip.y);
+                p.drawLine(a, t);
+                const double a0 = std::atan2(-(b.y() - a.y()), b.x() - a.x()) * 180.0 / 3.14159265358979323846;  // end of opening
+                const double a1 = std::atan2(-(t.y() - a.y()), t.x() - a.x()) * 180.0 / 3.14159265358979323846;  // leaf tip
+                double sweep = a1 - a0;
+                while (sweep > 180) sweep -= 360;
+                while (sweep < -180) sweep += 360;
+                const double r = w * scale;
+                p.drawArc(QRectF(a.x() - r, a.y() - r, 2 * r, 2 * r), static_cast<int>(std::lround(a0 * 16)),
+                          static_cast<int>(std::lround(sweep * 16)));
+            }
+        }
     }
 
     // Items.
@@ -249,6 +301,33 @@ void PlanCanvas::mousePressEvent(QMouseEvent* event) {
         return;
     }
     if (event->button() != Qt::LeftButton) return;
+    if (room_ && project::checkRoomSettings(*room_).ok()) {
+        const geometry::Vec2 at = toProject(event->position());
+        if (addKind_) {
+            if (const auto hit = planWallAt(*room_, at, 6.0 / scale_)) emit wallClicked(hit->wall, hit->offset);
+            return;
+        }
+        const std::string opening = planOpeningAt(*room_, at, 2.0 / scale_);
+        if (!opening.empty()) {
+            const auto it = std::find_if(room_->openings.begin(), room_->openings.end(),
+                                         [&](const auto& o) { return o.id == opening; });
+            const auto segs = project::roomWallSegments(*room_);
+            const auto& seg = segs[static_cast<std::size_t>(it->wall)];
+            const double u = (at.x - seg.a.x) * seg.dir.x + (at.y - seg.a.y) * seg.dir.y;
+            drag_ = Drag::Opening;
+            dragOpening_ = opening;
+            dragOpeningGrab_ = u - it->offset;
+            dragOpeningOffset_ = it->offset;
+            selectedOpening_ = opening;
+            emit openingSelected(QString::fromStdString(opening));
+            update();
+            return;
+        }
+    }
+    if (!selectedOpening_.empty()) {
+        selectedOpening_.clear();
+        emit openingSelected(QString());
+    }
     const std::string id = planItemAt(footprints_, toProject(event->position()), 3.0 / scale_);
     if ((event->modifiers() & Qt::ControlModifier) && !id.empty()) {
         emit itemToggled(QString::fromStdString(id));
@@ -269,6 +348,16 @@ void PlanCanvas::mouseMoveEvent(QMouseEvent* event) {
         origin_ += pos - lastPos_;
         lastPos_ = pos;
         update();
+    } else if (drag_ == Drag::Opening && room_) {
+        const geometry::Vec2 at = toProject(pos);
+        const auto it = std::find_if(room_->openings.begin(), room_->openings.end(),
+                                     [&](const auto& o) { return o.id == dragOpening_; });
+        if (it == room_->openings.end()) return;
+        const auto segs = project::roomWallSegments(*room_);
+        const auto& seg = segs[static_cast<std::size_t>(it->wall)];
+        const double u = (at.x - seg.a.x) * seg.dir.x + (at.y - seg.a.y) * seg.dir.y;
+        dragOpeningOffset_ = clampOpeningOffset(*room_, dragOpening_, std::round(u - dragOpeningGrab_));
+        update();
     } else if (drag_ == Drag::Move) {
         if ((pos - pressPos_).manhattanLength() < 3 && !snap_) return; // a click, not a drag yet
         const QPointF d = (pos - pressPos_) / scale_;
@@ -277,13 +366,32 @@ void PlanCanvas::mouseMoveEvent(QMouseEvent* event) {
     }
 }
 
+void PlanCanvas::mouseDoubleClickEvent(QMouseEvent* event) {
+    if (event->button() == Qt::LeftButton && room_ && !addKind_) {
+        const std::string opening = planOpeningAt(*room_, toProject(event->position()), 2.0 / scale_);
+        if (!opening.empty()) {
+            emit openingDoubleClicked(QString::fromStdString(opening));
+            return;
+        }
+    }
+    QWidget::mouseDoubleClickEvent(event);
+}
+
 void PlanCanvas::mouseReleaseEvent(QMouseEvent*) {
+    if (drag_ == Drag::Opening && room_) {
+        const auto it = std::find_if(room_->openings.begin(), room_->openings.end(),
+                                     [&](const auto& o) { return o.id == dragOpening_; });
+        if (it != room_->openings.end() && std::abs(it->offset - dragOpeningOffset_) > 1e-9)
+            emit openingMoveRequested(QString::fromStdString(dragOpening_), dragOpeningOffset_);
+    }
     if (drag_ == Drag::Move && snap_ && (snap_->delta.x != 0 || snap_->delta.y != 0))
         emit moveRequested(QString::fromStdString(dragItem_), snap_->delta.x, snap_->delta.y);
     drag_ = Drag::None;
     dragItem_.clear();
+    dragOpening_.clear();
     snap_.reset();
-    unsetCursor();
+    if (addKind_) setCursor(Qt::CrossCursor);
+    else unsetCursor();
     update();
 }
 

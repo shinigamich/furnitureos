@@ -7,6 +7,8 @@
 /// (fos/app/plan_view.hpp). The room is the project's room (ProjectSettings::room): adding,
 /// editing (one undo step per applied field edit) and removing it run commands::setRoom, and the
 /// fields follow the project (undo / redo / file open).
+#include "fos/project/project.hpp"
+
 #include <QWidget>
 
 class QDoubleSpinBox;
@@ -28,12 +30,17 @@ public:
 
     /// Rotates the selected item by +90° (one undo step); refusals are shown in the message line.
     void rotateSelected();
+    /// Opens the Room dialog (Project > Room…) and applies it as ONE undo step; refusals are shown in the message line.
+    void editRoomDialog();
     /// Asks for a file name and writes the plan as SVG.
     void exportSvg();
     // Tests.
     PlanCanvas* canvas() const noexcept { return canvas_; }
     QPushButton* addRoomButton() const noexcept { return addRoom_; }
     QPushButton* removeRoomButton() const noexcept { return removeRoom_; }
+    QPushButton* addWindowButton() const noexcept { return addWindow_; }
+    QPushButton* addDoorButton() const noexcept { return addDoor_; }
+    QPushButton* removeOpeningButton() const noexcept { return removeOpening_; }
 
 protected:
     void showEvent(QShowEvent* event) override;
@@ -46,11 +53,15 @@ private:
     void syncRoom();
     void updateButtons();
     void showMessage(const QString& text);
+    void armOpening(project::RoomOpening::Kind kind, bool on);
+    void addOpeningAt(int wall, double offset);
+    void editOpening(const QString& id);
+    void syncOpeningButtons();
 
     Session& session_;
     PlanCanvas* canvas_;
     QPushButton* rotate_;
-    QPushButton *addRoom_, *removeRoom_;
+    QPushButton *addRoom_, *removeRoom_, *roomDialog_, *addWindow_, *addDoor_, *editOpening_, *removeOpening_;
     QDoubleSpinBox *roomWidth_, *roomDepth_, *roomHeight_, *roomWall_, *roomX_, *roomY_;
     QLabel* message_;
     bool stale_ = true;

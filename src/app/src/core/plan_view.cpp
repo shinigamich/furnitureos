@@ -130,6 +130,23 @@ core::Result<void> applyPlanRoom(Session& session, std::optional<project::RoomSe
     return session.execute(project::commands::setRoom(std::move(room)));
 }
 
+namespace {
+/// Nearest crossing of the horizontal line at `y` with the ring edges: .first = smallest x >= fromX
+/// (the wall to the right), .second = largest x <= fromX (the wall to the left).
+std::pair<std::optional<double>, std::optional<double>> polygonCrossingX(const std::vector<geometry::Vec2>& ring, double y,
+                                                                          double fromX) {
+    std::optional<double> right, left;
+    for (std::size_t i = 0; i < ring.size(); ++i) {
+        const auto p = ring[i], q = ring[(i + 1) % ring.size()];
+        if ((p.y <= y) == (q.y <= y)) continue; // not crossing (half-open: a corner is counted once)
+        const double x = p.x + (y - p.y) / (q.y - p.y) * (q.x - p.x);
+        if (x >= fromX - 1e-9 && (!right || x < *right)) right = x;
+        if (x <= fromX + 1e-9 && (!left || x > *left)) left = x;
+    }
+    return {right, left};
+}
+} // namespace
+
 std::vector<PlanGap> planGapsX(const std::vector<PlanFootprint>& footprints, const std::optional<project::RoomSettings>& room) {
     const bool hasRoom = room && project::checkRoomSettings(*room).ok();
     const geometry::Rect2 inner = hasRoom ? planRoomInner(*room) : geometry::Rect2{};
@@ -152,6 +169,19 @@ std::vector<PlanGap> planGapsX(const std::vector<PlanFootprint>& footprints, con
             if (g > kTouchGap)
                 gaps.push_back({footprints[i].itemId, right->itemId, a.max.x, right->bounds.min.x,
                                 yMiddle(a, right->bounds)});
+        }
+        if (hasRoom && !room->outline.empty()) { // polygon room: nearest wall crossing along the item's centre line
+            const double y = (a.min.y + a.max.y) / 2.0;
+            if (geometry::locatePoint(geometry::Polygon2{room->outline}, {(a.min.x + a.max.x) / 2.0, y}) !=
+                geometry::PointLocation::Inside)
+                continue;
+            const auto rightX = polygonCrossingX(room->outline, y, a.max.x);
+            if (right == nullptr && rightX.first && *rightX.first - a.max.x > kTouchGap)
+                gaps.push_back({footprints[i].itemId, {}, a.max.x, *rightX.first, y});
+            const auto leftX = polygonCrossingX(room->outline, y, a.min.x);
+            if (!hasLeft && leftX.second && a.min.x - *leftX.second > kTouchGap)
+                gaps.push_back({{}, footprints[i].itemId, *leftX.second, a.min.x, y});
+            continue;
         }
         if (!hasRoom || !yOverlap(a, inner)) continue;
         const bool insideX = a.min.x >= inner.min.x - kOverlapEps && a.max.x <= inner.max.x + kOverlapEps;
@@ -182,9 +212,18 @@ PlanSnap snapPlanMove(const std::vector<PlanFootprint>& footprints, const std::s
         ys.insert(ys.end(), {f.bounds.min.y, f.bounds.max.y});
     }
     if (room && project::checkRoomSettings(*room).ok()) {
-        const auto inner = planRoomInner(*room);
-        xs.insert(xs.end(), {inner.min.x, inner.max.x});
-        ys.insert(ys.end(), {inner.min.y, inner.max.y});
+        if (room->outline.empty()) {
+            const auto inner = planRoomInner(*room);
+            xs.insert(xs.end(), {inner.min.x, inner.max.x});
+            ys.insert(ys.end(), {inner.min.y, inner.max.y});
+        } else { // polygon room: every axis-parallel wall is a snap line (slanted walls are not snapped to)
+            const auto& ring = room->outline;
+            for (std::size_t i = 0; i < ring.size(); ++i) {
+                const auto p = ring[i], q = ring[(i + 1) % ring.size()];
+                if (std::abs(p.x - q.x) < 1e-6) xs.push_back(p.x);
+                if (std::abs(p.y - q.y) < 1e-6) ys.push_back(p.y);
+            }
+        }
     }
     const auto& b = moving->bounds;
     const AxisSnap sx = snapAxis(b.min.x + delta.x, b.max.x + delta.x, xs, tolerance);

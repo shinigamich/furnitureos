@@ -4,7 +4,9 @@
 /// Drawings workspace: assembly / part drawing sheets (drawings module) previewed with
 /// printing::renderPreview, sheet/scale/paper options, zoom, export and exact-scale printing.
 /// Per assembly also the pictorial views "Isometric" and "Exploded" (direction, explode factor,
-/// part balloons; SVG / PDF / print, no DXF and no annotation edits).
+/// part balloons; SVG / PDF / print, no DXF and no annotation edits). The first entry "Project overview" shows
+/// the dimensioned overview of all items (elevation and plan of every run plus an isometric; SVG, PDF,
+/// DXF and print, no annotation edits).
 #include "fos/app/drawing_request.hpp"
 
 #include <QImage>

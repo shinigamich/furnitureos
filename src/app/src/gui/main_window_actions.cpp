@@ -93,6 +93,14 @@ void MainWindow::buildActions() {
     a_.addPlinth = make(tr("Add p&linth…"));
     a_.addPlinth->setObjectName(QStringLiteral("actionAddPlinth"));
     a_.addPlinth->setToolTip(tr("Add a kitchen plinth under a straight run of cabinets on feet"));
+    a_.editRoom = make(tr("&Room…"));
+    a_.editRoom->setObjectName(QStringLiteral("actionRoom"));
+    a_.editRoom->setToolTip(tr("Room of the project: size, walls, windows and doors, finishes"));
+    a_.hideFacingWalls = make(tr("Hide walls facing the &camera"));
+    a_.hideFacingWalls->setObjectName(QStringLiteral("actionHideFacingWalls"));
+    a_.hideFacingWalls->setToolTip(tr("In the 3D view, do not draw room walls between the camera and the furniture"));
+    a_.hideFacingWalls->setCheckable(true);
+    a_.hideFacingWalls->setChecked(true);
     a_.deleteItem = make(tr("&Delete item"), QKeySequence::Delete);
     a_.duplicateItem = make(tr("D&uplicate item"), QKeySequence(Qt::CTRL | Qt::Key_D));
     a_.deleteItem->setObjectName(QStringLiteral("actionDeleteItem"));
@@ -173,6 +181,8 @@ void MainWindow::buildActions() {
     connect(a_.redo, &QAction::triggered, this, [this] { (void)session_.redo(); });
     connect(a_.addWorktop, &QAction::triggered, this, &MainWindow::addWorktopDialog);
     connect(a_.addPlinth, &QAction::triggered, this, &MainWindow::addPlinthDialog);
+    connect(a_.editRoom, &QAction::triggered, this, [this] { plan_->editRoomDialog(); });
+    connect(a_.hideFacingWalls, &QAction::toggled, this, [this] { updateViewportRoom(); });
     connect(a_.deleteItem, &QAction::triggered, this, &MainWindow::deleteSelectedItem);
     connect(a_.duplicateItem, &QAction::triggered, this, &MainWindow::duplicateSelectedItem);
     connect(a_.saveAsComponent, &QAction::triggered, this, &MainWindow::saveSelectedAsComponent);
@@ -292,6 +302,7 @@ void MainWindow::buildMenus() {
     view->addAction(a_.realistic);
     view->addSeparator();
     view->addAction(a_.fitAll);
+    view->addAction(a_.hideFacingWalls);
     view->addSeparator();
     view->addAction(a_.measure);
     view->addAction(a_.section);
@@ -309,6 +320,7 @@ void MainWindow::buildMenus() {
     }
 
     QMenu* projectMenu = menuBar()->addMenu(tr("&Project"));
+    projectMenu->addAction(a_.editRoom);
     projectMenu->addAction(a_.libraries);
     projectMenu->addSeparator();
     projectMenu->addAction(a_.pricingSettings);

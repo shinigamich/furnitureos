@@ -47,6 +47,7 @@ enum class ContextAction {
     Interior,          ///< Interior tab of the cabinet inspector.
     AddShelf,          ///< One more adjustable shelf in an undivided cabinet interior.
     AddDivider,        ///< Divides an undivided cabinet interior into two columns.
+    ConvertToPanels,   ///< "Convert to panels": the generated item becomes a group of free panels.
     SaveAsComponent,
     DrawPanelHere,     ///< Starts the Draw panel tool.
     AddFromTemplate,   ///< Submenu: cabinet templates.
@@ -91,7 +92,7 @@ struct ContextMenuPlan {
 ///    without bands); Machining only for a free panel;
 ///  * Cabinet / CabinetPart of an ordinary cabinet (not a desk or appliance gap): Interior;
 ///    AddShelf / AddDivider when the interior root is an undivided section without a hanging
-///    rail or inner drawers.
+///    rail or inner drawers; ConvertToPanels when exactly one item is selected.
 ContextMenuPlan planContextMenu(const Session& session, const ContextQuery& query);
 
 /// Selection established by a right click on `partId` (empty = empty space): a click on a selected

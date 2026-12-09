@@ -83,6 +83,7 @@ TEST(ContextActions, CabinetPartGetsMaterialEdgesAndInteriorButNoMachining) {
     EXPECT_TRUE(p.has(A::EdgeBands));
     EXPECT_TRUE(p.has(A::Interior));
     EXPECT_FALSE(p.has(A::Machining));
+    EXPECT_TRUE(p.has(A::ConvertToPanels)) << "every part hand-editable after Convert to panels";
     // The whole cabinet (no part): no panel actions.
     t.s.selectItem(t.cab);
     const auto c = t.plan();
@@ -90,6 +91,7 @@ TEST(ContextActions, CabinetPartGetsMaterialEdgesAndInteriorButNoMachining) {
     EXPECT_FALSE(c.has(A::Material));
     EXPECT_TRUE(c.has(A::Interior));
     EXPECT_TRUE(c.has(A::SaveAsComponent));
+    EXPECT_TRUE(c.has(A::ConvertToPanels));
 }
 
 TEST(ContextActions, MultiSelectionOffersOnlyItemActionsAndUngroupForGroups) {

@@ -3,6 +3,8 @@
 
 #include "icons.hpp"
 #include "dimension_edit.hpp"
+#include "part_convert.hpp"
+#include "tool_face_edit.hpp"
 #include "tool_draw_panel.hpp"
 #include "tool_move.hpp"
 #include "tool_oriented_panel.hpp"
@@ -32,7 +34,7 @@ namespace fos::app::gui {
 
 Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget* viewport, QStatusBar* statusBar,
                                      QAction* measure, QWidget* window, QList<QAction*>& allActions)
-    : QObject(window), session_(session), viewport_(viewport), statusBar_(statusBar), measure_(measure) {
+    : QObject(window), session_(session), viewport_(viewport), statusBar_(statusBar), measure_(measure), window_(window) {
     group_ = new QActionGroup(this);
     group_->setExclusive(true);
     auto make = [&](const QString& text, const QString& name, QList<QKeySequence> keys, const QString& tip,
@@ -89,6 +91,36 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
     for (int i = 0; i < actions_.size(); ++i)
         connect(actions_[i], &QAction::triggered, this, [this, i] { activate(i); });
 
+    // Select: Items | Parts | Edges (part_editing.hpp). Edges runs the face tool.
+    faceTool_ = new FaceEditTool(session_, settings_, this);
+    connect(faceTool_, &ModelingTool::hintChanged, this, &Tools3dController::showHint);
+    connect(faceTool_, &ModelingTool::message, this, [this](const QString& text) { statusBar_->showMessage(text, 10000); });
+    connect(faceTool_, &FaceEditTool::convertRequested, this,
+            [this](const QString& itemId) { offerConvertToPanels(window_, session_, itemId.toStdString()); });
+    auto* modes = new QActionGroup(this);
+    modes->setExclusive(true);
+    const std::pair<SelectMode, const char*> modeNames[] = {
+        {SelectMode::Items, "actionSelectItems"}, {SelectMode::Parts, "actionSelectParts"}, {SelectMode::Edges, "actionSelectEdges"}};
+    const QString modeTips[] = {
+        tr("Select whole items: a click on a part of a group selects the whole group (Tab: next mode)"),
+        tr("Select single parts: a click selects the panel or cabinet part under the cursor, also inside a group "
+           "(Tab: next mode)"),
+        tr("Select faces and edges: drag an edge to resize a panel, a face to move it along its normal; type a "
+           "value for exact sizes (Tab: next mode)")};
+    for (int i = 0; i < 3; ++i) {
+        auto* a = new QAction(selectModeText(modeNames[i].first), window);
+        a->setObjectName(QString::fromLatin1(modeNames[i].second));
+        a->setCheckable(true);
+        a->setToolTip(modeTips[i]);
+        a->setStatusTip(modeTips[i]);
+        modes->addAction(a);
+        modeActions_ << a;
+        allActions << a;
+        const SelectMode mode = modeNames[i].first;
+        connect(a, &QAction::triggered, this, [this, mode] { setSelectMode(mode); });
+    }
+    modeActions_[1]->setChecked(true);
+
     // The context toolbar of the 3D workspace: the tools and the settings of new panels here;
     // the main window appends measure / section and the view actions (main_window_actions.cpp).
     toolBar_ = new QToolBar(tr("Model"), window);
@@ -96,6 +128,9 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
     showShortcutsInToolTips(toolBar_);
     for (QAction* a : actions_)
         if (!a->icon().isNull()) toolBar_->addAction(a); // icon-less tools: menu and shortcut only
+    toolBar_->addSeparator();
+    toolBar_->addWidget(new QLabel(tr("Select: "), toolBar_));
+    for (QAction* a : modeActions_) toolBar_->addAction(a);
     toolBar_->addSeparator();
     toolBar_->addWidget(new QLabel(tr("Material "), toolBar_));
     material_ = new QComboBox(toolBar_);
@@ -141,6 +176,7 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
         for (auto* t : tools_) t->reset();
     });
     connect(viewport_, &viewport::ViewportWidget::activeToolChanged, this, [this] {
+        syncSelectMode();
         syncActions();
         showHint();
     });
@@ -157,12 +193,38 @@ Tools3dController::~Tools3dController() {
     if (!viewport_) return;
     for (auto* t : tools_)
         if (viewport_->activeTool() == static_cast<viewport::ViewportTool*>(t)) viewport_->setActiveTool(nullptr);
-    if (viewport_->activeTool() == static_cast<viewport::ViewportTool*>(dimensions_->tool()))
+    if (viewport_->activeTool() == static_cast<viewport::ViewportTool*>(dimensions_->tool()) ||
+        viewport_->activeTool() == static_cast<viewport::ViewportTool*>(faceTool_))
         viewport_->setActiveTool(nullptr);
 }
 
 void Tools3dController::populateMenu(QMenu* menu) {
     for (QAction* a : actions_) menu->addAction(a);
+    QMenu* modes = menu->addMenu(tr("Select &mode"));
+    for (QAction* a : modeActions_) modes->addAction(a);
+}
+
+void Tools3dController::setSelectMode(SelectMode mode) {
+    selectMode_ = mode;
+    modeActions_[static_cast<int>(mode)]->setChecked(true);
+    const auto* active = viewport_->activeTool();
+    if (mode == SelectMode::Edges) {
+        if (measure_ && measure_->isChecked()) measure_->setChecked(false);
+        if (active != static_cast<viewport::ViewportTool*>(faceTool_)) viewport_->setActiveTool(faceTool_);
+        viewport_->setFocus();
+    } else if (active == static_cast<viewport::ViewportTool*>(faceTool_)) {
+        viewport_->setActiveTool(nullptr);
+    }
+    statusBar_->showMessage(tr("Select: %1").arg(selectModeText(mode)), 4000);
+    syncActions();
+    showHint();
+}
+
+void Tools3dController::syncSelectMode() {
+    const auto* active = viewport_->activeTool();
+    if (active == static_cast<viewport::ViewportTool*>(faceTool_)) selectMode_ = SelectMode::Edges;
+    else if (selectMode_ == SelectMode::Edges && active == nullptr) selectMode_ = SelectMode::Parts;
+    modeActions_[static_cast<int>(selectMode_)]->setChecked(true);
 }
 
 QList<QAction*> Tools3dController::actions() const { return actions_; }
@@ -172,6 +234,11 @@ ModelingTool* Tools3dController::tool(int index) const {
 }
 
 void Tools3dController::activate(int index) {
+    // Moving / rotating / pulling ONE part of a template cabinet needs free panels: offer them.
+    if ((index == 1 || index == 2 || index == 5) && selectMode_ != SelectMode::Items) {
+        if (const auto part = selectedTemplatePart(session_))
+            offerConvertToPanels(window_, session_, part->itemId);
+    }
     ModelingTool* t = tool(index);
     if (t) {
         if (measure_ && measure_->isChecked()) measure_->setChecked(false);
@@ -196,6 +263,7 @@ void Tools3dController::showHint() {
     for (auto* t : tools_)
         if (static_cast<const viewport::ViewportTool*>(t) == active) text = t->hint();
     if (static_cast<const viewport::ViewportTool*>(dimensions_->tool()) == active) text = dimensions_->tool()->hint();
+    if (static_cast<const viewport::ViewportTool*>(faceTool_) == active) text = faceTool_->hint();
     hint_->setText(text);
 }
 
@@ -226,6 +294,16 @@ bool Tools3dController::eventFilter(QObject* watched, QEvent* event) {
                 viewport_->update();
                 return true;
             }
+        }
+    }
+    if (event->type() == QEvent::KeyPress) {
+        // Tab with the Select tool (or the Edges face tool idle): next selection mode.
+        auto* k = static_cast<QKeyEvent*>(event);
+        const auto* active = viewport_->activeTool();
+        if (k->key() == Qt::Key_Tab && !(k->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)) &&
+            !viewport_->measureMode() && (active == nullptr || active == static_cast<viewport::ViewportTool*>(faceTool_))) {
+            setSelectMode(nextSelectMode(selectMode_));
+            return true;
         }
     }
     if (event->type() == QEvent::ShortcutOverride && viewport_->activeTool()) {
@@ -292,13 +370,12 @@ bool Tools3dController::boxSelectEvent(QEvent* event) {
 void Tools3dController::finishBoxSelect(QPointF from, QPointF to, bool additive) {
     const auto& scene = viewport_->scene();
     const auto& camera = viewport_->camera();
-    std::vector<ScreenPartBox> boxes;
+    std::vector<ScreenPart> boxes;
     for (std::size_t i = 0; i < scene.parts().size(); ++i) {
         if (!scene.isVisible(i)) continue;
         const auto& part = scene.parts()[i];
-        const std::string item = session_.itemOfPart(part.id);
-        if (item.empty()) continue;
-        ScreenPartBox b{item, {1e300, 1e300}, {-1e300, -1e300}};
+        if (session_.itemOfPart(part.id).empty()) continue;
+        ScreenPart b{part.id, {1e300, 1e300}, {-1e300, -1e300}};
         bool ok = true;
         for (int c = 0; c < 8 && ok; ++c) {
             const geometry::Vec3 local{(c & 1) ? part.size.x : 0, (c & 2) ? part.size.y : 0, (c & 4) ? part.size.z : 0};
@@ -311,12 +388,14 @@ void Tools3dController::finishBoxSelect(QPointF from, QPointF to, bool additive)
         }
         if (ok) boxes.push_back(std::move(b));
     }
-    auto ids = boxSelectItems(boxes, {from.x(), from.y()}, {to.x(), to.y()});
-    if (additive)
-        for (const auto& id : session_.selection().allItems())
-            if (std::find(ids.begin(), ids.end(), id) == ids.end()) ids.insert(ids.begin(), id);
-    session_.selectItems(ids);
-    statusBar_->showMessage(tr("%1 item(s) selected").arg(ids.size()), 5000);
+    // Items mode selects whole items (and groups), Parts / Edges single parts (part_editing.hpp).
+    const auto parts = boxSelectParts(boxes, {from.x(), from.y()}, {to.x(), to.y()});
+    session_.setSelection(boxSelection(session_, selectMode_, parts, additive));
+    const Selection& sel = session_.selection();
+    if (!sel.partIds.empty() && sel.extraItemIds.empty())
+        statusBar_->showMessage(tr("%1 part(s) selected").arg(sel.partIds.size()), 5000);
+    else
+        statusBar_->showMessage(tr("%1 item(s) selected").arg(sel.allItems().size()), 5000);
 }
 
 } // namespace fos::app::gui

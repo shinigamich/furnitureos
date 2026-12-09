@@ -63,7 +63,7 @@ double value(const std::vector<Dimension>& ds, const std::string& id) {
 
 struct Elevation {
     domain::Model model = kitchen();
-    std::vector<Run> runs = detectRuns(model);
+    std::vector<drawings::Run> runs = detectRuns(model);
     View view;
     std::vector<Dimension> dims;
     explicit Elevation(double scale = 0.1) {
@@ -78,9 +78,9 @@ struct Elevation {
 
 TEST(OverviewRuns, OneRunWithWorktopAttachedAndClassesFromHeights) {
     const domain::Model m = kitchen();
-    const std::vector<Run> runs = detectRuns(m);
+    const std::vector<drawings::Run> runs = detectRuns(m);
     ASSERT_EQ(runs.size(), 1u);
-    const Run& run = runs.front();
+    const drawings::Run& run = runs.front();
     ASSERT_EQ(run.items.size(), 6u);
     std::map<std::string, RunItemClass> cls;
     for (const RunItem& i : run.items) cls[i.assemblyId] = i.cls;
@@ -99,7 +99,7 @@ TEST(OverviewRuns, OppositeWallAndRotationMakeSeparateRuns) {
     m.assemblies.push_back(boxItem("L2", domain::PartRole::Generic, 600, 560, 720, {3000, 650, 0}, 90));
     // Same direction as the kitchen but with its back 1500 mm further away (island).
     m.assemblies.push_back(boxItem("I1", domain::PartRole::Generic, 800, 560, 720, {0, 1500, 0}));
-    const std::vector<Run> runs = detectRuns(m);
+    const std::vector<drawings::Run> runs = detectRuns(m);
     ASSERT_EQ(runs.size(), 3u);
     EXPECT_EQ(runs[0].items.size(), 6u);
     EXPECT_TRUE(near(runs[1].yawDeg, 90));
@@ -145,7 +145,7 @@ TEST(OverviewElevation, HeightChainsAndWorktopHeight) {
 TEST(OverviewElevation, SingleItemChainIsOmittedBecauseItRepeatsTheOverallDimension) {
     domain::Model m;
     m.assemblies.push_back(boxItem("A", domain::PartRole::Generic, 800, 560, 720, {0, 0, 0}));
-    const std::vector<Run> runs = detectRuns(m);
+    const std::vector<drawings::Run> runs = detectRuns(m);
     ASSERT_EQ(runs.size(), 1u);
     View v = generateAssemblyView(runAssembly(m, runs.front()), ViewKind::Front, {});
     const auto dims = runElevationDimensions(runs.front(), v, 0.1, DimensionStyle{});
@@ -229,11 +229,12 @@ TEST(OverviewPlan, DepthChainAndOverallDepth) {
     vo.id = "p";
     const View v = generateAssemblyView(runAssembly(m, runs.front()), ViewKind::Top, vo);
     const auto dims = runPlanDimensions(runs.front(), v, 0.1, DimensionStyle{});
-    // Boundaries (run frame): worktop 0, floor front 100, wall front 340, worktop back 600, back 660.
+    // Boundaries (run frame): worktop front 0, floor front 100, wall front 340, worktop back 600, back 660.
     EXPECT_TRUE(near(value(dims, "p/dim.depth.overall"), 660));
     EXPECT_TRUE(near(value(dims, "p/dim.depth[0..100]"), 100));
     EXPECT_TRUE(near(value(dims, "p/dim.depth[100..340]"), 240));
-    EXPECT_TRUE(near(value(dims, "p/dim.depth[340..660]"), 320));
+    EXPECT_TRUE(near(value(dims, "p/dim.depth[340..600]"), 260));
+    EXPECT_TRUE(near(value(dims, "p/dim.depth[600..660]"), 60));
     EXPECT_TRUE(near(value(dims, "p/dim.length"), 2500));
 }
 
