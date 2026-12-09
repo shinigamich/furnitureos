@@ -17,6 +17,11 @@ The release workflow publishes the section whose heading matches the tag as the 
 ### Several projects at once
 - Project tabs in one window: Ctrl+N opens a new project tab, Open uses a new tab (or switches to an open file), Ctrl+Tab / Ctrl+Shift+Tab switch, Ctrl+W closes with the usual save prompt; tabs can be reordered.
 
+### New look
+- One modern design for dark and light: flat surfaces, thin separators, rounded controls, underlined workspace tabs, cleaner menus, fields, tables and scroll bars; the Diagnostics panel starts smaller.
+- On Windows the app draws its own title bar (logo, menus, project name and version, search, theme, window buttons) while keeping Snap, Snap Layouts, the shadow and resizing; Preferences ▸ Appearance ▸ "Use the system title bar" switches back to the Windows frame.
+- Editor-style project tabs (close button on hover, "+" after the last tab, middle-click closes) and a new command search card (Ctrl+K).
+
 ### New top bar
 - Menus, the centred "FurnitureOS / project name" with the version tag and an unsaved-changes dot, a command search (Ctrl+K) that finds and runs any menu action, and a quick theme switch.
 - New projects get real names ("Project 1", "Project 2"…) instead of "Untitled"; Save As proposes that name.
