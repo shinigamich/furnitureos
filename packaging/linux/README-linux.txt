@@ -16,6 +16,11 @@ Running
 * Extract anywhere:  tar xzf FurnitureOS-*-linux-x86_64.tar.gz
 * Desktop application:  bin/furnitureos
 * Command-line tool:    bin/fos --help
+* Launcher and icon (optional): share/applications/furnitureos.desktop, share/icons/hicolor and
+  share/mime/packages/furnitureos.xml follow the freedesktop.org layout. Put bin/ on PATH and run
+    cp -r share/icons share/mime ~/.local/share/ ; cp share/applications/furnitureos.desktop ~/.local/share/applications/
+    update-mime-database ~/.local/share/mime ; gtk-update-icon-cache -f ~/.local/share/icons/hicolor
+  (the last two are optional) to get the menu entry, application icon and .fosp file icon.
 * The 3D view needs OpenGL 3.3. Without it FurnitureOS switches to Mesa's
   software renderer automatically; to force that, choose Preferences > 3D view >
   Rendering: Software (compatible), or start:  LIBGL_ALWAYS_SOFTWARE=1 bin/furnitureos

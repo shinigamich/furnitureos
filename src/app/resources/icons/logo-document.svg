@@ -1,0 +1,16 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- FurnitureOS project-file (.fosp) icon: a page with a folded corner carrying the cabinet mark.
+     Source of fosp-document.ico: run packaging/icons/make_icons.py after editing. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <path d="M44 12H156L212 68V244H44Z" fill="#FFFFFF" stroke="#2F6FC4" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M156 12V68H212Z" fill="#BCD4F5" stroke="#2F6FC4" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="72" y="102" width="112" height="116" rx="10" fill="#2F6FC4"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round">
+    <path d="M80 140H176M128 140V210"/>
+  </g>
+  <g fill="#FFFFFF">
+    <rect x="110" y="116" width="36" height="10" rx="5"/>
+    <rect x="112" y="165" width="7" height="24" rx="3.5"/>
+    <rect x="137" y="165" width="7" height="24" rx="3.5"/>
+  </g>
+</svg>

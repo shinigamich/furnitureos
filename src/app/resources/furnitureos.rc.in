@@ -2,6 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include <winver.h>
 
+// Application icon: the lowest resource ID is the executable icon shown by Explorer, shortcuts and
+// the taskbar. ID 2 is the .fosp document icon (the installer references furnitureos.exe,-2).
+#define IDI_ICON1 1
+#define IDI_ICON_DOCUMENT 2
+IDI_ICON1         ICON "@FOS_ICON_APP@"
+IDI_ICON_DOCUMENT ICON "@FOS_ICON_DOCUMENT@"
+
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION     @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
  PRODUCTVERSION  @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0

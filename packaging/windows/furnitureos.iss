@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: AGPL-3.0-only
 ;
 ; Installs without administrator rights into %LOCALAPPDATA%\Programs\FurnitureOS, adds Start-menu
-; and optional desktop shortcuts, a per-user .fosp file association (HKCU) and an uninstaller, and
+; and desktop shortcuts (the desktop one is a task, checked by default), a per-user .fosp file association (HKCU) and an uninstaller, and
 ; writes installed.txt next to furnitureos.exe so the application can tell it was installed by this
 ; setup (the portable ZIP has no such file).
 ;
@@ -33,6 +33,7 @@
 #define AppName "FurnitureOS"
 #define AppExe "furnitureos.exe"
 #define ProgId "FurnitureOS.Project"
+#define AppUserModelID "Shinigamich.FurnitureOS"
 
 [Setup]
 ; Never change AppId: it identifies the installation for upgrades and uninstall.
@@ -61,7 +62,7 @@ ChangesAssociations=yes
 ; Upgrades: close a running FurnitureOS (Restart Manager) instead of failing on locked files.
 CloseApplications=yes
 RestartApplications=no
-UninstallDisplayIcon={app}\{#AppExe}
+UninstallDisplayIcon={app}\{#AppExe},0
 UninstallDisplayName={#AppName} {#AppVersion}
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseName}
@@ -83,7 +84,7 @@ en.ProjectFile=FurnitureOS project
 uk.ProjectFile=Проєкт FurnitureOS
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "fileassoc"; Description: "{cm:AssocTask}"; GroupDescription: "{cm:OtherTasks}"
 
 [InstallDelete]
@@ -104,16 +105,17 @@ Source: "{#StageDir}\*"; DestDir: "{app}"; Excludes: "opengl32sw.dll"; Flags: ig
 Source: "{#StageDir}\opengl32sw.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{userdocs}"
+; AppUserModelID = the one set by the application (main.cpp): taskbar grouping and pinning use this icon.
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{userdocs}"; IconFilename: "{app}\{#AppExe}"; IconIndex: 0; AppUserModelID: "{#AppUserModelID}"
 Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{userdocs}"; Tasks: desktopicon
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{userdocs}"; IconFilename: "{app}\{#AppExe}"; IconIndex: 0; AppUserModelID: "{#AppUserModelID}"; Tasks: desktopicon
 
 [Registry]
 ; Per-user file association (HKA = HKCU for a per-user install). Removed by the uninstaller.
 Root: HKA; Subkey: "Software\Classes\.fosp"; ValueType: string; ValueName: ""; ValueData: "{#ProgId}"; Flags: uninsdeletevalue; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\.fosp\OpenWithProgids"; ValueType: string; ValueName: "{#ProgId}"; ValueData: ""; Flags: uninsdeletevalue; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\{#ProgId}"; ValueType: string; ValueName: ""; ValueData: "{cm:ProjectFile}"; Flags: uninsdeletekey; Tasks: fileassoc
-Root: HKA; Subkey: "Software\Classes\{#ProgId}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\{#ProgId}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},-2"; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\{#ProgId}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\Applications\{#AppExe}\SupportedTypes"; ValueType: string; ValueName: ".fosp"; ValueData: ""; Flags: uninsdeletekey
 

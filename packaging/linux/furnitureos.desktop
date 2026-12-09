@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=FurnitureOS
+GenericName=Furniture CAD/CAM
+Comment=Free, open-source furniture CAD/CAM
+Exec=furnitureos %F
+Icon=furnitureos
+Terminal=false
+Categories=Graphics;Engineering;
+MimeType=application/x-furnitureos-project;
+StartupWMClass=furnitureos
+Keywords=furniture;cabinet;CAD;CAM;cutting;

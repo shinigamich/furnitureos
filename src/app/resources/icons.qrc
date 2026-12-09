@@ -60,5 +60,12 @@
         <file alias="tab-new.svg">icons/tab-new.svg</file>
         <file alias="theme.svg">icons/theme.svg</file>
         <file alias="logo.svg">icons/logo.svg</file>
+        <file alias="app/furnitureos-16.png">icons/app/furnitureos-16.png</file>
+        <file alias="app/furnitureos-24.png">icons/app/furnitureos-24.png</file>
+        <file alias="app/furnitureos-32.png">icons/app/furnitureos-32.png</file>
+        <file alias="app/furnitureos-48.png">icons/app/furnitureos-48.png</file>
+        <file alias="app/furnitureos-64.png">icons/app/furnitureos-64.png</file>
+        <file alias="app/furnitureos-128.png">icons/app/furnitureos-128.png</file>
+        <file alias="app/furnitureos-256.png">icons/app/furnitureos-256.png</file>
     </qresource>
 </RCC>
