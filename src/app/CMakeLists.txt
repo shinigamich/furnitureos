@@ -134,6 +134,7 @@ if(FOS_BUILD_TESTS)
         tests/core/production_extras_tests.cpp
         tests/core/inner_drawer_tests.cpp
         tests/core/pictorial_tests.cpp
+        tests/core/overview_drawing_tests.cpp
         tests/core/job_pack_tests.cpp
         tests/core/update_tests.cpp
         tests/core/theme_tests.cpp

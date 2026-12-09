@@ -1,0 +1,48 @@
+ninja: Entering directory `build/dims'
+[0/1] Re-running CMake...
+-- Could NOT find XKB (missing: XKB_LIBRARY XKB_INCLUDE_DIR) (Required is at least version "0.5.0")
+-- Could NOT find XKB (missing: XKB_LIBRARY XKB_INCLUDE_DIR) (Required is at least version "0.5.0")
+-- Could NOT find XKB (missing: XKB_LIBRARY XKB_INCLUDE_DIR) (Required is at least version "0.5.0")
+-- Configuring done (0.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/user/furnitureos/build/dims
+[1/344] Building CXX object src/parametric/CMakeFiles/fos_parametric.dir/src/expression_parser.cpp.o
+[2/344] Building CXX object src/parametric/CMakeFiles/fos_parametric.dir/src/expression.cpp.o
+[3/344] Building CXX object src/parametric/CMakeFiles/fos_parametric.dir/src/graph_state.cpp.o
+[4/344] Building CXX object src/parametric/CMakeFiles/fos_parametric.dir/src/scope.cpp.o
+[5/344] Building CXX object src/parametric/CMakeFiles/fos_parametric.dir/src/parameter_graph.cpp.o
+[6/344] Building CXX object src/parametric/CMakeFiles/fos_parametric.dir/src/graph_commit.cpp.o
+[7/344] Linking CXX static library src/parametric/libfos_parametric.a
+[8/344] Building CXX object src/machining/CMakeFiles/fos_machining.dir/src/face.cpp.o
+[9/344] Building CXX object src/machining/CMakeFiles/fos_machining.dir/src/collision.cpp.o
+[10/344] Building CXX object src/machining/CMakeFiles/fos_machining.dir/src/material_region.cpp.o
+[11/344] Building CXX object src/machining/CMakeFiles/fos_machining.dir/src/patterns.cpp.o
+[12/344] Building CXX object src/machining/CMakeFiles/fos_machining.dir/src/ordering.cpp.o
+[13/344] Building CXX object src/machining/CMakeFiles/fos_machining.dir/src/validation.cpp.o
+[14/344] Building CXX object src/machining/CMakeFiles/fos_machining.dir/src/flip.cpp.o
+[15/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/placement.cpp.o
+[16/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/catalog.cpp.o
+[17/344] Building CXX object src/machining/CMakeFiles/fos_machining.dir/src/report.cpp.o
+[18/344] Linking CXX static library src/machining/libfos_machining.a
+[19/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/compatibility.cpp.o
+[20/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/shelf_supports.cpp.o
+[21/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/corner_joint.cpp.o
+[22/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/handle.cpp.o
+[23/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/hinges.cpp.o
+[24/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/lift.cpp.o
+[25/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/hardware_list.cpp.o
+[26/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/drawer_slides.cpp.o
+[27/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/sliding_doors.cpp.o
+[28/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/cabinet_hanger.cpp.o
+[29/344] Building CXX object src/furniture/CMakeFiles/fos_furniture.dir/src/enums.cpp.o
+[30/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/clothes_rail.cpp.o
+[31/344] Building CXX object src/hardware/CMakeFiles/fos_hardware.dir/src/cam_joint.cpp.o
+[32/344] Linking CXX static library src/hardware/libfos_hardware.a
+[33/344] Building CXX object src/furniture/CMakeFiles/fos_furniture.dir/src/definition.cpp.o
+[34/344] Building CXX object src/furniture/CMakeFiles/fos_furniture.dir/src/gen_carcass.cpp.o
+[35/344] Building CXX object src/furniture/CMakeFiles/fos_furniture.dir/src/parameters.cpp.o
+[36/344] Building CXX object src/furniture/CMakeFiles/fos_furniture.dir/src/gen_back.cpp.o
+[37/344] Building CXX object src/furniture/CMakeFiles/fos_furniture.dir/src/generate.cpp.o
+[38/344] Building CXX object src/furniture/CMakeFiles/fos_furniture.dir/src/gen_interior.cpp.o
+[39/344] Building CXX object src/furniture/CMakeFiles/fos_furniture.dir/src/gen_fronts.cpp.o
+[40/344] Building CXX object src/furniture/CMakeFiles/fos_furniture.dir/src/gen_hardware.cpp.o

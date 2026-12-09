@@ -31,6 +31,7 @@ The model is only ever taken by `const&`; nothing in this module can change it.
 | `sheet.hpp` | paper sizes, margins, `Scale`, `ScaleRequest`, title block, calibration mark, `Sheet`, `makeSheet` |
 | `drawing.hpp` | `generateAssemblyDrawing`, `generatePartDrawing`, `ProjectionMethod` |
 | `pictorial.hpp` | isometric / exploded isometric assembly views, part balloons, `generatePictorialDrawing` |
+| `overview.hpp` | project overview: `detectRuns` (straight runs by rotation + back line), per-run elevation/plan dimension chains (item widths + gaps, wall units, overall length, plinth/carcass/worktop/gap/wall heights, depth chain), `IsoDimension` aligned overall dimensions, `generateOverviewDrawing` (auto sheet arrangement; isometrics in `DrawingResult::pictorials`); Drawing Studio kinds `ProjectElevation` / `ProjectPlan` |
 | `svg.hpp`, `dxf.hpp` | exporters |
 | `drafting.hpp`, `drafting_render.hpp`, `drafting_snap.hpp` | user drafting on sheets (Drawing Studio, below): `DraftDocument`, `renderDraftSheet`, snapping and picking |
 
