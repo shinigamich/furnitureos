@@ -290,6 +290,7 @@ TEST(OverviewDrawing, KitchenOnOneSheetWithDimensionsInSvgAndDxf) {
     const domain::Model m = kitchen();
     OverviewOptions options;
     options.sheet.title.project = "Kitchen";
+    options.sheet.format = PaperFormat::A1; // everything fits on one sheet
     auto r = generateOverviewDrawing(m, options);
     ASSERT_TRUE(r.ok()) << r.error().message;
     const DrawingResult& d = r.value();
@@ -298,6 +299,7 @@ TEST(OverviewDrawing, KitchenOnOneSheetWithDimensionsInSvgAndDxf) {
     ASSERT_EQ(d.pictorials.size(), 1u);
     EXPECT_EQ(d.views[0].view.id, "overview/run.1/elevation");
     EXPECT_EQ(d.views[1].view.id, "overview/run.1/plan");
+    EXPECT_EQ(d.pictorials[0].view.id, "overview/iso");
     EXPECT_EQ(d.sheets[0].views.size(), 3u);
     const std::string svg = toSvg(d.sheets[0]);
     for (const char* text : {">800<", ">50<", ">100<", ">2500<", ">2120<", ">758<", ">1400<", ">660<", ">240<"})
@@ -319,11 +321,18 @@ TEST(OverviewDrawing, KitchenOnOneSheetWithDimensionsInSvgAndDxf) {
 }
 
 TEST(OverviewDrawing, ElevationAndPlanShareTheUAxisOnTheSheet) {
-    auto r = generateOverviewDrawing(kitchen(), {});
+    OverviewOptions options;
+    options.sheet.format = PaperFormat::A1;
+    auto r = generateOverviewDrawing(kitchen(), options);
     ASSERT_TRUE(r.ok());
-    const auto& views = r.value().sheets[0].views;
-    EXPECT_TRUE(near(views[0].placement.origin.x, views[1].placement.origin.x));
-    EXPECT_GT(views[0].placement.origin.y, views[1].placement.origin.y); // plan below the elevation
+    const PlacedView *elevation = nullptr, *plan = nullptr;
+    for (const PlacedView& v : r.value().sheets[0].views) {
+        if (v.viewId == "overview/run.1/elevation") elevation = &v;
+        if (v.viewId == "overview/run.1/plan") plan = &v;
+    }
+    ASSERT_TRUE(elevation && plan);
+    EXPECT_TRUE(near(elevation->placement.origin.x, plan->placement.origin.x));
+    EXPECT_GT(elevation->placement.origin.y, plan->placement.origin.y); // plan below the elevation
 }
 
 TEST(OverviewDrawing, TwoRunsGetTheirOwnViewsAndAProjectIsometric) {

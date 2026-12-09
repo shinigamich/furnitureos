@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "inspector_panel.hpp"
+#include <QAction>
+#include <QMainWindow>
+#include "fos/project/explode.hpp"
 #include "theme_manager.hpp"
 
 #include "collapsible_section.hpp"
@@ -91,6 +94,9 @@ void InspectorPanel::rebuild() {
         boxLayout->addWidget(hint);
         // Under the group's parameters the editing tools start folded.
         layout->addWidget(wholeGroup ? collapsibleSection(box, QStringLiteral("multiSelection"), false) : box);
+    } else if (const project::Item* owner = session_.project().findItem(sel.itemId);
+               sel.partIds.size() == 1 && owner != nullptr && owner->panel() != nullptr) {
+        buildPanelItem(layout, sel.itemId); // a free panel (also one of a converted cabinet): full Properties
     } else if (sel.partIds.size() == 1) {
         buildPart(layout, sel.partIds.front());
     } else if (sel.partIds.size() > 1) {
@@ -337,6 +343,28 @@ void InspectorPanel::buildPart(QVBoxLayout* layout, const std::string& partId) {
     hint->setWordWrap(true);
     layout->addWidget(hint);
     const std::string itemId = session_.itemOfPart(partId);
+    if (project::canExplode(session_.project(), itemId)) {
+        // A part of a template cabinet: its parameters are the cabinet's; free editing needs panels.
+        auto* convert = new QGroupBox(tr("Edit this part freely"), layout->parentWidget());
+        auto* convertLayout = new QVBoxLayout(convert);
+        auto* text = new QLabel(tr("This part belongs to a template cabinet. Convert the cabinet to panels to move, "
+                                   "resize or delete single parts; sizes, edge bands, machining and the cut list stay "
+                                   "the same."),
+                                convert);
+        text->setWordWrap(true);
+        convertLayout->addWidget(text);
+        auto* button = new QPushButton(tr("Convert to panels"), convert);
+        button->setObjectName(QStringLiteral("convertToPanels"));
+        connect(button, &QPushButton::clicked, this, [this] {
+            for (QWidget* w = parentWidget(); w != nullptr; w = w->parentWidget())
+                if (qobject_cast<QMainWindow*>(w) != nullptr) {
+                    if (auto* a = w->findChild<QAction*>(QStringLiteral("actionConvertToPanels"))) a->trigger();
+                    return;
+                }
+        });
+        convertLayout->addWidget(button);
+        layout->addWidget(convert);
+    }
     buildPartOverride(layout, itemId, partId);
     buildShape(layout, itemId, partId);
 }

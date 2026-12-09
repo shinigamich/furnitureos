@@ -17,6 +17,11 @@
 #include "fos/viewport/viewport_widget.hpp"
 #include "fos/production/csv.hpp"
 #include "main_window.hpp"
+#include "part_convert.hpp"
+#include "tool_controller.hpp"
+
+#include "fos/app/part_editing.hpp"
+#include <QMessageBox>
 #include "plinth_dialog.hpp"
 #include "recovery_dialog.hpp"
 #include "worktop_dialog.hpp"
@@ -350,6 +355,17 @@ void MainWindow::showAbout() {
 
 void MainWindow::deleteSelectedItem() {
     if (session_.selection().itemId.empty()) return;
+    // Deleting ONE part of a template cabinet needs free panels: offer them (part_convert.hpp).
+    if (tools3d_ && tools3d_->selectMode() != SelectMode::Items)
+        if (const auto part = selectedTemplatePart(session_)) {
+            const auto answer = QMessageBox::question(
+                this, tr("Delete part"),
+                tr("This part belongs to a template cabinet — convert to panels to edit it freely?\n\n"
+                   "Yes: convert and delete only this part. No: delete the whole cabinet."),
+                QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::Yes);
+            if (answer == QMessageBox::Cancel) return;
+            if (answer == QMessageBox::Yes && !runConvertToPanels(this, session_, part->itemId)) return;
+        }
     // All selected items in one undo step (fos::app::deleteSelectedItems).
     auto r = deleteSelectedItems(session_);
     if (!r) showError(tr("Delete item"), r.error());

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "main_window.hpp"
+
+#include "fos/app/part_editing.hpp"
 #include "theme_manager.hpp"
 
 #include "batch_window.hpp"
@@ -138,20 +140,9 @@ MainWindow::MainWindow(QWidget* parent, ProjectHost* host)
             if (!additive) session_.setSelection({});
             return;
         }
-        const std::string pid = id.toStdString();
-        // Ctrl+click on another item toggles that whole item in the multi-selection.
-        if (additive && !session_.selection().itemId.empty() &&
-            (session_.itemOfPart(pid) != session_.selection().itemId || !session_.selection().extraItemIds.empty())) {
-            session_.toggleItemSelected(session_.itemOfPart(pid));
-            return;
-        }
-        Selection sel = additive ? session_.selection() : Selection{};
-        auto& parts = sel.partIds;
-        const auto it = std::find(parts.begin(), parts.end(), pid);
-        if (it != parts.end()) parts.erase(it);
-        else parts.push_back(pid);
-        if (!additive || session_.itemOfPart(pid) != sel.itemId) sel.itemId.clear();
-        session_.setSelection(sel);
+        // Select: Items | Parts | Edges decides what the click picks (part_editing.hpp).
+        const SelectMode mode = tools3d_ ? tools3d_->selectMode() : SelectMode::Parts;
+        session_.setSelection(clickSelection(session_, mode, id.toStdString(), additive));
     });
     // Double click on a part, right-click menus, F2 / Ctrl+A / Esc: ContextMenuController (buildMenus).
     // Direct modelling: the viewport only requests; the size change is one undoable command and a

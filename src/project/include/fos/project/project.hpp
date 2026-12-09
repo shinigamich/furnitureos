@@ -180,6 +180,10 @@ struct RoomSettings {
     std::string wallName;
     double skirtingHeight = 0.0;   ///< Skirting board height, mm (0 = none).
     std::vector<RoomOpening> openings;  ///< Order = creation order (saved).
+    RoomSettings() = default;
+    /// The plain rectangular room (keeps the original five-field brace initialisation valid).
+    RoomSettings(double w, double d, std::optional<double> h, double thickness, geometry::Vec2 corner)
+        : width(w), depth(d), height(h), wallThickness(thickness), origin(corner) {}
     bool operator==(const RoomSettings&) const = default;
 
     /// Interior ring in plan: `outline` when set, otherwise the 4 rectangle corners (CCW from

@@ -14,6 +14,7 @@
 #include "fos/viewport/viewport_widget.hpp"
 #include "view_navigation.hpp"
 #include "main_window.hpp"
+#include "part_convert.hpp"
 #include "project_host.hpp"
 #include "projection_workspace.hpp"
 #include "merge_dialog.hpp"
@@ -273,6 +274,7 @@ void MainWindow::buildMenus() {
             components_->setFolders(folders);
         });
     addConnectPanelsAction(edit, session_, this, nullptr); // joint_dialog.hpp (also in the context menus)
+    addConvertToPanelsAction(edit, session_, this, allActions_); // part_convert.hpp (also in the context menus)
     contextMenus_ = new ContextMenuController(*this, session_, *viewport_, *browser_, *inspector_,
                                               [this](TemplateKind kind) { addFromTemplateDialog(kind); }, allActions_);
     edit->addSeparator();
