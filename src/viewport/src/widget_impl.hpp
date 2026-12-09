@@ -90,6 +90,8 @@ struct ViewportWidget::Impl {
     Camera animFrom, animTo;
     int animMs = 250;
 
+    geometry::Aabb roomBounds; ///< Bounds of the room solids (empty = no room); only widens the clip range.
+
     void updateSceneBounds() {
         // Near/far must contain the parts AND the floor grid (grid spans parts +- >= 1 m).
         geometry::Aabb b = scene.allBounds();
@@ -99,6 +101,7 @@ struct ViewportWidget::Impl {
             b.expand(scene.allBounds().min - geometry::Vec3{1500, 1500, 0});
             b.expand(scene.allBounds().max + geometry::Vec3{1500, 1500, 0});
         }
+        if (!roomBounds.empty()) b.expand(roomBounds);
         camera.setSceneBounds(b);
     }
     /// Floor area covered by the grid: parts + 500 mm, at least 2 m x 2 m around the origin.

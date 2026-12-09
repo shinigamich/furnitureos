@@ -46,7 +46,9 @@ core::Result<domain::Assembly> generateOne(const Item& item, const furniture::Li
     a.id = p.id;
     a.name = p.panel.name;
     a.placement = p.placement;
+    for (const auto& [key, value] : p.partCustom) gen.value().part.custom[key] = value;
     a.parts.push_back(std::move(gen.value().part));
+    a.hardware = p.hardware; // fittings carried by the panel (project.hpp PanelItem::hardware)
     for (auto& d : gen.value().diagnostics) diagnostics.push_back(std::move(d));
     return a;
 }

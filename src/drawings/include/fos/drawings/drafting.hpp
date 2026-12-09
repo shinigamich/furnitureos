@@ -161,11 +161,22 @@ struct DraftEntity {
 };
 
 /// What a placed view shows.
-enum class SheetViewKind { Front, Back, Left, Right, Top, Bottom, Isometric, Exploded };
-/// "front", ..., "isometric", "exploded".
+///
+/// ProjectElevation / ProjectPlan are the views of the project overview (overview.hpp): the front
+/// elevation / the plan of the FIRST straight run among the selected items (detectRuns(); the whole
+/// model when no item is selected), drawn in the frame of that run (X along the run, so a run that
+/// stands rotated in the room is shown straight), with the run's dimension chains
+/// (runElevationDimensions / runPlanDimensions) when `autoDimensions` is set. When the items form
+/// several runs a Info "drawings.overview.runs" says which run is shown; place one view per run by
+/// selecting the items of that run. Isometric views with `autoDimensions` get the overall
+/// dimensions along the three axes (isoOverallDimensions); Exploded views never have dimensions.
+enum class SheetViewKind { Front, Back, Left, Right, Top, Bottom, Isometric, Exploded, ProjectElevation, ProjectPlan };
+/// "front", ..., "isometric", "exploded", "project-elevation", "project-plan".
 const char* toString(SheetViewKind k) noexcept;
 bool isPictorial(SheetViewKind k) noexcept;
-/// The orthographic ViewKind (Front for the pictorial kinds).
+/// True for ProjectElevation and ProjectPlan.
+bool isProjectView(SheetViewKind k) noexcept;
+/// The orthographic ViewKind (Front for the pictorial kinds and ProjectElevation, Top for ProjectPlan).
 ViewKind orthoKind(SheetViewKind k) noexcept;
 
 /// A model view placed on a sheet.
@@ -178,7 +189,7 @@ struct SheetView {
     /// Orthographic kinds: section plane (ViewOptions::sectionPosition, in the frame above).
     std::optional<double> sectionPosition;
     HiddenLineMode hiddenLines = HiddenLineMode::Dashed;
-    bool autoDimensions = false; ///< Orthographic kinds: autoDimensionView().
+    bool autoDimensions = false; ///< Orthographic kinds: autoDimensionView(); project kinds: run chains; Isometric: overall dimensions.
     IsoDirection direction = IsoDirection::FrontLeft; ///< Pictorial kinds.
     double explodeFactor = 1.5;                       ///< Exploded only, [1, 10].
     bool balloons = false;                            ///< Pictorial kinds: part-list balloons.

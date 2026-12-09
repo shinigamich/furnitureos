@@ -23,6 +23,10 @@ fos_add_module(drawings
         src/drafting_views.cpp
         src/drafting_entities.cpp
         src/drafting_snap.cpp
+        src/overview.cpp
+        src/overview_runs.cpp
+        src/overview_dims.cpp
+        src/overview_iso.cpp
     DEPS fos::core fos::geometry fos::domain)
 fos_add_tests(drawings
     SOURCES
@@ -36,4 +40,5 @@ fos_add_tests(drawings
         tests/shaped_part_tests.cpp
         tests/shaped_view_tests.cpp
         tests/pictorial_tests.cpp
-        tests/drafting_tests.cpp)
+        tests/drafting_tests.cpp
+        tests/overview_tests.cpp)

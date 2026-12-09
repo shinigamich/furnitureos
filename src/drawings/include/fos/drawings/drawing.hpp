@@ -4,6 +4,7 @@
 #include "fos/domain/model.hpp"
 #include "fos/drawings/edits.hpp"
 #include "fos/drawings/part_view.hpp"
+#include "fos/drawings/pictorial.hpp"
 #include "fos/drawings/render.hpp"
 #include "fos/drawings/sheet.hpp"
 
@@ -57,9 +58,33 @@ struct GeneratedView {
     std::size_t sheetIndex = 0;
 };
 
+/// Aligned dimension of an isometric view: the measured length is |p2 - p1| in model mm; the
+/// dimension line is shifted from the measured edge along assembly axis `shift` (unit vector,
+/// +-X/Y/Z) by `offset` PAPER mm (at the drawing scale), the extension lines run along `shift`.
+struct IsoDimension {
+    std::string id;
+    Vec3 p1, p2;
+    Vec3 shift{0, -1, 0};
+    double offset = 10.0;
+    int textRow = 0;
+};
+double measuredValue(const IsoDimension& d) noexcept;
+
+/// An isometric view with its dimensions as placed on a sheet (project overview drawing).
+struct GeneratedPictorial {
+    PictorialView view;
+    std::vector<IsoDimension> dimensions;
+    /// Geometry and dimensions at 1:1 (model mm; annotation sizes multiplied by annotationScale
+    /// = 1 / sheet scale) for DXF export: toDxf(modelSpace, DxfOptions{.linetypeScale = annotationScale}).
+    std::vector<Primitive> modelSpace;
+    double annotationScale = 1.0;
+    std::size_t sheetIndex = 0;
+};
+
 struct DrawingResult {
     std::vector<Sheet> sheets;
     std::vector<GeneratedView> views;
+    std::vector<GeneratedPictorial> pictorials; ///< Overview drawings only; empty otherwise.
     EditReport edits;
     core::Diagnostics diagnostics; ///< View diagnostics (e.g. HLR fallbacks) followed by edits.diagnostics.
 };

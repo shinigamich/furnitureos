@@ -55,7 +55,7 @@ ShellWindow::ShellWindow(QWidget* parent) : QMainWindow(parent) {
     connect(header_, &HeaderBar::minimizeRequested, this, &QWidget::showMinimized);
     connect(header_, &HeaderBar::maximizeToggleRequested, this, &ShellWindow::toggleMaximized);
     connect(header_, &HeaderBar::closeRequested, this, &QWidget::close);
-    setWindowIcon(fosIcon(QStringLiteral("logo")));
+    setWindowIcon(QApplication::windowIcon());  // set in main.cpp: every size of furnitureos.ico
 
     // The project tabs: the tab strip above a stack with one MainWindow per tab (the tab's
     // data points to its window, so the order of the stack does not matter).

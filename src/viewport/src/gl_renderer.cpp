@@ -121,6 +121,7 @@ bool GlRenderer::initialize(std::string& error, std::pair<int, int> minimum) {
     glBindTexture(GL_TEXTURE_2D, 0);
     glGenTextures(1, &materialTexture_);
     uploadTextures(MaterialTextures::Layout{});
+    if (!roomPass_.initialize(error)) return false;
     ready_ = true;
     return true;
 }
@@ -318,6 +319,7 @@ void GlRenderer::render(const Camera& camera, DisplayMode mode, int dw, int dh, 
             capsDrawn_ = true;
         }
     }
+    if (mode != DisplayMode::Wireframe && !roomPass_.empty()) roomPass_.draw(camera, view, proj);
     if (mode != DisplayMode::Shaded && mode != DisplayMode::Realistic && lineVertexCount_ > 0) {
         lineProgram_.bind();
         lineProgram_.setUniformValue("uView", view);
@@ -464,6 +466,7 @@ void GlRenderer::destroy() {
     lineProgram_.removeAllShaders();
     colorProgram_.removeAllShaders();
     shadowProgram_.removeAllShaders();
+    roomPass_.destroy();
     ready_ = false;
 }
 

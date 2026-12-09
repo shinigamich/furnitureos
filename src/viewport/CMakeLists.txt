@@ -24,6 +24,7 @@ fos_add_module(viewport
         src/material_textures.cpp
         src/gl_support.cpp
         src/gl_renderer.cpp
+        src/room_pass.cpp
         src/viewport_widget.cpp
     DEPS fos::geometry fos::domain Qt6::Widgets Qt6::OpenGLWidgets
     PRIVATE_DEPS Qt6::OpenGL)

@@ -46,14 +46,21 @@ const char* toString(SheetViewKind k) noexcept {
     case SheetViewKind::Bottom: return "bottom";
     case SheetViewKind::Isometric: return "isometric";
     case SheetViewKind::Exploded: return "exploded";
+    case SheetViewKind::ProjectElevation: return "project-elevation";
+    case SheetViewKind::ProjectPlan: return "project-plan";
     }
     return "front";
 }
 
 bool isPictorial(SheetViewKind k) noexcept { return k == SheetViewKind::Isometric || k == SheetViewKind::Exploded; }
 
+bool isProjectView(SheetViewKind k) noexcept {
+    return k == SheetViewKind::ProjectElevation || k == SheetViewKind::ProjectPlan;
+}
+
 ViewKind orthoKind(SheetViewKind k) noexcept {
     switch (k) {
+    case SheetViewKind::ProjectPlan: return ViewKind::Top;
     case SheetViewKind::Back: return ViewKind::Back;
     case SheetViewKind::Left: return ViewKind::Left;
     case SheetViewKind::Right: return ViewKind::Right;

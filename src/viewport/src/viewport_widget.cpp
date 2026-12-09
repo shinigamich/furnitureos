@@ -77,6 +77,15 @@ void ViewportWidget::setModel(const domain::Model& model, bool fit) {
     update();
 }
 
+void ViewportWidget::setRoom(std::vector<RoomDisplaySolid> solids, bool hideFacingWalls) {
+    geometry::Aabb b;
+    for (const auto& s : solids) b.expand(geometry::bounds(s.mesh));
+    d->roomBounds = b;
+    d->updateSceneBounds();
+    d->renderer.setRoom(std::move(solids), hideFacingWalls);
+    update();
+}
+
 void ViewportWidget::setSelection(const std::vector<std::string>& partIds) {
     d->scene.setSelected(partIds);
     d->stateDirty = true;

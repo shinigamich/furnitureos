@@ -57,6 +57,35 @@ core::Result<void> checkOne(const PanelOperation& op) {
             return invalid(op, "groove start and end are both " + num(g->start) + " mm; the groove has no length.");
         return {};
     }
+    if (const auto* g = std::get_if<domain::Groove>(&op.shape)) {
+        if (!finite({g->u1, g->v1, g->u2, g->v2, g->width, g->depth})) return invalid(op, "the groove has a non-finite number.");
+        if (!(g->width > 0)) return invalid(op, "groove width must be > 0 mm (got " + num(g->width) + " mm).");
+        if (!(g->depth > 0)) return invalid(op, "groove depth must be > 0 mm (got " + num(g->depth) + " mm).");
+        if (std::hypot(g->u2 - g->u1, g->v2 - g->v1) <= core::kLengthEps)
+            return invalid(op, "groove start and end are both (" + num(g->u1) + ", " + num(g->v1) +
+                                   "); the groove has no length.");
+        return {};
+    }
+    if (const auto* f = std::get_if<domain::Pocket>(&op.shape)) {
+        if (f->contour.size() < 3)
+            return invalid(op, "a pocket contour needs at least 3 points (got " + std::to_string(f->contour.size()) + ").");
+        if (f->contour.size() > kMaxPanelOperations)
+            return invalid(op, "a pocket contour has at most " + std::to_string(kMaxPanelOperations) + " points (got " +
+                                   std::to_string(f->contour.size()) + ").");
+        for (const auto& pt : f->contour)
+            if (!finite({pt.x, pt.y})) return invalid(op, "the pocket contour has a non-finite point.");
+        if (!finite({f->depth, f->cornerRadius}) || f->cornerRadius < 0)
+            return invalid(op, "pocket depth and corner radius must be finite, the radius >= 0 (got " + num(f->depth) +
+                                   " and " + num(f->cornerRadius) + " mm).");
+        double twiceArea = 0;
+        for (std::size_t i = 0; i < f->contour.size(); ++i) {
+            const auto& a = f->contour[i];
+            const auto& b = f->contour[(i + 1) % f->contour.size()];
+            twiceArea += a.x * b.y - b.x * a.y;
+        }
+        if (!(twiceArea > 0)) return invalid(op, "the pocket contour must run counter-clockwise and enclose an area.");
+        return checkDepth(op, f->depth, f->through, "pocket");
+    }
     const auto& p = std::get<RectPocket>(op.shape);
     if (!finite({p.u, p.v, p.sizeU, p.sizeV, p.depth, p.cornerRadius})) return invalid(op, "the pocket has a non-finite number.");
     if (!(p.sizeU > 0) || !(p.sizeV > 0))
@@ -166,6 +195,10 @@ core::Result<std::vector<domain::Operation>> expandPanelOperations(const std::ve
             d.width = g->width;
             d.depth = g->depth;
             out.push_back(makeOp(partId, src.id, src, d));
+        } else if (const auto* fg = std::get_if<domain::Groove>(&src.shape)) {
+            out.push_back(makeOp(partId, src.id, src, *fg));
+        } else if (const auto* fp = std::get_if<domain::Pocket>(&src.shape)) {
+            out.push_back(makeOp(partId, src.id, src, *fp));
         } else {
             const auto& p = std::get<RectPocket>(src.shape);
             domain::Pocket d;
@@ -251,6 +284,22 @@ std::vector<PanelOperation> mirrorPanelOperations(const std::vector<PanelOperati
             p->face = m.face;
             if (m.flipU) p->u = e.x - p->u - p->sizeU;
             if (m.flipV) p->v = e.y - p->v - p->sizeV;
+        } else if (auto* fg = std::get_if<domain::Groove>(&op.shape)) {
+            const FaceMirror m = mirrorFace(fg->face, plane);
+            const geometry::Vec2 e = panelFaceExtent(fg->face, length, width, thickness);
+            fg->face = m.face;
+            if (m.flipU) fg->u1 = e.x - fg->u1, fg->u2 = e.x - fg->u2;
+            if (m.flipV) fg->v1 = e.y - fg->v1, fg->v2 = e.y - fg->v2;
+        } else if (auto* fp = std::get_if<domain::Pocket>(&op.shape)) {
+            const FaceMirror m = mirrorFace(fp->face, plane);
+            const geometry::Vec2 e = panelFaceExtent(fp->face, length, width, thickness);
+            fp->face = m.face;
+            for (auto& pt : fp->contour) {
+                if (m.flipU) pt.x = e.x - pt.x;
+                if (m.flipV) pt.y = e.y - pt.y;
+            }
+            // One flipped coordinate reverses the turning direction: keep the contour counter-clockwise.
+            if (m.flipU != m.flipV) std::reverse(fp->contour.begin(), fp->contour.end());
         }
     }
     return out;

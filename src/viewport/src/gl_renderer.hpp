@@ -5,6 +5,7 @@
 #include "fos/viewport/scene.hpp"
 #include "fos/viewport/viewport_widget.hpp"
 #include "material_textures.hpp"
+#include "room_pass.hpp"
 
 #include <QOpenGLBuffer>
 #include <QOpenGLExtraFunctions>
@@ -67,6 +68,10 @@ public:
     /// Uploads per-part colour/visibility/selection (cheap; on state change).
     /// `hovered` = Scene part index tinted with RenderStyle::hover (flag bit 2).
     void uploadState(const Scene& scene, std::optional<std::size_t> hovered = std::nullopt);
+    /// Replaces the room solids drawn after the parts (see RoomPass); empty = no room.
+    void setRoom(std::vector<RoomDisplaySolid> solids, bool hideFacingWalls) {
+        roomPass_.set(std::move(solids), hideFacingWalls);
+    }
     /// Replaces the floor grid lines (cheap; when the adaptive spacing or window changes).
     void setGrid(const std::vector<GridLine>& lines, QVector3D minor, QVector3D major);
 
@@ -85,6 +90,7 @@ public:
 
 private:
     bool ready_ = false;
+    RoomPass roomPass_;
     QOpenGLShaderProgram meshProgram_, lineProgram_, colorProgram_, shadowProgram_;
     QOpenGLVertexArrayObject meshVao_, lineVao_, gridVao_, triadVao_;
     QOpenGLBuffer surfaceVbo_{QOpenGLBuffer::VertexBuffer};

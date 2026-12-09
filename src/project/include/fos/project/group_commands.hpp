@@ -65,4 +65,10 @@ Command applyGroupParameters(std::string groupId);
 /// ignored. Label "Group copies". Applies to the project state after the copies were added.
 Command copyGroups(std::vector<std::map<std::string, std::string>> generations);
 
+/// Appends items / groups that belong to no group yet to the members of group `groupId` (e.g. a
+/// copy of one panel of a converted cabinet joins that cabinet's group). Errors: NotFound (group
+/// or member), InvalidArgument (empty list, duplicates, a member already in a group, a member that
+/// contains the group). Label "Add to group {0}".
+Command addGroupMembers(std::string groupId, std::vector<std::string> memberIds);
+
 } // namespace fos::project::commands

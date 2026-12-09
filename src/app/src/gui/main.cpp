@@ -8,7 +8,24 @@
 #include "theme_manager.hpp"
 
 #include <QApplication>
+#include <QIcon>
 #include <QTimer>
+
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#include <shobjidl.h>  // SetCurrentProcessExplicitAppUserModelID
+#endif
+
+namespace {
+/// The application icon with every size of the .ico (embedded PNG frames), for window, taskbar
+/// and dialogs. The executable icon itself comes from the .rc resource (IDI_ICON1).
+QIcon applicationIcon() {
+    QIcon icon;
+    for (const int size : {16, 24, 32, 48, 64, 128, 256})
+        icon.addFile(QStringLiteral(":/app/furnitureos-%1.png").arg(size), QSize(size, size));
+    return icon;
+}
+}  // namespace
 
 int main(int argc, char** argv) {
     using namespace fos::app::gui;
@@ -18,8 +35,14 @@ int main(int argc, char** argv) {
     // Software OpenGL (opengl32sw.dll / Mesa llvmpipe) when the graphics driver cannot give the
     // 3D view OpenGL 3.3, or when Preferences > 3D view says so; only possible before QApplication.
     configureOpenGl(argc, argv);
+#ifdef Q_OS_WIN
+    // Groups the windows under one taskbar button and lets the user pin it with the right icon;
+    // must match the installer's shortcut AppUserModelID (packaging/windows/furnitureos.iss).
+    SetCurrentProcessExplicitAppUserModelID(L"Shinigamich.FurnitureOS");
+#endif
     QApplication app(argc, argv);
     QApplication::setApplicationVersion(QString::fromLatin1(fos::app::applicationVersion()));
+    QApplication::setWindowIcon(applicationIcon());
 
     // Language: Preferences, otherwise the system locale (Ukrainian -> uk, anything else -> en);
     // no dialog at start-up (Help > Welcome and Preferences change it).

@@ -201,9 +201,28 @@ CopyPlan withGroupCopies(const project::Project& project, const std::vector<std:
     std::vector<std::map<std::string, std::string>> generations(perSource);
     for (std::size_t i = 0; i < sourceIds.size(); ++i)
         for (std::size_t k = 0; k < perSource; ++k) generations[k][sourceIds[i]] = plan.newIds[i * perSource + k];
+    std::vector<std::pair<std::string, std::string>> pairs; // (source, copy)
+    for (std::size_t i = 0; i < sourceIds.size(); ++i)
+        for (std::size_t k = 0; k < perSource; ++k) pairs.emplace_back(sourceIds[i], plan.newIds[i * perSource + k]);
     std::vector<project::Command> list;
     list.push_back(plan.command);
     list.push_back(project::commands::copyGroups(std::move(generations)));
+    // Copies of single members (e.g. one panel of a converted cabinet) join their source's group,
+    // so copying a part never takes it out of its assembly.
+    project::Command join;
+    join.label = plan.command.label;
+    join.apply = [pairs](project::Project& p) -> core::Result<project::Affected> {
+        project::Affected a;
+        for (const auto& [source, copy] : pairs) {
+            if (!project::parentGroupOf(p, copy).empty() || p.findItem(copy) == nullptr) continue;
+            const std::string parent = project::parentGroupOf(p, source);
+            if (parent.empty()) continue;
+            p.findGroup(parent)->members.push_back(copy);
+            a.items.push_back(copy);
+        }
+        return a;
+    };
+    list.push_back(std::move(join));
     const project::CommandLabel label = plan.command.label;
     plan.command = groupCommands(label, std::move(list));
     return plan;

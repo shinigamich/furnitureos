@@ -39,6 +39,9 @@ core::Result<std::array<std::optional<domain::EdgeBandId>, 4>> readEdges(const J
 /// so the round trip is lossless. The reader checks the spec with furniture::checkContourSpec.
 Json writeContour(const furniture::ContourSpec& contour);
 core::Result<furniture::ContourSpec> readContour(const Json& json, std::string_view path);
+/// Project room (settings.room): keys of the optional features are written only when used.
+Json roomToJson(const RoomSettings& room);
+core::Result<RoomSettings> roomFromJson(const Json& json, std::string_view path);
 /// Reads every key of a cabinet object except "type".
 void readCabinetFields(Reader& reader, furniture::CabinetDefinition& cabinet);
 

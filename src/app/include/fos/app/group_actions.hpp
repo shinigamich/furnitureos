@@ -59,7 +59,9 @@ core::Result<void> selectGroup(Session& session, const std::string& groupId);
 
 /// Wraps a copy plan (duplicate / mirror / array of `sourceIds`, plan.newIds in source order,
 /// `newIds.size() / sourceIds.size()` copies per source) so that complete copies of groups
-/// are grouped like the originals (project::commands::copyGroups) in the same undo step.
+/// are grouped like the originals (project::commands::copyGroups) in the same undo step, and
+/// copies of single members of a group (a part copied out of a converted cabinet) join their
+/// source's group.
 /// Returns the plan unchanged when no source is grouped or the sizes do not match.
 CopyPlan withGroupCopies(const project::Project& project, const std::vector<std::string>& sourceIds, CopyPlan plan);
 

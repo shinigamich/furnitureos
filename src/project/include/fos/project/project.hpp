@@ -52,6 +52,16 @@ struct PanelItem {
     /// User machining operations (panel_operation.hpp), expanded into the generated part by
     /// resolve(). Empty = none and NOT written (key "userOperations" only when non-empty).
     std::vector<PanelOperation> operations{};
+    /// Custom data copied into the generated part (domain::Part::custom), e.g. the glass-pane
+    /// marker of a part taken over from a cabinet by "Convert to panels" (explode.hpp). Empty =
+    /// none and NOT written (key "partCustom" only when non-empty).
+    std::map<std::string, std::string> partCustom{};
+    /// Fittings carried by this panel (hinges, handles, connectors, legs, ... taken over from a
+    /// cabinet by "Convert to panels"), copied into the panel's assembly by resolve(). Positions
+    /// in the panel item's assembly frame (mm); `parts` may name parts of other items. They do
+    /// not drill anything: their holes are user operations of the panels. Empty = none and NOT
+    /// written (key "hardware" only when non-empty).
+    std::vector<domain::HardwareInstance> hardware{};
 };
 
 /// One furniture item of the project: a parametric cabinet or a free panel.
@@ -128,25 +138,73 @@ struct ProjectCuttingSettings {
 };
 
 /// Project-wide settings used by the convenience outputs and saving.
-/// The room the project is planned in (used by the desktop Plan view). Units mm. Frame: the
-/// plan (x, y) of the project/world frame, z up from the finished floor. The room interior is
-/// the rectangle [origin.x, origin.x + width] x [origin.y, origin.y + depth] (inner wall faces);
-/// the walls of `wallThickness` lie outside it. Rectangular rooms only.
+/// A window or door cut into one wall of the room.
+/// Wall `wall` is edge `wall` of the interior ring (see RoomSettings::interior()); `offset` is the
+/// distance along that wall from its start vertex to the near edge of the opening, mm.
+struct RoomOpening {
+    enum class Kind { Window, Door };
+    Kind kind = Kind::Window;
+    std::string id;        ///< Unique within the room (e.g. "window-1"); stable, saved.
+    int wall = 0;          ///< Index of the wall (interior ring edge), >= 0.
+    double offset = 0.0;   ///< mm along the wall from its start vertex (>= 0).
+    double width = 0.0;    ///< mm along the wall (> 0).
+    double height = 0.0;   ///< mm, opening height above `sill` (> 0).
+    double sill = 0.0;     ///< mm above the finished floor to the lower edge; always 0 for doors.
+    bool operator==(const RoomOpening&) const = default;
+};
+
+/// The room the project is planned in (used by the desktop Plan and 3D views). Units mm. Frame:
+/// the plan (x, y) of the project/world frame, z up from the finished floor.
+/// The interior is the rectangle [origin.x, origin.x + width] x [origin.y, origin.y + depth]
+/// (inner wall faces) or, when `outline` is not empty, that polygon; the walls of `wallThickness`
+/// lie OUTSIDE it. For a polygon room width / depth / origin must be the bounding box of the
+/// outline (checkRoomSettings enforces it, setRoomOutline() fills them) so that code that only
+/// needs the extent keeps working.
+/// Walls are numbered by the edges of the interior ring: wall i runs from corner i to corner i+1.
+/// Walls lie on the OUTER side of the ring (right of travel for a CCW ring; for a clockwise ring
+/// the code flips sides, so any winding works). Rectangular rooms: wall 0 = south (min y),
+/// 1 = east, 2 = north, 3 = west.
 struct RoomSettings {
     double width = 0.0;            ///< Interior extent along +x, mm (> 0).
     double depth = 0.0;            ///< Interior extent along +y, mm (> 0).
     std::optional<double> height;  ///< Floor to ceiling, mm (> 0); nullopt = not specified.
     double wallThickness = 0.0;    ///< mm (>= 0; 0 = walls not drawn).
     geometry::Vec2 origin;         ///< Plan position of the interior corner at minimum x and y, mm.
+    /// Interior corners (>= 3, simple polygon, either winding; stored as given). Empty = rectangle.
+    std::vector<geometry::Vec2> outline;
+    std::vector<int> hiddenWalls;  ///< Walls that are not shown (3D / plan walls AND their openings); sorted, unique.
+    bool ceiling = false;          ///< Draw a ceiling slab at `height` (needs `height`).
+    std::optional<domain::Color> floorColor;  ///< nullopt = renderer default.
+    std::string floorName;                    ///< Free finish name ("Oak parquet"), may be empty.
+    std::optional<domain::Color> wallColor;
+    std::string wallName;
+    double skirtingHeight = 0.0;   ///< Skirting board height, mm (0 = none).
+    std::vector<RoomOpening> openings;  ///< Order = creation order (saved).
     bool operator==(const RoomSettings&) const = default;
+
+    /// Interior ring in plan: `outline` when set, otherwise the 4 rectangle corners (CCW from
+    /// the minimum corner). Never validated here.
+    std::vector<geometry::Vec2> interior() const;
+    /// Number of walls = interior().size().
+    std::size_t wallCount() const { return outline.empty() ? 4u : outline.size(); }
 };
+
+/// Makes `room` a polygon room with these corners and sets origin / width / depth to their bounding box.
+void setRoomOutline(RoomSettings& room, std::vector<geometry::Vec2> corners);
+
+/// Length of wall `wall` (mm) of a room (0 when out of range).
+double roomWallLength(const RoomSettings& room, int wall);
 
 /// Largest room dimension accepted by checkRoomSettings (100 m), mm.
 inline constexpr double kMaxRoomDimension = 100000.0;
 
 /// InvalidArgument naming the field and value when width / depth / height is not finite or not in
 /// (0, kMaxRoomDimension], wallThickness is not in [0, kMaxRoomDimension], or an origin coordinate
-/// is not finite or has a magnitude above kMaxRoomDimension.
+/// is not finite or has a magnitude above kMaxRoomDimension; also an outline that is not a simple
+/// polygon of >= 3 corners or whose bounding box differs from origin/width/depth (> 0.01 mm), a
+/// hidden wall that does not exist, a ceiling without height, and an opening that is on a missing
+/// wall, outside the wall length, taller than the room, has a sill below 0 (doors: sill != 0), a
+/// duplicate id, or overlaps another opening on the same wall.
 core::Result<void> checkRoomSettings(const RoomSettings& room);
 
 struct ProjectSettings {

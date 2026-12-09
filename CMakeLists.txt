@@ -88,6 +88,7 @@ set(FOS_ALL_MODULES
     cutting
     nesting
     drawings
+    render
     cam
     formats
     plugins

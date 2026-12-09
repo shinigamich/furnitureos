@@ -360,8 +360,13 @@ Command duplicateItem(std::string itemId, std::string newId, std::string newName
             PanelItem& pn = *copy.panel();
             pn.id = domain::AssemblyId(newId);
             pn.panel.name = newName;
+            const domain::PartId oldPart = pn.panel.id;
             pn.panel.id = domain::PartId(newId + "/panel");
             pn.placement = placement;
+            for (auto& hw : pn.hardware) { // fittings carried by the panel follow the copy
+                hw.id = domain::HardwareInstanceId(newId + "/" + hw.id.str());
+                std::replace(hw.parts.begin(), hw.parts.end(), oldPart, pn.panel.id);
+            }
         }
         p.items.insert(it + 1, std::move(copy));
         return items({newId});

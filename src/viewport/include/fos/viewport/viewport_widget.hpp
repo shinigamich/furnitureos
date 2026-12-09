@@ -3,6 +3,7 @@
 #include "fos/domain/model.hpp"
 #include "fos/viewport/gl_support.hpp"
 #include "fos/viewport/manipulator.hpp"
+#include "fos/viewport/room_display.hpp"
 #include "fos/viewport/section.hpp"
 #include "fos/viewport/snap.hpp"
 #include "fos/viewport/view_options.hpp"
@@ -56,6 +57,11 @@ public:
     void setHiddenParts(const std::vector<std::string>& partIds);
     /// When non-empty, only these parts are drawn ("isolate"); empty = all.
     void setIsolatedParts(const std::vector<std::string>& partIds);
+
+    /// Shows the room (floor, walls, ceiling ...) around the parts; empty = none. Display only:
+    /// room solids are not picked. With `hideFacingWalls`, walls whose outer side faces the camera
+    /// are not drawn so that the furniture stays visible (re-evaluated every frame).
+    void setRoom(std::vector<RoomDisplaySolid> solids, bool hideFacingWalls = true);
 
     void setViewPreset(ViewPreset preset);
     void setProjection(Projection projection);

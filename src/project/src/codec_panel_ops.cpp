@@ -4,6 +4,8 @@
 
 #include "fos/project/panel_ops.hpp"
 
+#include <cmath>
+
 namespace fos::project::detail {
 namespace {
 
@@ -20,6 +22,15 @@ void readFace(Reader& r, domain::Face& face) {
     r.token("face", face, formatsEnum<domain::Face>(), formats::allowedTokens<domain::Face>(), true);
 }
 void readAxis(Reader& r, FaceAxis& axis) { r.token("axis", axis, axisFromToken, "\"u\", \"v\"", true); }
+
+core::Result<geometry::Vec2> pointFromJson(const Json& json, std::string_view path) {
+    if (!json.is_array() || json.size() != 2 || !json[0].is_number() || !json[1].is_number())
+        return schemaError(std::string(path), "expected a point [u, v] of two numbers, got " + describe(json));
+    const geometry::Vec2 p{json[0].get<double>(), json[1].get<double>()};
+    if (!std::isfinite(p.x) || !std::isfinite(p.y))
+        return schemaError(std::string(path), "expected finite coordinates, got " + describe(json));
+    return p;
+}
 
 Json operationJson(const PanelOperation& op) {
     Json j = Json::object();
@@ -56,6 +67,24 @@ Json operationJson(const PanelOperation& op) {
         }
         j["width"] = g->width;
         j["depth"] = g->depth;
+    } else if (const auto* fg = std::get_if<domain::Groove>(&op.shape)) {
+        j["type"] = "free_groove";
+        j["face"] = faceToken(fg->face);
+        j["u1"] = fg->u1;
+        j["v1"] = fg->v1;
+        j["u2"] = fg->u2;
+        j["v2"] = fg->v2;
+        j["width"] = fg->width;
+        j["depth"] = fg->depth;
+    } else if (const auto* fp = std::get_if<domain::Pocket>(&op.shape)) {
+        j["type"] = "free_pocket";
+        j["face"] = faceToken(fp->face);
+        Json pts = Json::array();
+        for (const auto& pt : fp->contour) pts.push_back(Json::array({pt.x, pt.y}));
+        j["contour"] = std::move(pts);
+        j["depth"] = fp->depth;
+        j["through"] = fp->through;
+        j["cornerRadius"] = fp->cornerRadius;
     } else {
         const auto& p = std::get<RectPocket>(op.shape);
         j["type"] = "pocket";
@@ -124,8 +153,28 @@ core::Result<PanelOperation> operationFromJson(const Json& json, std::string_vie
             r.boolean("through", p.through);
             r.number("cornerRadius", p.cornerRadius, Num::NonNegative);
             op.shape = p;
+        } else if (type == "free_groove") {
+            domain::Groove g;
+            readFace(r, g.face);
+            r.number("u1", g.u1, Num::Any, true);
+            r.number("v1", g.v1, Num::Any, true);
+            r.number("u2", g.u2, Num::Any, true);
+            r.number("v2", g.v2, Num::Any, true);
+            r.number("width", g.width, Num::Positive, true);
+            r.number("depth", g.depth, Num::Positive, true);
+            op.shape = g;
+        } else if (type == "free_pocket") {
+            domain::Pocket p;
+            readFace(r, p.face);
+            r.limitArray("contour", kMaxPanelOperations, "pocket contour points");
+            r.array("contour", p.contour, pointFromJson);
+            r.number("depth", p.depth, Num::NonNegative);
+            r.boolean("through", p.through);
+            r.number("cornerRadius", p.cornerRadius, Num::NonNegative);
+            op.shape = p;
         } else {
-            r.failAt("type", "expected one of \"hole\", \"hole_row\", \"groove\", \"pocket\", got " + describe(json["type"]));
+            r.failAt("type", "expected one of \"hole\", \"hole_row\", \"groove\", \"pocket\", \"free_groove\", "
+                             "\"free_pocket\", got " + describe(json["type"]));
         }
     }
     r.rejectUnknown();
@@ -137,6 +186,16 @@ core::Result<PanelOperation> operationFromJson(const Json& json, std::string_vie
 
 void writePanelUserData(Json& object, const PanelItem& item) {
     if (item.grain) object["grain"] = std::string(formats::enumToToken(*item.grain));
+    if (!item.partCustom.empty()) {
+        Json custom = Json::object();
+        for (const auto& [key, value] : item.partCustom) custom[key] = value;
+        object["partCustom"] = std::move(custom);
+    }
+    if (!item.hardware.empty()) {
+        Json list = Json::array();
+        for (const auto& h : item.hardware) list.push_back(formats::toJson(h));
+        object["hardware"] = std::move(list);
+    }
     if (item.operations.empty()) return;
     Json ops = Json::array();
     for (const auto& op : item.operations) ops.push_back(operationJson(op));
@@ -149,6 +208,19 @@ void readPanelUserData(Reader& reader, PanelItem& item) {
         reader.token("grain", grain, formatsEnum<domain::GrainDirection>(), formats::allowedTokens<domain::GrainDirection>());
         item.grain = grain;
     }
+    if (const Json* c = reader.find("partCustom"); c != nullptr && !c->is_null()) {
+        if (!c->is_object()) return reader.failAt("partCustom", "expected an object of texts, got " + describe(*c));
+        if (c->size() > kMaxPanelOperations)
+            return reader.failAt("partCustom", "expected at most " + std::to_string(kMaxPanelOperations) + " entries");
+        for (auto it = c->begin(); it != c->end(); ++it) {
+            if (!it.value().is_string())
+                return reader.failAt("partCustom", "expected a text for \"" + it.key() + "\", got " + describe(it.value()));
+            item.partCustom[it.key()] = it.value().get<std::string>();
+        }
+    }
+    reader.limitArray("hardware", kMaxPanelOperations, "fittings");
+    reader.array("hardware", item.hardware,
+                 [](const Json& j, std::string_view path) { return formats::hardwareInstanceFromJson(j, path); });
     reader.limitArray("userOperations", kMaxPanelOperations, "user operations");
     reader.array("userOperations", item.operations, operationFromJson);
     if (!reader.ok() || item.operations.empty()) return;

@@ -3,6 +3,7 @@
 #include "drafting_internal.hpp"
 
 #include "fos/drawings/dxf.hpp"
+#include "fos/drawings/overview.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -125,6 +126,15 @@ GeneratedSheetView generateSheetView(const SheetView& spec, const domain::Model&
         PictorialRenderOptions ro;
         ro.balloons = balloons;
         g.primitives = renderPictorialView(pv.value(), rv.placement, ro);
+        if (spec.autoDimensions && spec.kind == SheetViewKind::Isometric) {
+            geometry::Aabb box;
+            for (const domain::Part& part : assembly->parts)
+                if (part.length > 0 && part.width > 0 && part.thickness > 0) box.expand(part.bounds());
+            for (const IsoDimension& d : isoOverallDimensions(box, spec.direction, nullptr, rv.placement.scale,
+                                                              options.style.dimension, spec.id))
+                renderIsoDimension(d, spec.direction, rv.placement, rv.placement.scale, options.style.dimension,
+                                   g.primitives);
+        }
         for (const ViewSegment& s : pv.value().segments)
             g.segments.push_back({rv.placement.toPaper(s.a), rv.placement.toPaper(s.b), spec.id, s.sourceId, {}, {}, {}});
         for (const PictorialPart& pp : pv.value().parts)
@@ -137,16 +147,40 @@ GeneratedSheetView generateSheetView(const SheetView& spec, const domain::Model&
         vo.hiddenLines = spec.hiddenLines;
         vo.sectionPosition = spec.sectionPosition;
         vo.id = spec.id;
-        View view = generateAssemblyView(*assembly, orthoKind(spec.kind), vo);
+        std::optional<Run> run;
+        std::optional<domain::Assembly> runFrame;
+        if (isProjectView(spec.kind)) {
+            OverviewOptions oo;
+            oo.assemblyIds = spec.assemblyIds;
+            std::vector<Run> runs = detectRuns(model, oo);
+            if (runs.empty()) return fail("the selected items have no part with a positive size");
+            if (runs.size() > 1)
+                g.diagnostics.push_back({core::Severity::Info, "drawings.overview.runs",
+                                         "View '" + spec.id + "': the selected items form " + std::to_string(runs.size()) +
+                                             " straight runs (items with the same rotation and back line); the view shows the first, which holds " +
+                                             std::to_string(runs.front().items.size()) +
+                                             " item(s). Select the items of a run to draw the others.",
+                                         spec.id});
+            run = std::move(runs.front());
+            runFrame = runAssembly(model, *run);
+        }
+        const domain::Assembly& shown = runFrame ? *runFrame : *assembly;
+        View view = generateAssemblyView(shown, orthoKind(spec.kind), vo);
         if (view.segments.empty() && view.arcs.empty() && view.circles.empty())
             return fail("nothing of the model is visible in this view (empty model or section plane outside it)");
         rv.basis = view.basis;
         ViewAnnotations ann;
-        if (spec.autoDimensions)
-            ann.dimensions = autoDimensionView(view, rv.placement.scale, options.style.dimension);
+        if (spec.autoDimensions) {
+            if (run && spec.kind == SheetViewKind::ProjectElevation)
+                ann.dimensions = runElevationDimensions(*run, view, rv.placement.scale, options.style.dimension);
+            else if (run)
+                ann.dimensions = runPlanDimensions(*run, view, rv.placement.scale, options.style.dimension);
+            else
+                ann.dimensions = autoDimensionView(view, rv.placement.scale, options.style.dimension);
+        }
         g.primitives = renderView(view, ann, rv.placement, options.style);
         collectOrtho(view, rv.placement, g);
-        for (const domain::Part& part : assembly->parts)
+        for (const domain::Part& part : shown.parts)
             rv.parts.emplace(part.id.str(),
                              DraftPartFrame{{part.length, part.width, part.thickness}, part.placement});
         for (const core::Diagnostic& d : view.diagnostics) g.diagnostics.push_back(d);

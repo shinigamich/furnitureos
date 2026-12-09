@@ -352,4 +352,28 @@ Command copyGroups(std::vector<std::map<std::string, std::string>> generations) 
     return c;
 }
 
+Command addGroupMembers(std::string groupId, std::vector<std::string> memberIds) {
+    Command c;
+    c.label = {"Add to group {0}", {groupId}};
+    c.apply = [groupId, memberIds](Project& p) -> core::Result<Affected> {
+        Group* g = p.findGroup(groupId);
+        if (g == nullptr) return noGroup(groupId);
+        if (memberIds.empty()) return invalid("Nothing to add to group \"" + g->name + "\".", groupId);
+        std::set<std::string> seen;
+        for (const auto& m : memberIds) {
+            if (p.findItem(m) == nullptr && p.findGroup(m) == nullptr)
+                return core::makeError(core::ErrorCode::NotFound,
+                                       "\"" + m + "\" is neither a furniture item nor a group of the project.", m);
+            if (!seen.insert(m).second) return invalid("\"" + m + "\" is listed twice.", m);
+            if (const std::string parent = parentGroupOf(p, m); !parent.empty())
+                return invalid("\"" + m + "\" already belongs to group \"" + parent + "\".", m);
+            if (m == groupId || isInsideGroup(p, m, groupId))
+                return invalid("Group \"" + g->name + "\" cannot contain \"" + m + "\", which contains it.", m);
+        }
+        for (const auto& m : memberIds) g->members.push_back(m);
+        return affectedOf(p, groupId);
+    };
+    return c;
+}
+
 } // namespace fos::project::commands

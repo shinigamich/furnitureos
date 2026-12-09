@@ -64,7 +64,12 @@ struct RectPocket {
 };
 
 /// domain::Hole = one hole (face, centre, diameter, depth, through) taken over unchanged.
-using PanelOperationShape = std::variant<domain::Hole, HoleRow, PanelGroove, RectPocket>;
+/// domain::Groove = a FREE groove: any straight centre line (u1, v1) - (u2, v2), taken over
+/// unchanged (e.g. a generated groove kept exactly by "Convert to panels", explode.hpp).
+/// domain::Pocket = a FREE pocket: any counter-clockwise polygon (>= 3 points) taken over
+/// unchanged (e.g. a grip pocket whose contour does not start at its minimum corner).
+using PanelOperationShape =
+    std::variant<domain::Hole, HoleRow, PanelGroove, RectPocket, domain::Groove, domain::Pocket>;
 
 /// One user operation. `id` is unique within the panel (e.g. "u1"); `note` is free text copied
 /// to the generated domain::Operation::note.

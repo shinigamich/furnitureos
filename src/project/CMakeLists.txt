@@ -15,6 +15,8 @@ fos_add_module(project
         src/commands.cpp
         src/commands_nesting.cpp
         src/room.cpp
+        src/room_geometry.cpp
+        src/codec_room.cpp
         src/document.cpp
         src/outputs.cpp
         src/limits.cpp
@@ -47,6 +49,8 @@ fos_add_module(project
         src/joints_apply.cpp
         src/joints_codec.cpp
         src/joint_commands.cpp
+        src/explode.cpp
+        src/explode_part.cpp
     DEPS fos::core fos::geometry fos::parametric fos::domain fos::machining fos::hardware fos::furniture
          fos::production fos::cutting fos::cutting_model fos::nesting fos::nesting_model fos::drawings fos::formats nlohmann_json::nlohmann_json)
 target_compile_definitions(fos_project PRIVATE FOS_PROJECT_APP_VERSION="${FOS_VERSION_STRING}")
@@ -68,6 +72,7 @@ fos_add_tests(project
         tests/worktop_tests.cpp
         tests/plinth_tests.cpp
         tests/room_tests.cpp
+        tests/room_geometry_tests.cpp
         tests/merge_tests.cpp
         tests/diff_tests.cpp
         tests/remnant_store_tests.cpp
@@ -75,7 +80,8 @@ fos_add_tests(project
         tests/desk_tests.cpp
         tests/group_tests.cpp
         tests/assembly_tests.cpp
-        tests/joints_tests.cpp)
+        tests/joints_tests.cpp
+        tests/explode_tests.cpp)
 
 # Panel user machining end to end through CAM (fos::cam is not a dependency of the module itself).
 if(TARGET fos_project_tests AND TARGET fos_cam)
