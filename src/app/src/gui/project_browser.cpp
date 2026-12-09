@@ -186,7 +186,9 @@ void ProjectBrowser::rebuild() {
     for (QTreeWidgetItemIterator it(this); *it; ++it)
         if ((*it)->data(0, kKindRole).toInt() != kGroupKind)
             sizeWidth = std::max(sizeWidth, fontMetrics().horizontalAdvance((*it)->text(1)) + 16);
-    header()->resizeSection(1, sizeWidth);
+    // At most the width of a large size text: longer descriptions are elided, the names keep room.
+    const int widest = fontMetrics().horizontalAdvance(QStringLiteral("0000 × 0000 × 0000")) + 16;
+    header()->resizeSection(1, std::min(sizeWidth, std::max(widest, header()->sectionSizeHint(1))));
     syncing_ = false;
     syncFromSession();
 }

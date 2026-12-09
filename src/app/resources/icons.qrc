@@ -59,5 +59,6 @@
         <file alias="search.svg">icons/search.svg</file>
         <file alias="tab-new.svg">icons/tab-new.svg</file>
         <file alias="theme.svg">icons/theme.svg</file>
+        <file alias="logo.svg">icons/logo.svg</file>
     </qresource>
 </RCC>

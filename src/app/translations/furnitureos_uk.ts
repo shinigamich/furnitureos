@@ -3701,6 +3701,22 @@
         <source>Type a command, e.g. &quot;save&quot;, &quot;export pdf&quot;, &quot;measure&quot;</source>
         <translation>Введіть команду, напр. «зберегти», «експорт pdf», «виміряти»</translation>
     </message>
+    <message>
+        <source>not available now</source>
+        <translation>зараз недоступна</translation>
+    </message>
+    <message>
+        <source>No commands available</source>
+        <translation>Немає доступних команд</translation>
+    </message>
+    <message>
+        <source>No command matches &quot;%1&quot;</source>
+        <translation>Жодна команда не відповідає «%1»</translation>
+    </message>
+    <message>
+        <source>↑ ↓ select    Enter run    Esc close</source>
+        <translation>↑ ↓ вибір    Enter виконати    Esc закрити</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::CompareDialog</name>
@@ -6049,12 +6065,28 @@ Leave empty to remove the binding.</source>
         <translation>Знайти будь-яку команду за назвою та виконати її (Ctrl+K)</translation>
     </message>
     <message>
-        <source>Switch between the light and the dark theme (the arrow offers every theme)</source>
-        <translation>Перемкнути світлу й темну тему (стрілка відкриває всі теми)</translation>
-    </message>
-    <message>
         <source>Unsaved changes</source>
         <translation>Незбережені зміни</translation>
+    </message>
+    <message>
+        <source>Switch between the light and the dark theme (right-click for every theme)</source>
+        <translation>Перемкнути світлу й темну тему (права кнопка миші — усі теми)</translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation>Згорнути</translation>
+    </message>
+    <message>
+        <source>Maximize</source>
+        <translation>Розгорнути</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрити</translation>
+    </message>
+    <message>
+        <source>Restore Down</source>
+        <translation>Відновити</translation>
     </message>
 </context>
 <context>
@@ -8120,6 +8152,14 @@ Replace it?</source>
         <source>The project “%1” has unsaved changes. Save them?</source>
         <translation>У проєкті «%1» є незбережені зміни. Зберегти їх?</translation>
     </message>
+    <message>
+        <source>Title bar</source>
+        <translation>Рядок заголовка</translation>
+    </message>
+    <message>
+        <source>The new title bar setting is used after FurnitureOS restarts. Restart now?</source>
+        <translation>Нове налаштування рядка заголовка застосується після перезапуску FurnitureOS. Перезапустити зараз?</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -9231,6 +9271,18 @@ Replace it?</source>
         <source>This start uses: %1</source>
         <translation>Під час цього запуску використано: %1</translation>
     </message>
+    <message>
+        <source>Use the system title bar</source>
+        <translation>Використовувати системний рядок заголовка</translation>
+    </message>
+    <message>
+        <source>Shows the operating system&apos;s title bar above the FurnitureOS header instead of the window buttons in the header. Used after a restart.</source>
+        <translation>Показує рядок заголовка операційної системи над заголовком FurnitureOS замість кнопок вікна в заголовку. Застосовується після перезапуску.</translation>
+    </message>
+    <message>
+        <source>Window:</source>
+        <translation>Вікно:</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::PricingSettingsDialog</name>
@@ -9375,6 +9427,13 @@ Replace it?</source>
     <message>
         <source>Group %1: selecting it selects all its items</source>
         <translation>Група %1: її вибір вибирає всі її вироби</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProjectTabStrip</name>
+    <message>
+        <source>New project in a new tab (Ctrl+N)</source>
+        <translation>Новий проєкт у новій вкладці (Ctrl+N)</translation>
     </message>
 </context>
 <context>
@@ -10066,10 +10125,6 @@ Circle: X, Y = centre, Radius.</source>
 <context>
     <name>fos::app::gui::ShellWindow</name>
     <message>
-        <source>New project in a new tab (Ctrl+N)</source>
-        <translation>Новий проєкт у новій вкладці (Ctrl+N)</translation>
-    </message>
-    <message>
         <source>&amp;Close project tab</source>
         <translation>Закрити &amp;вкладку проєкту</translation>
     </message>
@@ -10112,6 +10167,10 @@ Circle: X, Y = centre, Radius.</source>
     <message>
         <source>Dark</source>
         <translation>Темна</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Незбережені зміни</translation>
     </message>
 </context>
 <context>

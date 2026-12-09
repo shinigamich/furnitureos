@@ -30,6 +30,7 @@ QWidget* collapsibleSection(QGroupBox* box, const QString& key, bool openByDefau
     header->setText(QString(box->title()).replace(QStringLiteral("& "), QStringLiteral("&& ")));
     header->setCheckable(true);
     header->setAutoRaise(true);
+    header->setProperty("fosSection", true); // styled by the application style sheet
     header->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     header->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     QFont bold = header->font();

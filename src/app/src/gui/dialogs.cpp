@@ -4,6 +4,7 @@
 #include "gl_startup.hpp"
 #include "theme_editor.hpp"
 #include "theme_manager.hpp"
+#include "window_frame.hpp"
 
 #include "fos/app/autosave.hpp"
 #include "fos/app/component_browser.hpp"
@@ -236,6 +237,15 @@ QWidget* PreferencesDialog::buildAppearancePage(const Preferences& current) {
     auto* form = new QFormLayout;
     form->addRow(tr("Theme:"), theme_);
     form->addRow(tr("Custom theme:"), customRow);
+    initialSystemTitleBar_ = current.systemTitleBar;
+    if (customTitleBarAvailable()) {
+        systemTitleBar_ = new QCheckBox(tr("Use the system title bar"), page);
+        systemTitleBar_->setObjectName(QStringLiteral("systemTitleBar"));
+        systemTitleBar_->setChecked(current.systemTitleBar);
+        systemTitleBar_->setToolTip(tr("Shows the operating system's title bar above the FurnitureOS header instead of "
+                                       "the window buttons in the header. Used after a restart."));
+        form->addRow(tr("Window:"), systemTitleBar_);
+    }
     auto* note = new QLabel(tr("System uses the look of your operating system. Light, Dark and Custom use the same "
                                "look on every system with the chosen colours. Changes are shown at once; Cancel "
                                "undoes them."),
@@ -324,6 +334,7 @@ Preferences PreferencesDialog::preferences() const {
     p.theme = static_cast<ThemeMode>(theme_->currentData().toInt());
     p.customTheme = p.theme == ThemeMode::Custom ? customTheme_->currentText() : QString();
     p.rendering = static_cast<RenderingMode>(rendering_->currentData().toInt());
+    p.systemTitleBar = systemTitleBar_ ? systemTitleBar_->isChecked() : initialSystemTitleBar_;
     return p;
 }
 

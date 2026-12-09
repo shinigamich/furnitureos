@@ -57,6 +57,8 @@ private:
     QCheckBox* checkUpdates_;
     QComboBox* updateChannel_;
     QComboBox* rendering_; ///< 3D view rendering (RenderingMode)
+    QCheckBox* systemTitleBar_ = nullptr; ///< only where the custom title bar exists (Windows)
+    bool initialSystemTitleBar_ = false;
     UpdateConsent initialConsent_; ///< kept as "not asked" unless the box is toggled
 };
 

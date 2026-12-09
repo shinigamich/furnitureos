@@ -6,8 +6,10 @@
 #include "fos/app/relaunch.hpp"
 #include "fos/app/theme.hpp"
 #include "header_bar.hpp"
+#include "header_widgets.hpp"
 #include "icons.hpp"
 #include "main_window.hpp"
+#include "project_tab_bar.hpp"
 #include "settings.hpp"
 #include "theme_manager.hpp"
 
@@ -20,10 +22,10 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QProcess>
-#include <QTabBar>
-#include <QTabWidget>
+#include <QStackedWidget>
 #include <QToolBar>
-#include <QToolButton>
+#include <QVBoxLayout>
+#include <QWindowStateChangeEvent>
 
 namespace fos::app::gui {
 
@@ -37,31 +39,39 @@ QString samePathKey(const QString& path) {
 
 QString filePathOf(const MainWindow* w) { return QString::fromStdU16String(w->session().filePath().u16string()); }
 
+MainWindow* windowOfTab(const ProjectTabBar* tabs, int index) {
+    return qobject_cast<MainWindow*>(tabs->tabData(index).value<QObject*>());
+}
+
 } // namespace
 
 ShellWindow::ShellWindow(QWidget* parent) : QMainWindow(parent) {
     setObjectName(QStringLiteral("shellWindow"));
+    customFrame_ = useCustomTitleBar(Preferences::load().systemTitleBar);
     header_ = new HeaderBar(this);
     header_->setVersion(QCoreApplication::applicationVersion());
+    header_->setWindowButtonsVisible(customFrame_);
     setMenuWidget(header_);
+    connect(header_, &HeaderBar::minimizeRequested, this, &QWidget::showMinimized);
+    connect(header_, &HeaderBar::maximizeToggleRequested, this, &ShellWindow::toggleMaximized);
+    connect(header_, &HeaderBar::closeRequested, this, &QWidget::close);
+    setWindowIcon(fosIcon(QStringLiteral("logo")));
 
-    tabs_ = new QTabWidget(this);
-    tabs_->setObjectName(QStringLiteral("projectTabs"));
-    tabs_->setDocumentMode(true);
-    tabs_->setTabsClosable(true);
-    tabs_->setMovable(true);
-    tabs_->tabBar()->setObjectName(QStringLiteral("projectTabBar"));
-    tabs_->tabBar()->setExpanding(false);
-    tabs_->tabBar()->setElideMode(Qt::ElideRight);
-    tabs_->tabBar()->setUsesScrollButtons(true);
-    auto* plus = new QToolButton(tabs_);
-    plus->setObjectName(QStringLiteral("newProjectTabButton"));
-    plus->setIcon(fosIcon(QStringLiteral("tab-new")));
-    plus->setAutoRaise(true);
-    plus->setToolTip(tr("New project in a new tab (Ctrl+N)"));
-    tabs_->setCornerWidget(plus, Qt::TopRightCorner);
-    connect(plus, &QToolButton::clicked, this, &ShellWindow::newProjectTab);
-    setCentralWidget(tabs_);
+    // The project tabs: the tab strip above a stack with one MainWindow per tab (the tab's
+    // data points to its window, so the order of the stack does not matter).
+    auto* central = new QWidget(this);
+    central->setObjectName(QStringLiteral("projectArea"));
+    strip_ = new ProjectTabStrip(central);
+    tabs_ = strip_->tabBar();
+    stack_ = new QStackedWidget(central);
+    stack_->setObjectName(QStringLiteral("projectStack"));
+    auto* column = new QVBoxLayout(central);
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(0);
+    column->addWidget(strip_);
+    column->addWidget(stack_, 1);
+    connect(strip_, &ProjectTabStrip::newTabRequested, this, &ShellWindow::newProjectTab);
+    setCentralWidget(central);
 
     auto make = [this](const QString& text, const QList<QKeySequence>& keys, const char* name) {
         auto* a = new QAction(text, this);
@@ -88,8 +98,8 @@ ShellWindow::ShellWindow(QWidget* parent) : QMainWindow(parent) {
     connect(header_, &HeaderBar::searchRequested, this, &ShellWindow::showCommandSearch);
     palette_ = new CommandPalette(this);
 
-    connect(tabs_, &QTabWidget::currentChanged, this, &ShellWindow::currentTabChanged);
-    connect(tabs_, &QTabWidget::tabCloseRequested, this, [this](int index) { closeProjectTab(index); });
+    connect(tabs_, &QTabBar::currentChanged, this, &ShellWindow::currentTabChanged);
+    connect(tabs_, &QTabBar::tabCloseRequested, this, [this](int index) { closeProjectTab(index); });
 
     buildThemeMenu();
     restyle();
@@ -97,6 +107,15 @@ ShellWindow::ShellWindow(QWidget* parent) : QMainWindow(parent) {
 
     addProjectTab();
     resize(1440, 900);
+#ifdef Q_OS_WIN
+    if (customFrame_) {
+        // Frameless for Qt (no frame margins of its own); NativeFrame gives the native
+        // window back its resize border, snapping and shadow.
+        setWindowFlag(Qt::FramelessWindowHint, true);
+        frame_ = std::make_unique<NativeFrame>(this, header_->maximizeButton(),
+                                               [this](QPoint pos) { return frameHitTest(pos); });
+    }
+#endif
 }
 
 ShellWindow::~ShellWindow() {
@@ -104,17 +123,38 @@ ShellWindow::~ShellWindow() {
     header_->setMenus({});
 }
 
+ProjectTabBar* ShellWindow::projectTabs() const noexcept { return tabs_; }
+
 int ShellWindow::projectCount() const { return tabs_->count(); }
 
-MainWindow* ShellWindow::project(int index) const { return qobject_cast<MainWindow*>(tabs_->widget(index)); }
+MainWindow* ShellWindow::project(int index) const {
+    return index >= 0 && index < tabs_->count() ? windowOfTab(tabs_, index) : nullptr;
+}
 
-MainWindow* ShellWindow::currentProject() const { return qobject_cast<MainWindow*>(tabs_->currentWidget()); }
+MainWindow* ShellWindow::currentProject() const { return project(tabs_->currentIndex()); }
+
+int ShellWindow::indexOfProject(const MainWindow* window) const {
+    for (int i = 0; i < tabs_->count(); ++i)
+        if (window && windowOfTab(tabs_, i) == window) return i;
+    return -1;
+}
+
+void ShellWindow::setCurrentProject(MainWindow* window) {
+    if (const int index = indexOfProject(window); index >= 0) tabs_->setCurrentIndex(index);
+}
 
 MainWindow* ShellWindow::addProjectTab() {
-    auto* w = new MainWindow(tabs_, this);
+    auto* w = new MainWindow(stack_, this);
     connect(w, &MainWindow::titleChanged, this, [this, w] { refreshTab(w); });
-    const int index = tabs_->addTab(w, w->displayName());
-    tabs_->setCurrentIndex(index);
+    stack_->addWidget(w);
+    {
+        // The first tab of an empty bar becomes current at once: before its data is set.
+        const QSignalBlocker block(tabs_);
+        const int index = tabs_->addTab(w->displayName());
+        tabs_->setTabData(index, QVariant::fromValue(static_cast<QObject*>(w)));
+    }
+    if (tabs_->currentIndex() == indexOfProject(w)) currentTabChanged();
+    else tabs_->setCurrentIndex(indexOfProject(w));
     refreshTab(w);
     return w;
 }
@@ -124,8 +164,9 @@ bool ShellWindow::closeProjectTab(int index) {
     if (!w) return false;
     if (w->session().isDirty()) tabs_->setCurrentIndex(index); // show which project is asked about
     if (!w->prepareToClose()) return false;
-    if (tabs_->currentWidget() == w) header_->setMenus({});
-    tabs_->removeTab(tabs_->indexOf(w));
+    if (currentProject() == w) header_->setMenus({});
+    tabs_->removeTab(indexOfProject(w));
+    stack_->removeWidget(w);
     w->deleteLater();
     if (tabs_->count() == 0 && !closing_) addProjectTab();
     return true;
@@ -149,7 +190,7 @@ void ShellWindow::showCommandSearch() {
     if (w)
         for (QToolBar* bar : w->findChildren<QToolBar*>(Qt::FindDirectChildrenOnly))
             if (bar->isVisible()) bars << bar;
-    palette_->open(collectCommands(header_->menuBar(), bars, {search_, nextTab_, previousTab_}), header_);
+    palette_->open(collectCommands(header_->menuBar(), bars, {search_, nextTab_, previousTab_}));
 }
 
 void ShellWindow::newProjectTab() { addProjectTab(); }
@@ -178,9 +219,10 @@ bool ShellWindow::openProjectFile(const QString& path) {
     }
     if (!reuse) {
         // The new tab is not needed after all; back to the tab that was current.
-        tabs_->removeTab(tabs_->indexOf(target));
+        tabs_->removeTab(indexOfProject(target));
+        stack_->removeWidget(target);
         target->deleteLater();
-        if (current) tabs_->setCurrentWidget(current);
+        if (current) setCurrentProject(current);
     }
     return false;
 }
@@ -246,31 +288,39 @@ void ShellWindow::closeEvent(QCloseEvent* event) {
 
 void ShellWindow::currentTabChanged() {
     MainWindow* w = currentProject();
+    if (w) stack_->setCurrentWidget(w);
     header_->setMenus(w ? w->menuActions() : QList<QAction*>{});
     if (w) refreshTab(w);
     else header_->setProject(QString(), false);
 }
 
 void ShellWindow::refreshTab(MainWindow* w) {
-    const int index = tabs_->indexOf(w);
+    const int index = indexOfProject(w);
     if (index < 0) return;
     const QString name = w->displayName();
     const bool dirty = w->session().isDirty();
-    QString text = name + modifiedMarker(dirty);
-    tabs_->setTabText(index, text.replace(QLatin1Char('&'), QStringLiteral("&&")));
+    tabs_->setTabText(index, name); // painted as is (no mnemonics); the dot shows `dirty`
+    tabs_->setTabModified(index, dirty);
     const QString path = filePathOf(w);
-    tabs_->setTabToolTip(index, path.isEmpty() ? tr("%1 — not saved yet").arg(name) : QDir::toNativeSeparators(path));
+    QString tip = path.isEmpty() ? tr("%1 — not saved yet").arg(name)
+                                 : name + QLatin1Char('\n') + QDir::toNativeSeparators(path);
+    if (dirty) tip += QLatin1Char('\n') + tr("Unsaved changes");
+    tabs_->setTabToolTip(index, tip);
     if (w != currentProject()) return;
     header_->setProject(name, dirty);
     setWindowTitle(w->windowTitle());
 }
 
 void ShellWindow::buildThemeMenu() {
-    QToolButton* button = header_->themeButton();
+    QAbstractButton* button = header_->themeButton();
     auto* menu = new QMenu(button);
-    button->setMenu(menu);
-    // Click: light <-> dark; the arrow: every theme, the current one checked.
-    connect(button, &QToolButton::clicked, this, [this] {
+    menu->setObjectName(QStringLiteral("themeMenu"));
+    // Click: light <-> dark; right-click: every theme, the current one checked.
+    button->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(button, &QWidget::customContextMenuRequested, this, [button, menu] {
+        menu->popup(button->mapToGlobal(QPoint(0, button->height() + 2)));
+    });
+    connect(button, &QAbstractButton::clicked, this, [this] {
         applyThemeMode(static_cast<int>(ThemeManager::instance().isDark() ? ThemeMode::Light : ThemeMode::Dark));
     });
     connect(menu, &QMenu::aboutToShow, this, [this, menu] {
@@ -309,30 +359,58 @@ void ShellWindow::applyThemeMode(int mode) {
 }
 
 void ShellWindow::restyle() {
-    const ThemeColors& c = ThemeManager::instance().colors();
-    const bool dark = isDarkTheme(c);
-    const QColor strip = dark ? mixColors(c.window, QColor(0, 0, 0), 0.18) : mixColors(c.window, QColor(0, 0, 0), 0.04);
-    const QColor line = mixColors(strip, c.text, dark ? 0.16 : 0.13);
-    const QColor hover = mixColors(strip, c.text, 0.08);
-    const QColor muted = mutedTextColor(c);
-    tabs_->tabBar()->setStyleSheet(
-        QStringLiteral("QTabBar#projectTabBar { background: %1; }"
-                       "QTabBar#projectTabBar::tab { background: %1; color: %2; border: none;"
-                       " border-right: 1px solid %3; border-top: 2px solid transparent;"
-                       " padding: 4px 6px 4px 12px; min-width: 90px; max-width: 260px; }"
-                       "QTabBar#projectTabBar::tab:selected { background: %4; color: %5; border-top: 2px solid %6; }"
-                       "QTabBar#projectTabBar::tab:hover:!selected { background: %7; }")
-            .arg(strip.name(), muted.name(), line.name(), c.window.name(), c.text.name(), c.highlight.name(),
-                 hover.name()));
-    tabs_->setStyleSheet(QStringLiteral("QTabWidget#projectTabs::pane { border: none; }"
-                                        "QTabWidget#projectTabs > QToolButton#newProjectTabButton,"
-                                        " QToolButton#newProjectTabButton { border-radius: 5px; margin: 1px 4px; }"
-                                        "QToolButton#newProjectTabButton:hover { background: %1; }")
-                             .arg(hover.name()));
-    // The toolbars of the project tabs: one flat row with a hairline below the header and tabs.
+    // The toolbars of the project tabs: one flat row with a hairline below; the active tab
+    // above joins them.
     setStyleSheet(QStringLiteral("QMainWindow#mainWindow > QToolBar { border: none; border-bottom: 1px solid %1;"
                                  " spacing: 2px; padding: 1px 4px; }")
-                      .arg(line.name()));
+                      .arg(ThemeManager::instance().tokens().border.name()));
+}
+
+void ShellWindow::toggleMaximized() {
+    if (isMaximized()) showNormal();
+    else showMaximized();
+}
+
+void ShellWindow::updateWindowState() {
+    header_->setMaximized(isMaximized());
+#ifdef Q_OS_WIN
+    // A maximised window's frame lies outside the monitor; with the custom frame it is client
+    // area, so the contents keep clear of it.
+    if (frame_) setContentsMargins(isMaximized() && !isFullScreen() ? frame_->maximizedMargins() : QMargins());
+#endif
+}
+
+FrameHit ShellWindow::frameHitTest(QPoint pos) const {
+    if (header_->geometry().contains(pos)) return header_->hitTest(header_->mapFrom(this, pos));
+    if (strip_->isVisible() && strip_->rect().contains(strip_->mapFrom(this, pos)))
+        return strip_->isEmptyArea(strip_->mapFrom(this, pos)) ? FrameHit::Caption : FrameHit::Client;
+    return FrameHit::Client;
+}
+
+void ShellWindow::changeEvent(QEvent* event) {
+    QMainWindow::changeEvent(event);
+    if (event->type() == QEvent::WindowStateChange) updateWindowState();
+    if (event->type() == QEvent::ActivationChange) header_->update(); // window button glyphs
+}
+
+bool ShellWindow::event(QEvent* event) {
+#ifdef Q_OS_WIN
+    // The native window can be recreated (e.g. for OpenGL): styles and DWM frame again.
+    if (frame_ && (event->type() == QEvent::WinIdChange || event->type() == QEvent::Show)) {
+        const bool done = QMainWindow::event(event);
+        frame_->apply();
+        updateWindowState();
+        return done;
+    }
+#endif
+    return QMainWindow::event(event);
+}
+
+bool ShellWindow::nativeEvent(const QByteArray& eventType, void* message, qintptr* result) {
+#ifdef Q_OS_WIN
+    if (frame_ && eventType == "windows_generic_MSG" && frame_->handle(message, result)) return true;
+#endif
+    return QMainWindow::nativeEvent(eventType, message, result);
 }
 
 } // namespace fos::app::gui

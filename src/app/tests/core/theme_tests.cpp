@@ -150,5 +150,73 @@ TEST(Theme, PaletteAndStyleSheet) {
     EXPECT_FALSE(themeStyleSheet(c, false).contains(QStringLiteral("QToolTip")));
 }
 
+TEST(Theme, TokensForBuiltInAndCustomThemes) {
+    // Built-in themes: the hand-tuned values.
+    const ThemeTokens dark = themeTokens(darkTheme().colors);
+    EXPECT_EQ(dark.surface1, darkTheme().colors.window);
+    EXPECT_EQ(dark.accent, QColor(QStringLiteral("#3574f0")));
+    EXPECT_EQ(dark.radius, 5);
+    EXPECT_EQ(dark.spacing, 8);
+    const ThemeTokens light = themeTokens(lightTheme().colors);
+    EXPECT_EQ(light.field, QColor(Qt::white));
+    // Every theme, built-in or custom (a green-on-brown one here): surfaces ordered by
+    // lightness in the theme's direction, muted text still AA-readable on the panel, the
+    // status colours equal to the error / warning text colours.
+    ThemeColors custom = darkTheme().colors;
+    custom.window = QColor(QStringLiteral("#3b2f2a"));
+    custom.text = QColor(QStringLiteral("#d8e8c8"));
+    custom.highlight = QColor(QStringLiteral("#2e7d32"));
+    ThemeColors customLight = lightTheme().colors;
+    customLight.window = QColor(QStringLiteral("#e8e2d6"));
+    for (const ThemeColors& c : {darkTheme().colors, lightTheme().colors, custom, customLight}) {
+        const ThemeTokens t = themeTokens(c);
+        EXPECT_EQ(t.surface1, c.window);
+        EXPECT_GE(contrastRatio(t.textMuted, t.surface1), 4.5);
+        EXPECT_GT(contrastRatio(t.text, t.surface1), contrastRatio(t.textMuted, t.surface1));
+        EXPECT_GE(contrastRatio(t.onAccent, t.accent), 3.0);
+        EXPECT_EQ(t.danger, errorTextColor(c));
+        EXPECT_EQ(t.warning, warningTextColor(c));
+        EXPECT_EQ(mutedTextColor(c), t.textMuted);
+        if (isDarkTheme(c)) EXPECT_LT(relativeLuminance(t.surface0), relativeLuminance(t.surface1));
+        else EXPECT_LE(relativeLuminance(t.surface0), relativeLuminance(t.surface1));
+        EXPECT_NE(t.surfaceHover, t.surface1);
+    }
+    // Custom theme: derived, not a copy of a built-in one.
+    EXPECT_EQ(themeTokens(custom).accent, custom.highlight);
+    EXPECT_NE(themeTokens(custom).surface0, dark.surface0);
+}
+
+TEST(Theme, ApplicationStyleSheetCoversTheWidgets) {
+    const ThemeColors c = darkTheme().colors;
+    const QString css = themeStyleSheet(c, true, QStringLiteral("/tmp/fos-icons"));
+    for (const char* selector : {"QDockWidget::title", "QTabBar::tab:selected", "QToolButton:checked", "QMenu::item",
+                                 "QLineEdit", "QAbstractSpinBox", "QComboBox::drop-down", "QPushButton:default",
+                                 "QCheckBox::indicator", "QRadioButton::indicator", "QHeaderView::section",
+                                 "QScrollBar::handle", "QStatusBar", "QToolTip", "QSplitter::handle", "QGroupBox",
+                                 "QToolButton[fosSection=\"true\"]", "QMainWindow::separator"})
+        EXPECT_TRUE(css.contains(QLatin1String(selector))) << selector;
+    // Tokens are substituted: no placeholder is left, the accent underlines the active tab.
+    EXPECT_FALSE(css.contains(QStringLiteral("@{")));
+    EXPECT_TRUE(css.contains(QStringLiteral("border-bottom: 2px solid #3574f0")));
+    EXPECT_TRUE(css.contains(QStringLiteral("url(\"/tmp/fos-icons/chevron-down.svg\")")));
+    // Without an indicator directory the image declarations are left out, the rules stay.
+    const QString plain = themeStyleSheet(c, true);
+    EXPECT_FALSE(plain.contains(QStringLiteral("url(")));
+    EXPECT_EQ(plain.count(QLatin1Char('{')), plain.count(QLatin1Char('}')));
+    EXPECT_TRUE(plain.contains(QStringLiteral("QCheckBox::indicator:checked")));
+    // Native (System) mode: only the status roles.
+    EXPECT_FALSE(themeStyleSheet(c, false).contains(QStringLiteral("QDockWidget")));
+
+    // Indicator images: well-formed SVG drawn in the theme's colours.
+    const auto svgs = themeIndicatorSvgs(c);
+    EXPECT_GE(svgs.size(), 10u);
+    for (const auto& [name, data] : svgs) {
+        EXPECT_TRUE(name.endsWith(QStringLiteral(".svg")));
+        EXPECT_TRUE(data.startsWith("<svg ")) << name.toStdString();
+        EXPECT_TRUE(data.endsWith("</svg>")) << name.toStdString();
+    }
+    EXPECT_TRUE(svgs.front().second.contains(themeTokens(c).textMuted.name().toLatin1()));
+}
+
 } // namespace
 } // namespace fos::app::test

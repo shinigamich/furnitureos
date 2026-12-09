@@ -74,6 +74,7 @@ add_library(fos_app_core STATIC
     src/core/joint_rows.cpp
     src/core/view_visibility.cpp
     src/core/theme.cpp
+    src/core/theme_style.cpp
     src/core/group_actions.cpp
     src/core/context_actions.cpp
     src/core/gl_rendering.cpp
@@ -198,6 +199,13 @@ set(FOS_APP_GUI_SOURCES
     src/gui/header_bar.cpp
     src/gui/command_palette.hpp
     src/gui/command_palette.cpp
+    src/gui/header_widgets.hpp
+    src/gui/header_widgets.cpp
+    src/gui/project_tab_bar.hpp
+    src/gui/project_tab_bar.cpp
+    src/gui/window_frame.hpp
+    src/gui/window_frame.cpp
+    src/gui/window_frame_win.cpp
     src/gui/welcome_dialog.hpp
     src/gui/welcome_dialog.cpp
     src/gui/project_browser.hpp
@@ -318,6 +326,10 @@ set_target_properties(fos_app_gui PROPERTIES AUTOMOC ON AUTOMOC_COMPILER_PREDEFI
 target_include_directories(fos_app_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/gui)
 target_link_libraries(fos_app_gui PUBLIC fos::app_core fos::viewport
     Qt6::Widgets Qt6::OpenGLWidgets Qt6::PrintSupport Qt6::Svg Qt6::Network)
+if(WIN32)
+    # Custom title bar (src/gui/window_frame_win.cpp): DwmExtendFrameIntoClientArea.
+    target_link_libraries(fos_app_gui PRIVATE dwmapi)
+endif()
 fos_set_warnings(fos_app_gui PRIVATE)
 
 qt_add_executable(furnitureos src/gui/main.cpp)
@@ -354,7 +366,8 @@ if(FOS_BUILD_TESTS)
     add_executable(fos_app_gui_tests tests/gui/gui_smoke_tests.cpp tests/gui/shape_gui_tests.cpp
         tests/gui/drawer_gui_tests.cpp tests/gui/edit_tools_gui_tests.cpp tests/gui/walkthrough_gui_tests.cpp
         tests/gui/toolbar_gui_tests.cpp tests/gui/context_menu_gui_tests.cpp tests/gui/workflow_gui_tests.cpp
-        tests/gui/projection_gui_tests.cpp tests/gui/shell_gui_tests.cpp)
+        tests/gui/projection_gui_tests.cpp tests/gui/shell_gui_tests.cpp tests/gui/style_gui_tests.cpp
+        tests/gui/chrome_gui_tests.cpp)
     target_link_libraries(fos_app_gui_tests PRIVATE fos_app_gui Qt6::Test GTest::gtest)
     fos_set_warnings(fos_app_gui_tests PRIVATE)
     # The test loads the compiled Ukrainian catalogue from the build tree.

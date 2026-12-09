@@ -291,13 +291,15 @@ void MainWindow::showPreferences() {
     if (dialog.exec() != QDialog::Accepted) return;
     const QString oldLanguage = effectiveLanguage(preferences_);
     const RenderingMode oldRendering = preferences_.rendering;
+    const bool oldTitleBar = preferences_.systemTitleBar;
     preferences_ = dialog.preferences();
     preferences_.save();
     applyPreferences();
     if (host_) host_->preferencesChanged(this);
-    // One question even when both changed: the restart applies both.
+    // One question even when several changed: the restart applies all of them.
     if (effectiveLanguage(preferences_) != oldLanguage) offerRestartForLanguage();
     else if (preferences_.rendering != oldRendering) offerRestartForRendering();
+    else if (preferences_.systemTitleBar != oldTitleBar) offerRestartForTitleBar();
 }
 
 QString MainWindow::systemInformation() const {

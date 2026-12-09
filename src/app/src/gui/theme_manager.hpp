@@ -10,9 +10,11 @@
 /// every theme change (with the style re-polishing all widgets).
 #include "fos/app/theme.hpp"
 
+#include <QFont>
 #include <QObject>
 #include <QPalette>
 #include <QString>
+#include <QTemporaryDir>
 
 #include <vector>
 
@@ -37,6 +39,8 @@ public:
     QColor errorText() const { return errorTextColor(colors_); }
     QColor warningText() const { return warningTextColor(colors_); }
     QColor mutedText() const { return mutedTextColor(colors_); }
+    /// Design tokens of the shown colours (surfaces, borders, accent, radius, spacing).
+    ThemeTokens tokens() const { return themeTokens(colors_); }
 
     /// Applies a theme and remembers it as the current one. Custom: the saved theme of that
     /// name; an unknown name falls back to System (the choice itself stays Custom).
@@ -59,16 +63,24 @@ signals:
     /// After every change of the shown colours (apply, preview, restore).
     void changed();
 
+protected:
+    /// Gives menus and tooltips a translucent window so their rounded corners stay clean.
+    bool eventFilter(QObject* watched, QEvent* event) override;
+
 private:
     explicit ThemeManager(QObject* parent);
     void show(const ThemeColors& colors, bool fusion);
+    /// Writes the theme's indicator images (themeIndicatorSvgs) and returns their directory.
+    QString writeIndicators(const ThemeColors& colors);
 
     ThemeMode mode_ = ThemeMode::System;
     QString customName_;
     ThemeColors colors_;
     QString nativeStyle_;
     QPalette nativePalette_;
+    QFont nativeFont_;
     bool fusionShown_ = false;
+    QTemporaryDir indicatorRoot_;
 };
 
 /// Status-text role of a label (or any widget): coloured by the application style sheet of

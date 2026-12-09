@@ -29,6 +29,7 @@ Preferences Preferences::load() {
     p.theme = themeModeFromKey(s.value(QStringLiteral("ui/theme")).toString());
     p.customTheme = s.value(QStringLiteral("ui/customTheme")).toString();
     p.rendering = renderingModeFromKey(s.value(QStringLiteral("view/rendering")).toString());
+    p.systemTitleBar = s.value(QStringLiteral("ui/systemTitleBar"), false).toBool();
     return p;
 }
 
@@ -42,6 +43,7 @@ void Preferences::save() const {
     s.setValue(QStringLiteral("ui/theme"), themeModeKey(theme));
     s.setValue(QStringLiteral("ui/customTheme"), customTheme);
     s.setValue(QStringLiteral("view/rendering"), renderingModeKey(rendering));
+    s.setValue(QStringLiteral("ui/systemTitleBar"), systemTitleBar);
 }
 
 LabelBarcodeSettings loadLabelBarcodeSettings() {

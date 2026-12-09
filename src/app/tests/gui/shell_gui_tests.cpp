@@ -15,10 +15,8 @@
 #include <QDir>
 #include <QMenuBar>
 #include <QMessageBox>
-#include <QPainter>
 #include <QPushButton>
-#include <QTabBar>
-#include <QTabWidget>
+#include "project_tab_bar.hpp"
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
@@ -113,7 +111,9 @@ TEST(ShellGui, TwoProjectsInTabsEditSwitchClose) {
     EXPECT_FALSE(second->session().document().undoLabel().has_value());
     EXPECT_EQ(first->session().project().items.size(), 0u);
     EXPECT_EQ(second->session().project().items.size(), 1u);
-    EXPECT_EQ(tabText(shell, 0), QString::fromUtf8("alpha •"));
+    EXPECT_EQ(tabText(shell, 0), QStringLiteral("alpha")); // the name; the modified dot is painted
+    EXPECT_TRUE(shell.projectTabs()->isTabModified(0));
+    EXPECT_FALSE(shell.projectTabs()->isTabModified(1));
     EXPECT_EQ(shell.windowTitle(), QString::fromUtf8("alpha* — FurnitureOS 0.1.0-beta.4"));
     EXPECT_EQ(shell.header()->pillText(), QString::fromUtf8("FurnitureOS / alpha •  0.1.0-beta.4"));
 
@@ -139,7 +139,7 @@ TEST(ShellGui, TwoProjectsInTabsEditSwitchClose) {
     EXPECT_EQ(shell.projectCount(), 2);
 
     // Command search: finds "Save As" of the active tab's File menu.
-    shell.projectTabs()->setCurrentWidget(first);
+    shell.setCurrentProject(first);
     shell.showCommandSearch();
     settle(50);
     ASSERT_TRUE(shell.commandPalette()->isVisible());
@@ -155,7 +155,7 @@ TEST(ShellGui, TwoProjectsInTabsEditSwitchClose) {
     EXPECT_EQ(shell.currentProject(), second);
 
     // Ctrl+W on the modified tab: the save question; Cancel keeps it, Discard closes it.
-    shell.projectTabs()->setCurrentWidget(first);
+    shell.setCurrentProject(first);
     settle();
     EXPECT_TRUE(answering(QMessageBox::Cancel, [&] { EXPECT_FALSE(shell.closeProjectTab(0)); }));
     EXPECT_EQ(shell.projectCount(), 2);
@@ -226,14 +226,9 @@ TEST(ShellGui, Screenshots) {
         shell.showCommandSearch();
         shell.commandPalette()->setQuery(QStringLiteral("export"));
         settle(300);
-        QPixmap full = shell.grab();
-        {
-            QPainter p(&full);
-            p.drawPixmap(shell.commandPalette()->mapToGlobal(QPoint()) - shell.mapToGlobal(QPoint()),
-                         shell.commandPalette()->grab());
-        }
-        EXPECT_TRUE(full.save(QDir(shotDir).filePath(QStringLiteral("shell_%1_search.png").arg(QLatin1String(name)))));
-        shell.commandPalette()->hide();
+        // The palette is an overlay inside the window: part of the window's own picture.
+        EXPECT_TRUE(shell.grab().save(QDir(shotDir).filePath(QStringLiteral("shell_%1_search.png").arg(QLatin1String(name)))));
+        shell.commandPalette()->dismiss();
     }
     answering(QMessageBox::Discard, [&] { shell.close(); });
 

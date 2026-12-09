@@ -19,7 +19,7 @@ QColor severityColor(core::Severity s) {
     case core::Severity::Warning: return ThemeManager::instance().warningText();
     case core::Severity::Info: break;
     }
-    return ThemeManager::instance().colors().text;
+    return ThemeManager::instance().mutedText();
 }
 } // namespace
 
@@ -34,6 +34,7 @@ DiagnosticsPanel::DiagnosticsPanel(Session& session, QWidget* parent) : QTreeWid
     setToolTip(tr("Messages from the engineering core are in English."));
     connect(&session_, &Session::projectChanged, this, &DiagnosticsPanel::rebuild);
     connect(&session_, &Session::validationChanged, this, &DiagnosticsPanel::rebuild);
+    connect(&ThemeManager::instance(), &ThemeManager::changed, this, &DiagnosticsPanel::rebuild);
     connect(this, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem* item) {
         const std::string part = item->data(0, kPartRole).toString().toStdString();
         const std::string owner = item->data(0, kItemRole).toString().toStdString();
@@ -56,6 +57,8 @@ void DiagnosticsPanel::rebuild() {
         auto* item = new QTreeWidgetItem(this);
         item->setText(0, severityText(row.severity));
         item->setForeground(0, severityColor(row.severity));
+        if (row.severity == core::Severity::Info) // notes recede: the whole row in the muted colour
+            for (int c = 1; c < columnCount(); ++c) item->setForeground(c, severityColor(row.severity));
         item->setText(1, row.source == DiagnosticSource::Generation ? tr("Generation")
                          : isEngineeringFinding(row)                ? tr("Engineering (heuristic)")
                                                                     : tr("Validation"));

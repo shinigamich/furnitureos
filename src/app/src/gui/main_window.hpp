@@ -167,6 +167,8 @@ private:
     void offerRestartForLanguage(); // main_window_start.cpp
     /// After a change of Preferences > 3D view > Rendering: offers to restart now.
     void offerRestartForRendering(); // main_window_start.cpp
+    /// After a change of the title bar choice (Preferences ▸ Appearance): offers to restart now.
+    void offerRestartForTitleBar(); // main_window_start.cpp
     /// Version, system, rendering choice and OpenGL details (plain English) for Help > About.
     QString systemInformation() const;
     void showAbout();

@@ -87,6 +87,17 @@ void MainWindow::offerRestartForRendering() {
     if (box.clickedButton() == restart) restartApplication();
 }
 
+void MainWindow::offerRestartForTitleBar() {
+    QMessageBox box(QMessageBox::Question, tr("Title bar"),
+                    tr("The new title bar setting is used after FurnitureOS restarts. Restart now?"),
+                    QMessageBox::NoButton, this);
+    QPushButton* restart = box.addButton(tr("Restart now"), QMessageBox::AcceptRole);
+    box.addButton(tr("Later"), QMessageBox::RejectRole);
+    box.setDefaultButton(restart);
+    box.exec();
+    if (box.clickedButton() == restart) restartApplication();
+}
+
 bool MainWindow::restartApplication() {
     preferences_.save();
     if (host_) return host_->restartApplication(); // every project tab is asked and reopened

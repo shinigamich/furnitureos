@@ -33,6 +33,10 @@ struct Preferences {
     /// Preferences > 3D view > Rendering ("view/rendering"); read again by main() before the
     /// QApplication exists (gl_startup.hpp), so a change takes effect after a restart.
     RenderingMode rendering = RenderingMode::Automatic;
+    /// Preferences > Appearance > "Use the system title bar" ("ui/systemTitleBar"; Windows
+    /// only, see window_frame.hpp): false = the header row is the title bar. Used after a
+    /// restart.
+    bool systemTitleBar = false;
 
     static Preferences load();
     void save() const;

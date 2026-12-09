@@ -1,0 +1,3 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- FurnitureOS logo (drawn for this project): a cabinet front with a drawer and two doors on a blue tile. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5.5" fill="#2F6FC4"/><rect x="1" y="1" width="22" height="11" rx="5.5" fill="#4C8BE0" opacity="0.55"/><g fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="5.5" width="12" height="13" rx="1"/><path d="M6 9.5h12M12 9.5v9"/></g><g fill="#FFFFFF"><rect x="10.6" y="7" width="2.8" height="1.1" rx="0.55"/><circle cx="10.3" cy="13.2" r="0.75"/><circle cx="13.7" cy="13.2" r="0.75"/></g></svg>

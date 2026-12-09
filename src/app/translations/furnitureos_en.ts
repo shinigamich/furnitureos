@@ -3686,6 +3686,22 @@
         <source>Type a command, e.g. &quot;save&quot;, &quot;export pdf&quot;, &quot;measure&quot;</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>not available now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No commands available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No command matches &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>↑ ↓ select    Enter run    Esc close</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::CompareDialog</name>
@@ -6011,11 +6027,27 @@ Leave empty to remove the binding.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Switch between the light and the dark theme (the arrow offers every theme)</source>
+        <source>Unsaved changes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Unsaved changes</source>
+        <source>Switch between the light and the dark theme (right-click for every theme)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minimize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore Down</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8075,6 +8107,14 @@ Replace it?</source>
         <source>The project “%1” has unsaved changes. Save them?</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Title bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The new title bar setting is used after FurnitureOS restarts. Restart now?</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -9185,6 +9225,18 @@ Replace it?</source>
         <source>This start uses: %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Use the system title bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the operating system&apos;s title bar above the FurnitureOS header instead of the window buttons in the header. Used after a restart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Window:</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::PricingSettingsDialog</name>
@@ -9328,6 +9380,13 @@ Replace it?</source>
     </message>
     <message>
         <source>Group %1: selecting it selects all its items</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProjectTabStrip</name>
+    <message>
+        <source>New project in a new tab (Ctrl+N)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10017,10 +10076,6 @@ Circle: X, Y = centre, Radius.</source>
 <context>
     <name>fos::app::gui::ShellWindow</name>
     <message>
-        <source>New project in a new tab (Ctrl+N)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>&amp;Close project tab</source>
         <translation type="unfinished"></translation>
     </message>
@@ -10062,6 +10117,10 @@ Circle: X, Y = centre, Radius.</source>
     </message>
     <message>
         <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

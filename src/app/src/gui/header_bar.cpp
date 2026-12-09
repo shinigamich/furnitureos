@@ -2,6 +2,7 @@
 #include "header_bar.hpp"
 
 #include "fos/app/theme.hpp"
+#include "header_widgets.hpp"
 #include "icons.hpp"
 #include "theme_manager.hpp"
 
@@ -10,88 +11,118 @@
 #include <QKeySequence>
 #include <QLabel>
 #include <QMenuBar>
+#include <QPainter>
 #include <QTimer>
-#include <QToolButton>
 
 #include <algorithm>
 
 namespace fos::app::gui {
 
 namespace {
-constexpr int kMaxProjectNameWidth = 280; ///< px; longer names are elided in the pill
-}
+constexpr int kHeight = 38;               ///< px, the whole row
+constexpr int kMaxProjectNameWidth = 280; ///< px; longer names are elided in the breadcrumb
+} // namespace
 
 HeaderBar::HeaderBar(QWidget* parent) : QWidget(parent) {
     setObjectName(QStringLiteral("headerBar"));
-    setAttribute(Qt::WA_StyledBackground);
+    setFixedHeight(kHeight);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+
+    logo_ = new QLabel(this);
+    logo_->setObjectName(QStringLiteral("headerLogo"));
+    logo_->setFixedSize(20, 20);
+    logo_->setToolTip(QStringLiteral("FurnitureOS"));
 
     menus_ = new QMenuBar(this);
     menus_->setObjectName(QStringLiteral("headerMenus"));
     menus_->setNativeMenuBar(false); // the menus belong in this row on every platform
-    menus_->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+    menus_->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);
 
-    search_ = new QToolButton(this);
-    search_->setObjectName(QStringLiteral("commandSearchButton"));
-    search_->setIcon(fosIcon(QStringLiteral("search")));
-    search_->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    search_->setText(tr("Search commands") + QStringLiteral("    ") +
-                     QKeySequence(Qt::CTRL | Qt::Key_K).toString(QKeySequence::NativeText));
-    search_->setToolTip(tr("Find any command by name and run it (Ctrl+K)"));
-    search_->setCursor(Qt::PointingHandCursor);
-    search_->setMinimumWidth(210);
-    connect(search_, &QToolButton::clicked, this, &HeaderBar::searchRequested);
+    auto* search = new SearchBox(this);
+    search->setObjectName(QStringLiteral("commandSearchButton"));
+    search->setText(tr("Search commands"));
+    search->setShortcutHint(QKeySequence(Qt::CTRL | Qt::Key_K).toString(QKeySequence::NativeText));
+    search->setToolTip(tr("Find any command by name and run it (Ctrl+K)"));
+    connect(search, &QAbstractButton::clicked, this, &HeaderBar::searchRequested);
+    search_ = search;
 
-    theme_ = new QToolButton(this);
+    theme_ = new ChromeIconButton(QStringLiteral("theme"), this);
     theme_->setObjectName(QStringLiteral("themeQuickSwitch"));
-    theme_->setIcon(fosIcon(QStringLiteral("theme")));
-    theme_->setToolTip(tr("Switch between the light and the dark theme (the arrow offers every theme)"));
-    theme_->setPopupMode(QToolButton::MenuButtonPopup);
-    theme_->setAutoRaise(true);
+    theme_->setToolTip(tr("Switch between the light and the dark theme (right-click for every theme)"));
+
+    buttonBox_ = new QWidget(this);
+    buttonBox_->setObjectName(QStringLiteral("windowButtons"));
+    minimize_ = new WindowButton(WindowButton::Kind::Minimize, buttonBox_);
+    minimize_->setObjectName(QStringLiteral("windowMinimizeButton"));
+    minimize_->setToolTip(tr("Minimize"));
+    maximize_ = new WindowButton(WindowButton::Kind::Maximize, buttonBox_);
+    maximize_->setObjectName(QStringLiteral("windowMaximizeButton"));
+    maximize_->setToolTip(tr("Maximize"));
+    close_ = new WindowButton(WindowButton::Kind::Close, buttonBox_);
+    close_->setObjectName(QStringLiteral("windowCloseButton"));
+    close_->setToolTip(tr("Close"));
+    auto* buttons = new QHBoxLayout(buttonBox_);
+    buttons->setContentsMargins(0, 0, 0, 0);
+    buttons->setSpacing(0);
+    buttons->addWidget(minimize_);
+    buttons->addWidget(maximize_);
+    buttons->addWidget(close_);
+    buttonBox_->setVisible(false);
+    connect(minimize_, &QAbstractButton::clicked, this, &HeaderBar::minimizeRequested);
+    connect(maximize_, &QAbstractButton::clicked, this, &HeaderBar::maximizeToggleRequested);
+    connect(close_, &QAbstractButton::clicked, this, &HeaderBar::closeRequested);
 
     auto* row = new QHBoxLayout(this);
-    row->setContentsMargins(6, 3, 8, 3);
-    row->setSpacing(6);
+    row->setContentsMargins(10, 0, 8, 0);
+    row->setSpacing(4);
+    row->addWidget(logo_, 0, Qt::AlignVCenter);
+    row->addSpacing(4);
     row->addWidget(menus_, 0, Qt::AlignVCenter);
     row->addStretch(1);
     row->addWidget(search_, 0, Qt::AlignVCenter);
     row->addWidget(theme_, 0, Qt::AlignVCenter);
+    row->addWidget(buttonBox_);
 
-    // The centre pill floats above the row, centred on the window (placePill).
-    pill_ = new QWidget(this);
-    pill_->setObjectName(QStringLiteral("headerPill"));
-    pill_->setAttribute(Qt::WA_StyledBackground);
-    app_ = new QLabel(QStringLiteral("FurnitureOS"), pill_);
+    // The breadcrumb floats above the row, centred on the window (placeBreadcrumb).
+    crumb_ = new QWidget(this);
+    crumb_->setObjectName(QStringLiteral("headerBreadcrumb"));
+    app_ = new QLabel(QStringLiteral("FurnitureOS"), crumb_);
     app_->setObjectName(QStringLiteral("headerAppName"));
-    auto* slash = new QLabel(QStringLiteral("/"), pill_);
-    slash->setObjectName(QStringLiteral("headerSlash"));
-    project_ = new QLabel(pill_);
+    slash_ = new QLabel(QStringLiteral("/"), crumb_);
+    slash_->setObjectName(QStringLiteral("headerSlash"));
+    project_ = new QLabel(crumb_);
     project_->setObjectName(QStringLiteral("headerProjectName"));
-    dirty_ = new QLabel(QString::fromUtf8("•"), pill_);
+    dirty_ = new QLabel(QString::fromUtf8("•"), crumb_);
     dirty_->setObjectName(QStringLiteral("headerModified"));
     dirty_->setToolTip(tr("Unsaved changes"));
     dirty_->setVisible(false);
-    version_ = new QLabel(pill_);
+    version_ = new QLabel(crumb_);
     version_->setObjectName(QStringLiteral("headerVersion"));
-    auto* pillRow = new QHBoxLayout(pill_);
-    pillRow->setContentsMargins(14, 2, 6, 2);
-    pillRow->setSpacing(6);
-    pillRow->addWidget(app_);
-    pillRow->addWidget(slash);
-    pillRow->addWidget(project_);
-    pillRow->addWidget(dirty_);
-    pillRow->addSpacing(4);
-    pillRow->addWidget(version_);
+    auto* crumbRow = new QHBoxLayout(crumb_);
+    crumbRow->setContentsMargins(0, 0, 0, 0);
+    crumbRow->setSpacing(6);
+    crumbRow->addWidget(app_);
+    crumbRow->addWidget(slash_);
+    crumbRow->addWidget(project_);
+    crumbRow->addWidget(dirty_);
+    crumbRow->addSpacing(2);
+    crumbRow->addWidget(version_);
+    // Mouse presses on the breadcrumb reach the header (caption drag area on Windows).
+    for (QWidget* w : {static_cast<QWidget*>(logo_), crumb_}) w->setAttribute(Qt::WA_TransparentForMouseEvents);
 
     restyle();
     connect(&ThemeManager::instance(), &ThemeManager::changed, this, &HeaderBar::restyle);
 }
 
+QAbstractButton* HeaderBar::searchButton() const noexcept { return search_; }
+
+QAbstractButton* HeaderBar::themeButton() const noexcept { return theme_; }
+
 void HeaderBar::setMenus(const QList<QAction*>& menuActions) {
     for (QAction* a : menus_->actions()) menus_->removeAction(a);
     menus_->addActions(menuActions);
     menus_->updateGeometry();
-    QTimer::singleShot(0, this, &HeaderBar::placePill);
+    QTimer::singleShot(0, this, &HeaderBar::placeBreadcrumb);
 }
 
 void HeaderBar::setProject(const QString& name, bool dirty) {
@@ -99,90 +130,102 @@ void HeaderBar::setProject(const QString& name, bool dirty) {
     project_->setText(project_->fontMetrics().elidedText(name, Qt::ElideMiddle, kMaxProjectNameWidth));
     project_->setToolTip(name);
     dirty_->setVisible(dirty);
-    placePill();
+    placeBreadcrumb();
 }
 
 void HeaderBar::setVersion(const QString& version) {
     version_->setText(version);
     version_->setVisible(!version.isEmpty());
-    placePill();
+    placeBreadcrumb();
+}
+
+void HeaderBar::setWindowButtonsVisible(bool visible) {
+    windowButtons_ = visible;
+    buttonBox_->setVisible(visible);
+    // The buttons sit flush with the window's right edge.
+    layout()->setContentsMargins(10, 0, visible ? 0 : 8, 0);
+    placeBreadcrumb();
+}
+
+void HeaderBar::setMaximized(bool maximized) {
+    maximize_->setRestoreGlyph(maximized);
+    maximize_->setToolTip(maximized ? tr("Restore Down") : tr("Maximize"));
 }
 
 QString HeaderBar::pillText() const {
     QString text = QStringLiteral("FurnitureOS / ") + projectName_;
-    if (dirty_->isVisibleTo(pill_)) text += QString::fromUtf8(" •");
+    if (dirty_->isVisibleTo(crumb_)) text += QString::fromUtf8(" •");
     if (!version_->text().isEmpty()) text += QStringLiteral("  ") + version_->text();
     return text;
 }
 
+FrameHit HeaderBar::hitTest(QPoint pos) const {
+    if (!rect().contains(pos)) return FrameHit::Client;
+    if (windowButtons_ && maximize_->isVisibleTo(this) && maximize_->rect().contains(maximize_->mapFrom(this, pos)))
+        return FrameHit::MaximizeButton;
+    QWidget* child = childAt(pos);
+    if (!child || child == logo_ || child == crumb_ || crumb_->isAncestorOf(child)) return FrameHit::Caption;
+    if (child == menus_) return menus_->actionAt(menus_->mapFrom(this, pos)) ? FrameHit::Client : FrameHit::Caption;
+    return FrameHit::Client;
+}
+
+void HeaderBar::paintEvent(QPaintEvent*) {
+    QPainter p(this);
+    p.fillRect(rect(), chromeColors().chrome);
+}
+
 void HeaderBar::resizeEvent(QResizeEvent* event) {
     QWidget::resizeEvent(event);
-    placePill();
+    placeBreadcrumb();
 }
 
 void HeaderBar::showEvent(QShowEvent* event) {
     QWidget::showEvent(event);
-    placePill();
+    placeBreadcrumb();
 }
 
 bool HeaderBar::event(QEvent* event) {
     const bool done = QWidget::event(event);
-    if (event->type() == QEvent::LayoutRequest) placePill();
+    if (event->type() == QEvent::LayoutRequest) placeBreadcrumb();
     return done;
 }
 
-void HeaderBar::placePill() {
-    pill_->adjustSize();
-    const QSize hint = pill_->sizeHint();
+void HeaderBar::placeBreadcrumb() {
+    crumb_->adjustSize();
+    const QSize hint = crumb_->sizeHint();
     // Between the menus and the search box; centred on the window when there is room.
     const int left = menus_->geometry().left() + menus_->sizeHint().width() + 16;
     const int right = search_->geometry().left() - 16;
     const int w = std::min(hint.width(), std::max(0, right - left));
     const int x = std::clamp((width() - w) / 2, left, std::max(left, right - w));
-    pill_->setGeometry(x, (height() - hint.height()) / 2, w, hint.height());
-    pill_->setVisible(w >= 120);
-    pill_->raise();
+    crumb_->setGeometry(x, (height() - hint.height()) / 2, w, hint.height());
+    crumb_->setVisible(w >= 120);
+    crumb_->raise();
 }
 
 void HeaderBar::restyle() {
-    const ThemeColors& c = ThemeManager::instance().colors();
-    const bool dark = isDarkTheme(c);
-    const QColor bar = dark ? mixColors(c.window, QColor(0, 0, 0), 0.28) : mixColors(c.window, QColor(255, 255, 255), 0.6);
-    const QColor line = mixColors(bar, c.text, dark ? 0.16 : 0.13);
-    const QColor hover = mixColors(bar, c.text, 0.1);
-    const QColor pill = mixColors(bar, c.text, dark ? 0.08 : 0.05);
-    const QColor field = dark ? mixColors(c.base, QColor(0, 0, 0), 0.1) : c.base;
-    const QColor muted = mutedTextColor(c);
-    const QColor tag = mixColors(c.highlight, bar, dark ? 0.62 : 0.82);
-    const QColor tagText = dark ? mixColors(c.text, c.highlight, 0.15) : mixColors(c.highlight, c.text, 0.35);
-    const QColor modified = warningTextColor(c);
+    const ChromeColors k = chromeColors();
+    logo_->setPixmap(fosIcon(QStringLiteral("logo")).pixmap(QSize(20, 20), devicePixelRatioF()));
     setStyleSheet(QStringLiteral(
-                      "#headerBar { background: %1; border-bottom: 1px solid %2; }"
-                      "#headerMenus { background: transparent; border: none; color: %3; }"
-                      "#headerMenus::item { background: transparent; padding: 4px 9px; border-radius: 5px; }"
-                      "#headerMenus::item:selected, #headerMenus::item:pressed { background: %4; }"
-                      "#headerPill { background: %5; border: 1px solid %2; border-radius: 13px; }"
-                      "#headerAppName { color: %3; font-weight: 600; }"
-                      "#headerSlash { color: %6; }"
-                      "#headerProjectName { color: %3; }"
-                      "#headerModified { color: %9; font-weight: bold; }"
-                      "#headerVersion { background: %7; color: %8; border-radius: 7px; padding: 1px 7px; }"
-                      "#commandSearchButton { background: %10; color: %6; border: 1px solid %2; border-radius: 6px;"
-                      " padding: 3px 10px 3px 6px; text-align: left; }"
-                      "#commandSearchButton:hover { border-color: %11; }"
-                      "#themeQuickSwitch { border: none; border-radius: 5px; padding: 2px 16px 2px 4px; }"
-                      "#themeQuickSwitch:hover { background: %4; }"
-                      "#themeQuickSwitch::menu-button { border: none; width: 14px; }")
-                      .arg(bar.name(), line.name(), c.text.name(), hover.name(), pill.name(), muted.name(), tag.name(),
-                           tagText.name(), modified.name())
-                      .arg(field.name(), c.highlight.name()));
+                      "#headerMenus { background: transparent; border: none; color: %1; spacing: 0px; }"
+                      "#headerMenus::item { background: transparent; color: %1; padding: 4px 8px; border-radius: %5px; }"
+                      "#headerMenus::item:selected { background: %3; }"
+                      "#headerMenus::item:pressed { background: %4; }"
+                      "#headerAppName, #headerSlash { color: %2; }"
+                      "#headerProjectName { color: %1; font-weight: 600; }"
+                      "#headerModified { color: %2; font-weight: bold; }"
+                      "#headerVersion { background: %6; color: %2; border-radius: 4px; padding: 0px 5px; }")
+                      .arg(k.text.name(), k.muted.name(), k.hover.name(), k.pressed.name())
+                      .arg(k.radius - 1)
+                      .arg(k.tag.name()));
     // A smaller font for the version tag.
     if (font().pointSizeF() > 0) {
         QFont small = font();
         small.setPointSizeF(std::max(6.0, font().pointSizeF() * 0.82));
         version_->setFont(small);
     }
-    placePill();
+    update();
+    placeBreadcrumb();
 }
 
 } // namespace fos::app::gui

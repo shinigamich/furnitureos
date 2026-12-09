@@ -243,7 +243,7 @@ void MainWindow::buildDocks() {
     tabifyDockWidget(findChild<QDockWidget*>(QStringLiteral("browserDock")), comps);
     findChild<QDockWidget*>(QStringLiteral("browserDock"))->raise();
     resizeDocks({insp}, {400}, Qt::Horizontal);
-    resizeDocks({diag}, {160}, Qt::Vertical);
+    resizeDocks({diag}, {120}, Qt::Vertical);
 }
 
 void MainWindow::buildStatusBar() {

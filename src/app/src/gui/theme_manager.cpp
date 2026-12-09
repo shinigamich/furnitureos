@@ -2,6 +2,11 @@
 #include "theme_manager.hpp"
 
 #include <QApplication>
+#include <QCryptographicHash>
+#include <QDir>
+#include <QEvent>
+#include <QFile>
+#include <QMenu>
 #include <QSettings>
 #include <QStyle>
 #include <QStyleFactory>
@@ -20,7 +25,50 @@ ThemeManager& ThemeManager::instance() {
 ThemeManager::ThemeManager(QObject* parent) : QObject(parent) {
     if (QStyle* s = QApplication::style()) nativeStyle_ = s->name();
     nativePalette_ = QApplication::palette();
+    nativeFont_ = QApplication::font();
     colors_ = themeColorsFromPalette(nativePalette_);
+    qApp->installEventFilter(this);
+}
+
+namespace {
+/// UI font of the themed (Fusion) modes: Segoe UI Variable / Segoe UI on Windows, Inter or Noto
+/// Sans elsewhere, about 13 px (9.75 pt at 96 dpi), falling back to the native font's family.
+QFont themedFont(const QFont& native) {
+    QFont f = native;
+    f.setFamilies({QStringLiteral("Segoe UI Variable Text"), QStringLiteral("Segoe UI"), QStringLiteral("Inter"),
+                   QStringLiteral("Noto Sans"), native.family()});
+    f.setPointSizeF(9.75);
+    return f;
+}
+} // namespace
+
+bool ThemeManager::eventFilter(QObject* watched, QEvent* event) {
+    if (event->type() == QEvent::Polish && fusionShown_ && watched->isWidgetType()) {
+        auto* w = static_cast<QWidget*>(watched);
+        if ((qobject_cast<QMenu*>(w) || w->inherits("QTipLabel")) && !w->testAttribute(Qt::WA_WState_Created)) {
+            w->setAttribute(Qt::WA_TranslucentBackground);
+            w->setWindowFlag(Qt::FramelessWindowHint);
+            w->setWindowFlag(Qt::NoDropShadowWindowHint);
+        }
+    }
+    return QObject::eventFilter(watched, event);
+}
+
+QString ThemeManager::writeIndicators(const ThemeColors& colors) {
+    if (!indicatorRoot_.isValid()) return {};
+    const auto svgs = themeIndicatorSvgs(colors);
+    // One directory per colour set: the style sheet caches images by path.
+    QCryptographicHash hash(QCryptographicHash::Sha1);
+    for (const auto& [name, data] : svgs) hash.addData(data);
+    const QString dir = indicatorRoot_.filePath(QString::fromLatin1(hash.result().toHex().left(12)));
+    if (!QDir(dir).exists()) {
+        if (!QDir().mkpath(dir)) return {};
+        for (const auto& [name, data] : svgs) {
+            QFile f(QDir(dir).filePath(name));
+            if (!f.open(QIODevice::WriteOnly) || f.write(data) != data.size()) return {};
+        }
+    }
+    return QDir::fromNativeSeparators(dir);
 }
 
 std::vector<Theme> ThemeManager::customThemes() const { return loadCustomThemes(QSettings()); }
@@ -69,16 +117,18 @@ void ThemeManager::show(const ThemeColors& colors, bool fusion) {
             fusionShown_ = true;
         }
         QApplication::setPalette(themePalette(colors));
+        QApplication::setFont(themedFont(nativeFont_));
     } else {
         if (fusionShown_) {
             if (QStyle* native = QStyleFactory::create(nativeStyle_)) QApplication::setStyle(native);
             fusionShown_ = false;
         }
         QApplication::setPalette(nativePalette_);
+        QApplication::setFont(nativeFont_);
     }
     // The style sheet re-polishes every widget (dynamic fosRole properties included).
     if (auto* app = qobject_cast<QApplication*>(QCoreApplication::instance()))
-        app->setStyleSheet(themeStyleSheet(colors, fusion));
+        app->setStyleSheet(themeStyleSheet(colors, fusion, fusion ? writeIndicators(colors) : QString()));
     colors_ = colors;
     emit changed();
 }
