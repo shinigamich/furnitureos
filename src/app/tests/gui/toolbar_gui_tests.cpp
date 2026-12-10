@@ -41,7 +41,9 @@ TEST(ToolbarGui, EveryIconLoadsAndFollowsTheTheme) {
     (void)fosIcon(QStringLiteral("file-new")); // registers the resources
     int count = 0;
     for (QDirIterator it(QStringLiteral(":/icons")); it.hasNext();) {
-        const QString name = QFileInfo(it.next()).completeBaseName();
+        const QFileInfo file(it.next());
+        if (file.isDir()) continue; // e.g. :/icons/app holds the raster application icons
+        const QString name = file.completeBaseName();
         const QIcon icon = fosIcon(name);
         ASSERT_FALSE(icon.isNull()) << name.toStdString();
         EXPECT_TRUE(inkOf(icon).isValid()) << name.toStdString() << " renders nothing";
