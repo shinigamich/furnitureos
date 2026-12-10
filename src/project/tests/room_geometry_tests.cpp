@@ -5,6 +5,7 @@
 #include "fos/project/codec.hpp"
 #include "fos/project/room_geometry.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace fos::project::test {
@@ -211,6 +212,7 @@ TEST(RoomGeometry, CodecRoundTripAndPlainRoomKeysUnchanged) {
     // A plain rectangular room writes exactly the old keys.
     std::vector<std::string> keys;
     for (const auto& [k, v] : j["settings"]["room"].items()) keys.push_back(k);
+    std::sort(keys.begin(), keys.end());
     EXPECT_EQ(keys, (std::vector<std::string>{"depth", "height", "origin", "wallThickness", "width"}));
 
     RoomSettings r = box();

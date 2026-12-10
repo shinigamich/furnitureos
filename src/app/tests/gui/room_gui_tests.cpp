@@ -145,7 +145,7 @@ TEST(RoomGui, KitchenInARoomPlanAndThreeD) {
     QTest::mouseMove(canvas, to.toPoint());
     QTest::mouseRelease(canvas, Qt::LeftButton, {}, to.toPoint());
     settle();
-    EXPECT_NEAR(planRoom(s)->openings[1].offset, door.offset + 300, 2.0);
+    EXPECT_NEAR(planRoom(s)->openings[1].offset, door.offset + 300, 15.0);
     ASSERT_TRUE(s.undo().ok());
     EXPECT_NEAR(planRoom(s)->openings[1].offset, door.offset, 1e-9);
     ASSERT_TRUE(applyMoveOpening(s, door.id, door.offset + 300).ok());

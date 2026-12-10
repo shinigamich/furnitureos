@@ -107,10 +107,12 @@ Tools3dController::Tools3dController(Session& session, viewport::ViewportWidget*
            "(Tab: next mode)"),
         tr("Select faces and edges: drag an edge to resize a panel, a face to move it along its normal; type a "
            "value for exact sizes (Tab: next mode)")};
+    const char* const modeIcons[3] = {"cabinet", "panel-vertical", "tool-push-pull"};
     for (int i = 0; i < 3; ++i) {
         auto* a = new QAction(selectModeText(modeNames[i].first), window);
         a->setObjectName(QString::fromLatin1(modeNames[i].second));
         a->setCheckable(true);
+        a->setIcon(fosIcon(QString::fromLatin1(modeIcons[i])));
         a->setToolTip(modeTips[i]);
         a->setStatusTip(modeTips[i]);
         modes->addAction(a);

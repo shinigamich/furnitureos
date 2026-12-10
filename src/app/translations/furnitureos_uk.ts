@@ -3105,15 +3105,15 @@
     <name>fos::app::RoomEdit</name>
     <message>
         <source>%1 %2 × %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 %2 × %3</translation>
     </message>
     <message>
         <source>, sill %1</source>
-        <translation type="unfinished"></translation>
+        <translation>, підвіконня %1</translation>
     </message>
     <message>
         <source>, %1 from the start of wall %2</source>
-        <translation type="unfinished"></translation>
+        <translation>, %1 від початку стіни %2</translation>
     </message>
 </context>
 <context>
@@ -3907,15 +3907,15 @@
     <name>fos::app::gui::ColorField</name>
     <message>
         <source>Default</source>
-        <translation type="unfinished"></translation>
+        <translation>Типовий</translation>
     </message>
     <message>
         <source>Choose colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати колір</translation>
     </message>
     <message>
         <source>Default colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Типовий колір</translation>
     </message>
 </context>
 <context>
@@ -8472,19 +8472,19 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     </message>
     <message>
         <source>&amp;Room…</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Кімната…</translation>
     </message>
     <message>
         <source>Room of the project: size, walls, windows and doors, finishes</source>
-        <translation type="unfinished"></translation>
+        <translation>Кімната проєкту: розміри, стіни, вікна й двері, оздоблення</translation>
     </message>
     <message>
         <source>Hide walls facing the &amp;camera</source>
-        <translation type="unfinished"></translation>
+        <translation>Ховати стіни з боку &amp;камери</translation>
     </message>
     <message>
         <source>In the 3D view, do not draw room walls between the camera and the furniture</source>
-        <translation type="unfinished"></translation>
+        <translation>У 3D-вигляді не малювати стіни кімнати між камерою та меблями</translation>
     </message>
 </context>
 <context>
@@ -8648,39 +8648,39 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <name>fos::app::gui::OpeningDialog</name>
     <message>
         <source>Door</source>
-        <translation type="unfinished">Двері</translation>
+        <translation>Двері</translation>
     </message>
     <message>
         <source>Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Вікно</translation>
     </message>
     <message>
         <source>%1 mm long</source>
-        <translation type="unfinished"></translation>
+        <translation>довжина %1 мм</translation>
     </message>
     <message>
         <source>Distance from the start corner of the wall to the near edge of the opening</source>
-        <translation type="unfinished"></translation>
+        <translation>Відстань від початкового кута стіни до ближнього краю прорізу</translation>
     </message>
     <message>
         <source>Wall</source>
-        <translation type="unfinished">Стіна</translation>
+        <translation>Стіна</translation>
     </message>
     <message>
         <source>Offset along the wall</source>
-        <translation type="unfinished"></translation>
+        <translation>Зсув уздовж стіни</translation>
     </message>
     <message>
         <source>Width</source>
-        <translation type="unfinished">Ширина</translation>
+        <translation>Ширина</translation>
     </message>
     <message>
         <source>Height</source>
-        <translation type="unfinished">Висота</translation>
+        <translation>Висота</translation>
     </message>
     <message>
         <source>Sill height</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота підвіконня</translation>
     </message>
 </context>
 <context>
@@ -9424,59 +9424,59 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     </message>
     <message>
         <source>Room…</source>
-        <translation type="unfinished"></translation>
+        <translation>Кімната…</translation>
     </message>
     <message>
         <source>Edit all room settings: outline, ceiling, finishes, windows and doors</source>
-        <translation type="unfinished"></translation>
+        <translation>Усі налаштування кімнати: контур, стеля, оздоблення, вікна й двері</translation>
     </message>
     <message>
         <source>Add window</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати вікно</translation>
     </message>
     <message>
         <source>Click a wall to place a window (then type its numbers)</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть стіну, щоб розмістити вікно (потім введіть розміри)</translation>
     </message>
     <message>
         <source>Add door</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати двері</translation>
     </message>
     <message>
         <source>Click a wall to place a door (then type its numbers)</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть стіну, щоб розмістити двері (потім введіть розміри)</translation>
     </message>
     <message>
         <source>Edit opening…</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити проріз…</translation>
     </message>
     <message>
         <source>Edit the selected window or door (also: double-click it)</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити вибране вікно чи двері (також: подвійний клік)</translation>
     </message>
     <message>
         <source>Remove opening</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити проріз</translation>
     </message>
     <message>
         <source>Remove the selected window or door</source>
-        <translation type="unfinished"></translation>
+        <translation>Вилучити вибране вікно чи двері</translation>
     </message>
     <message>
         <source>Opening refused: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Проріз відхилено: %1</translation>
     </message>
     <message>
         <source>Drag an item to move it (snaps to item edges and walls); wheel zooms, middle or right button pans. Ctrl+click selects several items; arrow keys move the selection by 1 mm (Shift: 10 mm). Each move or rotation is one undo step. Windows and doors: use Add window / Add door and click a wall, then drag them along the wall or double-click to type their numbers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетягніть елемент, щоб перемістити його (прилипає до країв елементів і стін); колесо масштабує, середня чи права кнопка панорамує. Ctrl+клік вибирає кілька елементів; стрілки зсувають вибране на 1 мм (Shift: 10 мм). Кожне переміщення чи обертання — один крок скасування. Вікна й двері: «Додати вікно» / «Додати двері», клік на стіні, потім перетягніть уздовж стіни або двічі клацніть, щоб ввести розміри.</translation>
     </message>
     <message>
         <source>Click a wall to place the window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть стіну, щоб розмістити вікно.</translation>
     </message>
     <message>
         <source>Click a wall to place the door.</source>
-        <translation type="unfinished"></translation>
+        <translation>Клацніть стіну, щоб розмістити двері.</translation>
     </message>
 </context>
 <context>
@@ -10407,115 +10407,115 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <name>fos::app::gui::RoomDialog</name>
     <message>
         <source>Room</source>
-        <translation type="unfinished">Кімната</translation>
+        <translation>Кімната</translation>
     </message>
     <message>
         <source>not set</source>
-        <translation type="unfinished">не задано</translation>
+        <translation>не задано</translation>
     </message>
     <message>
         <source>none</source>
-        <translation type="unfinished">немає</translation>
+        <translation>немає</translation>
     </message>
     <message>
         <source>Empty = rectangle. Otherwise one corner per line: x, y (mm), going around the room.</source>
-        <translation type="unfinished"></translation>
+        <translation>Порожньо = прямокутник. Інакше по одному куту в рядку: x, y (мм), по колу кімнати.</translation>
     </message>
     <message>
         <source>Ceiling (needs a room height)</source>
-        <translation type="unfinished"></translation>
+        <translation>Стеля (потрібна висота кімнати)</translation>
     </message>
     <message>
         <source>Finish name, e.g. Oak parquet</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва оздоблення, напр. дубовий паркет</translation>
     </message>
     <message>
         <source>Finish name, e.g. Matt white paint</source>
-        <translation type="unfinished"></translation>
+        <translation>Назва оздоблення, напр. матова біла фарба</translation>
     </message>
     <message>
         <source>Add window</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати вікно</translation>
     </message>
     <message>
         <source>Add door</source>
-        <translation type="unfinished"></translation>
+        <translation>Додати двері</translation>
     </message>
     <message>
         <source>Edit…</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити…</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished">Видалити</translation>
+        <translation>Видалити</translation>
     </message>
     <message>
         <source>Remove room</source>
-        <translation type="unfinished">Вилучити кімнату</translation>
+        <translation>Вилучити кімнату</translation>
     </message>
     <message>
         <source>Width (inner, X)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ширина (внутрішня, X)</translation>
     </message>
     <message>
         <source>Depth (inner, Y)</source>
-        <translation type="unfinished"></translation>
+        <translation>Глибина (внутрішня, Y)</translation>
     </message>
     <message>
         <source>Height</source>
-        <translation type="unfinished">Висота</translation>
+        <translation>Висота</translation>
     </message>
     <message>
         <source>Wall thickness</source>
-        <translation type="unfinished"></translation>
+        <translation>Товщина стін</translation>
     </message>
     <message>
         <source>Corner X</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут X</translation>
     </message>
     <message>
         <source>Corner Y</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут Y</translation>
     </message>
     <message>
         <source>Polygon outline</source>
-        <translation type="unfinished"></translation>
+        <translation>Контур-багатокутник</translation>
     </message>
     <message>
         <source>Skirting height</source>
-        <translation type="unfinished"></translation>
+        <translation>Висота плінтуса</translation>
     </message>
     <message>
         <source>Floor</source>
-        <translation type="unfinished"></translation>
+        <translation>Підлога</translation>
     </message>
     <message>
         <source>Floor finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Оздоблення підлоги</translation>
     </message>
     <message>
         <source>Walls</source>
-        <translation type="unfinished"></translation>
+        <translation>Стіни</translation>
     </message>
     <message>
         <source>Wall finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Оздоблення стін</translation>
     </message>
     <message>
         <source>Hidden walls (checked)</source>
-        <translation type="unfinished"></translation>
+        <translation>Приховані стіни (позначені)</translation>
     </message>
     <message>
         <source>Windows and doors</source>
-        <translation type="unfinished"></translation>
+        <translation>Вікна й двері</translation>
     </message>
     <message>
         <source>Outline line %1 is not &quot;x, y&quot;: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Рядок контуру %1 не має вигляду «x, y»: %2</translation>
     </message>
     <message>
         <source>Wall %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Стіна %1</translation>
     </message>
 </context>
 <context>
