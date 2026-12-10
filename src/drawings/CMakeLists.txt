@@ -23,6 +23,7 @@ fos_add_module(drawings
         src/drafting_views.cpp
         src/drafting_entities.cpp
         src/drafting_snap.cpp
+        src/drafting_modify.cpp
         src/overview.cpp
         src/overview_runs.cpp
         src/overview_dims.cpp
@@ -41,4 +42,5 @@ fos_add_tests(drawings
         tests/shaped_view_tests.cpp
         tests/pictorial_tests.cpp
         tests/drafting_tests.cpp
+        tests/drafting_modify_tests.cpp
         tests/overview_tests.cpp)
