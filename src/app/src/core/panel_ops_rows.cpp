@@ -40,7 +40,7 @@ PanelOpKind panelOpKind(const PanelOperation& op) noexcept {
     switch (op.shape.index()) {
     case 0: return PanelOpKind::Hole;
     case 1: return PanelOpKind::HoleRow;
-    case 2: return PanelOpKind::Groove;
+    case 2: case 4: return PanelOpKind::Groove; // 4: free groove (kept exactly by Convert to panels)
     default: return PanelOpKind::Pocket;
     }
 }
@@ -51,6 +51,8 @@ QString panelOpKindText(const PanelOperation& op) {
     case PanelOpKind::HoleRow: return PanelOpsText::tr("Hole row");
     case PanelOpKind::Groove: return PanelOpsText::tr("Groove");
     case PanelOpKind::Pocket:
+        if (const auto* f = std::get_if<domain::Pocket>(&op.shape))
+            return f->through ? PanelOpsText::tr("Cut-out") : PanelOpsText::tr("Pocket");
         return std::get<RectPocket>(op.shape).through ? PanelOpsText::tr("Cut-out") : PanelOpsText::tr("Pocket");
     }
     return {};
@@ -82,6 +84,13 @@ QString panelOpSummary(const PanelOperation& op) {
                                           : PanelOpsText::tr("%1 to %2 along %3").arg(mm(g->start), mm(g->end), axisText(g->axis));
         return PanelOpsText::tr("%1 × %2, %3, %4").arg(mm(g->width), mm(g->depth), run, edge);
     }
+    if (const auto* fg = std::get_if<domain::Groove>(&op.shape))
+        return PanelOpsText::tr("%1 × %2, from %3 to %4").arg(mm(fg->width), mm(fg->depth), at(fg->u1, fg->v1), at(fg->u2, fg->v2));
+    if (const auto* fp = std::get_if<domain::Pocket>(&op.shape)) {
+        const QString d = fp->through ? PanelOpsText::tr("through") : PanelOpsText::tr("%1 deep").arg(mm(fp->depth));
+        return PanelOpsText::tr("%1 corners, %2 from %3").arg(QString::number(fp->contour.size()), d,
+                                                             at(fp->contour.front().x, fp->contour.front().y));
+    }
     const auto& p = std::get<RectPocket>(op.shape);
     const QString depth = p.through ? PanelOpsText::tr("through") : PanelOpsText::tr("%1 deep").arg(mm(p.depth));
     const QString radius = p.cornerRadius > 0 ? PanelOpsText::tr(", r %1").arg(mm(p.cornerRadius)) : QString();
@@ -109,6 +118,8 @@ geometry::Vec2 panelOpAnchor(const PanelOperation& op, geometry::Vec2 extent) no
         const double s = g->fullLength ? 0.0 : std::min(g->start, g->end);
         return g->axis == FaceAxis::U ? geometry::Vec2{s, c} : geometry::Vec2{c, s};
     }
+    if (const auto* fg = std::get_if<domain::Groove>(&op.shape)) return {fg->u1, fg->v1};
+    if (const auto* fp = std::get_if<domain::Pocket>(&op.shape)) return fp->contour.front();
     const auto& p = std::get<RectPocket>(op.shape);
     return {p.u, p.v};
 }
@@ -130,6 +141,12 @@ void movePanelOp(PanelOperation& op, geometry::Vec2 to, geometry::Vec2 extent) n
         }
     } else if (auto* p = std::get_if<RectPocket>(&op.shape)) {
         p->u = to.x, p->v = to.y;
+    } else if (auto* fg = std::get_if<domain::Groove>(&op.shape)) {
+        const double du = to.x - fg->u1, dv = to.y - fg->v1;
+        fg->u1 += du, fg->u2 += du, fg->v1 += dv, fg->v2 += dv;
+    } else if (auto* fp = std::get_if<domain::Pocket>(&op.shape); fp != nullptr && !fp->contour.empty()) {
+        const geometry::Vec2 d = to - fp->contour.front();
+        for (auto& pt : fp->contour) pt = pt + d;
     }
 }
 

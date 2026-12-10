@@ -46,6 +46,8 @@ TEST_F(Overview, KitchenSampleOverviewExportsDimensionsToSvgDxfAndPdf) {
     const std::filesystem::path base = dir.toStdString();
     auto svg = exportDrawingSvg(d.value(), base / "o.svg");
     ASSERT_TRUE(svg.ok());
+    // Optional: FOS_OVERVIEW_OUT=<dir> keeps the sheets for a visual check.
+    if (const char* out = std::getenv("FOS_OVERVIEW_OUT")) exportDrawingSvg(d.value(), std::filesystem::path(out) / "kitchen-overview.svg");
     // Chain value of the kitchen sample: the first base cabinet is 600 wide (x 0..600).
     EXPECT_NE(slurp(svg.value().front()).find(">600<"), std::string::npos);
     auto dxf = exportDrawingDxf(d.value(), base / "o.dxf");

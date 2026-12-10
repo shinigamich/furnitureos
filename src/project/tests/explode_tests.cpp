@@ -10,6 +10,7 @@
 #include "fos/project/explode.hpp"
 #include "fos/project/group.hpp"
 #include "fos/project/group_commands.hpp"
+#include "fos/project/panel_ops.hpp"
 
 #include <functional>
 
@@ -41,7 +42,13 @@ Outputs outputs(const Project& p) {
     for (const auto& row : reports.cutList.rows) o.partSignatures += row.operationSignature + "#" + row.shapeSignature + "\n";
     o.edgeBanding = production::toCsv(production::edgeBandingTable(reports.edgeBanding));
     o.hardware = production::toCsv(production::hardwareTable(reports.hardware));
-    o.machining = production::toCsv(production::machiningTable(reports.machining));
+    // The machining table names each part's assembly (the cabinet before, the panel after): compare
+    // everything but that column.
+    for (const auto& row : production::machiningTable(reports.machining).rows) {
+        for (std::size_t i = 0; i < row.size(); ++i)
+            if (i != 1) o.machining += row[i] + "|";
+        o.machining += "\n";
+    }
     for (const auto& row : reports.boughtIn.rows) o.boughtIn += row.partIds.empty() ? "" : row.partIds.front().str() + "\n";
     return o;
 }
@@ -168,7 +175,8 @@ TEST(Explode, ContoursAndCutOutsBecomeExactCustomOutlines) {
     EXPECT_EQ(item->panel()->panel.contour->kind, furniture::ContourKind::Custom);
     // 4 straight sides + 2 corner arcs: one vertex per outline segment.
     EXPECT_EQ(item->panel()->panel.contour->vertices.size(), shelf->shape->outer.size());
-    const domain::Part* got = findPart(resolved(p), "o/shelf.1.1");
+    const Resolved after = resolved(p);
+    const domain::Part* got = findPart(after, "o/shelf.1.1");
     ASSERT_NE(got, nullptr);
     EXPECT_EQ(got->shape, shelf->shape) << "bit for bit";
 
@@ -179,7 +187,8 @@ TEST(Explode, ContoursAndCutOutsBecomeExactCustomOutlines) {
         if (part.shape && !part.shape->cutouts.empty()) top = &part;
     ASSERT_NE(top, nullptr) << "the desk top has the cable slot";
     ASSERT_TRUE(explodeItem(d, "d").ok());
-    const domain::Part* topAfter = findPart(resolved(d), top->id.str());
+    const Resolved deskAfter = resolved(d);
+    const domain::Part* topAfter = findPart(deskAfter, top->id.str());
     ASSERT_NE(topAfter, nullptr);
     EXPECT_EQ(topAfter->shape, top->shape);
     const Item* deskTop = nullptr;
@@ -320,8 +329,9 @@ TEST(Explode, NestedGroupBindingsAreDroppedAndJointsFollowTheirParts) {
     EXPECT_TRUE(isInsideGroup(q, "run", r.value().panelItemIds.front()));
     EXPECT_TRUE(q.findGroup("run")->bindings.empty());
     EXPECT_TRUE(checkGroups(q).ok());
-    if (r.value().itemOfPart.count("cab1/side.right") != 0)
+    if (r.value().itemOfPart.count("cab1/side.right") != 0) {
         EXPECT_EQ(q.joints[0].a.item, r.value().itemOfPart.at("cab1/side.right"));
+    }
     EXPECT_EQ(q.joints[0].b.item, "cab2");
 }
 

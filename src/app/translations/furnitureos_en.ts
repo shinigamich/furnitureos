@@ -398,6 +398,14 @@
         <source>Perpendicular</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Project elevation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project plan</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DrawingText</name>
@@ -435,6 +443,10 @@
     </message>
     <message>
         <source>Check with a ruler: the mark above must measure exactly the size stated.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project overview</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1376,6 +1388,93 @@
     </message>
     <message>
         <source>%1 × %2 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2, from %3 to %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 corners, %2 from %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PartConvertText</name>
+    <message>
+        <source>Convert to panels refused: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Convert to panels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This part belongs to a template cabinet — convert to panels to edit it freely?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The cabinet becomes a group of free panels with exactly the same sizes, edge bands, machining and fittings, so the cut list does not change. Its template parameters are no longer available (Undo restores them).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Convert to &amp;panels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the selected cabinet into a group of free panels, one per part, so every part can be moved, resized or deleted by hand (Explode)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PartEditText</name>
+    <message>
+        <source>Items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Converted to %n free panel(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source> (%n machining operation(s) kept</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>, %n fitting(s) kept)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>; group bindings removed (they drove the cabinet): %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2 × %3 × %4 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · edge %1 × %2 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · face %1 × %2 mm at %3 = %4</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2806,6 +2905,10 @@
         <source>Remove joint {0}</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Change render appearance of {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::GroupActions</name>
@@ -2872,6 +2975,93 @@
     </message>
 </context>
 <context>
+    <name>fos::app::RenderText</name>
+    <message>
+        <source>Day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Evening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Studio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wood grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Marble</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Concrete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brick</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Matte</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Melamine</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gloss lacquer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Oiled wood</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Brushed metal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Polished metal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full HD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>4K</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2 (%3)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::Resize</name>
     <message>
         <source>W</source>
@@ -2891,6 +3081,21 @@
     <message>
         <source>L</source>
         <comment>length</comment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::RoomEdit</name>
+    <message>
+        <source>%1 %2 × %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, sill %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, %1 from the start of wall %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3681,6 +3886,21 @@
     </message>
 </context>
 <context>
+    <name>fos::app::gui::ColorField</name>
+    <message>
+        <source>Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::CommandPalette</name>
     <message>
         <source>Type a command, e.g. &quot;save&quot;, &quot;export pdf&quot;, &quot;measure&quot;</source>
@@ -4114,6 +4334,10 @@
     </message>
     <message>
         <source>Draw panel here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Convert to panels</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5257,6 +5481,10 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
         <source>Pictorial views are exported as SVG or PDF.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Project overview — dimensioned elevations, plan and isometric</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::EdgeBandingView</name>
@@ -5814,6 +6042,57 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     </message>
     <message>
         <source>Grip cut-out</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::FaceEditTool</name>
+    <message>
+        <source>Edges: release or click at the new position, or type the change in mm (negative pushes in; Tab: the new size) and press Enter; Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edges: release or click at the new position, or type the distance in mm along the face normal and press Enter; Esc cancels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edges: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edges: point at a face or edge of a part. Drag an edge to resize the panel, a face to move it along its normal (Shift: move by an edge); click, then type a value. Tab: next selection mode.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> — part of a template cabinet: click to convert it to panels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is now %2 mm (%3%4 mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moved %1%2 mm along the face normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push/pull</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move panel</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6669,6 +6948,18 @@ Leave empty to remove the binding.</source>
     </message>
     <message>
         <source>Group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit this part freely</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This part belongs to a template cabinet. Convert the cabinet to panels to move, resize or delete single parts; sizes, edge bands, machining and the cut list stay the same.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Convert to panels</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8115,6 +8406,36 @@ Replace it?</source>
         <source>The new title bar setting is used after FurnitureOS restarts. Restart now?</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Render</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This part belongs to a template cabinet — convert to panels to edit it freely?
+
+Yes: convert and delete only this part. No: delete the whole cabinet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Room…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Room of the project: size, walls, windows and doors, finishes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide walls facing the &amp;camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In the 3D view, do not draw room walls between the camera and the furniture</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -8270,6 +8591,45 @@ Replace it?</source>
     </message>
     <message>
         <source>Seed must be a whole number from 0 to 4294967295, got “%1”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::OpeningDialog</name>
+    <message>
+        <source>Door</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm long</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance from the start corner of the wall to the near edge of the opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset along the wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sill height</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9008,11 +9368,63 @@ Replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Drag an item to move it (snaps to item edges and walls); wheel zooms, middle or right button pans. Ctrl+click selects several items; arrow keys move the selection by 1 mm (Shift: 10 mm). Each move or rotation is one undo step.</source>
+        <source> mm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source> mm</source>
+        <source>Room…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit all room settings: outline, ceiling, finishes, windows and doors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a wall to place a window (then type its numbers)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add door</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a wall to place a door (then type its numbers)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit opening…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit the selected window or door (also: double-click it)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove opening</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the selected window or door</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opening refused: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag an item to move it (snaps to item edges and walls); wheel zooms, middle or right button pans. Ctrl+click selects several items; arrow keys move the selection by 1 mm (Shift: 10 mm). Each move or rotation is one undo step. Windows and doors: use Add window / Add door and click a wall, then drag them along the wall or double-click to type their numbers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a wall to place the window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a wall to place the door.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9809,6 +10221,251 @@ Replace it?</source>
     </message>
 </context>
 <context>
+    <name>fos::app::gui::RenderView</name>
+    <message>
+        <source>Press Start to render the project from the current 3D view.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::RenderWorkspace</name>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save image…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview (640 × 360)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Until stopped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Denoise (edge-aware filter)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resolution:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Samples:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Exposure:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Texture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roughness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material appearance (saved with the project):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save rendered image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PNG image (*.png);;JPEG image (*.jpg *.jpeg)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The project cannot be rendered: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 EV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not rendered yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 samples per pixel, %2 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The project changed: press Start to render it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rendering… %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The image could not be saved to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Render</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Render colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::RoomDialog</name>
+    <message>
+        <source>Room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Empty = rectangle. Otherwise one corner per line: x, y (mm), going around the room.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ceiling (needs a room height)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish name, e.g. Oak parquet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish name, e.g. Matt white paint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add door</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width (inner, X)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth (inner, Y)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wall thickness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Polygon outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skirting height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Floor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Floor finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Walls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wall finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hidden walls (checked)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Windows and doors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline line %1 is not &quot;x, y&quot;: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wall %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::RotateTool</name>
     <message>
         <source>Rotate: click the pivot point (snaps to corners and midpoints); Esc cancels.</source>
@@ -10413,6 +11070,34 @@ Circle: X, Y = centre, Radius.</source>
     </message>
     <message>
         <source>Add a frontal panel filling the free space under the cursor (Space: base point, type the offset)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select whole items: a click on a part of a group selects the whole group (Tab: next mode)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select single parts: a click selects the panel or cabinet part under the cursor, also inside a group (Tab: next mode)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select faces and edges: drag an edge to resize a panel, a face to move it along its normal; type a value for exact sizes (Tab: next mode)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select &amp;mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 part(s) selected</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

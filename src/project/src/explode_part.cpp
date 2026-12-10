@@ -7,6 +7,7 @@
 #include "fos/furniture/contour.hpp"
 #include "fos/project/panel_ops.hpp"
 
+#include <algorithm>
 #include <array>
 #include <charconv>
 #include <cmath>
@@ -127,19 +128,21 @@ core::Result<furniture::ContourSpec> contourSpec(const domain::Part& part, std::
     const std::size_t n = outer.size();
     const auto wanted = [&](std::size_t i) -> Band { return shape.outerEdges.empty() ? Band{} : shape.outerEdges[i]; };
     std::array<std::optional<Band>, 4> slot{}; // unassigned / assigned value
-    std::vector<std::optional<domain::EdgeSide>> side(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        side[i] = boxSide(outer, i, part.length, part.width);
-        if (side[i]) {
-            auto& s = slot[static_cast<std::size_t>(*side[i])];
-            if (!s) s = wanted(i);
-        }
-    }
     const auto holding = [&](const Band& b) -> std::optional<std::size_t> {
         for (std::size_t k = 0; k < 4; ++k)
             if (slot[k] && *slot[k] == b) return k;
         return std::nullopt;
     };
+    // A segment on a box side puts its band on that side's edge (when that band has no edge yet),
+    // so the panel's four edges read naturally; every band is held by exactly one edge.
+    std::vector<std::optional<domain::EdgeSide>> side(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        side[i] = boxSide(outer, i, part.length, part.width);
+        if (side[i]) {
+            auto& s = slot[static_cast<std::size_t>(*side[i])];
+            if (!s && !holding(wanted(i))) s = wanted(i);
+        }
+    }
     for (std::size_t i = 0; i < n; ++i) {
         if (holding(wanted(i))) continue;
         std::size_t k = 0;
@@ -230,7 +233,14 @@ PanelOperationShape userShape(const domain::Operation& op, double L, double W, d
 std::string userOperationId(const domain::Operation& op, const domain::Part& part, std::set<std::string>& used) {
     std::string id = op.id.str();
     const std::string prefix = part.id.str() + "/op.";
-    if (id.rfind(prefix, 0) == 0) id = id.substr(prefix.size());
+    if (id.rfind(prefix, 0) == 0) {
+        id = id.substr(prefix.size());
+    } else if (const auto slash = id.find('/'); slash != std::string::npos) {
+        // Hardware drilling "<item>/hw.hinges.door.left/op.1" -> "hw.hinges.door.left.1".
+        id = id.substr(slash + 1);
+        for (std::size_t at; (at = id.find("/op.")) != std::string::npos;) id.replace(at, 4, ".");
+        std::replace(id.begin(), id.end(), '/', '.');
+    }
     if (id.empty() || used.count(id) != 0) {
         for (std::size_t n = 1;; ++n)
             if (used.count("u" + std::to_string(n)) == 0) {

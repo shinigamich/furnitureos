@@ -12,6 +12,7 @@
 #include "main_window.hpp"
 #include "production_workspace.hpp"
 #include "project_browser.hpp"
+#include "render_workspace.hpp"
 
 #include <QApplication>
 #include <QComboBox>
@@ -423,6 +424,32 @@ void screenshots(const QString& language) {
         save("cutting-remnants");
     }
     if (language != QLatin1String("en")) QApplication::removeTranslator(&translator);
+}
+
+TEST(GuiSmoke, RenderTabStartStopCancelOnEdit) {
+    MainWindow w;
+    w.show();
+    ASSERT_TRUE(w.newFromTemplate(TemplateKind::BaseCabinet, std::nullopt));
+    settle();
+    RenderWorkspace* r = w.renderWorkspace();
+    ASSERT_NE(r, nullptr);
+    w.workspaces()->setCurrentWidget(r);
+    r->start();
+    EXPECT_TRUE(r->isRendering());
+    for (int i = 0; i < 100 && r->currentImage().isNull(); ++i) settle(50);
+    EXPECT_GT(r->samples(), 0);
+    EXPECT_FALSE(r->currentImage().isNull());
+    // One row per library material in the appearance table.
+    EXPECT_EQ(r->materialTable()->rowCount(), static_cast<int>(w.session().project().libraries.materials.size()));
+    // An edit cancels the stale render (and restarts it, the tab being visible); Stop ends it.
+    ASSERT_TRUE(w.inspector()->submitParameter(QStringLiteral("width"), QStringLiteral("700")));
+    settle();
+    r->stop();
+    EXPECT_FALSE(r->isRendering());
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    settle(200);
+    if (!r->currentImage().isNull()) EXPECT_TRUE(r->saveImage(dir.filePath(QStringLiteral("r.png"))));
 }
 
 TEST(GuiSmoke, ScreenshotsEnglish) { screenshots(QStringLiteral("en")); }

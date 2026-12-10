@@ -145,6 +145,7 @@ if(FOS_BUILD_TESTS)
         tests/core/context_actions_tests.cpp
         tests/core/group_tests.cpp
         tests/core/gl_rendering_tests.cpp
+        tests/core/render_setup_tests.cpp
         tests/core/projection_edit_tests.cpp
         tests/core/project_tabs_tests.cpp
         tests/core/part_editing_tests.cpp)

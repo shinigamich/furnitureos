@@ -17,6 +17,10 @@
 #include "project_browser.hpp"
 #include "tool_controller.hpp"
 #include "tool_draw_panel.hpp"
+#include "tool_face_edit.hpp"
+#include "fos/app/part_editing.hpp"
+#include "fos/project/group.hpp"
+#include <QMessageBox>
 #include "context_menu.hpp"
 #include "fos/viewport/camera.hpp"
 
@@ -562,6 +566,127 @@ TEST(WorkflowGui, CarcassFromScratchShelfDoorConnectGroupDrawing) {
     (void)bottom;
     (void)right;
     (void)shelf;
+}
+
+/// World box of part `partId` (project frame).
+std::optional<geometry::Aabb> partBox(Session& s, const std::string& partId) {
+    if (!s.resolved()) return std::nullopt;
+    for (const auto& a : s.resolved()->model.assemblies)
+        if (const auto* p = a.findPart(domain::PartId(partId))) return p->localBounds().transformed(a.placement * p->placement);
+    return std::nullopt;
+}
+
+/// Part id with `role` and the smallest box centre x (first found on ties).
+std::string partWithRole(Session& s, domain::PartRole role) {
+    std::string best;
+    double bestX = 1e300;
+    for (const auto& a : s.resolved()->model.assemblies)
+        for (const auto& p : a.parts)
+            if (p.role == role) {
+                const double x = p.localBounds().transformed(a.placement * p.placement).center().x;
+                if (x < bestX) best = p.id.str(), bestX = x;
+            }
+    return best;
+}
+
+// A cabinet maker takes the base cabinet template and edits it by hand: Edges mode, a click on the
+// left side offers "Convert to panels" (Yes), the left side is pulled 50 mm outward, a shelf is
+// moved up 32 mm, the back is deleted in Parts mode; the cut list keeps every other part.
+TEST(WorkflowGui, TemplateCabinetConvertedAndEditedPartByPart) {
+    Workflow ui;
+    Session& s = ui.s();
+    auto* vp = ui.vp;
+    ASSERT_TRUE(ui.w.newFromTemplate(TemplateKind::BaseCabinet, std::nullopt));
+    settle(200);
+    const std::string cabinet = s.project().items.front().id();
+    const std::string side = partWithRole(s, domain::PartRole::Side);
+    const std::string shelf = partWithRole(s, domain::PartRole::Shelf);
+    const std::string back = partWithRole(s, domain::PartRole::Back);
+    ASSERT_FALSE(side.empty());
+    ASSERT_FALSE(shelf.empty());
+    ASSERT_FALSE(back.empty());
+    const auto side0 = *partBox(s, side), shelf0 = *partBox(s, shelf);
+    const std::size_t parts0 = s.resolved()->model.assemblies.front().parts.size();
+    Tools3dController* tools = ui.w.tools3d();
+    ASSERT_EQ(tools->selectMode(), SelectMode::Parts);
+
+    // --- 1. Tab: Edges mode; a click on the left side offers the conversion. -------------------
+    ui.view(viewport::ViewPreset::Left);
+    vp->setFocus();
+    ui.key(Qt::Key_Tab);
+    ASSERT_EQ(tools->selectMode(), SelectMode::Edges);
+    ASSERT_EQ(vp->activeTool(), static_cast<viewport::ViewportTool*>(tools->faceTool()));
+    const Vec3 outer{side0.min.x, side0.center().y, side0.center().z + 60};
+    ui.hover(outer);
+    ASSERT_TRUE(tools->faceTool()->hoverFace().has_value());
+    EXPECT_EQ(tools->faceTool()->hoverFace()->partId, side);
+    withModal([&] { ui.click(outer); },
+              [](QWidget* modal) {
+                  auto* box = qobject_cast<QMessageBox*>(modal);
+                  ASSERT_NE(box, nullptr);
+                  EXPECT_EQ(box->objectName(), QStringLiteral("convertToPanelsOffer"));
+                  box->button(QMessageBox::Yes)->click();
+              });
+    settle(200);
+    ASSERT_EQ(s.project().items.size(), parts0) << ui.status().toStdString();
+    ASSERT_NE(s.project().findGroup(cabinet), nullptr);
+    EXPECT_EQ(s.selection().partIds, std::vector<std::string>{side});
+    ui.shot(QStringLiteral("converted"));
+
+    // --- 2. Pull the left side 50 mm outward (its outer face, typed value). -------------------
+    ui.view(viewport::ViewPreset::Left);
+    ui.click(outer);
+    ASSERT_TRUE(tools->faceTool()->edit().has_value());
+    EXPECT_EQ(tools->faceTool()->edit()->kind, FaceEditKind::Move);
+    ui.type(QStringLiteral("50"));
+    ui.key(Qt::Key_Return);
+    const auto side1 = *partBox(s, side);
+    EXPECT_NEAR(side1.min.x, side0.min.x - 50, 0.01) << ui.status().toStdString();
+    EXPECT_NEAR(side1.size().x, side0.size().x, 0.01);
+    EXPECT_NEAR(side1.size().y, side0.size().y, 0.01);
+    EXPECT_NEAR(side1.size().z, side0.size().z, 0.01);
+
+    // --- 3. Move the shelf up 32 mm: isolate it, drag its top face by a typed value. ---------
+    const std::string shelfItem = s.itemOfPart(shelf);
+    s.selectItem(shelfItem);
+    QAction* isolate = ui.w.findChild<QAction*>(QStringLiteral("actionIsolateSelected"));
+    ASSERT_NE(isolate, nullptr);
+    isolate->trigger();
+    ui.view(viewport::ViewPreset::Isometric);
+    const Vec3 top{shelf0.center().x, shelf0.center().y, shelf0.max.z};
+    ui.click(top);
+    ASSERT_TRUE(tools->faceTool()->edit().has_value()) << ui.status().toStdString();
+    ui.type(QStringLiteral("32"));
+    ui.key(Qt::Key_Return);
+    const auto shelf1 = *partBox(s, shelf);
+    EXPECT_NEAR(shelf1.min.z, shelf0.min.z + 32, 0.01) << ui.status().toStdString();
+    EXPECT_NEAR(shelf1.size().x, shelf0.size().x, 0.01);
+    if (QAction* all = ui.w.findChild<QAction*>(QStringLiteral("actionShowAll"))) all->trigger();
+    ui.shot(QStringLiteral("shelf-moved"));
+
+    // --- 4. Parts mode (Tab, Tab): click the back from behind, Delete. ------------------------
+    ui.key(Qt::Key_Tab);
+    ui.key(Qt::Key_Tab);
+    ASSERT_EQ(tools->selectMode(), SelectMode::Parts);
+    ui.view(viewport::ViewPreset::Back);
+    const auto back0 = *partBox(s, back);
+    ui.click({back0.center().x, back0.max.y, back0.center().z});
+    ASSERT_EQ(s.selection().itemId, s.itemOfPart(back)) << "the back panel alone, not the whole group";
+    EXPECT_TRUE(s.selection().extraItemIds.empty());
+    ui.key(Qt::Key_Delete);
+    EXPECT_EQ(s.project().items.size(), parts0 - 1);
+    EXPECT_FALSE(partBox(s, back).has_value());
+    ASSERT_NE(s.project().findGroup(cabinet), nullptr);
+    EXPECT_EQ(project::groupItems(s.project(), cabinet).size(), parts0 - 1);
+
+    // --- 5. Sizes: the moved panels keep their sizes; Items mode selects the whole group. ----
+    EXPECT_NEAR(partBox(s, side)->min.x, side0.min.x - 50, 0.01);
+    EXPECT_NEAR(partBox(s, shelf)->min.z, shelf0.min.z + 32, 0.01);
+    tools->setSelectMode(SelectMode::Items);
+    ui.view(viewport::ViewPreset::Isometric);
+    ui.click(partBox(s, side)->center());
+    EXPECT_EQ(s.selection().allItems().size(), parts0 - 1);
+    ui.shot(QStringLiteral("edited-by-hand"));
 }
 
 } // namespace
