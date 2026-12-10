@@ -8,11 +8,29 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
-### Added
+## [0.1.0-beta.5] - 2026-12-10
+
+### Photorealistic rendering
+- New **Render** tab: a progressive path tracer shows the furniture with real materials, wood and stone textures, soft sun shadows, glass and metal handles. Day, Evening (with LED strips under wall cabinets) and Studio light presets, exposure, noise cleanup, HD/Full HD/4K, Save as PNG or JPEG.
+- Per-material finish, texture, colour and roughness for the render, saved in the project.
+
+### Room
+- Set the room: wall lengths and height, straight or L-shaped, windows and doors, floor, ceiling and skirting colours. Shown in the plan and in 3D, where walls facing the camera hide themselves; the render uses the same room.
+
+### Editing every part by hand
+- **Convert to panels** turns a cabinet into a group of free panels in one undoable step; the cut list, edge bands, hardware and machining stay identical.
+- Selection modes **Items | Parts | Edges** (Tab cycles): pick a single panel inside a cabinet or group, or an edge/face to push, pull or move it with typed values.
+- Move, rotate, mirror and copy single parts without breaking the group; full properties for any free panel.
+
+### Project drawings with dimensions
+- **Project overview** in Drawings and Drawing Studio: front elevation of every run with chain dimensions (widths, gaps, overall length, plinth/carcass/worktop and wall-unit heights), plan with depths, and an isometric view with overall sizes. Exports to SVG, PDF and DXF.
+
+### Icon and shortcut
+- New app and document icons; the installer creates a desktop shortcut by default and the taskbar shows the right icon.
+
+### Releases
 - Releases can be published from the Actions page (Release ▸ Run workflow ▸ Publish) without pushing a tag by hand.
 - Release notes end with install steps, the update channel, safety notes and links to the user guides.
-
-## [0.1.0-beta.5] - 2026-12-08
 
 ### Several projects at once
 - Project tabs in one window: Ctrl+N opens a new project tab, Open uses a new tab (or switches to an open file), Ctrl+Tab / Ctrl+Shift+Tab switch, Ctrl+W closes with the usual save prompt; tabs can be reordered.
