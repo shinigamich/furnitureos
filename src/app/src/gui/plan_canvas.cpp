@@ -2,6 +2,7 @@
 #include "plan_canvas.hpp"
 
 #include "fos/app/theme.hpp"
+#include "fos/project/room_geometry.hpp"
 
 #include <QFileInfo>
 #include <QKeyEvent>
