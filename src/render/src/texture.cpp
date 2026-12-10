@@ -45,15 +45,20 @@ float smoothstep(float a, float b, float x) noexcept {
 }
 
 TextureSample wood(V3 base, float rough, float u, float v, float seed) noexcept {
-    const float s = seed * 37.0f;
+    // Boards / veneer leaves 180 mm wide across the grain, each with its own tone and ring offset.
+    const float leaf = std::floor(v / 180.0f);
+    const float lh = hash01(cell(leaf), cell(std::floor(seed * 1000.0f)));
+    const float s = seed * 37.0f + lh * 91.0f;
     // Flat-sawn grain: growth rings across v, wandering slowly along u.
     const float w = v + 22.0f * fbm(u * 0.0012f + s, v * 0.008f) + 5.0f * fbm(u * 0.01f, v * 0.06f + s);
-    const float ring = fract(w / 8.5f);
-    const float late = smoothstep(0.55f, 0.95f, ring) * (1.0f - smoothstep(0.95f, 1.0f, ring));
+    const float ring = fract(w / (6.0f + 5.0f * lh));
+    const float late = smoothstep(0.5f, 0.92f, ring) * (1.0f - smoothstep(0.92f, 1.0f, ring));
     const float pores = valueNoise(u * 0.09f + s, v * 3.0f); // fine streaks along the grain
     const float drift = fbm(u * 0.0006f + s, v * 0.004f);
-    float k = (0.86f + 0.16f * drift) * (1.0f - 0.22f * late) * (0.95f + 0.08f * pores);
-    return {base * k, rough * (0.9f + 0.2f * late)};
+    const float k = (0.80f + 0.25f * drift) * (0.88f + 0.2f * lh) * (1.0f - 0.32f * late) * (0.92f + 0.12f * pores);
+    // Late wood is a little redder / darker.
+    const V3 c = base * k * lerp(V3{1, 1, 1}, V3{0.92f, 0.85f, 0.8f}, late);
+    return {c, rough * (0.9f + 0.2f * late)};
 }
 
 TextureSample stone(V3 base, float rough, float u, float v, float seed) noexcept {

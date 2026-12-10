@@ -28,7 +28,7 @@ struct RenderSettings {
     int width = 1280, height = 720;
     int maxSamples = 0;       ///< Stop after this many samples per pixel; 0 = until stop().
     double maxSeconds = 0.0;  ///< Stop after this time; 0 = no limit.
-    int maxBounces = 6;       ///< Path length limit (Russian roulette from bounce 3).
+    int maxBounces = 5;       ///< Path length limit (Russian roulette from bounce 2).
     int threads = 0;          ///< Worker threads; 0 = std::thread::hardware_concurrency().
     float clampIndirect = 20.0f; ///< Luminance clamp of indirect contributions (fireflies); 0 = off.
 };

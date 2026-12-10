@@ -205,6 +205,8 @@ void RenderWorkspace::start() {
     s.maxSamples = samplesLimit_->currentData().toInt();
     renderer_ = std::make_unique<render::Renderer>(std::move(scene), std::move(lighting), camera_(), s);
     renderer_->start();
+    snapshotSamples_ = -1;
+    sinceSnapshot_.invalidate();
     stale_ = false;
     startStop_->setText(tr("Stop"));
     timer_->start();
@@ -219,8 +221,15 @@ void RenderWorkspace::stop() {
     updateStatus();
 }
 
-void RenderWorkspace::requestSnapshot() {
+void RenderWorkspace::requestSnapshot(bool force) {
     if (!renderer_ || renderer_->samples() == 0 || pending_.valid()) return;
+    // While rendering, refresh the picture at most every 1.5 s (the tone mapping and denoising
+    // take CPU time from the render threads); always when forced.
+    if (!force && (renderer_->samples() == snapshotSamples_ ||
+                   (sinceSnapshot_.isValid() && sinceSnapshot_.elapsed() < 1500 && snapshotSamples_ > 0)))
+        return;
+    snapshotSamples_ = renderer_->samples();
+    sinceSnapshot_.restart();
     render::Renderer* r = renderer_.get();
     pending_ = std::async(std::launch::async, [r, t = tone()] { return r->snapshot(t); });
     timer_->start();
@@ -231,7 +240,8 @@ void RenderWorkspace::poll() {
         view_->setImage(toQImage(pending_.get()));
         save_->setEnabled(!view_->image().isNull());
     }
-    if (isRendering()) requestSnapshot();
+    if (isRendering()) requestSnapshot(false);
+    else if (renderer_ && !pending_.valid() && renderer_->samples() != snapshotSamples_) requestSnapshot(true);
     else if (!pending_.valid()) {
         timer_->stop();
         startStop_->setText(tr("Start"));

@@ -120,11 +120,11 @@ TEST(RenderSetup, RoomSolidsAndKitchenRender) {
     ASSERT_TRUE(interior);
     EXPECT_NEAR(interior->max.z, 2600.0, 1e-9);
 
-    // Customer look: green lacquered fronts, oak worktop (stored as overrides).
+    // Customer look: sage-green lacquered board, oak worktop (stored as overrides).
     RenderOverrides o;
     for (const auto& m : p.libraries.materials) {
-        if (m.kind == domain::MaterialKind::Mdf)
-            o[m.id.str()] = {domain::Color{94, 110, 92}, 0.3, std::nullopt, render::Finish::Lacquer};
+        if (m.kind == domain::MaterialKind::Particleboard && m.name.find("worktop") == std::string::npos)
+            o[m.id.str()] = {domain::Color{108, 124, 104}, 0.25, std::nullopt, render::Finish::Lacquer};
         if (m.name.find("worktop") != std::string::npos)
             o[m.id.str()] = {domain::Color{186, 140, 96}, std::nullopt, render::TextureKind::Wood, render::Finish::Wood};
     }
@@ -159,15 +159,17 @@ TEST(RenderSetup, RoomSolidsAndKitchenRender) {
         const std::string name = RenderText::preset(preset).toLower().toStdString();
         r.start();
         const auto save = [&](const std::string& suffix) {
+            const int spp = r.samples();
+            const double secs = r.elapsedSeconds();
             const render::Image8 img = r.snapshot({});
             QImage q(img.rgba.data(), img.width, img.height, img.width * 4, QImage::Format_RGBA8888);
             const QString path = QDir(dir).filePath(QString::fromStdString(name + suffix + ".png"));
             EXPECT_TRUE(q.save(path));
-            std::printf("%s: %d spp after %.1f s\n", path.toStdString().c_str(), r.samples(), r.elapsedSeconds());
+            std::printf("%s: %d spp after %.1f s\n", path.toStdString().c_str(), spp, secs);
         };
         std::this_thread::sleep_for(std::chrono::seconds(5));
         save("-5s");
-        const double total = preset == render::LightPreset::Day ? 90.0 : 40.0;
+        const double total = preset == render::LightPreset::Day ? 60.0 : 30.0;
         while (r.elapsedSeconds() < total) std::this_thread::sleep_for(std::chrono::milliseconds(200));
         r.stop();
         save("-final");

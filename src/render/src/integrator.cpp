@@ -190,7 +190,11 @@ PathSample tracePath(const Scene& scene, const Lighting& l, const Ray& cameraRay
         const float cosI = std::max(dot(wi, n), 1e-4f);
         const float eps = 0.02f + 2e-5f * maxComponent(vmax(p, -p));
         const float u = dot(p, sh.uAxis) + sh.uOffset, v = dot(p, sh.vAxis) + sh.vOffset;
-        const TextureSample tex = evalTexture(app.texture, app.albedo, app.roughness, u, v, sh.seed);
+        // Procedural detail only where it can be seen (camera ray and first bounce); deeper bounces
+        // use the pattern's mean (about 0.9 x base), which costs far less and looks the same.
+        const TextureSample tex = depth <= 1 ? evalTexture(app.texture, app.albedo, app.roughness, u, v, sh.seed)
+                                             : TextureSample{app.texture == TextureKind::None ? app.albedo : app.albedo * 0.9f,
+                                                             app.roughness};
         if (primary) {
             out.depth = hit->t;
             out.normal = n;
@@ -242,7 +246,7 @@ PathSample tracePath(const Scene& scene, const Lighting& l, const Ray& cameraRay
                 specular = false;
             }
         }
-        if (depth >= 3) {
+        if (depth >= 2) {
             const float q = std::max(0.05f, 1.0f - maxComponent(beta));
             if (rng.next() < q) break;
             beta = beta * (1.0f / (1.0f - q));

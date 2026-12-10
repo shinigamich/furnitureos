@@ -401,11 +401,11 @@
     </message>
     <message>
         <source>Project elevation</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєктний фасад</translation>
     </message>
     <message>
         <source>Project plan</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєктний план</translation>
     </message>
 </context>
 <context>
@@ -448,7 +448,7 @@
     </message>
     <message>
         <source>Project overview</source>
-        <translation type="unfinished"></translation>
+        <translation>Огляд проєкту</translation>
     </message>
 </context>
 <context>
@@ -5516,7 +5516,7 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     </message>
     <message>
         <source>Project overview — dimensioned elevations, plan and isometric</source>
-        <translation type="unfinished"></translation>
+        <translation>Огляд проєкту — фасади, план та ізометрія з розмірами</translation>
     </message>
 </context>
 <context>

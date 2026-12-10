@@ -6,6 +6,7 @@
 #include "fos/app/render_setup.hpp"
 #include "fos/render/renderer.hpp"
 
+#include <QElapsedTimer>
 #include <QImage>
 #include <QWidget>
 
@@ -64,7 +65,8 @@ private:
     void refreshMaterials();
     void poll();
     void updateStatus();
-    void requestSnapshot();
+    /// `force`: also when the samples did not change (exposure / denoise toggled).
+    void requestSnapshot(bool force = true);
     void applyOverride(int row);
     void chooseColor(int row);
     render::ToneSettings tone() const;
@@ -85,6 +87,8 @@ private:
     QTimer* timer_;
     std::unique_ptr<render::Renderer> renderer_;
     std::future<render::Image8> pending_;
+    QElapsedTimer sinceSnapshot_;
+    int snapshotSamples_ = -1;
     bool stale_ = false;
     bool refreshing_ = false;
 };

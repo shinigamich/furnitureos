@@ -43,15 +43,18 @@ FloatImage denoise(const FloatImage& radiance, const GuideBuffers& g, float stre
     }
     constexpr float kernel[5] = {1.0f / 16, 1.0f / 4, 3.0f / 8, 1.0f / 4, 1.0f / 16};
     const float sigmaL = 0.15f + 0.85f * std::clamp(strength, 0.0f, 1.0f);
+    std::vector<float> logLum(n);
     for (int it = 0; it < 4; ++it) {
         const int step = 1 << it;
-        const float sl = sigmaL / static_cast<float>(1 << (it / 2));
+        const float invSl = 1.0f / (sigmaL / static_cast<float>(1 << (it / 2)));
+        for (std::size_t i = 0; i < n; ++i) logLum[i] = std::log1p(std::max(0.0f, luminance(cur[i])));
         parallelRows(h, [&](int y0, int y1) {
             for (int y = y0; y < y1; ++y)
                 for (int x = 0; x < w; ++x) {
                     const auto i = static_cast<std::size_t>(y) * static_cast<std::size_t>(w) + static_cast<std::size_t>(x);
-                    const V3 cp = cur[i], np = g.normal.pixels[i];
-                    const float lp = std::log1p(luminance(cp)), dp = g.depth[i];
+                    const V3 np = g.normal.pixels[i], ap = g.albedo.pixels[i];
+                    const float lp = logLum[i], dp = g.depth[i];
+                    const float invD = 1.0f / (0.02f * dp + 1.0f);
                     V3 sum{0, 0, 0};
                     float wsum = 0;
                     for (int ky = -2; ky <= 2; ++ky) {
@@ -61,18 +64,20 @@ FloatImage denoise(const FloatImage& radiance, const GuideBuffers& g, float stre
                             const int xx = x + kx * step;
                             if (xx < 0 || xx >= w) continue;
                             const auto j = static_cast<std::size_t>(yy) * static_cast<std::size_t>(w) + static_cast<std::size_t>(xx);
-                            const V3 cq = cur[j];
-                            const float wl = std::exp(-std::abs(std::log1p(luminance(cq)) - lp) / sl);
-                            const float nd = std::max(0.0f, dot(np, g.normal.pixels[j]));
-                            const float wn = std::pow(nd, 32.0f);
-                            const float wd = std::exp(-std::abs(g.depth[j] - dp) / (0.02f * dp + 1.0f));
-                            const float wa = std::exp(-length(g.albedo.pixels[j] - g.albedo.pixels[i]) * 4.0f);
-                            const float wgt = kernel[ky + 2] * kernel[kx + 2] * wl * wn * wd * wa;
-                            sum += cq * wgt;
+                            float nd = std::max(0.0f, dot(np, g.normal.pixels[j]));
+                            nd *= nd; nd *= nd; nd *= nd; nd *= nd; nd *= nd; // ^32
+                            if (nd < 1e-4f) continue;
+                            const V3 da = g.albedo.pixels[j] - ap;
+                            // One exp for the luminance, depth and albedo stopping terms.
+                            const float e = std::abs(logLum[j] - lp) * invSl + std::abs(g.depth[j] - dp) * invD +
+                                            (std::abs(da.x) + std::abs(da.y) + std::abs(da.z)) * 2.5f;
+                            if (e > 12.0f) continue;
+                            const float wgt = kernel[ky + 2] * kernel[kx + 2] * nd * std::exp(-e);
+                            sum += cur[j] * wgt;
                             wsum += wgt;
                         }
                     }
-                    next[i] = wsum > 0 ? sum * (1.0f / wsum) : cp;
+                    next[i] = wsum > 0 ? sum * (1.0f / wsum) : cur[i];
                 }
         });
         std::swap(cur, next);
