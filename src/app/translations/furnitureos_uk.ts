@@ -1404,93 +1404,93 @@
     </message>
     <message>
         <source>%1 × %2, from %3 to %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %2, від %3 до %4</translation>
     </message>
     <message>
         <source>%1 corners, %2 from %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 кутів, %2 від %3</translation>
     </message>
 </context>
 <context>
     <name>PartConvertText</name>
     <message>
         <source>Convert to panels refused: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворення на панелі відхилено: %1</translation>
     </message>
     <message>
         <source>Convert to panels</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити на панелі</translation>
     </message>
     <message>
         <source>This part belongs to a template cabinet — convert to panels to edit it freely?</source>
-        <translation type="unfinished"></translation>
+        <translation>Ця деталь належить до шаблонного корпусу — перетворити його на панелі, щоб редагувати вільно?</translation>
     </message>
     <message>
         <source>The cabinet becomes a group of free panels with exactly the same sizes, edge bands, machining and fittings, so the cut list does not change. Its template parameters are no longer available (Undo restores them).</source>
-        <translation type="unfinished"></translation>
+        <translation>Корпус стане групою вільних панелей з точно такими самими розмірами, крайками, обробкою та фурнітурою, тож карта розкрою не зміниться. Параметри шаблону стануть недоступні (Скасувати їх відновить).</translation>
     </message>
     <message>
         <source>Convert to &amp;panels</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити на &amp;панелі</translation>
     </message>
     <message>
         <source>Turn the selected cabinet into a group of free panels, one per part, so every part can be moved, resized or deleted by hand (Explode)</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити вибраний корпус на групу вільних панелей, по одній на деталь, щоб кожну деталь можна було вручну переміщати, змінювати розмір або видаляти (Розібрати)</translation>
     </message>
 </context>
 <context>
     <name>PartEditText</name>
     <message>
         <source>Items</source>
-        <translation type="unfinished">Позиції</translation>
+        <translation>Вироби</translation>
     </message>
     <message>
         <source>Parts</source>
-        <translation type="unfinished">Деталі</translation>
+        <translation>Деталі</translation>
     </message>
     <message>
         <source>Edges</source>
-        <translation type="unfinished">Кромки</translation>
+        <translation>Грані</translation>
     </message>
     <message numerus="yes">
         <source>Converted to %n free panel(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Перетворено на %n вільну панель</numerusform>
+            <numerusform>Перетворено на %n вільні панелі</numerusform>
+            <numerusform>Перетворено на %n вільних панелей</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source> (%n machining operation(s) kept</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform> (збережено %n операцію обробки</numerusform>
+            <numerusform> (збережено %n операції обробки</numerusform>
+            <numerusform> (збережено %n операцій обробки</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>, %n fitting(s) kept)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>, %n одиницю фурнітури)</numerusform>
+            <numerusform>, %n одиниці фурнітури)</numerusform>
+            <numerusform>, %n одиниць фурнітури)</numerusform>
         </translation>
     </message>
     <message>
         <source>; group bindings removed (they drove the cabinet): %1</source>
-        <translation type="unfinished"></translation>
+        <translation>; прив’язки групи видалено (вони керували корпусом): %1</translation>
     </message>
     <message>
         <source>%1: %2 × %3 × %4 mm</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 × %3 × %4 мм</translation>
     </message>
     <message>
         <source> · edge %1 × %2 mm</source>
-        <translation type="unfinished"></translation>
+        <translation> · торець %1 × %2 мм</translation>
     </message>
     <message>
         <source> · face %1 × %2 mm at %3 = %4</source>
-        <translation type="unfinished"></translation>
+        <translation> · грань %1 × %2 мм при %3 = %4</translation>
     </message>
 </context>
 <context>
@@ -2924,7 +2924,7 @@
     </message>
     <message>
         <source>Change render appearance of {0}</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінити вигляд у рендері: {0}</translation>
     </message>
 </context>
 <context>
@@ -2995,87 +2995,87 @@
     <name>fos::app::RenderText</name>
     <message>
         <source>Day</source>
-        <translation type="unfinished"></translation>
+        <translation>День</translation>
     </message>
     <message>
         <source>Evening</source>
-        <translation type="unfinished"></translation>
+        <translation>Вечір</translation>
     </message>
     <message>
         <source>Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Студія</translation>
     </message>
     <message>
         <source>Plain</source>
-        <translation type="unfinished"></translation>
+        <translation>Без текстури</translation>
     </message>
     <message>
         <source>Wood grain</source>
-        <translation type="unfinished"></translation>
+        <translation>Деревина</translation>
     </message>
     <message>
         <source>Stone</source>
-        <translation type="unfinished"></translation>
+        <translation>Камінь</translation>
     </message>
     <message>
         <source>Marble</source>
-        <translation type="unfinished"></translation>
+        <translation>Мармур</translation>
     </message>
     <message>
         <source>Concrete</source>
-        <translation type="unfinished"></translation>
+        <translation>Бетон</translation>
     </message>
     <message>
         <source>Brick</source>
-        <translation type="unfinished"></translation>
+        <translation>Цегла</translation>
     </message>
     <message>
         <source>Tiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Плитка</translation>
     </message>
     <message>
         <source>Matte</source>
-        <translation type="unfinished"></translation>
+        <translation>Матовий</translation>
     </message>
     <message>
         <source>Melamine</source>
-        <translation type="unfinished">Меламін</translation>
+        <translation>Меламін</translation>
     </message>
     <message>
         <source>Gloss lacquer</source>
-        <translation type="unfinished"></translation>
+        <translation>Глянцевий лак</translation>
     </message>
     <message>
         <source>Oiled wood</source>
-        <translation type="unfinished"></translation>
+        <translation>Промаслена деревина</translation>
     </message>
     <message>
         <source>Glass</source>
-        <translation type="unfinished">Скло</translation>
+        <translation>Скло</translation>
     </message>
     <message>
         <source>Brushed metal</source>
-        <translation type="unfinished"></translation>
+        <translation>Шліфований метал</translation>
     </message>
     <message>
         <source>Polished metal</source>
-        <translation type="unfinished"></translation>
+        <translation>Полірований метал</translation>
     </message>
     <message>
         <source>HD</source>
-        <translation type="unfinished"></translation>
+        <translation>HD</translation>
     </message>
     <message>
         <source>Full HD</source>
-        <translation type="unfinished"></translation>
+        <translation>Full HD</translation>
     </message>
     <message>
         <source>4K</source>
-        <translation type="unfinished">3D {4K?}</translation>
+        <translation>4K</translation>
     </message>
     <message>
         <source>%1 × %2 (%3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %2 (%3)</translation>
     </message>
 </context>
 <context>
@@ -4361,7 +4361,7 @@
     </message>
     <message>
         <source>Convert to panels</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити на панелі</translation>
     </message>
 </context>
 <context>
@@ -6087,51 +6087,51 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     <name>fos::app::gui::FaceEditTool</name>
     <message>
         <source>Edges: release or click at the new position, or type the change in mm (negative pushes in; Tab: the new size) and press Enter; Esc cancels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Грані: відпустіть або клацніть у новому положенні чи введіть зміну в мм (від’ємна втискає; Tab: новий розмір) і натисніть Enter; Esc скасовує.</translation>
     </message>
     <message>
         <source>Edges: release or click at the new position, or type the distance in mm along the face normal and press Enter; Esc cancels.</source>
-        <translation type="unfinished"></translation>
+        <translation>Грані: відпустіть або клацніть у новому положенні чи введіть відстань у мм уздовж нормалі грані і натисніть Enter; Esc скасовує.</translation>
     </message>
     <message>
         <source>Edges: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Грані: %1</translation>
     </message>
     <message>
         <source>Edges: point at a face or edge of a part. Drag an edge to resize the panel, a face to move it along its normal (Shift: move by an edge); click, then type a value. Tab: next selection mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Грані: наведіть на грань або торець деталі. Тягніть торець, щоб змінити розмір панелі, грань — щоб перемістити її вздовж нормалі (Shift: переміщення за торець); клацніть і введіть значення. Tab: наступний режим вибору.</translation>
     </message>
     <message>
         <source>Change</source>
-        <translation type="unfinished">Зміна</translation>
+        <translation>Зміна</translation>
     </message>
     <message>
         <source>Distance</source>
-        <translation type="unfinished">Відстань</translation>
+        <translation>Відстань</translation>
     </message>
     <message>
         <source> — part of a template cabinet: click to convert it to panels</source>
-        <translation type="unfinished"></translation>
+        <translation> — деталь шаблонного корпусу: клацніть, щоб перетворити його на панелі</translation>
     </message>
     <message>
         <source>%1 is now %2 mm (%3%4 mm)</source>
-        <translation type="unfinished">%1 тепер %2 мм (%3%4 мм)</translation>
+        <translation>%1 тепер %2 мм (%3%4 мм)</translation>
     </message>
     <message>
         <source>Moved %1%2 mm along the face normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Переміщено на %1%2 мм уздовж нормалі грані</translation>
     </message>
     <message>
         <source>Move</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити</translation>
     </message>
     <message>
         <source>Push/pull</source>
-        <translation type="unfinished">Тягнути/штовхати</translation>
+        <translation>Втиснути/витягнути</translation>
     </message>
     <message>
         <source>Move panel</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемістити панель</translation>
     </message>
 </context>
 <context>
@@ -6993,15 +6993,15 @@ Leave empty to remove the binding.</source>
     </message>
     <message>
         <source>Edit this part freely</source>
-        <translation type="unfinished"></translation>
+        <translation>Вільне редагування деталі</translation>
     </message>
     <message>
         <source>This part belongs to a template cabinet. Convert the cabinet to panels to move, resize or delete single parts; sizes, edge bands, machining and the cut list stay the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ця деталь належить до шаблонного корпусу. Перетворіть корпус на панелі, щоб переміщати, змінювати розмір або видаляти окремі деталі; розміри, крайки, обробка та карта розкрою залишаться такими самими.</translation>
     </message>
     <message>
         <source>Convert to panels</source>
-        <translation type="unfinished"></translation>
+        <translation>Перетворити на панелі</translation>
     </message>
 </context>
 <context>
@@ -8456,17 +8456,19 @@ Replace it?</source>
     </message>
     <message>
         <source>Render</source>
-        <translation type="unfinished"></translation>
+        <translation>Рендер</translation>
     </message>
     <message>
         <source>Delete part</source>
-        <translation type="unfinished"></translation>
+        <translation>Видалити деталь</translation>
     </message>
     <message>
         <source>This part belongs to a template cabinet — convert to panels to edit it freely?
 
 Yes: convert and delete only this part. No: delete the whole cabinet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ця деталь належить до шаблонного корпусу — перетворити його на панелі, щоб редагувати вільно?
+
+Так: перетворити і видалити лише цю деталь. Ні: видалити весь корпус.</translation>
     </message>
     <message>
         <source>&amp;Room…</source>
@@ -10275,130 +10277,130 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <name>fos::app::gui::RenderView</name>
     <message>
         <source>Press Start to render the project from the current 3D view.</source>
-        <translation type="unfinished"></translation>
+        <translation>Натисніть «Почати», щоб відрендерити проєкт з поточного 3D-вигляду.</translation>
     </message>
 </context>
 <context>
     <name>fos::app::gui::RenderWorkspace</name>
     <message>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Почати</translation>
     </message>
     <message>
         <source>Save image…</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти зображення…</translation>
     </message>
     <message>
         <source>Preview (640 × 360)</source>
-        <translation type="unfinished"></translation>
+        <translation>Попередній перегляд (640 × 360)</translation>
     </message>
     <message>
         <source>Until stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>До зупинки</translation>
     </message>
     <message>
         <source>Denoise (edge-aware filter)</source>
-        <translation type="unfinished"></translation>
+        <translation>Шумозаглушення (фільтр зі збереженням країв)</translation>
     </message>
     <message>
         <source>Resolution:</source>
-        <translation type="unfinished"></translation>
+        <translation>Роздільність:</translation>
     </message>
     <message>
         <source>Light:</source>
-        <translation type="unfinished"></translation>
+        <translation>Освітлення:</translation>
     </message>
     <message>
         <source>Samples:</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибірки:</translation>
     </message>
     <message>
         <source>Exposure:</source>
-        <translation type="unfinished"></translation>
+        <translation>Експозиція:</translation>
     </message>
     <message>
         <source>Material</source>
-        <translation type="unfinished">Матеріал</translation>
+        <translation>Матеріал</translation>
     </message>
     <message>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Покриття</translation>
     </message>
     <message>
         <source>Texture</source>
-        <translation type="unfinished"></translation>
+        <translation>Текстура</translation>
     </message>
     <message>
         <source>Colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір</translation>
     </message>
     <message>
         <source>Roughness</source>
-        <translation type="unfinished"></translation>
+        <translation>Шорсткість</translation>
     </message>
     <message>
         <source>Material appearance (saved with the project):</source>
-        <translation type="unfinished"></translation>
+        <translation>Вигляд матеріалів (зберігається в проєкті):</translation>
     </message>
     <message>
         <source>Save rendered image</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберегти відрендерене зображення</translation>
     </message>
     <message>
         <source>PNG image (*.png);;JPEG image (*.jpg *.jpeg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення PNG (*.png);;Зображення JPEG (*.jpg *.jpeg)</translation>
     </message>
     <message>
         <source>The project cannot be rendered: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт неможливо відрендерити: %1</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Зупинити</translation>
     </message>
     <message>
         <source>%1 EV</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 EV</translation>
     </message>
     <message>
         <source>Not rendered yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ще не відрендерено.</translation>
     </message>
     <message>
         <source>%1 samples per pixel, %2 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 вибірок на піксель, %2 с</translation>
     </message>
     <message>
         <source>The project changed: press Start to render it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Проєкт змінено: натисніть «Почати», щоб відрендерити знову.</translation>
     </message>
     <message>
         <source>Rendering… %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Рендеринг… %1</translation>
     </message>
     <message>
         <source>The image could not be saved to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося зберегти зображення у %1.</translation>
     </message>
     <message>
         <source>Auto (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Авто (%1)</translation>
     </message>
     <message>
         <source>Auto</source>
-        <translation type="unfinished">Авто</translation>
+        <translation>Авто</translation>
     </message>
     <message>
         <source>Reset</source>
-        <translation type="unfinished">Скинути</translation>
+        <translation>Скинути</translation>
     </message>
     <message>
         <source>Render</source>
-        <translation type="unfinished"></translation>
+        <translation>Рендер</translation>
     </message>
     <message>
         <source>Render colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір у рендері</translation>
     </message>
 </context>
 <context>
@@ -11126,31 +11128,35 @@ Circle: X, Y = centre, Radius.</source>
     </message>
     <message>
         <source>Select whole items: a click on a part of a group selects the whole group (Tab: next mode)</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибір цілих виробів: клацання по деталі групи вибирає всю групу (Tab: наступний режим)</translation>
     </message>
     <message>
         <source>Select single parts: a click selects the panel or cabinet part under the cursor, also inside a group (Tab: next mode)</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибір окремих деталей: клацання вибирає панель або деталь корпусу під курсором, також усередині групи (Tab: наступний режим)</translation>
     </message>
     <message>
         <source>Select faces and edges: drag an edge to resize a panel, a face to move it along its normal; type a value for exact sizes (Tab: next mode)</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибір граней і торців: тягніть торець, щоб змінити розмір панелі, грань — щоб перемістити її вздовж нормалі; введіть значення для точних розмірів (Tab: наступний режим)</translation>
     </message>
     <message>
         <source>Select: </source>
-        <translation type="unfinished"></translation>
+        <translation>Вибір: </translation>
     </message>
     <message>
         <source>Select &amp;mode</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Режим вибору</translation>
     </message>
     <message>
         <source>Select: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибір: %1</translation>
     </message>
-    <message>
-        <source>%1 part(s) selected</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <source>%n part(s) selected</source>
+        <translation>
+            <numerusform>Вибрано %n деталь</numerusform>
+            <numerusform>Вибрано %n деталі</numerusform>
+            <numerusform>Вибрано %n деталей</numerusform>
+        </translation>
     </message>
 </context>
 <context>

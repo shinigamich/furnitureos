@@ -12,6 +12,7 @@
 #include "plan_workspace.hpp"
 #include "room_dialog.hpp"
 
+#include <QPlainTextEdit>
 #include <QApplication>
 #include <QDir>
 #include <QDoubleSpinBox>

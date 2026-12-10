@@ -61,7 +61,7 @@ Lighting makeLighting(LightPreset preset, const Scene& scene) {
         l.sunIrradiance = V3{1.0f, 0.96f, 0.9f} * 3.2f;
         l.sky = Sky{{0.18f, 0.32f, 0.75f}, {0.75f, 0.82f, 0.95f}, {0.32f, 0.30f, 0.27f}, 1.2f};
         if (indoor) addCeilingPanel(l, scene, {1.0f, 0.97f, 0.92f}, 1.2f);
-        l.exposureBiasEv = indoor ? 0.6f : 0.0f;
+        l.exposureBiasEv = indoor ? 1.0f : 0.0f;
         break;
     case LightPreset::Evening:
         l.sunDirection = sunDirection(60.0f, 12.0f);

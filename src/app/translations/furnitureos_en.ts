@@ -11096,9 +11096,12 @@ Circle: X, Y = centre, Radius.</source>
         <source>Select: %1</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>%1 part(s) selected</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <source>%n part(s) selected</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>

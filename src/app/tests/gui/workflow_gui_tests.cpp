@@ -673,7 +673,12 @@ TEST(WorkflowGui, TemplateCabinetConvertedAndEditedPartByPart) {
     ui.click({back0.center().x, back0.max.y, back0.center().z});
     ASSERT_EQ(s.selection().itemId, s.itemOfPart(back)) << "the back panel alone, not the whole group";
     EXPECT_TRUE(s.selection().extraItemIds.empty());
-    ui.key(Qt::Key_Delete);
+    // The Delete shortcut belongs to the Edit menu action (window shortcuts need an active window).
+    QAction* del = ui.w.findChild<QAction*>(QStringLiteral("actionDeleteItem"));
+    ASSERT_NE(del, nullptr);
+    ASSERT_EQ(del->shortcut(), QKeySequence(QKeySequence::Delete));
+    del->trigger();
+    settle(30);
     EXPECT_EQ(s.project().items.size(), parts0 - 1);
     EXPECT_FALSE(partBox(s, back).has_value());
     ASSERT_NE(s.project().findGroup(cabinet), nullptr);

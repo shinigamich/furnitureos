@@ -393,7 +393,7 @@ void Tools3dController::finishBoxSelect(QPointF from, QPointF to, bool additive)
     session_.setSelection(boxSelection(session_, selectMode_, parts, additive));
     const Selection& sel = session_.selection();
     if (!sel.partIds.empty() && sel.extraItemIds.empty())
-        statusBar_->showMessage(tr("%1 part(s) selected").arg(sel.partIds.size()), 5000);
+        statusBar_->showMessage(tr("%n part(s) selected", nullptr, static_cast<int>(sel.partIds.size())), 5000);
     else
         statusBar_->showMessage(tr("%1 item(s) selected").arg(sel.allItems().size()), 5000);
 }

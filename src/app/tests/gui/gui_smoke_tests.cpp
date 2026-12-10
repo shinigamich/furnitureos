@@ -449,7 +449,9 @@ TEST(GuiSmoke, RenderTabStartStopCancelOnEdit) {
     QTemporaryDir dir;
     ASSERT_TRUE(dir.isValid());
     settle(200);
-    if (!r->currentImage().isNull()) EXPECT_TRUE(r->saveImage(dir.filePath(QStringLiteral("r.png"))));
+    if (!r->currentImage().isNull()) {
+        EXPECT_TRUE(r->saveImage(dir.filePath(QStringLiteral("r.png"))));
+    }
 }
 
 TEST(GuiSmoke, ScreenshotsEnglish) { screenshots(QStringLiteral("en")); }
