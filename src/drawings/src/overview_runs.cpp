@@ -36,6 +36,12 @@ domain::Assembly assemblyIn(const Transform& toFrame, const std::vector<const do
             copy.placement = toFrame * a->placement * p.placement;
             out.parts.push_back(std::move(copy));
         }
+    for (const domain::Assembly* a : assemblies)
+        for (const domain::ProfilePart& p : a->profiles) { // ADR-0010
+            domain::ProfilePart copy = p;
+            copy.placement = toFrame * a->placement * p.placement;
+            out.profiles.push_back(std::move(copy));
+        }
     return out;
 }
 

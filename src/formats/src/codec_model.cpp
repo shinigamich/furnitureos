@@ -121,7 +121,8 @@ Json toJson(const domain::Part& p) {
     for (const auto& op : p.operations) operations.push_back(toJson(op));
     j["operations"] = std::move(operations);
     if (p.shape) j["shape"] = toJson(*p.shape); // omitted for rectangular parts (unchanged files)
-    writeCustom(j, p.custom, {"shape"});
+    if (p.bend) j["bend"] = toJson(*p.bend);    // ADR-0009: omitted for flat parts (unchanged files)
+    writeCustom(j, p.custom, {"shape", "bend"});
     return j;
 }
 
@@ -168,9 +169,20 @@ core::Result<domain::Part> partFromJson(const Json& json, std::string_view path)
         if (!shape) return shape.error();
         return std::optional<domain::PartShape>(std::move(shape.value()));
     });
+    r.nested("bend", p.bend, [](const Json& value, std::string_view at) -> core::Result<std::optional<domain::PartBend>> {
+        auto bend = bendFromJson(value, at);
+        if (!bend) return bend.error();
+        return std::optional<domain::PartBend>(bend.value());
+    });
     r.customAndUnknown(p.custom);
     if (r.ok())
         if (auto checked = checkPartShape(p, path); !checked) r.fail(checked.error());
+    if (r.ok() && p.bend) {
+        if (p.shape)
+            r.fail(schemaError(r.childPath("bend"), "a bent part cannot also have a \"shape\" in this version"));
+        else if (auto checked = domain::checkBend(*p.bend, p.length, p.thickness); !checked)
+            r.fail(schemaError(r.childPath("bend"), checked.error().message));
+    }
     if (!r.ok()) return r.error();
     return p;
 }
@@ -188,6 +200,11 @@ Json toJson(const domain::Assembly& a) {
     Json hardware = Json::array();
     for (const auto& instance : a.hardware) hardware.push_back(toJson(instance));
     j["hardware"] = std::move(hardware);
+    if (!a.profiles.empty()) { // ADR-0010: written only when present
+        Json profiles = Json::array();
+        for (const auto& profile : a.profiles) profiles.push_back(toJson(profile));
+        j["profiles"] = std::move(profiles);
+    }
     return j;
 }
 
@@ -199,9 +216,17 @@ core::Result<domain::Assembly> assemblyFromJson(const Json& json, std::string_vi
     r.nested("placement", a.placement, transformFromJson);
     r.array("parts", a.parts, partFromJson);
     r.array("hardware", a.hardware, hardwareInstanceFromJson);
+    r.array("profiles", a.profiles, profilePartFromJson);
     r.rejectUnknown();
     if (r.ok())
         if (auto duplicate = findDuplicateId(a.parts, r.childPath("parts"))) r.fail(*duplicate);
+    if (r.ok())
+        if (auto duplicate = findDuplicateId(a.profiles, r.childPath("profiles"))) r.fail(*duplicate);
+    if (r.ok())
+        for (std::size_t i = 0; i < a.profiles.size() && r.ok(); ++i)
+            if (a.findPart(a.profiles[i].id) != nullptr)
+                r.fail(schemaError(joinPath(joinPath(r.childPath("profiles"), i), "id"),
+                                   "duplicate id \"" + a.profiles[i].id.str() + "\" (already used by a part)"));
     if (r.ok())
         if (auto duplicate = findDuplicateId(a.hardware, r.childPath("hardware"))) r.fail(*duplicate);
     if (!r.ok()) return r.error();
@@ -224,6 +249,11 @@ Json toJson(const domain::Model& m) {
     Json assemblies = Json::array();
     for (const auto& assembly : m.assemblies) assemblies.push_back(toJson(assembly));
     j["assemblies"] = std::move(assemblies);
+    if (!m.profileSections.empty()) { // ADR-0010: written only when present
+        Json sections = Json::array();
+        for (const auto& section : m.profileSections) sections.push_back(toJson(section));
+        j["profileSections"] = std::move(sections);
+    }
     return j;
 }
 
@@ -234,6 +264,7 @@ core::Result<domain::Model> modelFromJson(const Json& json, std::string_view pat
     r.array("edgeBands", m.edgeBands, edgeBandFromJson);
     r.array("hardwareCatalog", m.hardwareCatalog, hardwareDefinitionFromJson);
     r.array("assemblies", m.assemblies, assemblyFromJson);
+    r.array("profileSections", m.profileSections, profileSectionFromJson);
     r.rejectUnknown();
     if (r.ok())
         if (auto duplicate = findDuplicateId(m.materials, r.childPath("materials"))) r.fail(*duplicate);
@@ -243,6 +274,8 @@ core::Result<domain::Model> modelFromJson(const Json& json, std::string_view pat
         if (auto duplicate = findDuplicateId(m.hardwareCatalog, r.childPath("hardwareCatalog"))) r.fail(*duplicate);
     if (r.ok())
         if (auto duplicate = findDuplicateId(m.assemblies, r.childPath("assemblies"))) r.fail(*duplicate);
+    if (r.ok())
+        if (auto duplicate = findDuplicateId(m.profileSections, r.childPath("profileSections"))) r.fail(*duplicate);
     if (!r.ok()) return r.error();
     return m;
 }

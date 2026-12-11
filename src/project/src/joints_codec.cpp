@@ -39,6 +39,10 @@ Json connectorJson(const ConnectorSettings& c) {
     if (!c.positions.empty()) j["positions"] = c.positions;
     if (c.glue) j["glue"] = true;
     if (c.camFace != domain::Face::B) j["camFace"] = faceToken(c.camFace);
+    // Written only when set, so existing files stay byte-identical.
+    if (c.maxSpacing != 0) j["maxSpacing"] = c.maxSpacing;
+    if (c.addDowels) j["addDowels"] = true;
+    if (c.dowelOffset != kDefaultDowelOffset) j["dowelOffset"] = c.dowelOffset;
     return j;
 }
 
@@ -70,6 +74,9 @@ core::Result<ConnectorSettings> connectorFromJson(const Json& json, std::string_
     }
     r.boolean("glue", c.glue);
     r.token("camFace", c.camFace, formatsEnum<domain::Face>(), "\"a\", \"b\"");
+    r.number("maxSpacing", c.maxSpacing, Num::NonNegative);
+    r.boolean("addDowels", c.addDowels);
+    r.number("dowelOffset", c.dowelOffset, Num::Positive);
     r.rejectUnknown();
     if (!r.ok()) return r.error();
     return c;

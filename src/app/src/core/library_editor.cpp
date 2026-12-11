@@ -4,6 +4,7 @@
 #include "fos/app/session.hpp"
 #include "fos/app/version.hpp"
 #include "fos/project/components.hpp"
+#include "fos/project/profile_item.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -26,6 +27,7 @@ const std::vector<std::string>& refsOf(const project::LibraryRefs& refs, Library
     case LibraryCategory::Material: return refs.materials;
     case LibraryCategory::EdgeBand: return refs.edgeBands;
     case LibraryCategory::Hardware: return refs.hardware;
+    case LibraryCategory::ProfileSection: return refs.profileSections;
     }
     return refs.materials;
 }
@@ -92,6 +94,7 @@ std::vector<LibraryRow> libraryRows(const project::Project& project, LibraryCate
     case LibraryCategory::Material: addRows(project, lib.materials, category, out); break;
     case LibraryCategory::EdgeBand: addRows(project, lib.edgeBands, category, out); break;
     case LibraryCategory::Hardware: addRows(project, lib.hardware, category, out); break;
+    case LibraryCategory::ProfileSection: addRows(project, lib.profileSections, category, out); break;
     }
     return out;
 }
@@ -147,6 +150,7 @@ std::vector<std::string> libraryIds(const project::Project& project, LibraryCate
     case LibraryCategory::Material: return idsOf(project.libraries.materials);
     case LibraryCategory::EdgeBand: return idsOf(project.libraries.edgeBands);
     case LibraryCategory::Hardware: return idsOf(project.libraries.hardware);
+    case LibraryCategory::ProfileSection: return idsOf(project.libraries.profileSections);
     }
     return {};
 }
@@ -238,6 +242,7 @@ LibraryEditResult removeLibraryEntry(Session& session, LibraryCategory category,
     case LibraryCategory::Material: return execute(session, project::commands::removeMaterial(id));
     case LibraryCategory::EdgeBand: return execute(session, project::commands::removeEdgeBand(id));
     case LibraryCategory::Hardware: return execute(session, project::commands::removeHardware(id));
+    case LibraryCategory::ProfileSection: return execute(session, project::commands::removeProfileSection(id));
     }
     return {};
 }
@@ -247,6 +252,7 @@ formats::Library projectLibrary(const project::Project& project) {
     lib.materials = project.libraries.materials;
     lib.edgeBands = project.libraries.edgeBands;
     lib.hardware = project.libraries.hardware;
+    lib.profileSections = project.libraries.profileSections;
     return lib;
 }
 
@@ -278,6 +284,7 @@ formats::IdGenerator renameGenerator(const formats::Library& target, const forma
     collect(target.materials, incoming.materials);
     collect(target.edgeBands, incoming.edgeBands);
     collect(target.hardware, incoming.hardware);
+    collect(target.profileSections, incoming.profileSections);
     auto next = std::make_shared<std::size_t>(0);
     return [queue, used, next]() {
         const std::string base = (*next < queue->size() ? (*queue)[*next] : std::string("entry")) + "-imported";
@@ -322,6 +329,10 @@ project::Command importLibraryCommand(formats::Library incoming, formats::Confli
                 break;
             case LibraryCategory::Hardware:
                 if (const auto* e = findById(merged.hardware, entry.resultId)) upsert = project::commands::upsertHardware(*e);
+                break;
+            case LibraryCategory::ProfileSection:
+                if (const auto* e = findById(merged.profileSections, entry.resultId))
+                    upsert = project::commands::upsertProfileSection(*e);
                 break;
             }
             if (!upsert)

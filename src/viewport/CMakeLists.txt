@@ -15,6 +15,7 @@ fos_add_module(viewport
         src/widget_navigation.cpp
         src/scene.cpp
         src/shape_mesh.cpp
+        src/profile_mesh.cpp
         src/section.cpp
         src/snap.cpp
         src/manipulator.cpp
@@ -46,7 +47,9 @@ if(FOS_BUILD_TESTS)
         tests/surface_tests.cpp
         tests/navigation_tests.cpp
         tests/tool_tests.cpp
-        tests/gl_support_tests.cpp)
+        tests/gl_support_tests.cpp
+        tests/bend_tests.cpp
+        tests/profile_tests.cpp)
     target_link_libraries(fos_viewport_tests PRIVATE fos::viewport GTest::gtest GTest::gmock)
     target_include_directories(fos_viewport_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     fos_set_warnings(fos_viewport_tests PRIVATE)

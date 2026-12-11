@@ -39,6 +39,10 @@ struct DrawingRequest {
     double explodeFactor = 1.5;
     /// Part-list balloons (numbers as in the part list, firstPartListNumber()).
     bool balloons = true;
+    /// Frame and title block of every sheet. Eskd fills the ESKD columns automatically: name
+    /// (item / part name), designation (project name), developer (author, date), scale, sheet n
+    /// of N; for a part drawing also material and mass (partMassKg(), empty when unknown).
+    drawings::TitleBlockStyle titleStyle = drawings::TitleBlockStyle::Simple;
 };
 
 /// True for Kind::Isometric and Kind::Exploded.
@@ -55,7 +59,17 @@ public:
     static std::string overviewTitle();
     /// Calibration-mark unit and note lines in the UI language.
     static drawings::CalibrationOptions calibration();
+    /// ESKD title-block captions in the UI language (Розроб., Перев., Т.контр., ...).
+    static drawings::EskdTitleLabels eskdLabels();
+    /// Words of the part drawing notes in the UI language.
+    static drawings::PartDrawingLabels partLabels();
 };
+
+/// Mass of one part in kg for the ESKD mass column: finished area x thickness x material
+/// density, the formula of the packing list (production::PartRow::finishedAreaM2(); exact
+/// outline area for contoured parts). nullopt when the part is not in the model, its material
+/// is missing or has no density (0 = unknown), or the area cannot be computed; never estimated.
+std::optional<double> partMassKg(const domain::Model& model, const domain::Part& part);
 
 /// Generates the requested drawing with translated title block and calibration note; title
 /// data: project name and author from the metadata, title = item / part name. A pictorial

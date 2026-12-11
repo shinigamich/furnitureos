@@ -3,6 +3,8 @@
 
 #include "fos/drawings/hlr.hpp"
 
+#include "view_bend.hpp"
+#include "view_profile.hpp"
 #include "view_shape.hpp"
 
 #include <cmath>
@@ -77,6 +79,24 @@ View generateAssemblyView(const domain::Assembly& assembly, ViewKind kind, const
                  "Part '" + part.name + "' has a non-positive size (" + core::formatLength(part.length) + " x " +
                      core::formatLength(part.width) + " x " + core::formatLength(part.thickness) +
                      " mm) and was left out of the view.",
+                 pid});
+            continue;
+        }
+        if (domain::isBent(part)) {
+            // Bent parts (ADR-0009): tessellated outline, hideable lines, no occluder.
+            PartFootprint fp;
+            detail::appendBentPartLines(part, b, shapeEdges, fp);
+            if (section && fp.depthFar >= planeDepth - core::kLengthEps) continue; // entirely on the viewer's side
+            view.footprints.push_back(fp);
+            view.bounds.expand(fp.rect);
+            view.diagnostics.push_back(
+                {core::Severity::Warning, "drawings.hlr.bent_approximate",
+                 "Part '" + part.name + "' is bent (" + domain::describeBend(*part.bend, part.length, part.thickness) +
+                     "); its outline is drawn from a tessellated body (chord tolerance " +
+                     core::formatLength(detail::kBentViewChordTolerance) +
+                     " mm) and hidden-line removal is approximate: other panels hide its lines, but it hides "
+                     "nothing, not even its own far edges" +
+                     (section ? ", and the section plane does not cut it." : "."),
                  pid});
             continue;
         }
@@ -166,8 +186,35 @@ View generateAssemblyView(const domain::Assembly& assembly, ViewKind kind, const
         view.bounds.expand(fp.rect);
     }
 
+    for (const domain::ProfilePart& prof : assembly.profiles) {
+        // Profile parts (ADR-0010): section outline on both cut surfaces and lengthwise lines,
+        // hideable lines, no occluder.
+        const std::string& pid = prof.id.str();
+        if (auto ok = domain::validateProfilePart(prof); !ok) {
+            view.diagnostics.push_back({core::Severity::Warning, "drawings.view.degenerate_part",
+                                        "Profile '" + prof.name + "' is invalid and was left out of the view: " +
+                                            ok.error().message,
+                                        pid});
+            continue;
+        }
+        PartFootprint fp;
+        detail::appendProfileLines(prof, prof.placement, b, shapeEdges, fp);
+        if (section && fp.depthFar >= planeDepth - core::kLengthEps) continue; // entirely on the viewer's side
+        view.footprints.push_back(fp);
+        view.bounds.expand(fp.rect);
+        view.diagnostics.push_back(
+            {core::Severity::Info, "drawings.profile.approximate",
+             "Profile '" + prof.name + "' is drawn from its section outline (arcs as chords within " +
+                 core::formatLength(detail::kProfileViewChordTolerance) +
+                 " mm); hidden-line removal is approximate: panels hide its lines, but it hides nothing, not even "
+                 "its own far edges" +
+                 (section ? ", and the section plane does not cut it." : "."),
+             pid});
+    }
+
     if (faceOnShapes.empty()) {
-        view.segments = removeHiddenLines(boxes, loose, options.hiddenLines);
+        view.segments = shapeEdges.empty() ? removeHiddenLines(boxes, loose, options.hiddenLines)
+                                           : removeHiddenLines(boxes, shapeEdges, loose, options.hiddenLines);
         return view;
     }
     view.segments = removeHiddenLines(boxes, shapeEdges, loose, options.hiddenLines);

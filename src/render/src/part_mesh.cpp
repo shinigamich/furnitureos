@@ -4,6 +4,9 @@
 #include "fos/geometry/mesh.hpp"
 #include "fos/geometry/triangulate.hpp"
 
+#include <cmath>
+#include <cstdint>
+
 namespace fos::render::detail {
 using geometry::Vec2;
 using geometry::Vec3;
@@ -78,6 +81,48 @@ core::Result<std::vector<PartTriangle>> shapedTriangles(const domain::Part& part
             out.push_back({a0, b0, b1, nrm, false, band});
             out.push_back({a0, b1, a1, nrm, false, band});
         }
+    }
+    return out;
+}
+
+std::vector<PartTriangle> bentTriangles(const domain::Part& part, double chordTolerance) {
+    std::vector<PartTriangle> out;
+    const geometry::SweptBox body = domain::bentPartMesh(part, chordTolerance);
+    const geometry::TriangleMesh& m = body.mesh;
+    if (m.empty()) return out;
+    const domain::PartBend& bend = *part.bend;
+    for (std::size_t t = 0; t < m.triangleCount(); ++t) {
+        const std::uint32_t i0 = m.indices[3 * t], i1 = m.indices[3 * t + 1], i2 = m.indices[3 * t + 2];
+        PartTriangle pt;
+        pt.a = m.positions[i0];
+        pt.b = m.positions[i1];
+        pt.c = m.positions[i2];
+        const Vec3 n = geometry::cross(pt.b - pt.a, pt.c - pt.a);
+        const double len = geometry::length(n);
+        if (!(len > 0)) continue;
+        pt.normal = n * (1.0 / len);
+        const Vec3 fn = body.flatNormals[i0];
+        pt.cap = std::fabs(fn.z) > 0.5;
+        const double s0 = (body.flatPositions[i0].x + body.flatPositions[i1].x + body.flatPositions[i2].x) / 3.0;
+        const geometry::Transform f = domain::bendSectionFrame(bend, part.length, part.thickness, s0);
+        pt.localFrame = true;
+        if (pt.cap || std::fabs(fn.y) > 0.5) {
+            // Faces A/B: (length, width); sides L1/L2: (length, thickness), as flat edges (u along
+            // the edge, v = local z).
+            pt.lengthAxis = f.xAxis;
+            pt.widthAxis = pt.cap ? f.yAxis : f.zAxis;
+            pt.uvOrigin = f.origin - f.xAxis * s0;
+        } else {
+            pt.lengthAxis = f.yAxis; // end faces W1/W2: (width, thickness)
+            pt.widthAxis = f.zAxis;
+            pt.uvOrigin = f.origin;
+        }
+        if (!pt.cap) {
+            const domain::EdgeSide side = std::fabs(fn.y) > 0.5 ? (fn.y < 0 ? domain::EdgeSide::L1 : domain::EdgeSide::L2)
+                                                                : (fn.x < 0 ? domain::EdgeSide::W1 : domain::EdgeSide::W2);
+            pt.band = &part.edges[static_cast<std::size_t>(side)];
+        }
+        out.push_back(pt);
     }
     return out;
 }

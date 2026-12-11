@@ -29,6 +29,32 @@ std::vector<SnapPoint> partSnapPoints(const Scene& scene, std::size_t index) {
         if (scene.section() && !scene.section()->keeps(w)) return;
         out.push_back({w, kind, index});
     };
+    if (part.bent) {
+        // geometry::SweptBox edges end with the two end rectangles, 4 edges each: (0,0)-(W,0),
+        // (0,T)-(W,T), (0,0)-(0,T), (W,0)-(W,T). Corners and edge midpoints of both ends.
+        const auto& es = scene.localEdges(index);
+        if (es.size() < 8) return out;
+        for (std::size_t end = 0; end < 2; ++end) {
+            const std::size_t k = es.size() - 8 + 4 * end;
+            for (const std::size_t j : {k, k + 1}) {
+                add(es[j].a, SnapKind::Corner);
+                add(es[j].b, SnapKind::Corner);
+            }
+            for (std::size_t j = k; j < k + 4; ++j) add((es[j].a + es[j].b) * 0.5, SnapKind::EdgeMidpoint);
+        }
+        return out;
+    }
+    if (part.profile) {
+        // Profile (ADR-0010): the lengthwise edges at the section corners (equal y and z) end on
+        // the two cut surfaces: both ends are corners, the middle an edge midpoint.
+        for (const auto& e : scene.localEdges(index)) {
+            if (std::abs(e.a.y - e.b.y) > 1e-9 || std::abs(e.a.z - e.b.z) > 1e-9) continue;
+            add(e.a, SnapKind::OutlineVertex);
+            add(e.b, SnapKind::OutlineVertex);
+            add((e.a + e.b) * 0.5, SnapKind::EdgeMidpoint);
+        }
+        return out;
+    }
     if (part.contoured) {
         for (const auto& e : scene.localEdges(index)) {
             if (!sameXY(e)) continue;

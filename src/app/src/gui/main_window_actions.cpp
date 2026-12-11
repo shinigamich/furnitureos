@@ -11,6 +11,7 @@
 #include "inspector_panel.hpp"
 #include "job_pack_dialog.hpp"
 #include "joint_dialog.hpp"
+#include "interior_hardware_dialogs.hpp"
 #include "fos/viewport/viewport_widget.hpp"
 #include "view_navigation.hpp"
 #include "main_window.hpp"
@@ -274,6 +275,7 @@ void MainWindow::buildMenus() {
             components_->setFolders(folders);
         });
     addConnectPanelsAction(edit, session_, this, nullptr); // joint_dialog.hpp (also in the context menus)
+    addReplaceConnectorsAction(edit, session_, this);      // interior_hardware_dialogs.hpp
     addConvertToPanelsAction(edit, session_, this, allActions_); // part_convert.hpp (also in the context menus)
     contextMenus_ = new ContextMenuController(*this, session_, *viewport_, *browser_, *inspector_,
                                               [this](TemplateKind kind) { addFromTemplateDialog(kind); }, allActions_);

@@ -14,6 +14,7 @@ list(APPEND FOS_GEOMETRY_SOURCES
     src/curve_intersect.cpp
     src/contour_validate.cpp
     src/contour_offset.cpp
+    src/sweep.cpp
 )
 list(APPEND FOS_GEOMETRY_TEST_SOURCES
     tests/segment_tests.cpp
@@ -28,4 +29,5 @@ list(APPEND FOS_GEOMETRY_TEST_SOURCES
     tests/contour_tests.cpp
     tests/curve_intersect_tests.cpp
     tests/contour_offset_tests.cpp
+    tests/sweep_tests.cpp
 )

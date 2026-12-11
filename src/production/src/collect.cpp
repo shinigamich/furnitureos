@@ -80,6 +80,10 @@ PartRow makeRow(const domain::Model& model, const PartRef& ref) {
         r.cutoutCount = static_cast<int>(p.shape->cutouts.size());
         for (const auto& e : p.shape->outerEdges) r.outlineEdges.push_back(resolveEdge(model, e));
     }
+    if (domain::isBent(p)) {
+        r.bend = p.bend;
+        r.bendStraightAfter = domain::bendStraightAfter(*p.bend, p.length, p.thickness);
+    }
     return r;
 }
 

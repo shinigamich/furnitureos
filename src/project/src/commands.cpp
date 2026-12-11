@@ -6,6 +6,7 @@
 #include "fos/furniture/panel.hpp"
 #include "fos/project/limits.hpp"
 #include "fos/project/group.hpp"
+#include "fos/project/profile_item.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -153,6 +154,11 @@ Command setParameter(std::string itemId, std::string name, double value) {
         if (auto* cab = item->cabinet()) {
             auto r = furniture::setParameter(*cab, p.libraries, name, value);
             if (!r) return r.error();
+        } else if (auto* prof = item->profile()) {
+            ProfileItem edited = *prof;
+            if (auto r = setProfileParameter(edited, name, value); !r) return r.error();
+            if (auto gen = generateProfileItem(edited, p.libraries); !gen) return gen.error(); // end cuts must still fit
+            *prof = std::move(edited);
         } else {
             auto r = item->panel()->panel.parameters.setValue(name, value);
             if (!r) return r.error();
@@ -172,6 +178,11 @@ Command setParameterExpression(std::string itemId, std::string name, std::string
         if (auto* cab = item->cabinet()) {
             auto r = furniture::setParameterExpression(*cab, p.libraries, name, expression);
             if (!r) return r.error();
+        } else if (item->isProfile()) {
+            return core::makeError(core::ErrorCode::InvalidArgument,
+                                   "Profile item \"" + itemId + "\" has no parameter graph; set \"" + name +
+                                       "\" to a number instead of the expression \"" + expression + "\".",
+                                   itemId);
         } else {
             auto r = item->panel()->panel.parameters.setExpression(name, expression);
             if (!r) return r.error();
@@ -234,6 +245,25 @@ Command setShelfCount(std::string itemId, std::string path, int count) {
     return cabinetEdit(itemId, label("Set shelf count of section {1} of {0} to {2}", {itemId, path, std::to_string(count)}),
                        [path, count](CabinetDefinition& d, const Libraries& l) {
                            return furniture::setShelfCount(d, l, path, count);
+                       });
+}
+
+Command setShelfRule(std::string itemId, std::string path, std::optional<furniture::SpacingRule> rule) {
+    return cabinetEdit(itemId,
+                       label(rule ? "Place shelves of section {1} of {0} by rule" : "Remove shelves of section {1} of {0}",
+                             {itemId, path}),
+                       [path, rule](CabinetDefinition& d, const Libraries& l) {
+                           return furniture::setShelfRule(d, l, path, rule);
+                       });
+}
+
+Command setDividerRule(std::string itemId, std::string path, furniture::SplitDirection direction,
+                       std::optional<furniture::SpacingRule> rule) {
+    return cabinetEdit(itemId,
+                       label(rule ? "Place dividers of section {1} of {0} by rule" : "Remove dividers of section {1} of {0}",
+                             {itemId, path}),
+                       [path, direction, rule](CabinetDefinition& d, const Libraries& l) {
+                           return furniture::setDividerRule(d, l, path, direction, rule);
                        });
 }
 
@@ -308,6 +338,8 @@ Command addItem(Item item, std::optional<std::size_t> position) {
                                    "The placement of \"" + id + "\" is not a proper rotation plus translation.", id);
         if (const auto* pn = item.panel(); pn != nullptr && pn->panel.id.empty())
             return core::makeError(core::ErrorCode::InvalidArgument, "Panel item \"" + id + "\" needs a non-empty part id.", id);
+        if (const auto* pr = item.profile(); pr != nullptr && pr->partId.empty())
+            return core::makeError(core::ErrorCode::InvalidArgument, "Profile item \"" + id + "\" needs a non-empty part id.", id);
         const std::size_t at = std::min(position.value_or(p.items.size()), p.items.size());
         p.items.insert(p.items.begin() + static_cast<std::ptrdiff_t>(at), item);
         Affected a = items({id});
@@ -356,6 +388,11 @@ Command duplicateItem(std::string itemId, std::string newId, std::string newName
             cab->id = domain::AssemblyId(newId);
             cab->name = newName;
             cab->placement = placement;
+        } else if (auto* prof = copy.profile()) {
+            prof->id = domain::AssemblyId(newId);
+            prof->name = newName;
+            prof->partId = domain::PartId(newId + "/profile");
+            prof->placement = placement;
         } else {
             PanelItem& pn = *copy.panel();
             pn.id = domain::AssemblyId(newId);
@@ -385,6 +422,7 @@ Command setPlacement(std::string itemId, geometry::Transform placement) {
             return core::makeError(core::ErrorCode::InvalidArgument,
                                    "The placement of \"" + itemId + "\" is not a proper rotation plus translation.", itemId);
         if (auto* cab = item->cabinet()) cab->placement = placement;
+        else if (auto* prof = item->profile()) prof->placement = placement;
         else item->panel()->placement = placement;
         return items({itemId});
     };
@@ -398,6 +436,7 @@ Command renameItem(std::string itemId, std::string name) {
         Item* item = p.findItem(itemId);
         if (item == nullptr) return noItem(itemId);
         if (auto* cab = item->cabinet()) cab->name = name;
+        else if (auto* prof = item->profile()) prof->name = name;
         else item->panel()->panel.name = name;
         return items({itemId});
     };

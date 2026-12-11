@@ -37,6 +37,14 @@ const char* toString(PaperFormat f) noexcept {
     return "?";
 }
 
+const char* toString(TitleBlockStyle s) noexcept {
+    switch (s) {
+    case TitleBlockStyle::Simple: return "simple";
+    case TitleBlockStyle::Eskd: return "eskd";
+    }
+    return "?";
+}
+
 std::string Scale::text() const {
     return core::formatLength(numerator, 3) + ":" + core::formatLength(denominator, 3);
 }
@@ -135,6 +143,120 @@ void addTitleBlock(std::vector<Primitive>& out, const SheetOptions& opt, const S
          3.5);
 }
 
+// --- ESKD (GOST 2.104 form 1) ---------------------------------------------------------------
+constexpr double kEskdWidth = 185.0, kEskdHeight = 55.0, kEskdLeft = 20.0, kEskdOther = 5.0;
+constexpr double kColumn26Width = 70.0, kColumn26Height = 14.0;
+constexpr double kEskdThick = 0.5, kEskdThin = 0.25;
+
+/// Text height that keeps `value` within `width` (estimateTextWidth), at most `height`.
+double fitHeight(const std::string& value, double width, double height) {
+    const double w = estimateTextWidth(value, height);
+    return w > width && w > 0 ? height * width / w : height;
+}
+
+/// The code points of a UTF-8 string, one string each.
+std::vector<std::string> codePoints(const std::string& s) {
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < s.size();) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        std::size_t n = c < 0x80 ? 1 : (c >> 5) == 0x6 ? 2 : (c >> 4) == 0xE ? 3 : (c >> 3) == 0x1E ? 4 : 1;
+        if (i + n > s.size()) n = 1;
+        out.push_back(s.substr(i, n));
+        i += n;
+    }
+    return out;
+}
+
+void addEskdTitleBlock(std::vector<Primitive>& out, const SheetOptions& opt, const Scale& scale, Vec2 o) {
+    const char* tbId = "sheet/titleblock";
+    const auto seg = [&](double x1, double y1, double x2, double y2, bool thick) {
+        out.emplace_back(line({o.x + x1, o.y + y1}, {o.x + x2, o.y + y2}, thick ? LineStyle::Visible : LineStyle::Thin,
+                              thick ? kEskdThick : kEskdThin, tbId));
+    };
+    addRect(out, {o, {o.x + kEskdWidth, o.y + kEskdHeight}}, LineStyle::Visible, kEskdThick, tbId);
+    // Left part: columns and rows.
+    seg(7, 30, 7, 55, true);
+    for (const double x : {17.0, 40.0, 55.0, 65.0}) seg(x, 0, x, 55, true);
+    seg(0, 30, 65, 30, true);
+    seg(0, 35, 65, 35, true);
+    for (const double y : {5.0, 10.0, 15.0, 20.0, 25.0, 40.0, 45.0, 50.0}) seg(0, y, 65, y, false);
+    // Middle and right part.
+    seg(65, 40, 185, 40, true);
+    seg(65, 15, 185, 15, true);
+    seg(135, 0, 135, 40, true);
+    seg(135, 20, 185, 20, true);
+    seg(135, 35, 185, 35, true);
+    seg(150, 20, 150, 40, true);
+    seg(167, 20, 167, 40, true);
+    seg(140, 20, 140, 35, false);
+    seg(145, 20, 145, 35, false);
+    seg(155, 15, 155, 20, false);
+
+    const auto put = [&](double x, double y, double width, double height, const std::string& value,
+                         const std::string& id, HAlign h) {
+        if (value.empty()) return;
+        out.emplace_back(text({o.x + x, o.y + y}, fitHeight(value, width, height), value, id, h, VAlign::Middle));
+    };
+    const EskdTitleLabels& l = opt.eskdLabels;
+    const TitleBlockData& d = opt.title;
+    const EskdTitleData& e = opt.eskd;
+    const std::string pre = "sheet/title.";
+    // Change-table header (row [30,35]).
+    put(3.5, 32.5, 6.4, 2.5, l.change, pre + "change.rev.label", HAlign::Center);
+    put(12.0, 32.5, 9.4, 2.5, l.changeSheet, pre + "change.sheet.label", HAlign::Center);
+    put(28.5, 32.5, 22.4, 2.5, l.document, pre + "change.document.label", HAlign::Center);
+    put(47.5, 32.5, 14.4, 2.5, l.signature, pre + "change.signature.label", HAlign::Center);
+    put(60.0, 32.5, 9.4, 2.5, l.date, pre + "change.date.label", HAlign::Center);
+    // Signature rows.
+    EskdSignatory developer = e.developer;
+    if (developer.surname.empty()) developer.surname = d.author;
+    if (developer.date.empty()) developer.date = d.date;
+    const struct {
+        double y;
+        const std::string* caption;
+        const EskdSignatory* who;
+        const char* key;
+    } rows[] = {{27.5, &l.developer, &developer, "developer"},   {22.5, &l.checker, &e.checker, "checker"},
+                {17.5, &l.techControl, &e.techControl, "techControl"}, {7.5, &l.normControl, &e.normControl, "normControl"},
+                {2.5, &l.approver, &e.approver, "approver"}};
+    for (const auto& r : rows) {
+        put(1.0, r.y, 15.4, 2.5, *r.caption, pre + r.key + ".label", HAlign::Left);
+        put(18.0, r.y, 21.4, 2.5, r.who->surname, pre + r.key, HAlign::Left);
+        put(60.0, r.y, 9.4, 2.5, r.who->date, pre + r.key + ".date", HAlign::Center);
+    }
+    // Middle: name (1), material (3); designation (2).
+    put(100.0, 27.5, 68.0, 5.0, d.title, pre + "title", HAlign::Center);
+    put(100.0, 7.5, 68.0, 3.5, e.material, pre + "material", HAlign::Center);
+    const std::string& designation = e.designation.empty() ? d.project : e.designation;
+    put(125.0, 47.5, 118.0, 5.0, designation, pre + "designation", HAlign::Center);
+    // Right: letter (4), mass (5), scale (6), sheet (7), sheets (8), organisation (9).
+    put(142.5, 37.5, 14.4, 2.5, l.letter, pre + "letter.label", HAlign::Center);
+    put(158.5, 37.5, 16.4, 2.5, l.mass, pre + "mass.label", HAlign::Center);
+    put(176.0, 37.5, 17.4, 2.5, l.scale, pre + "scale.label", HAlign::Center);
+    const std::vector<std::string> letters = codePoints(e.letter);
+    for (std::size_t i = 0; i < letters.size() && i < 3; ++i)
+        put(137.5 + 5.0 * static_cast<double>(i), 27.5, 4.4, 3.5, letters[i], pre + "letter", HAlign::Center);
+    put(158.5, 27.5, 16.0, 3.5, e.mass, pre + "mass", HAlign::Center);
+    put(176.0, 27.5, 17.0, 3.5, scale.text(), pre + "scale", HAlign::Center);
+    put(136.0, 17.5, 11.0, 2.5, l.sheet, pre + "sheet.label", HAlign::Left);
+    put(154.0, 17.5, 6.0, 2.5, std::to_string(d.sheetNumber), pre + "sheet", HAlign::Right);
+    put(156.0, 17.5, 18.0, 2.5, l.sheets, pre + "sheets.label", HAlign::Left);
+    put(184.0, 17.5, 9.0, 2.5, std::to_string(d.sheetCount), pre + "sheets", HAlign::Right);
+    put(160.0, 7.5, 48.0, 3.5, e.organisation, pre + "organisation", HAlign::Center);
+}
+
+/// Column 26: designation turned by 180 degrees in a 70 x 14 mm box at the top-left corner.
+void addColumn26(std::vector<Primitive>& out, const SheetOptions& opt, const Rect2& frame) {
+    const Rect2 box{{frame.min.x, frame.max.y - kColumn26Height}, {frame.min.x + kColumn26Width, frame.max.y}};
+    addRect(out, box, LineStyle::Visible, kEskdThick, "sheet/column26");
+    const std::string& designation = opt.eskd.designation.empty() ? opt.title.project : opt.eskd.designation;
+    if (designation.empty()) return;
+    Text t = text(box.center(), fitHeight(designation, kColumn26Width - 2.0, 5.0), designation,
+                  "sheet/title.designation26", HAlign::Center, VAlign::Middle);
+    t.rotationDeg = 180.0;
+    out.emplace_back(std::move(t));
+}
+
 } // namespace
 
 core::Result<Sheet> makeSheet(const SheetOptions& opt, const Scale& scale, std::string id) {
@@ -143,7 +265,8 @@ core::Result<Sheet> makeSheet(const SheetOptions& opt, const Scale& scale, std::
     if (!(scale.numerator > 0 && scale.denominator > 0) || !std::isfinite(scale.factor()))
         return core::makeError(core::ErrorCode::InvalidArgument,
                                "Drawing scale " + scale.text() + " is not valid; both numbers must be positive.");
-    const Margins& m = opt.margins;
+    const bool eskd = opt.titleStyle == TitleBlockStyle::Eskd;
+    const Margins m = eskd ? Margins{kEskdLeft, kEskdOther, kEskdOther, kEskdOther} : opt.margins;
     if (m.left < 0 || m.right < 0 || m.top < 0 || m.bottom < 0)
         return core::makeError(core::ErrorCode::InvalidArgument, "Sheet margins must not be negative.");
     Sheet sheet;
@@ -153,13 +276,19 @@ core::Result<Sheet> makeSheet(const SheetOptions& opt, const Scale& scale, std::
     sheet.scale = scale;
     sheet.frame = {{m.left, m.bottom}, {sheet.width - m.right, sheet.height - m.top}};
 
-    const double tbWidth = std::min(kTitleWidth, sheet.frame.width());
+    const double tbWidth = eskd ? kEskdWidth : std::min(kTitleWidth, sheet.frame.width());
+    const double tbHeight = eskd ? kEskdHeight : kTitleHeight;
     const double calH = calibrationHeight(opt.calibration);
     const bool hasCal = opt.calibration.kind != CalibrationKind::None;
     const bool beside = hasCal && sheet.frame.width() - tbWidth >= 115.0;
-    double strip = kTitleHeight;
-    if (hasCal) strip = beside ? std::max(kTitleHeight, calH + 2 * kPad) : kTitleHeight + calH + 2 * kPad;
-    sheet.drawingArea = {{sheet.frame.min.x, sheet.frame.min.y + strip}, sheet.frame.max};
+    double strip = tbHeight;
+    if (hasCal) strip = beside ? std::max(tbHeight, calH + 2 * kPad) : tbHeight + calH + 2 * kPad;
+    sheet.drawingArea = {{sheet.frame.min.x, sheet.frame.min.y + strip},
+                         {sheet.frame.max.x, sheet.frame.max.y - (eskd ? kColumn26Height : 0.0)}};
+    if (eskd && sheet.frame.width() < kEskdWidth)
+        return core::makeError(core::ErrorCode::InvalidArgument,
+                               "A " + core::formatLength(sheet.width) + " x " + core::formatLength(sheet.height) +
+                                   " mm sheet is too narrow for the 185 mm ESKD title block.");
     if (sheet.frame.width() < 40.0 || sheet.drawingArea.height() < 40.0 ||
         (hasCal && sheet.frame.width() < 100.0 + 2 * kPad))
         return core::makeError(core::ErrorCode::InvalidArgument,
@@ -170,11 +299,17 @@ core::Result<Sheet> makeSheet(const SheetOptions& opt, const Scale& scale, std::
 
     addRect(sheet.primitives, sheet.frame, LineStyle::Border, defaultLineWeight(LineStyle::Border), "sheet/frame");
     const Rect2 tb{{sheet.frame.max.x - tbWidth, sheet.frame.min.y},
-                   {sheet.frame.max.x, sheet.frame.min.y + kTitleHeight}};
-    addTitleBlock(sheet.primitives, opt, scale, tb);
+                   {sheet.frame.max.x, sheet.frame.min.y + tbHeight}};
+    sheet.titleBlock = tb;
+    if (eskd) {
+        addEskdTitleBlock(sheet.primitives, opt, scale, tb.min);
+        addColumn26(sheet.primitives, opt, sheet.frame);
+    } else {
+        addTitleBlock(sheet.primitives, opt, scale, tb);
+    }
     if (hasCal) {
         const Vec2 corner = beside ? Vec2{sheet.frame.min.x + kPad, sheet.frame.min.y + kPad}
-                                   : Vec2{sheet.frame.min.x + kPad, sheet.frame.min.y + kTitleHeight + kPad};
+                                   : Vec2{sheet.frame.min.x + kPad, sheet.frame.min.y + tbHeight + kPad};
         addCalibration(sheet.primitives, opt.calibration, corner);
     }
     return sheet;

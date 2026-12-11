@@ -14,11 +14,13 @@ template <class C, class Id> auto findById(C& items, const Id& id) -> decltype(&
 geometry::Aabb Assembly::bounds() const {
     geometry::Aabb box;
     for (const auto& p : parts) box.expand(p.bounds());
+    for (const auto& p : profiles) box.expand(p.bounds());
     return box;
 }
 
 const Part* Assembly::findPart(const PartId& pid) const { return findById(parts, pid); }
 Part* Assembly::findPart(const PartId& pid) { return findById(parts, pid); }
+const ProfilePart* Assembly::findProfile(const PartId& pid) const { return findById(profiles, pid); }
 
 const Material* Model::findMaterial(const MaterialId& mid) const { return findById(materials, mid); }
 const EdgeBand* Model::findEdgeBand(const EdgeBandId& eid) const { return findById(edgeBands, eid); }
@@ -26,6 +28,9 @@ const HardwareDefinition* Model::findHardware(const HardwareId& hid) const {
     return findById(hardwareCatalog, hid);
 }
 const Assembly* Model::findAssembly(const AssemblyId& aid) const { return findById(assemblies, aid); }
+const ProfileSection* Model::findProfileSection(const ProfileSectionId& sid) const {
+    return findById(profileSections, sid);
+}
 
 double edgeBandThickness(const Part& part, EdgeSide s, const Model& model) noexcept {
     const auto& ref = part.edge(s);

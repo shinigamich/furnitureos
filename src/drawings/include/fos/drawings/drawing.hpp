@@ -46,7 +46,9 @@ struct AssemblyDrawingOptions {
 };
 
 struct PartDrawingOptions {
-    SheetOptions sheet; ///< sheet.title.title empty -> the part name is used.
+    /// sheet.title.title empty -> the part name is used; with TitleBlockStyle::Eskd an empty
+    /// sheet.eskd.material -> the name of the part's material (when it is in the model).
+    SheetOptions sheet;
     DrawingStyle style;
     PartViewOptions view;
 };

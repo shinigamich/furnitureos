@@ -124,6 +124,7 @@ QString QuoteText::category(production::QuoteCategory category) {
     case production::QuoteCategory::Hardware: return tr("Hardware");
     case production::QuoteCategory::Labour: return tr("Labour");
     case production::QuoteCategory::BoughtIn: return tr("Bought-in");
+    case production::QuoteCategory::Profile: return tr("Profile");
     }
     return {};
 }

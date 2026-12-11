@@ -100,6 +100,7 @@ inline void expectEqual(const domain::Part& a, const domain::Part& b, const std:
         expectEqual(a.operations[i], b.operations[i], where + ".operations[" + std::to_string(i) + "]");
     EXPECT_EQ(a.shape.has_value(), b.shape.has_value()) << where;
     EXPECT_TRUE(a.shape == b.shape) << where << ": part shapes differ"; // exact, member-wise
+    EXPECT_TRUE(a.bend == b.bend) << where << ": part bends differ";    // exact, member-wise
     EXPECT_EQ(a.custom, b.custom) << where;
 }
 

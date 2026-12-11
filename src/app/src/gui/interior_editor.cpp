@@ -120,9 +120,58 @@ InteriorEditor::InteriorEditor(Session& session, std::string itemId, std::string
     shelves_->setKeyboardTracking(false);
     shelves_->setToolTip(tr("Adjustable shelves, evenly distributed (sections that are not split)."));
     sectionForm->addRow(tr("Shelves:"), shelves_);
+    shelfMode_ = choiceBox(spacingModeChoices(), furniture::SpacingMode::Count, sectionBox);
+    shelfMode_->setObjectName(QStringLiteral("shelfMode"));
+    shelfMode_->setToolTip(tr("How the adjustable shelves are placed. A step, a minimum gap or positions are saved "
+                              "with the cabinet and applied again when its height changes."));
+    shelfValue_ = new QLineEdit(sectionBox);
+    shelfValue_->setObjectName(QStringLiteral("shelfValue"));
+    shelfValue_->setToolTip(tr("Count: number of shelves. Step: pitch in mm from the bottom of the section to the "
+                               "top face of each shelf. Minimum gap: smallest clear gap in mm. Positions: distances in "
+                               "mm from the bottom of the section to the underside of each shelf, separated by “;”."));
+    applyShelves_ = new QPushButton(tr("Place shelves"), sectionBox);
+    applyShelves_->setObjectName(QStringLiteral("applyShelfRule"));
+    auto* shelfRuleRow = new QHBoxLayout;
+    shelfRuleRow->addWidget(shelfMode_, 1);
+    shelfRuleRow->addWidget(shelfValue_, 1);
+    shelfRuleRow->addWidget(applyShelves_);
+    sectionForm->addRow(tr("Placement:"), shelfRuleRow);
     sectionForm->addRow(
         hintLabel(tr("Sizes: 300 = millimetres, 1* = share of the rest, or an expression."), sectionBox));
     layout->addWidget(sectionBox);
+
+    auto* dividerBox = new QGroupBox(tr("Partitions by rule"), this);
+    auto* dividerForm = new QFormLayout(dividerBox);
+    dividerForm->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    dividerDirection_ = narrowCombo(dividerBox);
+    dividerDirection_->setObjectName(QStringLiteral("dividerDirection"));
+    dividerDirection_->addItem(tr("Partitions (side by side)"), static_cast<int>(furniture::SplitDirection::Vertical));
+    dividerDirection_->addItem(tr("Fixed shelves (stacked)"), static_cast<int>(furniture::SplitDirection::Horizontal));
+    dividerMode_ = choiceBox(spacingModeChoices(), furniture::SpacingMode::Count, dividerBox);
+    dividerMode_->setObjectName(QStringLiteral("dividerMode"));
+    dividerValue_ = new QLineEdit(dividerBox);
+    dividerValue_->setObjectName(QStringLiteral("dividerValue"));
+    dividerValue_->setToolTip(tr("Count: number of partitions. Step: pitch in mm from the left (bottom) of the section "
+                                 "to the right (top) face of each partition. Minimum gap: smallest clear width in mm. "
+                                 "Positions: distances in mm to the left (lower) face of each partition, separated by "
+                                 "“;”."));
+    applyDividers_ = new QPushButton(tr("Place partitions"), dividerBox);
+    applyDividers_->setObjectName(QStringLiteral("applyDividerRule"));
+    removeDividers_ = new QPushButton(tr("Remove partitions"), dividerBox);
+    removeDividers_->setObjectName(QStringLiteral("removeDividerRule"));
+    removeDividers_->setToolTip(tr("The section becomes one section again with the content of its compartments."));
+    auto* dividerButtons = new QHBoxLayout;
+    dividerButtons->addWidget(applyDividers_);
+    dividerButtons->addWidget(removeDividers_);
+    dividerButtons->addStretch(1);
+    dividerForm->addRow(tr("Boards:"), dividerDirection_);
+    dividerForm->addRow(tr("Placement:"), dividerMode_);
+    dividerForm->addRow(tr("Value:"), dividerValue_);
+    dividerForm->addRow(dividerButtons);
+    dividerForm->addRow(hintLabel(tr("The compartments all get the content of the section marked “every compartment”; "
+                                     "the rule is applied again when the cabinet is resized."),
+                                  dividerBox));
+    layout->addWidget(dividerBox);
 
     auto* railBox = new QGroupBox(tr("Clothes rail"), this);
     auto* railForm = new QFormLayout(railBox);
@@ -295,6 +344,23 @@ InteriorEditor::InteriorEditor(Session& session, std::string itemId, std::string
         if (!run(project::commands::setShelfCount(itemId_, selectedPath_, count)))
             showSelected();
     });
+    auto placeShelves = [this] {
+        run(shelfSpacingCommand(itemId_, selectedPath_, valueOf<furniture::SpacingMode>(shelfMode_),
+                                shelfValue_->text()));
+    };
+    connect(applyShelves_, &QPushButton::clicked, this, placeShelves);
+    connect(shelfValue_, &QLineEdit::returnPressed, this, placeShelves);
+    auto placeDividers = [this] {
+        run(dividerSpacingCommand(itemId_, selectedPath_, valueOf<furniture::SplitDirection>(dividerDirection_),
+                                  valueOf<furniture::SpacingMode>(dividerMode_), dividerValue_->text()));
+    };
+    connect(applyDividers_, &QPushButton::clicked, this, placeDividers);
+    connect(dividerValue_, &QLineEdit::returnPressed, this, placeDividers);
+    connect(removeDividers_, &QPushButton::clicked, this, [this] {
+        const project::Item* item = session_.project().findItem(itemId_);
+        if (item && item->cabinet())
+            run(removeDividerRuleCommand(*item->cabinet(), itemId_, selectedPath_));
+    });
     connect(railEnabled_, &QCheckBox::toggled, this, [this](bool on) {
         const SectionRow* row = selectedRow();
         const bool leaf = row && row->isLeaf();
@@ -435,7 +501,7 @@ void InteriorEditor::fill() {
         auto* node = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree_);
         node->setData(0, kPathRole, QString::fromStdString(row.path));
         node->setText(0, sectionCaption(row));
-        node->setText(1, row.isRoot() ? QString() : sizeDescription(row.size));
+        node->setText(1, row.isRoot() || row.compartmentTemplate ? QString() : sizeDescription(row.size));
         node->setText(2, contentText(row));
         node->setToolTip(2, contentText(row));
         stack.resize(static_cast<std::size_t>(row.depth));
@@ -488,6 +554,31 @@ void InteriorEditor::showSelected() {
     shelves_->setValue(have ? row->shelfCount : 0);
     shelves_->setEnabled(have && row->isLeaf());
     shelves_->blockSignals(false);
+    furniture::SpacingRule shelfRule;
+    shelfRule.count = have ? row->shelfCount : 0;
+    if (have && row->shelfRule)
+        shelfRule = *row->shelfRule;
+    selectData(shelfMode_, static_cast<int>(shelfRule.mode));
+    shelfValue_->setText(spacingValueText(shelfRule));
+    for (QWidget* w : std::initializer_list<QWidget*>{shelfMode_, shelfValue_, applyShelves_})
+        w->setEnabled(have && row->isLeaf());
+    // Divider rules: a leaf can get one, a section with a rule can change or lose it; a section
+    // split into individually sized children cannot (use Remove split first).
+    const bool dividable = have && (row->isLeaf() || row->dividerRule);
+    furniture::SpacingRule dividerRule;
+    dividerRule.count = 1;
+    if (have && row->dividerRule)
+        dividerRule = *row->dividerRule;
+    selectData(dividerDirection_, static_cast<int>(have && row->dividerRule ? row->split
+                                                                          : furniture::SplitDirection::Vertical));
+    selectData(dividerMode_, static_cast<int>(dividerRule.mode));
+    dividerValue_->setText(spacingValueText(dividerRule));
+    for (QWidget* w : std::initializer_list<QWidget*>{dividerDirection_, dividerMode_, dividerValue_, applyDividers_})
+        w->setEnabled(dividable);
+    removeDividers_->setEnabled(have && row->dividerRule.has_value());
+    // The size of the compartment template is not used (every compartment gets the rule's width).
+    size_->setEnabled(have && !row->isRoot() && !row->compartmentTemplate);
+    setSize_->setEnabled(have && !row->isRoot() && !row->compartmentTemplate);
     const FrontInput in = frontInput(have ? row->front : std::nullopt);
     selectData(frontKind_, static_cast<int>(in.choice));
     selectData(overlay_, static_cast<int>(in.overlay));

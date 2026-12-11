@@ -59,6 +59,14 @@ private:
     QLineEdit* size_;
     QPushButton* setSize_;
     QSpinBox* shelves_;
+    QComboBox* shelfMode_;        ///< SpacingMode of the shelves (Count = plain shelf count).
+    QLineEdit* shelfValue_;       ///< parseSpacingRule syntax.
+    QPushButton* applyShelves_;
+    QComboBox* dividerDirection_; ///< Vertical = partitions, Horizontal = fixed shelves.
+    QComboBox* dividerMode_;      ///< SpacingMode of the dividers.
+    QLineEdit* dividerValue_;     ///< parseSpacingRule syntax.
+    QPushButton* applyDividers_;
+    QPushButton* removeDividers_;
     QComboBox* frontKind_;
     QComboBox* overlay_;
     QComboBox* hingeSide_;

@@ -181,4 +181,12 @@ Choices<furniture::CutoutKind> cutoutKindChoices() {
             {t(QT_TRANSLATE_NOOP("fos::app::gui::EnumText", "Circle")), furniture::CutoutKind::Circle}};
 }
 
+Choices<furniture::SpacingMode> spacingModeChoices() {
+    using M = furniture::SpacingMode;
+    return {{t(QT_TRANSLATE_NOOP("fos::app::gui::EnumText", "Count, evenly")), M::Count},
+            {t(QT_TRANSLATE_NOOP("fos::app::gui::EnumText", "Fixed step")), M::Step},
+            {t(QT_TRANSLATE_NOOP("fos::app::gui::EnumText", "As many as fit (minimum gap)")), M::MinGap},
+            {t(QT_TRANSLATE_NOOP("fos::app::gui::EnumText", "At positions")), M::Positions}};
+}
+
 } // namespace fos::app::gui

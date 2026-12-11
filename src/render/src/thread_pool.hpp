@@ -11,7 +11,10 @@ namespace fos::render {
 
 /// Fixed set of worker threads executing one parallelFor() at a time. The calling thread
 /// participates; parallelFor() returns when every index has been processed. Owned by one
-/// Renderer; not shared.
+/// Renderer; not shared. A worker joins a job only while it is posted (job_ set, under the
+/// mutex) and takes its function and count under the mutex; parallelFor() waits for every
+/// worker that joined, so a late worker never runs a finished job or reads the next one's
+/// fields unsynchronised.
 class ThreadPool {
 public:
     explicit ThreadPool(int threads);
@@ -25,7 +28,7 @@ public:
 
 private:
     void workerLoop();
-    void drain();
+    void drain(const std::function<void(int)>& fn, int count);
 
     std::vector<std::thread> workers_;
     std::mutex mutex_;

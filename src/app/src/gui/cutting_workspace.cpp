@@ -13,6 +13,7 @@
 #include "fos/nesting/svg.hpp"
 #include "inspector_panel.hpp"
 #include "nesting_settings_form.hpp"
+#include "profile_cutting_box.hpp"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -206,6 +207,8 @@ CuttingWorkspace::CuttingWorkspace(Session& session, QWidget* parent) : QWidget(
     layout->addWidget(heuristic);
     layout->addWidget(summary_);
     layout->addWidget(routed_);
+    profiles_ = new ProfileCuttingBox(session_, this); // ADR-0010: hidden without profile parts
+    layout->addWidget(profiles_);
     layout->addLayout(lower, 1);
 
     connect(&session_, &Session::projectChanged, this, [this] {
@@ -320,6 +323,7 @@ void CuttingWorkspace::refresh() {
     scope_->setCurrentIndex(std::max(0, scope_->findData(scope)));
     loadSettings();
     nesting_->load();
+    profiles_->refresh();
     if (!rows_.empty()) summary_->selectRow(std::min(keep, static_cast<int>(rows_.size()) - 1));
     else showPlan();
 }

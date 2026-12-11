@@ -139,6 +139,13 @@ bool isAxisAligned(const geometry::Transform& placement) noexcept;
 /// visible, do not hide anything, are not cut by a section plane, and are reported
 /// with code "drawings.hlr.not_axis_aligned" in View::diagnostics.
 ///
+/// Bent parts (domain::isBent, ADR-0009), at any placement: the tessellated bent body (chord
+/// tolerance 0.1 mm: long edges, end rectangles and the face silhouettes across the width) as
+/// hideable lines, each at the nearer depth of its ends. APPROXIMATION: such a part hides nothing
+/// (not even its own far edges) and is not cut by a section plane (it is left out only when it
+/// lies entirely on the viewer's side); Warning "drawings.hlr.bent_approximate" per part. Its
+/// footprint is Oblique.
+///
 /// Contoured parts (domain::hasShape and not isRectangularOutline, ADR-0008):
 ///  * FACE-ON (thickness along the view direction): the exact projected finished outline and
 ///    the cut-outs are drawn (lines in `segments`, arcs in `arcs`), hidden-line removed

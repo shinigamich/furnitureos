@@ -2,6 +2,7 @@
 #include "fos/app/context_actions.hpp"
 
 #include "fos/app/cabinet_parts.hpp"
+#include "fos/app/distribute_panels.hpp"
 #include "fos/app/edit_tools.hpp"
 #include "fos/app/group_actions.hpp"
 #include "fos/app/interior_rows.hpp"
@@ -93,6 +94,8 @@ ContextMenuPlan planContextMenu(const Session& session, const ContextQuery& quer
     const bool single = items.size() == 1;
     if (!single || sel.partIds.size() > 1 || item == nullptr) {
         plan.kind = ContextTargetKind::Items;
+    } else if (item->isProfile()) {
+        plan.kind = ContextTargetKind::Items; // profile (ADR-0010): item actions only
     } else if (!item->isCabinet()) {
         plan.kind = ContextTargetKind::Panel;
         plan.partId = item->panel()->panel.id.str();
@@ -121,6 +124,17 @@ ContextMenuPlan planContextMenu(const Session& session, const ContextQuery& quer
         add({A::EdgeBands});
         if (plan.kind == ContextTargetKind::Panel) add({A::Machining});
     }
+    if (!project.libraries.edgeBands.empty()) {
+        if (!panelTarget) separator();
+        add({A::CloseEdges});
+    }
+    if (items.size() == 2 && sel.partIds.empty() && session.resolved() != nullptr &&
+        std::all_of(items.begin(), items.end(), [&](const std::string& id) {
+            const project::Item* it = project.findItem(id);
+            return it != nullptr && it->panel() != nullptr;
+        }) &&
+        suggestedBoardOrientation(project, *session.resolved(), items))
+        add({A::PanelsBetween});
     if (plan.kind == ContextTargetKind::Cabinet || plan.kind == ContextTargetKind::CabinetPart) {
         const furniture::CabinetDefinition* cab = item->cabinet();
         separator();
@@ -217,6 +231,27 @@ core::Result<std::vector<std::string>> pasteItemsAt(Session& session, const std:
     if (auto r = session.execute(command); !r) return r.error();
     session.selectItems(ids);
     return ids;
+}
+
+std::vector<project::EdgeTarget> edgeTargets(const Session& session) {
+    std::vector<project::EdgeTarget> out;
+    const Selection& sel = session.selection();
+    if (!sel.partIds.empty()) {
+        for (const std::string& part : sel.partIds) {
+            const std::string item = session.itemOfPart(part);
+            if (!item.empty()) out.push_back({item, part});
+        }
+        return out;
+    }
+    for (const std::string& item : sel.allItems()) out.push_back({item, {}});
+    return out;
+}
+
+core::Result<project::Command> closeEdgesCommand(const Session& session, const std::string& bandId,
+                                                 project::EdgeFilter filter) {
+    auto targets = edgeTargets(session);
+    if (targets.empty()) return invalid("Select the panels or cabinets whose open edges get the edge band.");
+    return project::commands::bandOpenEdges(std::move(targets), bandId, filter);
 }
 
 } // namespace fos::app

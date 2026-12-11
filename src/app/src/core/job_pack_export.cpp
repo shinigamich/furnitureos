@@ -29,6 +29,7 @@ QString jobPackSectionTitle(production::JobPackSection section) {
     case S::BoughtIn: return JobPackText::tr("Bought-in items");
     case S::EdgeBanding: return JobPackText::tr("Edge banding");
     case S::Hardware: return JobPackText::tr("Hardware");
+    case S::Profiles: return JobPackText::tr("Profiles");
     case S::Packing: return JobPackText::tr("Packing list");
     case S::Assembly: return JobPackText::tr("Assembly sheets");
     case S::Plans: return JobPackText::tr("Cutting plans");

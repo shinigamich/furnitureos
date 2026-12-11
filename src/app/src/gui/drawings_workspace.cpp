@@ -4,6 +4,7 @@
 
 #include "flow_layout.hpp"
 #include "drawing_annotations.hpp"
+#include "settings.hpp"
 
 #include "fos/app/session.hpp"
 #include "fos/printing/paint.hpp"
@@ -59,6 +60,10 @@ DrawingsWorkspace::DrawingsWorkspace(Session& session, QWidget* parent) : QWidge
     scale_ = new QComboBox(this);
     scale_->addItem(tr("Fit to sheet"), 0.0);
     for (double d : {1.0, 2.0, 5.0, 10.0, 20.0, 50.0}) scale_->addItem(QStringLiteral("1:%1").arg(d), d);
+    eskd_ = new QCheckBox(tr("ESKD"), this);
+    eskd_->setObjectName(QStringLiteral("drawingEskd"));
+    eskd_->setChecked(Preferences::load().eskdTitleBlock);
+    eskd_->setToolTip(tr("ESKD / DSTU frame (20 mm filing margin) and title block form 1, 185 x 55 mm"));
     sheet_ = new QComboBox(this);
     zoom_ = new QComboBox(this);
     zoom_->addItem(tr("Fit width"), 0);
@@ -90,7 +95,7 @@ DrawingsWorkspace::DrawingsWorkspace(Session& session, QWidget* parent) : QWidge
     dxf_ = dxf;
     auto* print = new QPushButton(tr("Print…"), this);
     bar->addWidget(flowGroup(this, tr("Drawing:"), {target_}));
-    bar->addWidget(flowGroup(this, tr("Paper:"), {paper_, orientation_}));
+    bar->addWidget(flowGroup(this, tr("Paper:"), {paper_, orientation_, eskd_}));
     bar->addWidget(flowGroup(this, tr("Scale:"), {scale_}));
     bar->addWidget(flowGroup(this, tr("Sheet:"), {sheet_}));
     bar->addWidget(flowGroup(this, tr("Zoom:"), {zoom_}));
@@ -151,6 +156,7 @@ DrawingsWorkspace::DrawingsWorkspace(Session& session, QWidget* parent) : QWidge
         connect(c, qOverload<int>(&QComboBox::activated), this, [this] { regenerate(); });
     connect(explode_, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this] { regenerate(); });
     connect(balloons_, &QCheckBox::toggled, this, [this] { regenerate(); });
+    connect(eskd_, &QCheckBox::toggled, this, [this] { regenerate(); });
     connect(sheet_, qOverload<int>(&QComboBox::activated), this, [this] { renderSheet(); });
     connect(zoom_, qOverload<int>(&QComboBox::activated), this, [this] { renderSheet(); });
     connect(pdf, &QPushButton::clicked, this, &DrawingsWorkspace::exportPdf);
@@ -217,6 +223,7 @@ std::optional<DrawingRequest> DrawingsWorkspace::request() const {
     r.id = selected.mid(2).toStdString();
     r.format = static_cast<drawings::PaperFormat>(paper_->currentData().toInt());
     r.orientation = static_cast<drawings::PaperOrientation>(orientation_->currentData().toInt());
+    r.titleStyle = eskd_->isChecked() ? drawings::TitleBlockStyle::Eskd : drawings::TitleBlockStyle::Simple;
     const double denominator = scale_->currentData().toDouble();
     if (denominator > 0) r.scale = drawings::Scale{1, denominator};
     r.date = QDate::currentDate().toString(Qt::ISODate).toStdString();

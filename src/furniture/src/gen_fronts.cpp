@@ -92,7 +92,7 @@ core::Result<void> buildFront(Gen& g, const FrontSpec& spec, const std::string& 
     if (inset && g.v(p::kShelfSetback) < ft - core::kLengthEps) {
         // An inset front occupies y in [0, front_thickness] inside the carcass.
         const auto s = findSection(g.def.interior, path);
-        if (s && s.value()->shelfCount > 0)
+        if (s && hasShelves(*s.value()))
             return core::makeError(core::ErrorCode::ConstraintViolation,
                                    label + ": an inset front of " + num(ft) + " mm needs a shelf setback of at least " +
                                        num(ft) + " mm (is " + num(g.v(p::kShelfSetback)) + " mm), otherwise it collides "

@@ -267,7 +267,7 @@ TEST(Drafting, HiddenLayersAreNotDrawnAndTitleFieldsApply) {
     doc.sheets[0].entities.push_back(e);
     doc.sheets[0].title.scale = "1:10 / 1:20";
     doc.sheets[0].title.notes = "All edges ABS 2 mm";
-    doc.sheets.push_back(DraftSheet{"s2", "Sheet 2", PaperFormat::A4, PaperOrientation::Portrait, {}, {}, {}, {}});
+    doc.sheets.push_back(DraftSheet{"s2", "Sheet 2", PaperFormat::A4, PaperOrientation::Portrait, {}, {}, {}, {}, {}, {}});
     const DraftSheetRender r = render(doc, model);
     EXPECT_FALSE(std::any_of(r.sheet.primitives.begin(), r.sheet.primitives.end(),
                              [](const Primitive& p) { return elementIdOf(p) == "draft/ln"; }));
@@ -317,6 +317,184 @@ TEST(Drafting, EditingHelpersAndChecks) {
     EXPECT_EQ(entityAt(r, {135.9, 130}), "e1");
     EXPECT_EQ(viewAt(r, {140, 130}), "v1");
     EXPECT_EQ(viewAt(r, {5, 5}), "");
+}
+
+// --- ordinate dimensions and level marks ------------------------------------------------------
+
+DraftEntity dimE(std::string id, DraftDimensionKind kind, Vec2 base, Vec2 p, double offset, std::string viewId = "v1") {
+    DraftDimension d;
+    d.kind = kind;
+    d.points = {{base, {}}, {p, {}}};
+    d.offset = offset;
+    d.viewId = std::move(viewId);
+    DraftStyle st;
+    st.weight = 0.25;
+    return DraftEntity{std::move(id), st, d};
+}
+
+std::vector<const Primitive*> primitivesOf(const DraftSheetRender& r, const std::string& id) {
+    std::vector<const Primitive*> out;
+    for (const Primitive& p : r.sheet.primitives)
+        if (elementIdOf(p) == "draft/" + id) out.push_back(&p);
+    return out;
+}
+
+const Text* textOf(const DraftSheetRender& r, const std::string& id) {
+    for (const Primitive* p : primitivesOf(r, id))
+        if (const auto* t = std::get_if<Text>(p)) return t;
+    return nullptr;
+}
+
+TEST(Drafting, OrdinateValuesAreDistancesFromTheBaseAtTheViewScale) {
+    const domain::Model model = domain::fixtures::basicCabinet();
+    DraftDocument doc = baseDocument();
+    // Base = carcass corner (0, 0) -> paper (100, 100); top-right corner (800, 720) -> (180, 172).
+    doc.sheets[0].entities.push_back(dimE("ox", DraftDimensionKind::OrdinateX, {100, 100}, {180, 172}, -10));
+    doc.sheets[0].entities.push_back(dimE("oy", DraftDimensionKind::OrdinateY, {100, 100}, {180, 172}, -10));
+    // Left of / below the base: unsigned distance (paper 10 / 5 mm at 1:10).
+    doc.sheets[0].entities.push_back(dimE("ox2", DraftDimensionKind::OrdinateX, {100, 100}, {90, 95}, -10));
+    doc.sheets[0].entities.push_back(dimE("oy2", DraftDimensionKind::OrdinateY, {100, 100}, {90, 95}, -10));
+    // The base itself: 0.
+    doc.sheets[0].entities.push_back(dimE("o0", DraftDimensionKind::OrdinateX, {100, 100}, {100, 100}, -10));
+    // No view: paper 1:1.
+    doc.sheets[0].entities.push_back(dimE("op", DraftDimensionKind::OrdinateX, {0, 0}, {12.5, 3}, -10, ""));
+    const DraftSheetRender r = render(doc, model);
+    EXPECT_NEAR(r.findEntity("ox")->measure->value, 800.0, 1e-9);
+    EXPECT_NEAR(r.findEntity("oy")->measure->value, 720.0, 1e-9);
+    EXPECT_NEAR(r.findEntity("ox2")->measure->value, 100.0, 1e-9);
+    EXPECT_NEAR(r.findEntity("oy2")->measure->value, 50.0, 1e-9);
+    EXPECT_NEAR(r.findEntity("o0")->measure->value, 0.0, 1e-9);
+    EXPECT_NEAR(r.findEntity("op")->measure->value, 12.5, 1e-9);
+    EXPECT_FALSE(r.findEntity("ox")->measure->angle);
+    EXPECT_FALSE(r.findEntity("ox")->stale);
+    ASSERT_NE(textOf(r, "ox"), nullptr);
+    EXPECT_EQ(textOf(r, "ox")->text, "800");
+    EXPECT_EQ(textOf(r, "o0")->text, "0");
+}
+
+TEST(Drafting, OrdinateIsDrawnAsALeaderToTheBaseLineWithTheValueAlongIt) {
+    const domain::Model model = domain::fixtures::basicCabinet();
+    DraftDocument doc = baseDocument();
+    // X ordinate of (180, 172) from base (100, 100), offset -10: the leader runs down from the
+    // point (1 mm extension gap) to y = 100 - 10 = 90; the text is rotated 90° (read upwards), starts
+    // at the leader end and lies 0.8 mm (text gap) left of the leader.
+    doc.sheets[0].entities.push_back(dimE("ox", DraftDimensionKind::OrdinateX, {100, 100}, {180, 172}, -10));
+    // Y ordinate of the same point, offset +95: the leader runs right to x = 195, the text
+    // (horizontal) ends at the leader end, 0.8 mm above it.
+    doc.sheets[0].entities.push_back(dimE("oy", DraftDimensionKind::OrdinateY, {100, 100}, {180, 172}, 95));
+    const DraftSheetRender r = render(doc, model);
+    const Line* lx = nullptr;
+    for (const Primitive* p : primitivesOf(r, "ox"))
+        if (const auto* l = std::get_if<Line>(p)) lx = l;
+    ASSERT_NE(lx, nullptr);
+    EXPECT_TRUE(samePoint(lx->a, {180, 171}, 1e-9));
+    EXPECT_TRUE(samePoint(lx->b, {180, 90}, 1e-9));
+    EXPECT_EQ(lx->style, LineStyle::Dimension);
+    const Text* tx = textOf(r, "ox");
+    ASSERT_NE(tx, nullptr);
+    EXPECT_NEAR(tx->rotationDeg, 90.0, 1e-9);
+    EXPECT_EQ(tx->hAlign, HAlign::Left);
+    EXPECT_TRUE(samePoint(tx->position, {179.2, 90}, 1e-9));
+    const Text* ty = textOf(r, "oy");
+    ASSERT_NE(ty, nullptr);
+    EXPECT_EQ(ty->text, "720");
+    EXPECT_NEAR(ty->rotationDeg, 0.0, 1e-9);
+    EXPECT_EQ(ty->hAlign, HAlign::Right);
+    EXPECT_TRUE(samePoint(ty->position, {195, 172.8}, 1e-9));
+    // Bounds cover the leader, so the ordinate can be picked and box-selected.
+    EXPECT_FALSE(r.findEntity("ox")->bounds.empty());
+    EXPECT_EQ(entityAt(r, {180, 120}), "ox");
+}
+
+TEST(Drafting, LevelMarksShowTheSignedHeightInMetresOrMillimetres) {
+    EXPECT_EQ(formatLevel(720, DraftLevelUnit::Metres), "+0,720");
+    EXPECT_EQ(formatLevel(-350, DraftLevelUnit::Metres), "-0,350");
+    EXPECT_EQ(formatLevel(1050, DraftLevelUnit::Metres), "+1,050");
+    EXPECT_EQ(formatLevel(0.0004, DraftLevelUnit::Metres), "±0,000"); // rounds to zero
+    EXPECT_EQ(formatLevel(-4, DraftLevelUnit::Metres), "-0,004");
+    EXPECT_EQ(formatLevel(720, DraftLevelUnit::Millimetres), "+720");
+    EXPECT_EQ(formatLevel(-350.5, DraftLevelUnit::Millimetres, 1), "-350.5");
+    EXPECT_EQ(formatLevel(0, DraftLevelUnit::Millimetres), "±0");
+
+    const domain::Model model = domain::fixtures::basicCabinet();
+    DraftDocument doc = baseDocument();
+    // Floor = base (100, 100); top of the carcass paper y 172 -> 720 mm at 1:10; a point 35 paper
+    // mm below the floor -> -350 mm.
+    doc.sheets[0].entities.push_back(dimE("lv", DraftDimensionKind::Level, {100, 100}, {180, 172}, 15));
+    doc.sheets[0].entities.push_back(dimE("lv0", DraftDimensionKind::Level, {100, 100}, {150, 100}, 0));
+    doc.sheets[0].entities.push_back(dimE("lvn", DraftDimensionKind::Level, {100, 100}, {150, 65}, -5));
+    DraftEntity mm = dimE("lvmm", DraftDimensionKind::Level, {100, 100}, {180, 172}, 15);
+    std::get<DraftDimension>(mm.shape).levelUnit = DraftLevelUnit::Millimetres;
+    doc.sheets[0].entities.push_back(mm);
+    const DraftSheetRender r = render(doc, model);
+    EXPECT_NEAR(r.findEntity("lv")->measure->value, 720.0, 1e-9);
+    EXPECT_NEAR(r.findEntity("lvn")->measure->value, -350.0, 1e-9);
+    EXPECT_EQ(textOf(r, "lv")->text, "+0,720");
+    EXPECT_EQ(textOf(r, "lv0")->text, "±0,000");
+    EXPECT_EQ(textOf(r, "lvn")->text, "-0,350");
+    EXPECT_EQ(textOf(r, "lvmm")->text, "+720");
+    // Geometry of "lv": tip at (195, 172); 90° triangle 3 mm high (1.2 x arrow size 2.5) with
+    // its apex on the level line; stem up to the shelf at 172 + 3 + 2.5 + 2 x 0.8 = 179.1; text
+    // on the shelf, right of the stem (positive offset).
+    const Polyline* tri = nullptr;
+    bool extension = false, stem = false;
+    for (const Primitive* p : primitivesOf(r, "lv")) {
+        if (const auto* pl = std::get_if<Polyline>(p)) tri = pl;
+        if (const auto* l = std::get_if<Line>(p)) {
+            extension = extension || (samePoint(l->a, {181, 172}, 1e-9) && samePoint(l->b, {196.5, 172}, 1e-9));
+            stem = stem || (samePoint(l->a, {195, 172}, 1e-9) && samePoint(l->b, {195, 179.1}, 1e-9));
+        }
+    }
+    ASSERT_NE(tri, nullptr);
+    ASSERT_EQ(tri->points.size(), 3u);
+    EXPECT_TRUE(tri->closed);
+    EXPECT_TRUE(samePoint(tri->points[0], {195, 172}, 1e-9));
+    EXPECT_TRUE(samePoint(tri->points[1], {192, 175}, 1e-9));
+    EXPECT_TRUE(samePoint(tri->points[2], {198, 175}, 1e-9));
+    EXPECT_TRUE(extension);
+    EXPECT_TRUE(stem);
+    EXPECT_EQ(textOf(r, "lv")->hAlign, HAlign::Left);
+    EXPECT_TRUE(samePoint(textOf(r, "lv")->position, {195.8, 179.9}, 1e-9));
+    // Negative offset: shelf and text on the left.
+    EXPECT_EQ(textOf(r, "lvn")->hAlign, HAlign::Right);
+    // Exports carry the value (SVG and DXF through the normal primitives).
+    EXPECT_NE(toSvg(r.sheet).find("+0,720"), std::string::npos);
+    EXPECT_NE(draftSheetToDxf(r).find("+0,720"), std::string::npos);
+}
+
+TEST(Drafting, OrdinatesAndLevelsOnPictorialViewsAreNotTrueLengths) {
+    const domain::Model model = domain::fixtures::basicCabinet();
+    DraftDocument doc = baseDocument();
+    SheetView iso;
+    iso.id = "v2";
+    iso.assemblyIds = {"cab1"};
+    iso.kind = SheetViewKind::Isometric;
+    iso.scale = {1, 20};
+    iso.origin = {300, 120};
+    doc.sheets[0].views.push_back(iso);
+    doc.sheets[0].entities.push_back(dimE("ox", DraftDimensionKind::OrdinateX, {300, 120}, {320, 140}, -10, "v2"));
+    doc.sheets[0].entities.push_back(dimE("lv", DraftDimensionKind::Level, {300, 120}, {320, 140}, 10, "v2"));
+    const DraftSheetRender r = render(doc, model);
+    EXPECT_NEAR(r.findEntity("ox")->measure->value, 400.0, 1e-9);
+    EXPECT_TRUE(r.findEntity("ox")->measure->notTrueLength);
+    EXPECT_TRUE(r.findEntity("lv")->measure->notTrueLength);
+}
+
+TEST(Drafting, CheckDocumentNeedsTwoPointsForOrdinatesAndLevels) {
+    DraftDocument doc = baseDocument();
+    DraftEntity e = dimE("ox", DraftDimensionKind::OrdinateY, {0, 0}, {1, 1}, -10);
+    EXPECT_TRUE(checkDocument([&] {
+                    DraftDocument d = doc;
+                    d.sheets[0].entities.push_back(e);
+                    return d;
+                }())
+                    .ok());
+    std::get<DraftDimension>(e.shape).points.push_back({{2, 2}, {}});
+    doc.sheets[0].entities.push_back(e);
+    const auto r = checkDocument(doc);
+    ASSERT_FALSE(r.ok());
+    EXPECT_NE(r.error().message.find("ordinate-y dimension"), std::string::npos) << r.error().message;
+    EXPECT_NE(r.error().message.find("needs 2 points"), std::string::npos);
 }
 
 } // namespace

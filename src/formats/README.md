@@ -306,10 +306,29 @@ Common keys: `id` (R, non-empty), `type` (R: `"hole"`, `"groove"` or `"pocket"`)
 | `placement` | Placement | | identity | part frame → assembly frame |
 | `operations` | array of Operation | | `[]` | ids unique within the part |
 | `shape` | PartShape (3.9.1) | | absent | contoured part (ADR-0008); **omitted** for rectangular parts, which are therefore written exactly as before shapes existed. With a shape, `edges` must be empty (explicit `null`s allowed). Written after `operations`, before `custom` |
+| `bend` | PartBend | | absent | bent part (ADR-0009); **omitted** for flat parts, which are therefore written exactly as before bends existed. Cannot be combined with `shape` (error at `…/bend`); must pass `domain::checkBend` for the part's length and thickness. Written after `shape`, before `custom` |
 | `custom` | object string→string | | `{}` | |
 
-A preserved unknown-key entry `custom["json:shape"]` (from an older reader) is never turned back into a
-`shape` key: it stays an ordinary custom property.
+A preserved unknown-key entry `custom["json:shape"]` or `custom["json:bend"]` (from an older reader) is never
+turned back into a `shape` / `bend` key: it stays an ordinary custom property.
+
+PartBend (`fos/domain/bend.hpp`; all keys written, unknown keys are errors):
+
+```json
+"bend": {"radius": 300, "angle": 90, "direction": "a", "radiusOn": "inner", "developedOn": "neutral",
+         "straightBefore": 100}
+```
+
+| Key | Type | Req | Default | Notes |
+|---|---|---|---|---|
+| `radius` | number | R | | > 0, mm, measured on `radiusOn` |
+| `angle` | number | R | | degrees, in (0, 180] |
+| `direction` | `"a"` / `"b"` | | `"a"` | face on the inside (concave side) of the bend |
+| `radiusOn`, `developedOn` | `"inner"` / `"neutral"` / `"outer"` | | `"inner"` / `"neutral"` | surface of the radius; layer whose length is the part length (flat blank) |
+| `straightBefore` | number | | 0 | >= 0, mm, flat lead-in from x = 0; the lead-out is derived (length − lead-in − arc) |
+
+The same object is the optional `bend` key of a free panel in a `.fosp` project (`PanelDefinition::bend`),
+written only when present.
 
 #### 3.9.1 PartShape — unknown keys rejected
 
@@ -363,6 +382,7 @@ Cut-outs may be written in either orientation; it is kept as written. The limits
 | `placement` | Placement | | identity | assembly frame → project frame |
 | `parts` | array of Part | | `[]` | ids unique within the assembly |
 | `hardware` | array of HardwareInstance | | `[]` | ids unique within the assembly |
+| `profiles` | array of ProfilePart (3.12) | | absent | profile parts (ADR-0010); **omitted** when empty, so assemblies without profiles are written exactly as before. Ids unique within the assembly, also against `parts` |
 
 ### 3.11 Model — unknown keys rejected
 
@@ -372,6 +392,7 @@ Cut-outs may be written in either orientation; it is kept as written. The limits
 | `edgeBands` | array of EdgeBand | `[]` | unique ids |
 | `hardwareCatalog` | array of HardwareDefinition | `[]` | unique ids |
 | `assemblies` | array of Assembly | `[]` | unique ids |
+| `profileSections` | array of ProfileSection (3.12) | absent | unique ids; **omitted** when empty (ADR-0010) |
 
 The codecs validate each value and id uniqueness. They do **not** check cross-references (a part naming a
 material that is not in the model decodes fine); that is the `validation` module's job.
@@ -380,6 +401,30 @@ material that is not in the model decodes fine); that is the `validation` module
 the format cannot represent or would reject on load (NaN/∞, non-positive sizes, non-rigid placements, duplicate
 ids, out-of-range enumerators). Use it before saving so that a file that cannot be read back is never written.
 Plain `toJson` never fails; a non-finite number would be written as `null`.
+
+### 3.12 Profile types (ADR-0010) — `codec_profile.cpp`
+
+**ProfileOutline** — unknown keys rejected: `outer` (contour as in 3.9.1, R), `holes` (array of contours, omitted
+when empty, at most `kMaxProfileHoles`). Checked with `domain::validateProfileOutline` (outer counter-clockwise,
+holes strictly inside and disjoint).
+
+**ProfileSection** *(custom)*:
+
+| Key | Type | | Default | Rule |
+|---|---|---|---|---|
+| `id`, `name` | string | R | | non-empty |
+| `manufacturer`, `code`, `supplier`, `material`, `finish` | string | | `""` | free text |
+| `outline` | ProfileOutline | R | | |
+| `stockLength` | number | | 0 | ≥ 0 mm; 0 = unknown (no cutting plan) |
+| `pricePerMetre` | number | | 0 | ≥ 0; 0 = unknown (never guessed) |
+| `color` | Color | | | |
+
+**ProfileEndCut** — unknown keys rejected: `angle` (number, R; 0 = square, \|angle\| ≤ 80 checked with the part),
+`plane` (`"width"` default, omitted; or `"height"`).
+
+**ProfilePart** *(custom)*: `id` (R), `name` (R), `section` (R, id in `profileSections`), `outline` (R, the
+resolver's copy of the section geometry), `length` (> 0, R, long-point length), `startCut` / `endCut` (omitted
+when square), `placement` (identity default). Checked with `domain::validateProfilePart` (mitres fit the length).
 
 ---
 
@@ -392,6 +437,7 @@ Container kind `furnitureos-library`, `formatVersion` 1. Payload:
 | `materials` | array of Material (3.4) | unique ids |
 | `edgeBands` | array of EdgeBand (3.5) | unique ids |
 | `hardware` | array of HardwareDefinition (3.6) | unique ids |
+| `profileSections` | array of ProfileSection (3.12) | unique ids; written only when not empty (ADR-0010); merged like the other lists (category `profile section`) |
 | other keys | any | preserved (`Library::extra`) and written back |
 
 `importLibrary(path, options)` reads the file with `readFile` (limit `options.maxFileBytes`) and parses it with

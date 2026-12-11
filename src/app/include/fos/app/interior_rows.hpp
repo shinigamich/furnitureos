@@ -32,6 +32,11 @@ struct SectionRow {
     std::optional<furniture::FrontSpec> front;
     std::optional<furniture::HangingRailSpec> hangingRail; ///< Leaf only: clothes rail.
     std::optional<furniture::InnerDrawerSpec> innerDrawers; ///< Leaf only: drawers behind the door.
+    std::optional<furniture::SpacingRule> shelfRule;   ///< Leaf only: shelves by rule (shelfCount is 0).
+    std::optional<furniture::SpacingRule> dividerRule; ///< Split only: partitions / fixed shelves by rule.
+    /// The one child of a section with a divider rule: its content is repeated in every
+    /// compartment and its own size is not used.
+    bool compartmentTemplate = false;
     bool isRoot() const noexcept { return depth == 0; }
     bool isLeaf() const noexcept { return split == furniture::SplitDirection::None; }
 };
@@ -76,6 +81,37 @@ core::Result<project::Command> sectionSizeCommand(const std::string& itemId, con
                                                   const QString& text);
 /// commands::setInterior with an empty leaf (no shelves, no front).
 project::Command clearInteriorCommand(const std::string& itemId);
+
+/// Translated rule text for the content column: "3 evenly", "every 320 mm", "as many as fit,
+/// at least 250 mm apart", "at 300; 650 mm".
+QString spacingRuleText(const furniture::SpacingRule& rule);
+/// Text of the value field for a rule (inverse of parseSpacingRule): the count, the step, the
+/// minimum gap or the positions separated by "; ".
+QString spacingValueText(const furniture::SpacingRule& rule);
+/// Value field of the shelf / divider rule editor for `mode`:
+///  * Count: a whole number >= 0 (equal clear gaps);
+///  * Step: the pitch in mm (> 0), measured from the bottom (left) inner face to the top (right)
+///    face of each board; the remainder stays at the top (right);
+///  * MinGap: the smallest clear gap in mm (> 0); as many boards as fit, evenly;
+///  * Positions: ";"-separated distances in mm from the bottom (left) inner face to the lower
+///    (left) face of each board, ascending.
+/// InvalidArgument for anything else; whether the boards fit is judged by the furniture module.
+core::Result<furniture::SpacingRule> parseSpacingRule(furniture::SpacingMode mode, const QString& text);
+/// Shelves of the LEAF at `path`: Count is a plain shelf count (commands::setShelfCount, no
+/// rule saved); the other modes save the rule (commands::setShelfRule) so that it is applied
+/// again when the cabinet is resized.
+core::Result<project::Command> shelfSpacingCommand(const std::string& itemId, const std::string& path,
+                                                   furniture::SpacingMode mode, const QString& text);
+/// Partitions (Vertical) or fixed shelves (Horizontal) of the section at `path` by rule
+/// (commands::setDividerRule): a leaf becomes a split section whose one compartment template
+/// takes its shelves, rail and inner drawers; the rule is saved and applied again on resize.
+core::Result<project::Command> dividerSpacingCommand(const std::string& itemId, const std::string& path,
+                                                     furniture::SplitDirection direction,
+                                                     furniture::SpacingMode mode, const QString& text);
+/// commands::setDividerRule(nullopt): the section becomes one section again holding the
+/// compartment template's content. InvalidArgument when it has no divider rule.
+core::Result<project::Command> removeDividerRuleCommand(const furniture::CabinetDefinition& cabinet,
+                                                        const std::string& itemId, const std::string& path);
 
 /// What the front editor shows / submits.
 struct FrontInput {

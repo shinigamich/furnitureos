@@ -24,6 +24,14 @@ struct ScenePart {
     /// True when the part is drawn as the extrusion of its contour (domain::hasShape and not
     /// domain::isRectangularOutline, ADR-0008); false = finished-size box (exactly as before).
     bool contoured = false;
+    /// True when the part is drawn bent (domain::isBent, ADR-0009): the flat section swept along
+    /// the bend (domain::bentPartMesh at shapeChordTolerance(L, W)); `size` stays the flat blank.
+    bool bent = false;
+    /// True for a profile part (ADR-0010): drawn as viewport::makeProfileGeometry (section
+    /// extruded between its end cuts, mitres included) and picked on that mesh. `size` is the
+    /// bounding box [0, length] x section box, `world` maps that box (its minimum corner at the
+    /// origin) to the project frame. Profiles follow the panels of their assembly in parts().
+    bool profile = false;
     // --- Realistic material display (phase 20) ---
     bool hasGrain = false;   ///< Material::hasGrain (procedural wood grain / decor direction).
     domain::GrainDirection grain = domain::GrainDirection::None; ///< Part::grain (None = along length).
@@ -67,7 +75,8 @@ struct LineVertex {
 
 class Scene {
 public:
-    /// Rebuild from a model (parts in model order: assemblies, then parts). Parts with a
+    /// Rebuild from a model (parts in model order: assemblies, then parts, then the assembly's
+    /// profile parts, ScenePart::profile). Parts with a
     /// non-positive or non-finite size are kept in parts() but produce no geometry and are
     /// never picked.
     void setModel(const domain::Model& model);
@@ -113,6 +122,10 @@ public:
     /// True when a section plane is set and part `index` lies entirely on its removed side.
     bool isSectionRemoved(std::size_t index) const noexcept;
 
+    /// Bounding box of part `index` in its PART frame: [0, size] for boxes and contoured parts,
+    /// the bent body's box (domain::bentLocalBounds) for bent parts; empty for an invalid index.
+    geometry::Aabb localBounds(std::size_t index) const;
+
     /// Feature edges of part `index` in its PART frame (box edges or contour feature edges).
     const std::vector<geometry::Edge3>& localEdges(std::size_t index) const;
 
@@ -152,7 +165,17 @@ private:
     std::vector<std::vector<std::optional<domain::Color>>> edgeColors_;
     std::vector<std::vector<std::int32_t>> wallSegments_;
     std::vector<std::size_t> capVertices_;
+    // Bent parts (ADR-0009): per part the bend (nullopt for others), local box, and per mesh vertex
+    // the flat (developed) position and normal used for surface coordinates and edge bands.
+    struct BendData {
+        domain::PartBend bend;
+        double length = 0, thickness = 0;
+    };
+    std::vector<std::optional<BendData>> bends_;
+    std::vector<geometry::Aabb> localBoxes_;
+    std::vector<std::vector<geometry::Vec3>> flatPositions_, flatNormals_;
     SurfaceVertex surfaceOf(std::size_t part, std::size_t vertex, geometry::Vec3 local, geometry::Vec3 normal) const;
+    void addProfile(const domain::Model& model, const domain::Assembly& a, const domain::ProfilePart& profile);
     std::vector<std::string> hidden_, isolated_, selected_; // sorted
     std::optional<SectionPlane> section_;
 };

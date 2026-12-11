@@ -31,6 +31,7 @@ ProductionReports productionReports(const domain::Model& m, const ProductionOpti
     r.hardware = production::hardwareReport(m, o.scope);
     r.machining = production::machiningSummary(m, o.machining, o.scope);
     r.summary = production::projectSummary(m, o.scope);
+    r.profiles = production::profileBill(m, o.scope);
     return r;
 }
 

@@ -32,9 +32,10 @@ existing items' bounding boxes).
 | `cutting_rows.hpp` | `cuttingSummary` (numbers from the heuristic optimiser), `cuttingSettingsCommand` (kerf / trim, or a `CuttingSettingsInput` with kerf, trim, objective and remnant list), `cuttingSettingsInput`, `hasOwnCuttingSettings`, `useDefaultCuttingSettingsCommand`, `nextRemnantId` ("R1", "R2", …) |
 | `interior_rows.hpp` | `sectionRows` (section tree depth-first), `sectionCaption` / `sizeDescription` / `contentText`, size syntax `parseSectionSize` / `sizeText` / `parseSizeList` (`300` = fixed mm, `1*` = share, anything else = expression), `splitCommand` (equal shares), `removeSplitCommand` (split section → empty leaf, front kept), `sectionSizeCommand`, `clearInteriorCommand` (`setInterior` with an empty leaf), `FrontInput` + `frontInput` / `frontSpec` / `frontCommand` (none / door / door pair / drawer stack; drawer stack with optional drawer box: `drawerBox`, `slide`, `drawerBottom` → `FrontSpec::drawerBox`), `slideChoices` (library entries of kind DrawerSlide) |
 | `cabinet_parts.hpp` | `HardwareRole` (hinge, handle, shelf pin, confirmat, dowel, foot, sliding system, cabinet hanger (optional, "None" = empty), wall rail (kind Other with `rail_height` / `rail_thickness`)), `hardwareRoleOptional`, `hardwareChoices` (library entries of the matching `HardwareKind`), `hangerHint` (grooved back with groove distance ≥ the hanger's back space), `hardwareCommand`; `partSlot`, `currentOverride`, `edgeChoice`, `partMaterialCommand`, `partEdgeCommand` (cabinet rule / raw / band), `clearPartOverrideCommand` |
+| `bend_rows.hpp` | Bend section view-model (ADR-0009): `BendInput`, `bendInput(PanelBendInfo)`, `BendRequest` / `bendRequest(input)` (plain numbers only; geometry left to `domain::checkBend`), `applyBend` (`setPanelBend`), `bendSummary`, `bendSurfaceText`, `bendDirectionText` |
 | `contour_rows.hpp` | Shape editor view-model: `VertexRow`, `CutoutRow`, `ContourInput`, `contourInput(spec)`, `contourSpec(input)` (only the selected kind's fields + cut-outs; Rectangle without cut-outs = no shape; plain numbers normalised, other texts passed on as expressions; only a non-numeric bulge is refused here), `rectangleVertexRows`, `moveRow`, `ContourTarget` / `contourTarget` (cabinet slot or panel item), `currentContour`, `contourCommand` (`setPartContour` / `setPanelContour`), `applyContourInput`, `ShapeFacts` / `shapeFacts` (shaped, routed = `!isRectangularOutline`, outline area mm² via `geometry::signedArea` minus cut-outs, segments, cut-outs, banded segments), `shapeSummary` |
 | `drawing_edits.hpp` | `drawingIdOf`, `editContext`, `findDimension`, picking: `viewAt` (sheet view placements), `dimensionAt` (distance to the primitives carrying the dimension's `elementId`, 1.5 paper mm), `elementBounds`, `nearestCorner` (every part corner through `drawings::resolveAnchor`); commands: `dimensionOffsetCommand`, `hideDimensionCommand`, `dimensionTextCommand` (records `measuredAtEdit` via `drawings::setTextOverride`), `removeEditCommand`, `addUserDimensionCommand` (two `ModelAnchor`s, id `user.dim.<n>`); `drawingEditRows` / `editRowText` (stale and orphan flags from the `EditReport`), `editFindings` |
-| `drawing_studio.hpp` | Drawing Studio: `draftToJson` / `draftFromJson` / `draftDocument` (stored under payload key `drawingSheets` in `Project::extra`, written only when not empty, so old files stay byte-identical), `setDraftDocumentCommand` (one undoable project command per edit), `renderStudioSheet` (translated captions), `addSheet`, `placeView` (centred at a paper point), `copyEntities` / `pasteEntities` (clipboard JSON, anchors detached), `renderAllSheets`, `exportStudioSvg` / `exportStudioDxf` (paper space 1:1) / `exportStudioPdf` |
+| `drawing_studio.hpp` | Drawing Studio: `draftToJson` / `draftFromJson` / `draftDocument` (stored under payload key `drawingSheets` in `Project::extra`, written only when not empty, so old files stay byte-identical), `setDraftDocumentCommand` (one undoable project command per edit), `renderStudioSheet` (translated captions), `addSheet`, `placeView` (centred at a paper point), `placeViews` / `runCount` (one project view per straight run), `partDrawingGroups` / `addPartDrawingSheets` (part drawing sheets), `copyEntities` / `pasteEntities` (clipboard JSON, anchors detached), `renderAllSheets`, `exportStudioSvg` / `exportStudioDxf` (paper space 1:1) / `exportStudioPdf` |
 | `drawing_request.hpp` | `DrawingRequest`, `generateDrawing` (translated title block + calibration note), `exportDrawingSvg/Dxf/Pdf` |
 | `production_text.hpp` | `ProductionText::localisation()/htmlSheetText()/labelText()` — every production caption via `tr()` |
 | `resize.hpp` | Direct modelling: `ResizeAxis`, `ResizeHandle`, `ResizeTarget` / `resizeTarget(session, itemId)` (cabinet: nominal envelope from width/depth/height; panel: box of its part), `resizeParameter` (panel axes by orientation), `resizeCommand` (ONE combined command, see Behaviour), `applyResize`, `resizeLabel` ("W", "H", "D", "L") |
@@ -119,6 +120,10 @@ existing items' bounding boxes).
   width / corner radius, circle x / y / radius; add / remove). **Apply** = `setPartContour` / `setPanelContour`
   (undoable); a refused spec shows the core's message inline and changes nothing; **Reset** reloads the stored
   spec; **Remove shape** clears it.
+* **Bend** section (`BendEditor`, view-model `bend_rows.hpp`; panel items only, collapsed by default, ADR-0009):
+  **Bent panel** check box, radius + surface it is measured on, angle, face inside, straights before / after,
+  layer of the flat blank; **Apply** = `project::commands::setPanelBend` (one undo step; with a lead-out the
+  constant `length` becomes the developed length); refusals (`domain::checkBend`) inline; **Reset** reloads.
 * **Workspaces.** 3D (`viewport::ViewportWidget`, selection synchronised both ways, View menu presets /
   projection / display mode / fit all); Drawings (assembly drawing of each item and part drawings of the selected
   item; paper A4–A1, orientation, fit or fixed scale 1:1…1:50, sheet, zoom; PDF/SVG/DXF export; print at exact
@@ -260,11 +265,24 @@ The furniture maker makes his own sheets bCAD-style (`gui/drawing_studio*.{hpp,c
 views of any item, ticked items (a group) or the whole project placed by clicking at a chosen scale (front ... bottom,
 isometric, exploded; optional automatic dimensions; drag to move, label / scale editable), drafting tools (line,
 polyline, rectangle, circle, arc, text, leader, hatch) and dimensions (horizontal, vertical, aligned, chain, baseline,
-radius, diameter, angular) with object snapping (endpoint, midpoint, centre, quadrant, intersection, perpendicular;
+radius, diameter, angular, ordinate X/Y from a clicked base, level marks in metres or millimetres) with object snapping (endpoint, midpoint, centre, quadrant, intersection, perpendicular;
 model points are anchored so dimensions follow the model; values = model mm at the view scale; missing anchors are
 shown stale "764 ?" and listed under Findings). Select / rubber-band / move / Delete / Ctrl+C / Ctrl+V on the canvas;
 properties (line type, weight, layer, text or dimension text override); layers (visible, colour on screen, rename,
-delete when unused). Undo / redo is the project's. Export: PDF (all sheets), SVG and DXF per sheet, exact-scale print.
+delete when unused). Modify tools (`gui/drawing_studio_modify.cpp`, engine `drawings/drafting_modify.hpp`): offset
+(O), trim (T), extend (E), fillet (F), chamfer (Shift+F) and explode (X), keys handled by the canvas only; distance,
+radius and chamfer distances typed into an on-canvas value box and remembered for the session; each finished edit is
+one `setDraftDocumentCommand`. Studio JSON dimension kinds `ordinateX`, `ordinateY`, `level`; `levelUnit: "mm"` is
+written only for millimetre level marks. ESKD / DSTU sheets: per-sheet **ESKD title block** group (designation,
+material, mass, letter, organisation, surnames and dates; the default for new sheets is Preferences > General >
+Drawing sheets, also used by the Drawings tab's **ESKD** check box); studio JSON `"titleBlock": "eskd"` and an
+`"eskd"` object with the non-empty fields only (`designation`, `material`, `mass`, `letter`, `organisation`,
+`developer` / `checker` / `techControl` / `normControl` / `approver` as `{surname, date}`). Project views of items
+that form several straight runs are placed one view per run (`placeViews`, caption "Run n"); the run of a view is
+chosen in the view panel (JSON `"run"`, written when not 0). **Create part drawings…** (`addPartDrawingSheets`):
+one `part` view per distinct part of the ticked items (groups = cut-list rows; filters all / with machining /
+shaped), largest of 1:1 … 1:20 that fits, packed in rows on A4 / A3 sheets (JSON `"part"`, `"quantity"` when not
+1, `"face"` when not A). Undo / redo is the project's. Export: PDF (all sheets), SVG and DXF per sheet, exact-scale print.
 
 ### Groups (custom assemblies)
 

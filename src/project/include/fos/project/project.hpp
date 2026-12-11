@@ -16,6 +16,7 @@
 #include "fos/project/group_types.hpp"
 #include "fos/project/joint.hpp"
 #include "fos/project/panel_operation.hpp"
+#include "fos/production/profiles.hpp"
 #include "fos/production/quote.hpp"
 #include "fos/production/reports.hpp"
 
@@ -64,9 +65,25 @@ struct PanelItem {
     std::vector<domain::HardwareInstance> hardware{};
 };
 
-/// One furniture item of the project: a parametric cabinet or a free panel.
+/// A free profile part (ADR-0010) placed as its own assembly: a section of the profile library
+/// extruded along `length` (profile frame X), with optional mitre ends. The generated assembly
+/// (id = item id, placement = `placement`) holds one domain::ProfilePart `partId` at the
+/// identity placement, so the profile frame is the item frame.
+struct ProfileItem {
+    domain::AssemblyId id;          ///< Item id = assembly id.
+    std::string name;
+    geometry::Transform placement;  ///< Profile (item) frame -> project frame.
+    domain::PartId partId;          ///< Id of the generated profile part (non-empty).
+    domain::ProfileSectionId section; ///< Entry of Libraries::profileSections.
+    double length = 1000.0;         ///< Long-point length, mm (> 0).
+    domain::ProfileEndCut startCut; ///< End at x = 0 (default square).
+    domain::ProfileEndCut endCut;   ///< End at x = length (default square).
+    bool operator==(const ProfileItem& o) const; ///< Field-wise (placement axes and origin exactly).
+};
+
+/// One furniture item of the project: a parametric cabinet, a free panel or a free profile.
 struct Item {
-    std::variant<furniture::CabinetDefinition, PanelItem> definition;
+    std::variant<furniture::CabinetDefinition, PanelItem, ProfileItem> definition;
     formats::Json extra = formats::Json::object(); ///< Unknown keys of the file object (preserved).
 
     const std::string& id() const;
@@ -77,6 +94,9 @@ struct Item {
     const furniture::CabinetDefinition* cabinet() const noexcept { return std::get_if<0>(&definition); }
     PanelItem* panel() noexcept { return std::get_if<1>(&definition); }
     const PanelItem* panel() const noexcept { return std::get_if<1>(&definition); }
+    bool isProfile() const noexcept { return definition.index() == 2; }
+    ProfileItem* profile() noexcept { return std::get_if<2>(&definition); }
+    const ProfileItem* profile() const noexcept { return std::get_if<2>(&definition); }
 };
 
 /// A leftover board listed as extra stock for one material (cutting).
@@ -130,11 +150,16 @@ struct ProjectCuttingSettings {
     /// written to the file (files without the key stay byte for byte the same); a set value is
     /// written in full, even when it equals the defaults (lossless).
     std::optional<NestingSettings> nesting;
+    /// Saw settings of the profile cutting plans (ADR-0010). nullopt = defaults
+    /// (production::ProfileCuttingSettings{}) and NOT written (key "profiles" only when set).
+    std::optional<production::ProfileCuttingSettings> profiles;
 
     /// Entry for `materialId`, or `defaults`.
     const CuttingSettings& forMaterial(const std::string& materialId) const;
     /// `nesting` or the defaults.
     NestingSettings nestingSettings() const;
+    /// `profiles` or the defaults.
+    production::ProfileCuttingSettings profileSettings() const;
 };
 
 /// Project-wide settings used by the convenience outputs and saving.

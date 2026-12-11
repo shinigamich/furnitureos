@@ -173,6 +173,16 @@ View generatePartView(const domain::Part& part, const PartViewOptions& options) 
     fp.depthNear = faceA ? part.thickness : 0.0;
     fp.depthFar = faceA ? 0.0 : -part.thickness;
     view.footprints.push_back(fp);
+    if (domain::isBent(part)) {
+        // Bent part (ADR-0009): the flat blank is drawn; centre lines mark the bend zone (start and
+        // end of the arc on the developed layer).
+        const double a = part.bend->straightBefore;
+        const double e = a + domain::bendArcLength(*part.bend, part.thickness);
+        const std::string src = part.id.str() + "/bend";
+        for (const double x : {a, e})
+            if (x > core::kLengthEps && x < part.length - core::kLengthEps)
+                b.seg(b.map(x, 0), b.map(x, part.width), LineStyle::Center, src);
+    }
     for (const domain::Operation& op : part.operations)
         std::visit([&](const auto& shape) { b(shape, op); }, op.shape);
     return view;
@@ -328,6 +338,23 @@ ViewAnnotations annotatePartView(const domain::Model& model, const domain::Part&
     std::string cutText = lb.cutSize + ": " + sizeText({cut.length, cut.width}) + unit;
     if (domain::hasShape(part) && !domain::isRectangularOutline(part)) cutText += ", " + lb.shapedPart;
     lines.push_back({view.id + "/note.cutsize", cutText, options.noteHeight, part.id.str()});
+    if (domain::isBent(part)) {
+        const domain::PartBend& bd = *part.bend;
+        const auto surface = [&lb](domain::BendSurface sf) -> const std::string& {
+            return sf == domain::BendSurface::Inner     ? lb.bendInner
+                   : sf == domain::BendSurface::Neutral ? lb.bendNeutral
+                                                        : lb.bendOuter;
+        };
+        const double after = domain::bendStraightAfter(bd, part.length, part.thickness);
+        lines.push_back({view.id + "/note.bend",
+                         lb.bent + ": R " + core::formatLength(bd.radius) + " " + surface(bd.radiusOn) + ", " +
+                             core::formatLength(bd.angle) + "\xC2\xB0, " + lb.bendInsideFace + " " +
+                             (bd.direction == domain::BendDirection::TowardA ? "A" : "B") + ", " + lb.bendStraights +
+                             " " + core::formatLength(bd.straightBefore) + " / " +
+                             core::formatLength(std::max(0.0, after)) + unit + ", " + lb.bendDevelopedOn + " " +
+                             surface(bd.developedOn) + "; " + lb.bendFlatBlank,
+                         options.noteHeight, part.id.str()});
+    }
     if (part.grain != domain::GrainDirection::None)
         lines.push_back({view.id + "/note.grain",
                          lb.grain + ": " +

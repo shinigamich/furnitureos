@@ -41,6 +41,11 @@
 ///  * Interpenetrating boxes (no separating plane, e.g. a back panel modelled inside a groove)
 ///    are ordered by the axis of least penetration - APPROXIMATION, reported once per view with
 ///    the Info "drawings.pictorial.overlap".
+///  * Bent parts (ADR-0009) are drawn as their tessellated bent body (long edges, end
+///    rectangles and face silhouettes at `chordTolerance`), ALL of their own edges kept (no
+///    self-occlusion), and occlude as the box of their bent bounds in the part frame
+///    (APPROXIMATION: nothing is seen through the concave side); Warning
+///    "drawings.pictorial.bent_approximate" per part.
 ///  * Contoured parts (ADR-0008) are drawn as their EXTRUDED finished outline (arcs tessellated
 ///    to `chordTolerance`, so they appear as polylines of short Lines, not as ellipses), with
 ///    connecting edges at outline corners and at the silhouette points of arcs; cut-outs are

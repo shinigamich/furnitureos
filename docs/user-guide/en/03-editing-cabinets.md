@@ -47,6 +47,35 @@ everything (sections, shelves, fronts).
 
 Select a section that is not split and set **Shelves** (adjustable shelves, evenly spaced).
 
+To place the shelves another way, choose a **Placement**, type the value and press **Place shelves**:
+
+| Placement | Value | Example (clear height 684 mm, 18 mm shelves) |
+| --- | --- | --- |
+| **Count, evenly** | number of shelves | `2`: equal gaps of 216 mm |
+| **Fixed step** | pitch in mm from the bottom of the section to the top face of each shelf; the rest stays at the top | `320`: shelves at 302 and 622 mm |
+| **As many as fit (minimum gap)** | smallest clear gap in mm; as many shelves as fit, evenly | `250`: one shelf, gaps of 333 mm |
+| **At positions** | distances in mm from the bottom of the section to the underside of each shelf, separated by `;` | `300; 500` |
+
+A step, a minimum gap or a list of positions is **saved with the cabinet** and applied again when you change its
+height: with a step of 320 mm, a cabinet made 1000 mm high gets a third shelf. **Count, evenly** is the ordinary
+shelf count. A rule that does not fit (a step not larger than the shelf thickness, a position outside the section)
+is refused with the numbers. Rules work in rectangular cabinets; corner units, appliance gaps and desks keep the
+plain shelf count.
+
+### Partitions and fixed shelves by rule
+
+In the **Partitions by rule** box, choose **Boards**: **Partitions (side by side)** or **Fixed shelves
+(stacked)**, then a **Placement** and a **Value** as for shelves (the count is the number of partitions; a step is
+measured from the left of the section to the right face of each partition) and press **Place partitions**.
+
+Example: an interior 1164 mm wide with a step of 400 mm gets partitions at 400 and 800 mm (their right faces);
+made 1600 mm wide, it gets a third one at 1200 mm.
+
+The section gets one child, shown as **Section 1 (every compartment)**: what you put there (shelves, a shelf
+rule, a clothes rail, inner drawers, a further split) is repeated in **every** compartment, so after a resize the
+new compartments are furnished too. The size of this child is not used. **Remove partitions** turns the section
+back into one section with that content. The rule is saved with the cabinet.
+
 ### Clothes rail
 
 1. Select a section that is not split.
@@ -116,3 +145,54 @@ edges and number of machining operations, plus its **Id** (needed for some comma
 * **Shape**: rounded corners, an arc edge or a custom outline, plus rectangular or round cut-outs; press **Apply**.
   Shaped parts are routed, not sawn ([chapter 8](08-cutting-and-nesting.md#router-nesting-for-shaped-parts)).
   Details: [Getting started](../getting-started.md), section 5.
+
+## Free panels: shelves between, connectors, edge bands
+
+### Shelves or partitions between two panels
+
+Select two free panels with a gap between them (for example two sides), right-click and choose **Shelves /
+partitions between…**. Choose the **Boards** orientation (suggested from the two panels: shelves between two sides,
+partitions between a bottom and a top), the **Material**, an optional edge band for the **Front edge (L1)**, a
+**Placement** (count, fixed step, as many as fit, at positions, as above) and its **Value**. The dialog shows the
+number and size of the boards and where they go; **OK** adds them all as one undo step.
+
+Example: two sides 720 mm high, 764 mm apart, **Count, evenly** `2` gives two 764 × 560 mm shelves at 228 and
+474 mm; **Fixed step** `300` gives shelves at 282 and 582 mm.
+
+These boards are ordinary free panels: unlike shelves by rule in a cabinet, they do **not** follow when the two
+panels move or change size.
+
+### Connectors: edit, copy to the opposite end, mirror, replace
+
+Select a free panel; the **Joints** box lists its connectors. **More** on a joint offers:
+
+* **Edit pattern…**: the **Connector** type, **Count** (Automatic = from the **Maximum spacing**, otherwise the
+  usual rule of thumb), **Edge distance** (first and last connector from the ends), **Maximum spacing**,
+  explicit **Positions** (mm from the start of the contact, separated by `;`, overriding the count) and, for cam
+  locks, **Dowel beside every cam lock** with its **Dowel distance** (an 8 × 30 mm dowel, generic, towards the middle
+  of the contact). The preview shows connectors and holes before you press **OK**.
+* **Same on the opposite end**: the same connectors on the other end of the panel, against the panel that touches
+  it there (for a shelf between two sides: the right side gets what the left side has).
+* **Mirror to the symmetric panel**: the same connectors for the panel at the mirrored position on the same face
+  (left side on a bottom -> right side on that bottom). Refused, with the position looked at, when no panel is
+  there.
+
+Example: a 560 mm contact with **Edge distance** 50 and **Maximum spacing** 200 gets four connectors (at 50,
+203.3, 356.7 and 510 mm). With cam locks at 50, 280 and 510 mm and a dowel distance of 32 mm, the dowels go to 82,
+312 and 478 mm.
+
+**Edit ▸ Replace connectors…** replaces one connector type by another in the **Selected items** or the **Whole
+project** in one undo step, for example **Confirmat** with **Cam lock** and **Dowel beside every cam lock**. Joints
+keep their count, spacing and positions and the drilling is regenerated. Cabinets in the scope switch their
+confirmat / dowel construction (top, bottom, partitions, drawer boxes); cabinets have no cam lock construction, so
+"confirmat -> cam lock" changes only free-panel joints. If nothing in the scope uses the connector, the dialog says
+so.
+
+### Close with edge band
+
+Select panels, cabinet parts or whole cabinets, right-click and choose **Close with edge band ▸ Open visible edges**
+or **All open edges**, then the edge band. Every edge without a band gets it in one undo step; banded edges keep
+their band. **Visible** skips edges that are hidden: at least half of the edge lies against another part (within
+2 mm, so shelf ends at the sides count as hidden), or the edge stands on the floor. Back panels and drawer bottoms
+are skipped. Cabinet parts get a part override (see above), free panels their own edge setting. The visibility test
+is geometric only: check edges that are hidden by something not modelled (a wall, an appliance).

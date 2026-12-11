@@ -15,6 +15,8 @@ class QAction;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
+class QGroupBox;
+class QSpinBox;
 class QLabel;
 class QLineEdit;
 class QListWidget;
@@ -41,8 +43,14 @@ public:
     int currentSheet() const noexcept { return sheet_; }
 
     void addSheet();
-    /// Places a view with the options of the "Views" panel centred at `paper`.
+    /// Places a view with the options of the "Views" panel centred at `paper` (one view per
+    /// straight run for the project views, placeViews()).
     void placeViewAt(geometry::Vec2 paper);
+    /// "Create part drawings": asks for the filter and the paper, then adds part drawing sheets
+    /// for the ticked items (none = whole project), addPartDrawingSheets().
+    void createPartDrawings();
+    /// The same without asking (used by the dialog and by tests).
+    void createPartDrawings(const PartDrawingSheetsOptions& options);
 
     void exportPdf();
     void exportSvg();
@@ -96,6 +104,15 @@ private:
     QLineEdit* tDate_;
     QLineEdit* tScale_;
     QPlainTextEdit* tNotes_;
+    QGroupBox* eskdBox_; ///< Checkable: the ESKD title block of the sheet and its fields.
+    QLineEdit* eDesignation_;
+    QLineEdit* eMaterial_;
+    QLineEdit* eMass_;
+    QLineEdit* eLetter_;
+    QLineEdit* eOrganisation_;
+    /// Rows Drawn (overrides of "Drawn by" / date), Checked, Tech. control, Std. control,
+    /// Approved; columns surname, date.
+    QLineEdit* ePeople_[5][2];
     // Views.
     QListWidget* items_;
     QComboBox* viewKind_;
@@ -104,6 +121,8 @@ private:
     QLineEdit* viewLabel_;
     QComboBox* selViewScale_;
     QCheckBox* selViewAutoDims_;
+    QSpinBox* selViewRun_; ///< Project views: straight run (1 = first).
+    QSpinBox* selViewQty_; ///< Part views: quantity.
     QLabel* selViewInfo_;
     // Object.
     QLabel* objectInfo_;

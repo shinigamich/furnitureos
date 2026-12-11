@@ -113,6 +113,12 @@ enum class InnerDrawerFront { Box, Facia };
 /// Grip of an inner-drawer facia: None, or CutOut = a rectangular through cut-out near the
 /// top edge of the facia, centred on its width.
 enum class InnerFaciaHandle { None, CutOut };
+/// How a spacing rule (definition.hpp SpacingRule) places identical boards (adjustable shelves,
+/// partitions, fixed shelves) across a span (README "Shelves and dividers by rule"):
+/// Count = a given number, evenly distributed; Step = a fixed pitch from the start of the span,
+/// the rest left at the end; MinGap = as many as fit with at least a given clear gap, evenly
+/// distributed; Positions = explicit offsets from the start of the span.
+enum class SpacingMode { Count, Step, MinGap, Positions };
 
 const char* toString(JointKind) noexcept;
 const char* toString(TopKind) noexcept;
@@ -141,6 +147,7 @@ const char* toString(FramePanelKind) noexcept;
 const char* toString(GlassBeads) noexcept;
 const char* toString(InnerDrawerFront) noexcept;
 const char* toString(InnerFaciaHandle) noexcept;
+const char* toString(SpacingMode) noexcept;
 
 /// Inverse of toString for every enum above; std::nullopt for unknown text (case-sensitive).
 template <class E> std::optional<E> fromString(std::string_view text) noexcept;
@@ -171,5 +178,6 @@ template <> std::optional<GlassBeads> fromString<GlassBeads>(std::string_view) n
 template <> std::optional<GapPanels> fromString<GapPanels>(std::string_view) noexcept;
 template <> std::optional<InnerDrawerFront> fromString<InnerDrawerFront>(std::string_view) noexcept;
 template <> std::optional<InnerFaciaHandle> fromString<InnerFaciaHandle>(std::string_view) noexcept;
+template <> std::optional<SpacingMode> fromString<SpacingMode>(std::string_view) noexcept;
 
 } // namespace fos::furniture

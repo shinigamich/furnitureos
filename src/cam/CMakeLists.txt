@@ -7,7 +7,7 @@ fos_add_module(cam
 fos_add_tests(cam
     SOURCES tests/tool_setup_tests.cpp tests/generate_tests.cpp tests/simulate_tests.cpp tests/post_tests.cpp
             tests/hardening_tests.cpp
-            tests/contour_tests.cpp tests/pocket_tests.cpp)
+            tests/contour_tests.cpp tests/pocket_tests.cpp tests/bend_tests.cpp)
 # End-to-end grip test against the furniture generator; only when that module is configured.
 if(TARGET fos_cam_tests AND TARGET fos_furniture)
     target_sources(fos_cam_tests PRIVATE tests/sliding_grip_tests.cpp)

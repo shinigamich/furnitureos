@@ -112,9 +112,11 @@ std::vector<Dimension> runPlanDimensions(const Run& run, const View& view, doubl
 
 
 /// Overall dimensions of an isometric view of `box` (assembly frame of the view): length (X)
-/// along the front-bottom edge, depth (Y) on the right-hand side, height (Z) at the left-most
-/// vertical edge; with `run` (the view shows exactly that run in its frame) the length is
-/// preceded by the chain of the floor items. Offsets are stacked.
+/// along the front-bottom edge, depth (Y) along the bottom edge of the end that faces the viewer
+/// (FrontRight: the right-hand end, FrontLeft: the left-hand end), height (Z) at the outer
+/// vertical edge on the other side (FrontRight: left, FrontLeft: right); every dimension lies
+/// outside the outline of the box; with `run` (the view shows exactly that run in its frame)
+/// the length is preceded by the chain of the floor items. Offsets are stacked.
 std::vector<IsoDimension> isoOverallDimensions(const geometry::Aabb& box, IsoDirection direction, const Run* run,
                                                double scale, const DimensionStyle& style,
                                                const std::string& viewId, const OverviewOptions& options = {});
@@ -130,7 +132,9 @@ void renderIsoDimension(const IsoDimension& d, IsoDirection direction, const Vie
 /// isometric view of all runs (in the frame of the run when there is exactly one, otherwise in
 /// the project frame). Views are arranged automatically: all on one sheet when they fit at a
 /// scale of the request (fit-to-page: 1:1 ... 1:100), otherwise one sheet per row of views, and
-/// finally one sheet per view. Sheet ids "overview/sheet.<n>"; view ids "overview/<run>/elevation",
+/// finally one sheet per view. A scale is only taken when the views keep 2 mm from the frame and
+/// the title block strip; when no scale of the request allows that, the largest at which they fit
+/// at all is used. Sheet ids "overview/sheet.<n>"; view ids "overview/<run>/elevation",
 /// "overview/<run>/plan", "overview/iso". No annotation edits are applied. The orthographic views
 /// are in DrawingResult::views (DXF through viewToDxf like any assembly view), the isometric view
 /// in DrawingResult::pictorials.

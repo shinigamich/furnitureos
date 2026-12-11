@@ -42,8 +42,11 @@ void collect(const Project& p, const Group& g, std::vector<std::string>* items, 
 }
 
 const parametric::ParameterGraph* targetGraph(const Project& p, const std::string& target) {
-    if (const Item* item = p.findItem(target))
-        return item->cabinet() ? &item->cabinet()->parameters : &item->panel()->panel.parameters;
+    if (const Item* item = p.findItem(target)) {
+        if (item->cabinet()) return &item->cabinet()->parameters;
+        if (item->panel()) return &item->panel()->panel.parameters;
+        return nullptr; // profile items have no parameter graph (ADR-0010)
+    }
     if (const Group* g = p.findGroup(target)) return &g->parameters;
     return nullptr;
 }

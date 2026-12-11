@@ -69,6 +69,8 @@ constexpr Table<GlassBeads, 2> kGlassBeads{{{GlassBeads::None, "None"}, {GlassBe
 constexpr Table<InnerDrawerFront, 2> kInnerDrawerFront{{{InnerDrawerFront::Box, "Box"}, {InnerDrawerFront::Facia, "Facia"}}};
 constexpr Table<InnerFaciaHandle, 2> kInnerFaciaHandle{{{InnerFaciaHandle::None, "None"},
                                                        {InnerFaciaHandle::CutOut, "CutOut"}}};
+constexpr Table<SpacingMode, 4> kSpacingMode{{{SpacingMode::Count, "Count"}, {SpacingMode::Step, "Step"},
+                                             {SpacingMode::MinGap, "MinGap"}, {SpacingMode::Positions, "Positions"}}};
 } // namespace
 
 #define FOS_FURNITURE_ENUM(E, table)                                                                \
@@ -102,6 +104,7 @@ FOS_FURNITURE_ENUM(FramePanelKind, kFramePanelKind)
 FOS_FURNITURE_ENUM(GlassBeads, kGlassBeads)
 FOS_FURNITURE_ENUM(InnerDrawerFront, kInnerDrawerFront)
 FOS_FURNITURE_ENUM(InnerFaciaHandle, kInnerFaciaHandle)
+FOS_FURNITURE_ENUM(SpacingMode, kSpacingMode)
 #undef FOS_FURNITURE_ENUM
 
 } // namespace fos::furniture

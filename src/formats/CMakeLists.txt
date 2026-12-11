@@ -13,6 +13,9 @@ fos_add_module(formats
         src/codec_catalog.cpp
         src/codec_model.cpp
         src/codec_shape.cpp
+        src/codec_bend.cpp
+        src/codec_profile.cpp
+        src/profile_import.cpp
         src/shape_check.cpp
         src/library.cpp
         src/obj_export.cpp
@@ -42,7 +45,9 @@ fos_add_tests(formats
         tests/dxf_import_tests.cpp
         tests/svg_import_tests.cpp
         tests/dxf_export_tests.cpp
-        tests/component_tests.cpp)
+        tests/component_tests.cpp
+        tests/bend_codec_tests.cpp
+        tests/profile_codec_tests.cpp)
 
 # `.fostools` CAM tool table files (fos/formats/tool_table.hpp). Separate target so that fos::formats
 # itself stays free of CAM; created only when fos::cam is part of the build. Tested by module name (the

@@ -60,6 +60,15 @@
         <file alias="tab-new.svg">icons/tab-new.svg</file>
         <file alias="theme.svg">icons/theme.svg</file>
         <file alias="logo.svg">icons/logo.svg</file>
+        <file alias="draft-offset.svg">icons/draft-offset.svg</file>
+        <file alias="draft-trim.svg">icons/draft-trim.svg</file>
+        <file alias="draft-extend.svg">icons/draft-extend.svg</file>
+        <file alias="draft-fillet.svg">icons/draft-fillet.svg</file>
+        <file alias="draft-chamfer.svg">icons/draft-chamfer.svg</file>
+        <file alias="draft-explode.svg">icons/draft-explode.svg</file>
+        <file alias="dim-ordinate-x.svg">icons/dim-ordinate-x.svg</file>
+        <file alias="dim-ordinate-y.svg">icons/dim-ordinate-y.svg</file>
+        <file alias="level-mark.svg">icons/level-mark.svg</file>
         <file alias="app/furnitureos-16.png">icons/app/furnitureos-16.png</file>
         <file alias="app/furnitureos-24.png">icons/app/furnitureos-24.png</file>
         <file alias="app/furnitureos-32.png">icons/app/furnitureos-32.png</file>

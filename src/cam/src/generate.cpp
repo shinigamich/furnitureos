@@ -176,6 +176,12 @@ core::Result<CamResult> generateProgram(const domain::Part& part, const Setup& s
         res.diagnostics.push_back({core::Severity::Warning, "cam.setup.needs_other_setup", p.reason, part.id.str()});
     for (const auto& p : res.plan.unsupported)
         res.diagnostics.push_back({core::Severity::Warning, "cam.setup.unsupported", p.reason, part.id.str()});
+    if (domain::isBent(part))
+        res.diagnostics.push_back({core::Severity::Warning, "cam.part.bent_manual",
+                                   "Part '" + part.name + "' is bent (" + domain::describeBend(*part.bend, part.length, part.thickness) +
+                                       "): the program machines the flat blank in its flat coordinates; bending is a "
+                                       "manual step after machining and is not part of the program.",
+                                   part.id.str()});
 
     Program& prog = res.program;
     prog.partId = part.id.str();

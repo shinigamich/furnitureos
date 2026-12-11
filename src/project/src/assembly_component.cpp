@@ -22,6 +22,7 @@ geometry::Transform placementOf(const Item& item) { return item.placement(); }
 
 void setPlacement(Item& item, const geometry::Transform& t) {
     if (auto* c = item.cabinet()) c->placement = t;
+    else if (auto* pr = item.profile()) pr->placement = t;
     else item.panel()->placement = t;
 }
 
@@ -78,6 +79,10 @@ core::Result<GroupComponentContent> groupComponentContent(const Component& compo
                               item.value().id());
             !r)
             return r.error();
+        if (auto r = embedded(lib.profileSections, refs.profileSections, "profile section", std::string(pathView),
+                              item.value().id());
+            !r)
+            return r.error();
         out.items.push_back(std::move(item.value()));
     }
     for (std::size_t i = 0; i < j.at("groups").size(); ++i) {
@@ -130,6 +135,7 @@ core::Result<Component> makeGroupComponent(const Project& project, const std::st
         appendNew(out.library.materials, one.value().library.materials);
         appendNew(out.library.edgeBands, one.value().library.edgeBands);
         appendNew(out.library.hardware, one.value().library.hardware);
+        appendNew(out.library.profileSections, one.value().library.profileSections);
         items.push_back(*project.findItem(id));
     }
     const geometry::Transform toOrigin = geometry::Transform::translation(box.min * -1.0);
@@ -200,9 +206,10 @@ Command insertGroupComponent(Component component, std::string newGroupId, geomet
         LibraryRemap remap;
         for (const auto& e : plan.value().entries) {
             if (e.action != formats::MergeAction::Renamed) continue;
-            auto& map = e.category == formats::LibraryCategory::Material   ? remap.materials
-                        : e.category == formats::LibraryCategory::EdgeBand ? remap.edgeBands
-                                                                           : remap.hardware;
+            auto& map = e.category == formats::LibraryCategory::Material         ? remap.materials
+                        : e.category == formats::LibraryCategory::EdgeBand       ? remap.edgeBands
+                        : e.category == formats::LibraryCategory::ProfileSection ? remap.profileSections
+                                                                                 : remap.hardware;
             map[e.incomingId] = e.resultId;
         }
         auto inserted = insertComponent(first, firstId, placement * first.item.placement(), policy).apply(p);
@@ -214,6 +221,7 @@ Command insertGroupComponent(Component component, std::string newGroupId, geomet
             if (k == 0) { // restore the stored name (insertComponent uses the component name)
                 Item* added = p.findItem(id);
                 if (auto* cab = added->cabinet()) cab->name = item.name();
+                else if (auto* prof = added->profile()) prof->name = item.name();
                 else added->panel()->panel.name = item.name();
                 continue;
             }
@@ -222,6 +230,10 @@ Command insertGroupComponent(Component component, std::string newGroupId, geomet
             if (auto* cab = item.cabinet()) {
                 cab->id = domain::AssemblyId(id);
                 cab->placement = t;
+            } else if (auto* prof = item.profile()) {
+                prof->id = domain::AssemblyId(id);
+                prof->partId = domain::PartId(id + "/profile");
+                prof->placement = t;
             } else {
                 PanelItem& pn = *item.panel();
                 pn.id = domain::AssemblyId(id);

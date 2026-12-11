@@ -49,6 +49,12 @@ core::Result<geometry::Contour> contourFromJson(const Json& json, std::string_vi
 
 } // namespace
 
+Json contourJson(const geometry::Contour& contour) { return contourToJson(contour); }
+
+core::Result<geometry::Contour> contourFromJsonAt(const Json& json, std::string_view path, const std::string& what) {
+    return contourFromJson(json, path, what);
+}
+
 std::string totalVerticesMessage(std::size_t count) {
     return "the shape has at least " + std::to_string(count) + " vertices in its outer contour and cut-outs; at most " +
            std::to_string(kMaxShapeVertices) + " are allowed per part";

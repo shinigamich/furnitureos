@@ -32,6 +32,9 @@ const char* toString(DraftDimensionKind k) noexcept {
     case DraftDimensionKind::Radius: return "radius";
     case DraftDimensionKind::Diameter: return "diameter";
     case DraftDimensionKind::Angular: return "angular";
+    case DraftDimensionKind::OrdinateX: return "ordinate-x";
+    case DraftDimensionKind::OrdinateY: return "ordinate-y";
+    case DraftDimensionKind::Level: return "level";
     }
     return "aligned";
 }
@@ -48,6 +51,7 @@ const char* toString(SheetViewKind k) noexcept {
     case SheetViewKind::Exploded: return "exploded";
     case SheetViewKind::ProjectElevation: return "project-elevation";
     case SheetViewKind::ProjectPlan: return "project-plan";
+    case SheetViewKind::Part: return "part";
     }
     return "front";
 }
@@ -237,6 +241,9 @@ core::Result<void> checkView(const DraftSheet& sheet, const SheetView& v) {
         return bad("The section position of " + where + " is not a finite number.");
     if (!(std::isfinite(v.explodeFactor) && v.explodeFactor >= 1.0 && v.explodeFactor <= 10.0))
         return bad("The explode factor of " + where + " must be within [1, 10], got " + num(v.explodeFactor) + ".");
+    if (v.runIndex < 0) return bad("The run number of " + where + " must not be negative, got " + std::to_string(v.runIndex) + ".");
+    if (v.kind == SheetViewKind::Part && v.partId.empty()) return bad("The part drawing " + where + " names no part.");
+    if (v.quantity < 1) return bad("The quantity of " + where + " must be at least 1, got " + std::to_string(v.quantity) + ".");
     return {};
 }
 

@@ -15,6 +15,7 @@ production::Localisation ProductionText::localisation() {
     p.grain = s(tr("Grain")); p.edgeL1 = s(tr("Edge L1")); p.edgeL2 = s(tr("Edge L2")); p.edgeW1 = s(tr("Edge W1"));
     p.edgeW2 = s(tr("Edge W2")); p.operations = s(tr("Operations"));
     p.shape = s(tr("Shape")); p.outlineArea = s(tr("Outline area (m2)")); p.outlineEdges = s(tr("Outline edges"));
+    p.bend = s(tr("Bend"));
 
     auto& c = l.cutList;
     c.material = p.material; c.thickness = p.thickness; c.cutLength = p.cutLength; c.cutWidth = p.cutWidth;
@@ -23,6 +24,7 @@ production::Localisation ProductionText::localisation() {
     c.edgeW1 = p.edgeW1; c.edgeW2 = p.edgeW2; c.name = p.name; c.operations = p.operations;
     c.partNumbers = s(tr("Part numbers")); c.partIds = s(tr("Part IDs"));
     c.shape = p.shape; c.outlineArea = p.outlineArea; c.outlineEdges = p.outlineEdges;
+    c.bend = p.bend;
 
     auto& m = l.materials;
     m.material = p.material; m.thickness = p.thickness; m.parts = s(tr("Parts"));
@@ -75,6 +77,9 @@ production::Localisation ProductionText::localisation() {
     t.totalIsLowerBound = s(tr("lower bound (materials at area lower bound)"));
     t.totalIncomplete = s(tr("incomplete (some prices unknown)"));
     t.shaped = s(tr("shaped"));
+    t.bent = s(tr("bent")); t.bendInner = s(tr("inner")); t.bendNeutral = s(tr("neutral"));
+    t.bendOuter = s(tr("outer")); t.bendInsideFace = s(tr("inside face")); t.bendStraights = s(tr("straights"));
+    t.bendDevelopedOn = s(tr("developed on"));
     using R = domain::PartRole;
     t.roles = {{R::Side, s(tr("Side"))},           {R::Top, s(tr("Top"))},
                {R::Bottom, s(tr("Bottom"))},       {R::Shelf, s(tr("Shelf"))},
@@ -108,6 +113,7 @@ production::LabelText ProductionText::labelText() {
     t.cut = s(tr("Cut"));
     t.number = s(tr("No."));
     t.shaped = s(tr("Shaped"));
+    t.bent = s(tr("Bent"));
     return t;
 }
 

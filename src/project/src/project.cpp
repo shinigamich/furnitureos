@@ -10,16 +10,19 @@ namespace fos::project {
 
 const std::string& Item::id() const {
     if (const auto* c = cabinet()) return c->id.str();
+    if (const auto* p = profile()) return p->id.str();
     return panel()->id.str();
 }
 
 const std::string& Item::name() const {
     if (const auto* c = cabinet()) return c->name;
+    if (const auto* p = profile()) return p->name;
     return panel()->panel.name;
 }
 
 const geometry::Transform& Item::placement() const {
     if (const auto* c = cabinet()) return c->placement;
+    if (const auto* p = profile()) return p->placement;
     return panel()->placement;
 }
 
@@ -29,6 +32,18 @@ const CuttingSettings& ProjectCuttingSettings::forMaterial(const std::string& ma
 }
 
 NestingSettings ProjectCuttingSettings::nestingSettings() const { return nesting.value_or(NestingSettings{}); }
+
+bool ProfileItem::operator==(const ProfileItem& o) const {
+    const auto& t = placement;
+    const auto& u = o.placement;
+    return id == o.id && name == o.name && t.xAxis == u.xAxis && t.yAxis == u.yAxis && t.zAxis == u.zAxis &&
+           t.origin == u.origin && partId == o.partId && section == o.section && length == o.length &&
+           startCut == o.startCut && endCut == o.endCut;
+}
+
+production::ProfileCuttingSettings ProjectCuttingSettings::profileSettings() const {
+    return profiles.value_or(production::ProfileCuttingSettings{});
+}
 
 bool operator==(const NestingSettings& a, const NestingSettings& b) noexcept {
     return a.toolDiameter == b.toolDiameter && a.clearance == b.clearance && a.chordTolerance == b.chordTolerance &&

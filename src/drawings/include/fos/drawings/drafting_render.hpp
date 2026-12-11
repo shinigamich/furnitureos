@@ -3,6 +3,7 @@
 #include "fos/drawings/drafting.hpp"
 #include "fos/drawings/render.hpp"
 
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -25,6 +26,11 @@ struct DraftRenderOptions {
     std::string staleMarker = " ?";
     double viewLabelHeight = 3.5; ///< Paper mm.
     int dimensionDecimals = core::kDisplayDecimals;
+    EskdTitleLabels eskdLabels;  ///< Captions of TitleBlockStyle::Eskd sheets.
+    PartDrawingLabels partLabels; ///< Notes of Part views.
+    /// Mass (kg) of one part for the ESKD mass column of a single-part sheet; nullopt (or no
+    /// function) = unknown, the column stays empty. The drawings module never estimates a mass.
+    std::function<std::optional<double>(const domain::Part&)> partMassKg;
 };
 
 /// Part of a placed view, as needed to resolve DraftAnchor points.
@@ -125,9 +131,14 @@ Vec2 resolvedPoint(const DraftPoint& point, const DraftSheetRender& render) noex
 std::optional<DraftAnchor> anchorAt(const RenderedSheetView& view, const std::string& partId, Vec2 paper);
 /// Measures a dimension against the rendered sheet (see DraftDimension).
 DimensionMeasure measureDimension(const DraftDimension& dim, const DraftSheetRender& render);
-/// Text of a dimension: override, or formatted value ("764", "R 25", "Ø 50", "90°"),
-/// plus `staleMarker` when stale.
+/// Text of a dimension: override, or formatted value ("764", "R 25", "Ø 50", "90°", ordinate
+/// "350", level formatLevel()), plus `staleMarker` when stale.
 std::string dimensionLabel(const DraftDimension& dim, const DimensionMeasure& m, const DraftRenderOptions& options);
+/// Signed level value `mm` (model mm above the base) as written on an ESKD level mark: always
+/// with a sign, "±" for zero after rounding. Metres: 3 decimals and a decimal comma ("+0,720",
+/// "-1,050", "±0,000"); millimetres: the sign and formatLength(|mm|, decimals), like the other
+/// dimensions ("+720", "-350.5", "±0").
+std::string formatLevel(double mm, DraftLevelUnit unit, int decimals = core::kDisplayDecimals);
 
 /// Updates the stored `paper` position of every anchored point of the sheet that resolves,
 /// so that a later stale render shows the last valid positions. Returns the number changed.

@@ -112,10 +112,13 @@ core::Result<std::vector<double>> connectorPositions(double length, const Connec
         return invalid("The edge offset (" + num(s.edgeOffset) + " mm) and connector count (" + std::to_string(s.count) +
                            ") must not be negative.",
                        "");
+    if (!std::isfinite(s.maxSpacing) || s.maxSpacing < 0)
+        return invalid("The maximum connector spacing must not be negative, got " + num(s.maxSpacing) + " mm.", "");
     int n = s.count;
     if (n == 0) {
+        if (length <= 2 * s.edgeOffset + core::kLengthEps) return hardware::fastenerPositions(length, s.edgeOffset, length, 1);
+        if (s.maxSpacing > 0) return hardware::fastenerPositions(length, s.edgeOffset, s.maxSpacing, 0);
         n = s.type == ConnectorType::ShelfPin ? 2 : ruleOfThumbCount(length);
-        if (length <= 2 * s.edgeOffset + core::kLengthEps) n = 1;
     }
     // maxSpacing is irrelevant with an explicit count.
     return hardware::fastenerPositions(length, s.edgeOffset, length, n);
@@ -156,6 +159,16 @@ core::Result<void> validateJoint(const Joint& j) {
     for (const double p : c.positions)
         if (!std::isfinite(p) || p < 0)
             return invalid("Joint '" + id + "': connector position " + num(p) + " mm is negative or not finite.", id);
+    if (!std::isfinite(c.maxSpacing) || c.maxSpacing < 0)
+        return invalid("Joint '" + id + "': the maximum connector spacing must be >= 0 mm (0 = automatic), got " +
+                           num(c.maxSpacing) + " mm.",
+                       id);
+    if (c.addDowels && c.type != ConnectorType::CamLock)
+        return invalid("Joint '" + id + "': companion dowels go only with cam locks, not with " + toString(c.type) +
+                           " connectors.",
+                       id);
+    if (c.addDowels && (!std::isfinite(c.dowelOffset) || c.dowelOffset <= 0))
+        return invalid("Joint '" + id + "': the dowel offset must be > 0 mm, got " + num(c.dowelOffset) + " mm.", id);
     if (c.camFace != domain::Face::A && c.camFace != domain::Face::B)
         return invalid("Joint '" + id + "': the cam housing face must be A or B.", id);
     if (!(j.tolerance > 0) || j.tolerance > 50)
@@ -163,6 +176,20 @@ core::Result<void> validateJoint(const Joint& j) {
                            " mm.",
                        id);
     return {};
+}
+
+core::Result<std::vector<double>> companionDowelPositions(double length, const std::vector<double>& camPositions,
+                                                          double dowelOffset) {
+    std::vector<double> out;
+    for (const double s : camPositions) {
+        const double d = s <= length / 2 + core::kLengthEps ? s + dowelOffset : s - dowelOffset;
+        if (d < -core::kLengthEps || d > length + core::kLengthEps)
+            return core::makeError(core::ErrorCode::ConstraintViolation,
+                                   "The dowel beside the cam lock at " + num(s) + " mm would lie at " + num(d) +
+                                       " mm, outside the contact (0 to " + num(length) + " mm); reduce the dowel offset.");
+        out.push_back(d);
+    }
+    return out;
 }
 
 namespace {

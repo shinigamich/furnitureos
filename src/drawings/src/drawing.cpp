@@ -245,6 +245,8 @@ core::Result<DrawingResult> generatePartDrawing(const domain::Model& model, cons
                          Slot::Main});
     SheetOptions sheetOptions = options.sheet;
     if (sheetOptions.title.title.empty()) sheetOptions.title.title = part->name;
+    if (sheetOptions.titleStyle == TitleBlockStyle::Eskd && sheetOptions.eskd.material.empty())
+        if (const domain::Material* m = model.findMaterial(part->material)) sheetOptions.eskd.material = m->name;
     std::vector<SheetJob> jobs;
     jobs.push_back(std::move(job));
     return run(std::move(jobs), std::move(sheetOptions), options.style, edits);

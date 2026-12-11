@@ -198,7 +198,13 @@ MainWindow::MainWindow(QWidget* parent, ProjectHost* host)
     resize(1440, 900);
 }
 
-MainWindow::~MainWindow() = default;
+MainWindow::~MainWindow() {
+    // The child widgets are deleted after this body, the 3D view before the tool controller. While
+    // its QWidget base is destroyed the view still sends events (leave, hide) through its event
+    // filters, after its own state is gone; the controller's filter queries that state (active
+    // tool), so detach it first.
+    if (tools3d_ && viewport_) viewport_->removeEventFilter(tools3d_);
+}
 
 void MainWindow::buildDocks() {
     auto dock = [this](const QString& title, const QString& name, QWidget* content, Qt::DockWidgetArea area) {

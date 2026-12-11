@@ -6,6 +6,7 @@
 #include "fos/project/joints.hpp"
 #include "fos/project/limits.hpp"
 #include "fos/project/panel_ops.hpp"
+#include "fos/project/profile_item.hpp"
 
 #include <set>
 
@@ -38,6 +39,7 @@ core::Result<domain::Assembly> generateOne(const Item& item, const furniture::Li
         for (auto& d : gen.value().diagnostics) diagnostics.push_back(std::move(d));
         return a;
     }
+    if (const auto* prof = item.profile()) return generateProfileItem(*prof, libs); // profile_item.hpp
     const PanelItem& p = *item.panel();
     auto gen = furniture::generatePanel(p.panel, libs);
     if (!gen) return gen.error();
@@ -60,6 +62,7 @@ core::Result<void> validateStructure(const Project& project) {
     if (auto r = uniqueIds(project.libraries.materials, "material"); !r) return r;
     if (auto r = uniqueIds(project.libraries.edgeBands, "edge band"); !r) return r;
     if (auto r = uniqueIds(project.libraries.hardware, "hardware definition"); !r) return r;
+    if (auto r = uniqueIds(project.libraries.profileSections, "profile section"); !r) return r;
     std::set<std::string> seen;
     for (std::size_t i = 0; i < project.items.size(); ++i) {
         const Item& item = project.items[i];
@@ -73,6 +76,9 @@ core::Result<void> validateStructure(const Project& project) {
         if (const auto* p = item.panel(); p != nullptr && p->panel.id.empty())
             return core::makeError(core::ErrorCode::InvalidArgument,
                                    "Panel item \"" + item.id() + "\" has an empty part id.", item.id());
+        if (const auto* pr = item.profile(); pr != nullptr && pr->partId.empty())
+            return core::makeError(core::ErrorCode::InvalidArgument,
+                                   "Profile item \"" + item.id() + "\" has an empty part id.", item.id());
     }
     return checkGroups(project);
 }
@@ -94,6 +100,7 @@ core::Result<Resolved> resolve(const Project& project) {
     out.model.materials = project.libraries.materials;
     out.model.edgeBands = project.libraries.edgeBands;
     out.model.hardwareCatalog = project.libraries.hardware;
+    out.model.profileSections = project.libraries.profileSections; // only non-empty with profiles (ADR-0010)
     core::Diagnostics projectLevel;
     for (const Item& item : project.items) {
         ItemResolution res;
@@ -112,13 +119,20 @@ core::Result<Resolved> resolve(const Project& project) {
         out.items.push_back(std::move(res));
     }
     std::set<std::string> partIds;
-    for (const auto& a : out.model.assemblies)
+    for (const auto& a : out.model.assemblies) {
         for (const auto& part : a.parts)
             if (!partIds.insert(part.id.str()).second)
                 projectLevel.push_back({core::Severity::Error, "project.part.duplicate_id",
                                         "Part id \"" + part.id.str() + "\" occurs more than once (again in item \"" +
                                             a.id.str() + "\"); part drawings and labels cannot tell the parts apart.",
                                         part.id.str()});
+        for (const auto& prof : a.profiles)
+            if (!partIds.insert(prof.id.str()).second)
+                projectLevel.push_back({core::Severity::Error, "project.part.duplicate_id",
+                                        "Part id \"" + prof.id.str() + "\" occurs more than once (again in item \"" +
+                                            a.id.str() + "\"); part drawings and labels cannot tell the parts apart.",
+                                        prof.id.str()});
+    }
     for (auto& d : groupDiagnostics(project)) projectLevel.push_back(std::move(d));
     for (auto& d : applyJoints(project, out.model)) projectLevel.push_back(std::move(d)); // joints.hpp
     out.diagnostics.insert(out.diagnostics.end(), projectLevel.begin(), projectLevel.end());

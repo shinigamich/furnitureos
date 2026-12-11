@@ -116,6 +116,7 @@ std::optional<ContourTarget> contourTarget(const project::Project& project, cons
         if (!slot) return std::nullopt;
         return ContourTarget{itemId, *slot};
     }
+    if (!item->panel()) return std::nullopt; // profiles have no contour
     if (!partId.empty() && partId != item->panel()->panel.id.str()) return std::nullopt;
     return ContourTarget{itemId, {}};
 }
@@ -124,6 +125,7 @@ std::optional<furniture::ContourSpec> currentContour(const project::Project& pro
     const project::Item* item = project.findItem(target.itemId);
     if (!item) return std::nullopt;
     if (const auto* cabinet = item->cabinet()) return currentOverride(*cabinet, target.slot).contour;
+    if (!item->panel()) return std::nullopt;
     return item->panel()->panel.contour;
 }
 

@@ -76,6 +76,7 @@ private:
     QComboBox* zoom_;
     QComboBox* direction_;      ///< drawings::IsoDirection (pictorial views).
     QDoubleSpinBox* explode_;   ///< Explode factor (exploded view).
+    QCheckBox* eskd_;           ///< ESKD frame and title block (drawings::TitleBlockStyle::Eskd).
     QCheckBox* balloons_;       ///< Part-list balloons (pictorial views).
     QPushButton* dxf_;
     QLabel* status_;

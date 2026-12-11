@@ -188,12 +188,16 @@ int RenderWorkspace::samples() const { return renderer_ ? renderer_->samples() :
 const QImage& RenderWorkspace::currentImage() const { return view_->image(); }
 
 void RenderWorkspace::start() {
-    stop();
     const project::Resolved* resolved = session_.resolved();
     if (resolved == nullptr) {
+        stop();
         status_->setText(tr("The project cannot be rendered: %1").arg(QString::fromStdString(session_.resolveError())));
         return;
     }
+    // The renderer is replaced: drop its pending picture instead of asking it for a final one
+    // (stop() would compute that picture on a worker thread while the renderer goes away).
+    discardSnapshot();
+    if (renderer_) renderer_->stop();
     auto scene = std::make_shared<const render::Scene>(
         render::buildScene(resolved->model, renderSceneOptions(session_.project())));
     const auto preset = static_cast<render::LightPreset>(preset_->currentData().toInt());
@@ -203,7 +207,7 @@ void RenderWorkspace::start() {
     s.width = size.width();
     s.height = size.height();
     s.maxSamples = samplesLimit_->currentData().toInt();
-    renderer_ = std::make_unique<render::Renderer>(std::move(scene), std::move(lighting), camera_(), s);
+    renderer_ = std::make_shared<render::Renderer>(std::move(scene), std::move(lighting), camera_(), s);
     renderer_->start();
     snapshotSamples_ = -1;
     sinceSnapshot_.invalidate();
@@ -230,9 +234,16 @@ void RenderWorkspace::requestSnapshot(bool force) {
         return;
     snapshotSamples_ = renderer_->samples();
     sinceSnapshot_.restart();
-    render::Renderer* r = renderer_.get();
-    pending_ = std::async(std::launch::async, [r, t = tone()] { return r->snapshot(t); });
+    // The task holds its own reference: the renderer outlives the picture even when a restart
+    // replaces renderer_ meanwhile.
+    pending_ = std::async(std::launch::async, [r = renderer_, t = tone()] { return r->snapshot(t); });
     timer_->start();
+}
+
+void RenderWorkspace::discardSnapshot() {
+    if (!pending_.valid()) return;
+    pending_.wait();
+    pending_ = {};
 }
 
 void RenderWorkspace::poll() {

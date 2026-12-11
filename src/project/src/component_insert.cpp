@@ -21,6 +21,7 @@ formats::Library libraryOf(const Project& p) {
     lib.materials = p.libraries.materials;
     lib.edgeBands = p.libraries.edgeBands;
     lib.hardware = p.libraries.hardware;
+    lib.profileSections = p.libraries.profileSections;
     return lib;
 }
 
@@ -64,6 +65,8 @@ void remapItem(Item& item, const Remap& r) {
         for (auto* id : {&h.hinge, &h.hingeHalf, &h.hingeInset, &h.lift, &h.handle, &h.shelfPin, &h.confirmat,
                           &h.dowel, &h.foot, &h.slidingSystem, &h.hanger, &h.wallRail}) remapId(*id, r.hardware);
         remapSection(c->interior, r);
+    } else if (auto* prof = item.profile()) {
+        remapId(prof->section, r.profileSections);
     } else {
         auto& p = item.panel()->panel;
         remapId(p.material, r.materials);
@@ -98,6 +101,7 @@ core::Result<formats::MergeReport> mergeComponentLibrary(formats::Library& targe
     dropIdentical(filtered.materials, target.materials, LibraryCategory::Material, identical);
     dropIdentical(filtered.edgeBands, target.edgeBands, LibraryCategory::EdgeBand, identical);
     dropIdentical(filtered.hardware, target.hardware, LibraryCategory::Hardware, identical);
+    dropIdentical(filtered.profileSections, target.profileSections, LibraryCategory::ProfileSection, identical);
     auto merged = formats::mergeLibrary(target, filtered, policy, newId);
     if (!merged) return merged.error();
     formats::MergeReport report;
@@ -112,6 +116,7 @@ core::Result<formats::MergeReport> mergeComponentLibrary(formats::Library& targe
     for (const auto& e : incoming.materials) take(LibraryCategory::Material, e.id.str());
     for (const auto& e : incoming.edgeBands) take(LibraryCategory::EdgeBand, e.id.str());
     for (const auto& e : incoming.hardware) take(LibraryCategory::Hardware, e.id.str());
+    for (const auto& e : incoming.profileSections) take(LibraryCategory::ProfileSection, e.id.str());
     return report;
 }
 
@@ -155,9 +160,10 @@ Command insertComponent(Component component, std::string newItemId, geometry::Tr
             if (e.action == MergeAction::Replaced) replaced = true;
             if (e.action != MergeAction::Skipped) changedLibraries = true;
             if (e.action != MergeAction::Renamed) continue;
-            auto& map = e.category == LibraryCategory::Material   ? remap.materials
-                        : e.category == LibraryCategory::EdgeBand ? remap.edgeBands
-                                                                  : remap.hardware;
+            auto& map = e.category == LibraryCategory::Material         ? remap.materials
+                        : e.category == LibraryCategory::EdgeBand       ? remap.edgeBands
+                        : e.category == LibraryCategory::ProfileSection ? remap.profileSections
+                                                                        : remap.hardware;
             map[e.incomingId] = e.resultId;
         }
         Item item = component.item;
@@ -166,6 +172,11 @@ Command insertComponent(Component component, std::string newItemId, geometry::Tr
             cab->id = domain::AssemblyId(newItemId);
             cab->name = component.meta.name;
             cab->placement = placement;
+        } else if (auto* prof = item.profile()) {
+            prof->id = domain::AssemblyId(newItemId);
+            prof->name = component.meta.name;
+            prof->partId = domain::PartId(newItemId + "/profile");
+            prof->placement = placement;
         } else {
             PanelItem& pn = *item.panel();
             pn.id = domain::AssemblyId(newItemId);
@@ -176,6 +187,7 @@ Command insertComponent(Component component, std::string newItemId, geometry::Tr
         p.libraries.materials = std::move(target.materials);
         p.libraries.edgeBands = std::move(target.edgeBands);
         p.libraries.hardware = std::move(target.hardware);
+        p.libraries.profileSections = std::move(target.profileSections);
         p.items.push_back(std::move(item));
         if (auto generated = generateItem(p, newItemId); !generated)
             return core::makeError(core::ErrorCode::InvalidArgument,

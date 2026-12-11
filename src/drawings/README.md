@@ -170,6 +170,19 @@ A4/A3/A2/A1/custom, portrait/landscape, margins (default 20/10/10/10), border fr
 calibration mark (100 mm line with ticks, or 100 × 50 mm rectangle) labelled with its true size plus a
 caller-supplied note about printer scaling.
 
+**ESKD / DSTU sheets** (`SheetOptions::titleStyle = TitleBlockStyle::Eskd`, `DraftSheet::titleStyle`): frame of
+GOST 2.301 (margins 20 mm left, 5 mm elsewhere; `SheetOptions::margins` is ignored), main title block form 1 of
+GOST 2.104 / ДСТУ ГОСТ 2.104, 185 × 55 mm in the bottom right corner (column lines x = 7, 17, 40, 55, 65, 135,
+150, 167 mm; left part 11 rows of 5 mm: change table, Drawn / Checked / Tech. / blank / Std. / Approved with
+surname, signature and date columns; name 70 × 25, designation 120 × 15, material 70 × 15, letter 3 × 5 mm cells,
+mass, scale, sheet / sheets, organisation) and column 26 (70 × 14 mm, designation rotated 180°) in the top left
+corner of the frame. Thick lines 0.5, thin 0.25. Data in `EskdTitleData` (empty designation = project name;
+empty developer = author / date of `TitleBlockData`), captions in `EskdTitleLabels`. Values are fitted to their
+cells by reducing the text height (heuristic text width). The drawing area excludes the title block strip and
+the 14 mm of column 26; the calibration mark goes beside the title block when the frame is at least 300 mm wide,
+otherwise above it. Paper narrower than 185 mm inside the frame is refused. `Sheet::titleBlock` records the
+title block box for both styles. The simple style is unchanged (golden output identical).
+
 Scale is either explicit (any ratio; generation **fails** with the required and available size if the views do
 not fit) or fit-to-page, which takes the largest of 1:1, 1:2, 1:5, 1:10, 1:20, 1:50, 1:100 that fits and
 records it in `Sheet::scale` and the title block. No other scale is ever chosen silently.
@@ -198,16 +211,30 @@ scale text, notes block above the title block; sheet n/N from the position) and:
   dimensions), isometric or exploded of one item (own frame), a group or the whole model (model frame), at any
   scale, positioned by the paper `origin` of view point (0, 0), with a caption under the view. Regenerated from the
   model on every `renderDraftSheet()`; a view that cannot be drawn is an Error `drawings.drafting.view_failed`.
+  `ProjectElevation` / `ProjectPlan` show the straight run `runIndex` (0-based) of the chosen items (an index past
+  the last run fails the view; with several runs an Info `drawings.overview.runs` names the run shown). `Part`
+  draws one part (`partId`, `face` A/B, `quantity`) exactly as `generatePartView` + `annotatePartView` (face view,
+  holes, grooves, outline, overall dimensions, notes with material, finished size, cut size from
+  `domain::cutSize`, edge bands, quantity), view origin = part origin; captions from
+  `DraftRenderOptions::partLabels`. On an ESKD sheet whose only view is a `Part` view, empty material / mass
+  columns are filled with the material name and `DraftRenderOptions::partMassKg` (supplied by the app; no value,
+  no mass).
 * **User entities** in paper mm: line, polyline (rectangle = closed polyline), circle, arc, text (multi-line),
   leader, hatch (polygon, even-odd clipped parallel lines), dimensions (horizontal, vertical, aligned, radius,
-  diameter, angular; chain/baseline are made by the editor as linear dimensions on a common line). Style: line type
+  diameter, angular, ordinate X/Y, level mark; chain/baseline are made by the editor as linear dimensions on a
+  common line). Style: line type
   solid/dashed/centre (-> Visible/Hidden/Center), weight, layer. Primitives carry `elementId "draft/<id>"`.
 * **Anchors**: a point may be anchored to a part of a placed view as FRACTIONS of the part box in the part frame
   (`anchorAt()`: minimum-norm solution of the 2x3 projection around the box centre, values within 1e-6 of 0/0.5/1
   snapped). Corners and midpoints follow size changes exactly; other points keep their relative position in the part
   box (HEURISTIC). Anchored points follow view moves.
 * **Dimension values** are always computed: paper distance / scale of the dimension's view (no view = 1:1).
-  Angular in degrees. On pictorial views only an aligned dimension between two anchored points of the same part
+  Angular in degrees. Ordinate X/Y (points {base, measured}): unsigned distance from the base along X/Y, drawn as a
+  leader from the point to a common line (`offset` = that line's position across the axis relative to the base) with
+  the value along the leader. Level mark (points {base, measured}): signed height difference, ESKD 90° triangle with
+  its tip on a horizontal extension line `offset` paper mm beside the point (sign = side of the shelf), stem and shelf
+  with the value; `levelUnit` metres (`formatLevel`: "+0,720", "-0,150", "±0,000") or millimetres ("+720").
+  On pictorial views only an aligned dimension between two anchored points of the same part
   (any parts for plain isometric) gives the true 3D distance; everything else is flagged
   `drawings.drafting.not_true_length`.
 * **Stale**: an anchor whose view or part is gone is NOT dropped: the entity is drawn at its last known position
@@ -218,7 +245,10 @@ scale text, notes block above the title block; sheet n/N from the position) and:
 * **Layers**: hidden layers are not drawn, exported or snapped; colour is a screen colour (exports are monochrome).
 * **Export**: `toSvg(render.sheet)`, printing module PDF/print, `draftSheetToDxf()` (whole sheet in paper space
   1:1 mm).
-* Limits: no ordinate dimensions, no fillet/trim/offset, no text fonts beyond the generic one, hatch has no
+* **Modify** (`drafting_modify.hpp`): offset, trim, extend, fillet, chamfer and explode as pure functions on the
+  document returning the changed / added / removed entity ids (the Drawing Studio commits each as one undo step).
+* Limits: ordinate values are unsigned (no negative side from the base), level marks always put the shelf above
+  the level line, no text fonts beyond the generic one, hatch has no
   islands other than even-odd, anchors to hidden-line-removed segments use the part box (not machining).
 
 ## Limitations (honest list)
@@ -237,6 +267,8 @@ scale text, notes block above the title block; sheet n/N from the position) and:
   layout guarantees no overlap between dimension texts/lines under that estimate; long notes and title-block
   values are not wrapped or clipped. Extension lines may cross other dimension lines (normal for stacked
   dimensions), and edge-band codes, hole labels and the grain arrow are not collision-checked (use text shifts).
+* ESKD title block: column 26 is always drawn in the top left corner of the frame; additional columns 19–23 of the filing strip are not drawn; signatures are empty
+  cells; text heights are fitted with the heuristic text width.
 * Part drawings: pockets on edge faces are not drawn (`drawings.part.unsupported_operation`); edge-face
   operations appear only as hidden outlines in the face view (no separate edge views); `quantity` is supplied
   by the caller.

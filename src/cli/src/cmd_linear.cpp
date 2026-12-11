@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// fos linear, fos edgeband-rolls
+// fos linear, fos edgeband-rolls, fos profile-cut
 #include "common.hpp"
 
 #include "fos/core/units.hpp"
 #include "fos/linear/linear.hpp"
 #include "fos/linear/svg.hpp"
 #include "fos/production/edge_band_rolls.hpp"
+#include "fos/production/profile_cutting.hpp"
 
 #include <algorithm>
 #include <cctype>
+#include <filesystem>
 #include <fstream>
+#include <optional>
 #include <sstream>
 
 namespace fos::cli::detail {
@@ -35,6 +38,17 @@ const char* kRollsHelp =
     "100000 = 100 m, any number). Prints strips, rolls needed and utilisation (HEURISTIC plan,\n"
     "1D optimiser) and the independent validator result. Exit code 1 when the validator reports\n"
     "an error or the project has model errors.\n";
+
+const char* kProfileCutHelp =
+    "Usage: fos profile-cut <file.fosp> [--svg-dir DIR]\n\n"
+    "Plans the bars of the profile parts (cornices, rails, tubes): per profile section, every\n"
+    "profile part is a piece of its long-point length, cut from bars of the section's stock length\n"
+    "with the project's profile saw settings (kerf, trims, reusable offcut; per section or the\n"
+    "defaults). Prints the bars per section (HEURISTIC 1D plan) and the independent validator\n"
+    "result. Sections without a stock length get no plan. --svg-dir writes one\n"
+    "DIR/profile-<section>.svg per planned section (1 unit = 1 mm). Exit code 1 when a piece could\n"
+    "not be placed, a section has no plan, the validator reports an error or the project has model\n"
+    "errors.\n";
 
 std::string pct(double v) {
     return core::formatLength(100.0 * v, 2) + " %";
@@ -160,6 +174,16 @@ void printPlan(std::ostream& s, const linear::LinearResult& r, bool perCut) {
     for (const auto& u : r.unplaced) s << "  UNPLACED: " << u.message << "\n";
 }
 
+/// File-name-safe form of a section id (letters, digits, '-', '_', '.'; anything else '_').
+std::string fileSafe(const std::string& id) {
+    std::string out;
+    for (const char c : id) {
+        const auto u = static_cast<unsigned char>(c);
+        out += (std::isalnum(u) != 0 || c == '-' || c == '_' || c == '.') ? c : '_';
+    }
+    return out.empty() ? std::string("section") : out;
+}
+
 } // namespace
 
 int cmdLinear(const std::vector<std::string>& args, Io& io) {
@@ -271,6 +295,64 @@ int cmdEdgebandRolls(const std::vector<std::string>& args, Io& io) {
         printDiagnostics(io.out, findings, "    ");
         errors = errors || !findings.empty() || !r.value().unplaced.empty();
     }
+    if (!incomplete.empty()) {
+        io.err << incomplete;
+        errors = true;
+    }
+    return errors ? kExitValidationErrors : kExitOk;
+}
+
+int cmdProfileCut(const std::vector<std::string>& args, Io& io) {
+    auto parsed = parseArgs(args, {{"svg-dir"}});
+    if (!parsed) return usageError(io, "profile-cut", parsed.error().message);
+    const ParsedArgs& a = parsed.value();
+    if (a.help) {
+        io.out << kProfileCutHelp;
+        return kExitOk;
+    }
+    if (a.positional.size() != 1) return usageError(io, "profile-cut", "expected exactly one project file.");
+    auto loaded = loadProjectOrReport(io, "profile-cut", a.positional[0]);
+    if (!loaded) return kExitUsageOrIo;
+    const std::string incomplete = resolveErrorNotice("profile-cut", *loaded);
+    auto report = production::profileCuttingPlans(loaded->resolved.model, loaded->project.cutting.profileSettings());
+    if (!report) {
+        io.err << "fos profile-cut: " << report.error().message << "\n";
+        return kExitUsageOrIo;
+    }
+    std::optional<std::filesystem::path> svgDir;
+    if (const auto dir = a.value("svg-dir")) {
+        svgDir = pathFromUtf8(*dir);
+        if (!ensureOutputDirectory(io, "profile-cut", *svgDir)) return kExitUsageOrIo;
+    }
+    io.out << "Profile cutting (HEURISTIC 1D plan per section; lengths are long-point lengths)\n";
+    if (report.value().plans.empty()) io.out << "  no profile parts\n";
+    bool errors = false;
+    for (const auto& p : report.value().plans) {
+        io.out << p.sectionId.str() << (p.missing ? " (MISSING from the libraries)" : " '" + p.name + "'") << ": "
+               << p.job.pieces.size() << " piece(s)";
+        if (p.stockLength > 0) io.out << ", bars of " << core::formatLength(p.stockLength) << " mm";
+        io.out << ", kerf " << core::formatLength(p.saw.kerf) << " mm, trims " << core::formatLength(p.saw.trimStart)
+               << " / " << core::formatLength(p.saw.trimEnd) << " mm\n";
+        if (!p.planned) {
+            io.out << "  no plan\n";
+            printDiagnostics(io.out, p.diagnostics, "    ");
+            errors = true;
+            continue;
+        }
+        io.out << "  bars needed: " << p.result.bars.size() << "\n";
+        printPlan(io.out, p.result, true);
+        const auto findings = linear::validateLinearPlan(p.job, p.result);
+        io.out << "  validator (linear::validateLinearPlan): "
+               << (findings.empty() ? std::string("no findings") : std::to_string(findings.size()) + " errors") << "\n";
+        printDiagnostics(io.out, findings, "    ");
+        errors = errors || !findings.empty() || !p.result.unplaced.empty();
+        if (svgDir) {
+            const auto file = *svgDir / ("profile-" + fileSafe(p.sectionId.str()) + ".svg");
+            if (!writeOutputFile(io, "profile-cut", file, linear::renderLinearSvg(p.job, p.result))) return kExitUsageOrIo;
+            io.out << "  wrote " << pathToUtf8(file) << "\n";
+        }
+    }
+    io.out << "Total: " << report.value().totalBars << " bar(s)\n";
     if (!incomplete.empty()) {
         io.err << incomplete;
         errors = true;

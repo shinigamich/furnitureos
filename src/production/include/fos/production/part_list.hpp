@@ -38,6 +38,10 @@ struct PartRow {
     /// Shaped parts: band of each outline segment (`PartShape::outerEdges`); empty when the
     /// shape has no band entries.
     std::vector<EdgeCell> outlineEdges;
+    /// Bent part (ADR-0009, domain::isBent): the bend; `length` is then the developed (flat
+    /// blank) length, and the blank is bent by hand after machining. nullopt = flat.
+    std::optional<domain::PartBend> bend;
+    double bendStraightAfter = 0; ///< domain::bendStraightAfter of a bent part, mm.
 
     const EdgeCell& edge(domain::EdgeSide s) const { return edges[static_cast<std::size_t>(s)]; }
     /// length * width in m2 (shaped parts: `outlineAreaM2`); 0 when either size is not a

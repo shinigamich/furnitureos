@@ -310,6 +310,11 @@ core::Result<GenerationResult> generate(const CabinetDefinition& definition, con
                                "Cabinet '" + def.id.str() + "' has inner drawers, but inner drawers are supported only "
                                "in rectangular cabinets (not in " + kindText + "). Remove the inner drawers.",
                                def.id.str());
+    if (special && containsSpacingRules(def.interior))
+        return core::makeError(core::ErrorCode::Unsupported,
+                               "Cabinet '" + def.id.str() + "' places shelves or dividers by rule, but spacing rules are "
+                               "supported only in rectangular cabinets (not in " + kindText + "). Use a shelf count.",
+                               def.id.str());
     if (def.desk && def.applianceGap)
         return core::makeError(core::ErrorCode::InvalidArgument,
                                "Cabinet '" + def.id.str() + "' is both a desk and an appliance gap; clear one of them.",

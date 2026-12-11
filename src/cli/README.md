@@ -102,7 +102,7 @@ Validation passed: 0 error(s), 0 warning(s), 6 info(s); 10 part(s) in 1 assembly
 
 ### `fos report`
 
-`--type parts|cutlist|boughtin|materials|edgebanding|hardware|machining|summary` prints a text table followed by the report's diagnostics; `--csv out.csv [--separator ';']` writes RFC 4180 CSV instead; `--html out.html <item-id>` writes the printable production sheet of one item. Cut sizes are saw sizes (finished size minus edge banding, ADR-0004). Sheet counts in the materials report are *area lower bounds*. Bought-in items (glass panes of glass-panel fronts, ordered cut to size) are left out of the cut list, materials, edge banding and machining reports and listed by `--type boughtin` (grouped by size and material); `fos quote` prices them by area (`Bought-in` lines).
+`--type parts|cutlist|boughtin|materials|edgebanding|hardware|machining|profiles|profilesections|summary` prints a text table followed by the report's diagnostics; `--csv out.csv [--separator ';']` writes RFC 4180 CSV instead; `--html out.html <item-id>` writes the printable production sheet of one item. Cut sizes are saw sizes (finished size minus edge banding, ADR-0004). Sheet counts in the materials report are *area lower bounds*. Bought-in items (glass panes of glass-panel fronts, ordered cut to size) are left out of the cut list, materials, edge banding and machining reports and listed by `--type boughtin` (grouped by size and material); `fos quote` prices them by area (`Bought-in` lines). Profile parts (ADR-0010) are not panels either: `--type profiles` lists the profile pieces grouped by section, length and end cuts (long-point length, short length, end cuts, quantity, total metres) and `--type profilesections` one row per section (pieces, total metres, stock length, bars as a length lower bound, price per metre, cost); a section without a price per metre is flagged `price unknown`, never given a price. `fos quote` prices profiles per metre (`Profile` lines).
 
 ```text
 $ fos report kitchen.fosp --type cutlist
@@ -229,6 +229,16 @@ are reported as reusable (all mm, default 0). The optimiser is a **heuristic** (
 improvement); the bar count is called "proven minimal" only when it equals the length-based lower bound. Every plan
 is checked by `linear::validateLinearPlan`; `--svg-dir` writes `DIR/linear-plan.svg` (1 unit = 1 mm). Exit 1 when
 pieces could not be placed or the validator reports an error; a malformed CSV is a usage error (exit 2).
+
+### `fos profile-cut`
+
+`fos profile-cut <file.fosp> [--svg-dir DIR]` — bar plans for the project's profile parts (ADR-0010). Per profile
+section every profile part becomes a piece of its long-point length, cut from bars of the section's stock length with
+the project's profile saw settings (kerf, trims, reusable offcut; per section or the defaults, generic kerf 3 mm).
+The plan is the same **heuristic** as `fos linear` and is checked by `linear::validateLinearPlan`. Sections without
+a stock length get no plan. `--svg-dir` writes `DIR/profile-<section id>.svg` per planned section. A project without
+profile parts prints `no profile parts`. Exit 1 when a piece could not be placed, a section has no plan, the
+validator reports an error or the project has model errors.
 
 ### `fos edgeband-rolls`
 

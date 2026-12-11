@@ -57,7 +57,9 @@ int ruleOfThumbCount(double length) noexcept;
 
 /// Connector positions along a contact of `length` mm, measured from its start, ascending:
 ///  * settings.positions non-empty: those values (each must lie in [0, length]);
-///  * otherwise n = settings.count, or ruleOfThumbCount(length) when 0 (ShelfPin: 2), evenly
+///  * otherwise n = settings.count, or when 0: with settings.maxSpacing > 0 the smallest
+///    n >= 2 that keeps neighbours at most maxSpacing apart, n = max(2, ceil((length -
+///    2 * edgeOffset) / maxSpacing) + 1), else ruleOfThumbCount(length) (ShelfPin: 2); evenly
 ///    spaced from edgeOffset to length - edgeOffset (hardware::fastenerPositions). An automatic
 ///    count on a contact not longer than 2 * edgeOffset gives one centred connector.
 /// Errors (InvalidArgument / ConstraintViolation, with the numbers): non-positive length,
@@ -66,8 +68,9 @@ int ruleOfThumbCount(double length) noexcept;
 core::Result<std::vector<double>> connectorPositions(double length, const ConnectorSettings& settings);
 
 /// Structural check of a joint (no geometry): non-empty id and end ids, a and b differ,
-/// faces match the kind (joint.hpp), connectorSupported, count in [0, 1000], edgeOffset and
-/// positions finite and >= 0 (at most 1000 positions), camFace A/B, tolerance in (0, 50].
+/// faces match the kind (joint.hpp), connectorSupported, count in [0, 1000], edgeOffset,
+/// maxSpacing and positions finite and >= 0 (at most 1000 positions), camFace A/B, addDowels
+/// only with CamLock and then dowelOffset > 0, tolerance in (0, 50].
 core::Result<void> validateJoint(const Joint& joint);
 
 // ------------------------------------------------------------------ contacts
@@ -139,13 +142,21 @@ struct JointOutput {
     int holeCount() const noexcept;
 };
 
+/// Positions of the companion dowels of a CamLock joint with addDowels: each cam position s
+/// moved dowelOffset towards the middle of the contact (s + offset when s <= length / 2, else
+/// s - offset). ConstraintViolation when a dowel would leave [0, length].
+core::Result<std::vector<double>> companionDowelPositions(double length, const std::vector<double>& camPositions,
+                                                          double dowelOffset);
+
 /// Re-checks the contact of `joint` in `model` and computes its connectors without changing
 /// anything (used by applyJoints and by previews). Errors: see the diagnostics at the top of
 /// this file (the error message is the diagnostic message; Error::context holds the code).
 core::Result<JointOutput> evaluateJoint(const domain::Model& model, const Joint& joint);
 
 /// Adds the connectors of every joint of `project` to `model` (hardware instance with id =
-/// joint id in the assembly of item a, holes appended to both parts). Called by resolve().
+/// joint id in the assembly of item a, holes appended to both parts; the companion dowels of a
+/// cam joint are a second instance "<joint id>.dowels" with operations "<joint id>.dowels/op.N").
+/// Called by resolve().
 /// Returns the diagnostics listed at the top of this file.
 core::Diagnostics applyJoints(const Project& project, domain::Model& model);
 

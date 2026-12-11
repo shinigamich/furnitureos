@@ -208,6 +208,8 @@ core::Result<project::Command> scaleInViewCommand(const project::Project& projec
                                "' is a cabinet: resize a cabinet by its width / height / depth (drag its outline "
                                "edges), it cannot be scaled.",
                            id);
+        if (item.isProfile())
+            return invalid("'" + item.name() + "' is a profile: change its length instead of scaling it.", id);
         if (item.panel()->panel.contour)
             return invalid("'" + item.name() + "' is a shaped panel: scaling would distort its contour; change its "
                                                "length / width or the contour instead.",

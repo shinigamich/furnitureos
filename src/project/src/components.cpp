@@ -99,6 +99,7 @@ core::Result<void> checkEmbedded(const std::vector<T>& list, const std::vector<s
 
 void resetPlacement(Item& item) {
     if (auto* c = item.cabinet()) c->placement = geometry::Transform::identity();
+    else if (auto* pr = item.profile()) pr->placement = geometry::Transform::identity();
     else item.panel()->placement = geometry::Transform::identity();
 }
 
@@ -126,12 +127,16 @@ LibraryRefs libraryReferences(const Item& item) {
             addId(r.hardware, h.wallRail.str());
         }
         collectSection(r, c->interior);
+    } else if (const auto* prof = item.profile()) {
+        LibraryRefs out{toList(r.materials), toList(r.edgeBands), toList(r.hardware), {}};
+        if (!prof->section.empty()) out.profileSections.push_back(prof->section.str());
+        return out;
     } else {
         const auto& p = item.panel()->panel;
         addId(r.materials, p.material.str());
         for (const auto& e : p.edges) addEdge(r, e);
     }
-    return {toList(r.materials), toList(r.edgeBands), toList(r.hardware)};
+    return {toList(r.materials), toList(r.edgeBands), toList(r.hardware), {}};
 }
 
 core::Result<Component> makeComponent(const Project& project, const std::string& itemId, formats::ComponentMeta meta) {
@@ -146,6 +151,8 @@ core::Result<Component> makeComponent(const Project& project, const std::string&
     if (auto r = embed(lib.materials, refs.materials, c.library.materials, "material", itemId); !r) return r.error();
     if (auto r = embed(lib.edgeBands, refs.edgeBands, c.library.edgeBands, "edge band", itemId); !r) return r.error();
     if (auto r = embed(lib.hardware, refs.hardware, c.library.hardware, "hardware definition", itemId); !r)
+        return r.error();
+    if (auto r = embed(lib.profileSections, refs.profileSections, c.library.profileSections, "profile section", itemId); !r)
         return r.error();
     if (meta.name.empty()) meta.name = item->name().empty() ? itemId : item->name();
     if (meta.id.empty()) meta.id = "comp." + slug(meta.name);
@@ -185,6 +192,8 @@ core::Result<Component> componentFromRecord(const formats::ComponentRecord& reco
     if (auto r = checkEmbedded(c.library.materials, refs.materials, "material", path, c.meta.id); !r) return r.error();
     if (auto r = checkEmbedded(c.library.edgeBands, refs.edgeBands, "edge band", path, c.meta.id); !r) return r.error();
     if (auto r = checkEmbedded(c.library.hardware, refs.hardware, "hardware definition", path, c.meta.id); !r)
+        return r.error();
+    if (auto r = checkEmbedded(c.library.profileSections, refs.profileSections, "profile section", path, c.meta.id); !r)
         return r.error();
     return c;
 }

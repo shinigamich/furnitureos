@@ -7,6 +7,7 @@
 #include "fos/app/parameter_rows.hpp"
 #include "fos/app/session.hpp"
 #include "fos/furniture/parameters.hpp"
+#include "fos/project/profile_item.hpp"
 #include "fos/geometry/contour.hpp"
 
 #include <algorithm>
@@ -29,6 +30,8 @@ std::string mmText(double v) {
 }
 
 std::optional<double> itemParameter(const project::Item& item, const std::string& name) {
+    if (const auto* prof = item.profile()) // profile (ADR-0010): its only parameter is the length
+        return name == project::kProfileLengthParameter ? std::optional<double>(prof->length) : std::nullopt;
     const auto groups = item.cabinet() ? parameterGroups(*item.cabinet()) : parameterGroups(item.panel()->panel);
     for (const auto& g : groups)
         for (const auto& row : g.rows)

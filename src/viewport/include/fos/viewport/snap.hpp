@@ -35,7 +35,9 @@ inline constexpr double kSnapRadiusPx = 12.0;
 /// * box parts: 8 corners (x fastest, then y, then z of the part frame), 12 edge midpoints
 ///   (in geometry::makeBoxEdges order), 6 face centres (geometry::BoxFace order);
 /// * contoured parts: one OutlineVertex at both ends of every vertical feature edge
-///   (ShapedPartGeometry::edges with equal x/y ends) and that edge's EdgeMidpoint.
+///   (ShapedPartGeometry::edges with equal x/y ends) and that edge's EdgeMidpoint;
+/// * profile parts (ADR-0010): OutlineVertex at both ends of every lengthwise edge at a section
+///   corner (on the cut surfaces) and that edge's EdgeMidpoint.
 /// Empty for invisible parts. With a section plane, points on its removed side are dropped.
 std::vector<SnapPoint> partSnapPoints(const Scene& scene, std::size_t index);
 

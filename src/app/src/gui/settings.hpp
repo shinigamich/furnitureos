@@ -37,6 +37,10 @@ struct Preferences {
     /// only, see window_frame.hpp): false = the header row is the title bar. Used after a
     /// restart.
     bool systemTitleBar = false;
+    /// Preferences > General > "Drawing sheets: ESKD frame and title block"
+    /// ("drawings/eskdTitleBlock"): default title block of new Drawing Studio sheets and of the
+    /// Drawings workspace (GOST 2.104 form 1 instead of the simple block).
+    bool eskdTitleBlock = false;
 
     static Preferences load();
     void save() const;

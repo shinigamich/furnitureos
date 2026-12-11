@@ -300,7 +300,7 @@ void Session::setEngineeringChecks(bool on) {
 std::string Session::itemOfPart(const std::string& partId) const {
     if (!resolved_) return {};
     for (const auto& a : resolved_->model.assemblies)
-        if (a.findPart(domain::PartId(partId))) return a.id.str();
+        if (a.findPart(domain::PartId(partId)) || a.findProfile(domain::PartId(partId))) return a.id.str();
     return {};
 }
 

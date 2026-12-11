@@ -2,6 +2,7 @@
 #include "fos/viewport/scene.hpp"
 
 #include "fos/geometry/mesh.hpp"
+#include "fos/viewport/profile_mesh.hpp"
 #include "fos/viewport/shape_mesh.hpp"
 
 #include <algorithm>
@@ -40,6 +41,10 @@ void Scene::setModel(const domain::Model& model) {
     edgeColors_.clear();
     wallSegments_.clear();
     capVertices_.clear();
+    bends_.clear();
+    localBoxes_.clear();
+    flatPositions_.clear();
+    flatNormals_.clear();
     parts_.clear();
     valid_.clear();
     meshes_.clear();
@@ -88,7 +93,21 @@ void Scene::setModel(const domain::Model& model) {
                                             sp.id});
                 }
             }
-            if (ok && !sp.contoured) {
+            std::optional<BendData> bend;
+            std::vector<Vec3> flatPos, flatNorm;
+            if (ok && !sp.contoured && domain::isBent(p)) {
+                geometry::SweptBox body = domain::bentPartMesh(p, shapeChordTolerance(p.length, p.width));
+                if (!body.mesh.empty()) {
+                    sp.bent = true;
+                    mesh = std::move(body.mesh);
+                    edges = std::move(body.edges);
+                    flatPos = std::move(body.flatPositions);
+                    flatNorm = std::move(body.flatNormals);
+                    bend = BendData{*p.bend, p.length, p.thickness};
+                    for (const domain::EdgeSide e : domain::kAllEdges) bands.push_back(bandColor(p.edge(e)));
+                }
+            }
+            if (ok && !sp.contoured && !sp.bent) {
                 mesh = geometry::makeBox(sp.size);
                 edges = geometry::makeBoxEdges(sp.size);
                 for (const domain::EdgeSide e : domain::kAllEdges) bands.push_back(bandColor(p.edge(e)));
@@ -96,12 +115,57 @@ void Scene::setModel(const domain::Model& model) {
             edgeColors_.push_back(std::move(bands));
             wallSegments_.push_back(std::move(walls));
             capVertices_.push_back(caps);
+            localBoxes_.push_back(sp.bent ? p.localBounds() : geometry::Aabb::fromSize(sp.size));
+            bends_.push_back(bend);
+            flatPositions_.push_back(std::move(flatPos));
+            flatNormals_.push_back(std::move(flatNorm));
             valid_.push_back(ok);
             meshes_.push_back(std::move(mesh));
             edges_.push_back(std::move(edges));
             parts_.push_back(std::move(sp));
         }
+        for (const auto& pr : a.profiles) addProfile(model, a, pr);
     }
+}
+
+void Scene::addProfile(const domain::Model& model, const domain::Assembly& a, const domain::ProfilePart& pr) {
+    ScenePart sp;
+    sp.id = pr.id.str();
+    sp.profile = true;
+    sp.contoured = true; // picked on its mesh
+    const domain::ProfileSection* section = model.findProfileSection(pr.section);
+    sp.color = section ? section->color : kFallbackColor;
+    const geometry::Aabb box = pr.localBounds();
+    sp.size = box.max - box.min;
+    sp.world = a.placement * pr.placement * geometry::Transform::translation(box.min);
+    geometry::TriangleMesh mesh;
+    std::vector<geometry::Edge3> edges;
+    std::size_t caps = 0;
+    bool ok = validSize(sp.size);
+    if (ok) {
+        auto g = makeProfileGeometry(pr, profileChordTolerance(pr));
+        if (g.ok()) {
+            const geometry::Transform shift = geometry::Transform::translation(Vec3{} - box.min);
+            mesh = geometry::transformed(g.value().mesh, shift);
+            edges = geometry::transformed(g.value().edges, shift);
+            caps = g.value().capVertexCount;
+        } else {
+            ok = false;
+            diagnostics_.push_back({core::Severity::Warning, "viewport.profile.not_shown",
+                                    "Profile '" + pr.name + "' cannot be displayed: " + g.error().message, sp.id});
+        }
+    }
+    edgeColors_.emplace_back();
+    wallSegments_.emplace_back();
+    capVertices_.push_back(caps);
+    localBoxes_.push_back(geometry::Aabb::fromSize(sp.size));
+    bends_.emplace_back();
+    flatPositions_.emplace_back();
+    flatNormals_.emplace_back();
+    valid_.push_back(ok);
+    meshes_.push_back(std::move(mesh));
+    edges_.push_back(std::move(edges));
+    parts_.push_back(std::move(sp));
 }
 
 void Scene::setHidden(const std::vector<std::string>& ids) { hidden_ = sortedUnique(ids); }
@@ -120,14 +184,14 @@ bool Scene::isSelected(std::size_t i) const noexcept { return i < parts_.size() 
 geometry::Aabb Scene::visibleBounds() const {
     geometry::Aabb b;
     for (std::size_t i = 0; i < parts_.size(); ++i)
-        if (isVisible(i)) b.expand(geometry::Aabb::fromSize(parts_[i].size).transformed(parts_[i].world));
+        if (isVisible(i)) b.expand(localBoxes_[i].transformed(parts_[i].world));
     return b;
 }
 
 geometry::Aabb Scene::allBounds() const {
     geometry::Aabb b;
     for (std::size_t i = 0; i < parts_.size(); ++i)
-        if (valid_[i]) b.expand(geometry::Aabb::fromSize(parts_[i].size).transformed(parts_[i].world));
+        if (valid_[i]) b.expand(localBoxes_[i].transformed(parts_[i].world));
     return b;
 }
 
@@ -155,7 +219,7 @@ Interval keptInterval(double s0, double ds) {
 
 bool Scene::isSectionRemoved(std::size_t i) const noexcept {
     if (!section_ || i >= parts_.size()) return false;
-    return classify(*section_, geometry::Aabb::fromSize(parts_[i].size).transformed(parts_[i].world)) ==
+    return classify(*section_, localBoxes_[i].transformed(parts_[i].world)) ==
            SectionSide::Removed;
 }
 
@@ -165,15 +229,16 @@ std::optional<Scene::PickHit> Scene::pickHit(const geometry::Ray3& ray) const {
         if (!isVisible(i)) continue;
         const ScenePart& part = parts_[i];
         SectionSide side = SectionSide::Kept;
-        if (section_) side = classify(*section_, geometry::Aabb::fromSize(part.size).transformed(part.world));
+        if (section_) side = classify(*section_, localBoxes_[i].transformed(part.world));
+        const bool meshed = part.contoured || part.bent; // picked on the display mesh
         if (side == SectionSide::Removed) continue;
         // Rigid transform: the ray parameter is the same in the part frame.
         const geometry::Transform inv = part.world.inverse();
         const geometry::Ray3 local{inv.applyPoint(ray.origin), inv.applyVector(ray.direction)};
         std::optional<double> t;
         if (side == SectionSide::Kept) {
-            if (part.contoured) {
-                if (!geometry::intersectRayAabb(local, geometry::Aabb::fromSize(part.size))) continue;
+            if (meshed) {
+                if (!geometry::intersectRayAabb(local, localBoxes_[i])) continue;
                 if (const auto mh = geometry::intersectRayMesh(local, meshes_[i])) t = mh->t;
             } else if (const auto hit = geometry::intersectRayOrientedBox(ray, part.size, part.world)) {
                 t = hit->t;
@@ -182,7 +247,7 @@ std::optional<Scene::PickHit> Scene::pickHit(const geometry::Ray3& ray) const {
             const Interval k = keptInterval(section_->signedDistance(ray.origin),
                                             dot(section_->keptNormal(), ray.direction));
             if (k.empty()) continue;
-            if (!part.contoured) {
+            if (!meshed) {
                 // Convex box: the visible point is the later of box entry and plane crossing.
                 const auto r = geometry::intersectRayAabb(local, geometry::Aabb::fromSize(part.size));
                 if (r && std::max(r->tMin, k.lo) <= std::min(r->tMax, k.hi)) t = std::max(r->tMin, k.lo);
@@ -211,6 +276,10 @@ const std::vector<geometry::Edge3>& Scene::localEdges(std::size_t index) const {
     return index < edges_.size() ? edges_[index] : kEmpty;
 }
 
+geometry::Aabb Scene::localBounds(std::size_t index) const {
+    return index < localBoxes_.size() ? localBoxes_[index] : geometry::Aabb{};
+}
+
 const geometry::TriangleMesh& Scene::localMesh(std::size_t index) const {
     static const geometry::TriangleMesh kEmpty;
     return index < meshes_.size() ? meshes_[index] : kEmpty;
@@ -223,7 +292,10 @@ SurfaceVertex Scene::surfaceOf(std::size_t i, std::size_t vtx, Vec3 q, Vec3 n) c
     SurfaceKind kind = SurfaceKind::BoardFace;
     Vec3 grainLocal;
     double u = 0, v = 0;
-    if (std::abs(n.z) > 0.5) { // face A or B
+    if (p.profile) { // profile (ADR-0010): one colour all round, no grain, no bands
+        u = q.x;
+        v = q.y + q.z;
+    } else if (std::abs(n.z) > 0.5) { // face A or B
         const bool alongWidth = p.grain == domain::GrainDirection::AlongWidth;
         grainLocal = alongWidth ? Vec3{0, 1, 0} : Vec3{1, 0, 0};
         u = alongWidth ? q.y : q.x;
@@ -249,6 +321,9 @@ SurfaceVertex Scene::surfaceOf(std::size_t i, std::size_t vtx, Vec3 q, Vec3 n) c
         kind = band ? SurfaceKind::BandedEdge : SurfaceKind::RawEdge;
         c = band ? *band : rawEdgeColor(p.color);
     }
+    if (bends_[i]) // bent part: q and n are flat (developed); the grain follows the bend at station q.x
+        grainLocal = domain::bendSectionFrame(bends_[i]->bend, bends_[i]->length, bends_[i]->thickness, q.x)
+                         .applyVector(grainLocal);
     const Vec3 g = p.hasGrain ? p.world.applyVector(grainLocal) : Vec3{};
     const bool face = kind == SurfaceKind::BoardFace;
     return {f(c.r / 255.0), f(c.g / 255.0), f(c.b / 255.0), f(u),   f(v), f(g.x), f(g.y), f(g.z),
@@ -274,7 +349,10 @@ Scene::Buffers Scene::buildBuffers() const {
         for (std::size_t v = 0; v < mesh.positions.size(); ++v) {
             const Vec3 q = mesh.positions[v], nn = mesh.normals[v];
             out.vertices.push_back({f(q.x), f(q.y), f(q.z), f(nn.x), f(nn.y), f(nn.z), idx});
-            out.surface.push_back(surfaceOf(i, v, local.positions[v], local.normals[v]));
+            if (p.bent && v < flatPositions_[i].size())
+                out.surface.push_back(surfaceOf(i, v, flatPositions_[i][v], flatNormals_[i][v]));
+            else
+                out.surface.push_back(surfaceOf(i, v, local.positions[v], local.normals[v]));
         }
         for (auto k : mesh.indices) out.indices.push_back(base + k);
         for (const auto& e : geometry::transformed(edges_[i], p.world)) {

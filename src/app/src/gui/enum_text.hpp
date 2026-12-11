@@ -45,5 +45,7 @@ Choices<drawings::DimensionOrientation> orientationChoices();
 Choices<furniture::ContourKind> contourKindChoices();
 Choices<furniture::ArcDirection> arcDirectionChoices();
 Choices<furniture::CutoutKind> cutoutKindChoices();
+/// Shelf / partition placement modes (furniture::SpacingRule).
+Choices<furniture::SpacingMode> spacingModeChoices();
 
 } // namespace fos::app::gui

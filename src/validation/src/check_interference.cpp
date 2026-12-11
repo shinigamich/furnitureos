@@ -26,7 +26,50 @@ struct Item {
     bool aligned;
     geometry::Transform frame;     ///< Part frame -> the frame of the test.
     const ShapeSolid* solid = nullptr; ///< Contoured part prepared for the exact test.
+    std::vector<Obb> pieces;           ///< Bent part (ADR-0009): one box per tessellated piece.
 };
+
+/// Chord tolerance of the pieces of bent parts (mm): each piece box encloses its piece of the bent
+/// body exactly on the convex side and by at most the chord sagitta beyond it on the concave side.
+constexpr double kBentPieceTolerance = 0.05;
+
+/// Oriented boxes (in the test frame, `toFrame` = part frame -> test frame) covering a bent
+/// part: per span between two stations, the box of both end sections and the mid section in the
+/// mid section's frame. Empty for parts that are not bent.
+std::vector<Obb> bentPieces(const domain::Part& p, const geometry::Transform& toFrame) {
+    std::vector<Obb> out;
+    if (!domain::isBent(p)) return out;
+    const domain::PartBend& b = *p.bend;
+    const auto st = domain::bendStations(b, p.length, p.thickness, kBentPieceTolerance);
+    for (std::size_t i = 0; i + 1 < st.size(); ++i) {
+        const geometry::Transform mid = domain::bendSectionFrame(b, p.length, p.thickness, (st[i] + st[i + 1]) / 2);
+        const geometry::Transform inv = mid.inverse();
+        Aabb local;
+        for (const double s : {st[i], st[i + 1]}) {
+            const geometry::Transform f = domain::bendSectionFrame(b, p.length, p.thickness, s);
+            for (int k = 0; k < 4; ++k)
+                local.expand(inv.applyPoint(f.applyPoint({0, (k & 1) ? p.width : 0.0, (k & 2) ? p.thickness : 0.0})));
+        }
+        for (int k = 0; k < 4; ++k) local.expand(Vec3{0, (k & 1) ? p.width : 0.0, (k & 2) ? p.thickness : 0.0});
+        out.push_back(makeObb(local, toFrame * mid));
+    }
+    return out;
+}
+
+/// Deepest overlap between the pieces of two items (an item without pieces is its own box);
+/// `intersects` false when no pair of pieces shares volume.
+ObbOverlap bentOverlap(const Item& x, const Item& y, double tol) {
+    const std::vector<Obb> ownX{x.obb}, ownY{y.obb};
+    const auto& px = x.pieces.empty() ? ownX : x.pieces;
+    const auto& py = y.pieces.empty() ? ownY : y.pieces;
+    ObbOverlap best;
+    for (const Obb& a : px)
+        for (const Obb& b : py) {
+            const ObbOverlap r = intersectObb(a, b, tol);
+            if (r.intersects && (!best.intersects || r.depth > best.depth)) best = r;
+        }
+    return best;
+}
 
 /// Prepared shapes of `parts` (index-aligned), empty when exact shape tests are off.
 std::vector<std::optional<ShapeSolid>> prepareShapes(const std::vector<const domain::Part*>& parts, bool enabled) {
@@ -169,14 +212,17 @@ void checkPartInterference(Context& c) {
         std::vector<Item> items;
         for (std::size_t i = 0; i < usable.size(); ++i) {
             const domain::Part& p = *usable[i];
-            items.push_back({&a, &p, 0, makeObb(p.localBounds(), p.placement), p.bounds(), axisAligned(p.placement),
-                             p.placement, shapes[i] ? &*shapes[i] : nullptr});
+            items.push_back({&a, &p, 0, makeObb(p.localBounds(), p.placement), p.bounds(),
+                             axisAligned(p.placement) && !domain::isBent(p), p.placement,
+                             shapes[i] ? &*shapes[i] : nullptr, bentPieces(p, p.placement)});
         }
         auto narrow = [&](const Item& x, const Item& y) {
             ++st.partPairsTested;
-            const ObbOverlap r = intersectObb(x.obb, y.obb, tol);
+            ObbOverlap r = intersectObb(x.obb, y.obb, tol);
             if (!r.intersects) return;
-            const auto exact = refine(x, y, tol, r, st);
+            const bool bent = !x.pieces.empty() || !y.pieces.empty();
+            if (bent && !(r = bentOverlap(x, y, tol)).intersects) return; // e.g. a shelf inside the curve
+            const auto exact = bent ? std::nullopt : refine(x, y, tol, r, st);
             if (exact && !exact->intersects) return; // e.g. a post passing through a cut-out
             const GrooveMatch g = matchGroove(x, y, std::max(o.grooveFitTolerance, 0.0));
             if (g.inside) {
@@ -231,14 +277,16 @@ void checkAssemblyInterference(Context& c) {
         const domain::Part& p = *usable[i];
         const geometry::Transform t = a.placement * p.placement;
         items.push_back({&a, &p, owner[i], makeObb(p.localBounds(), t), p.localBounds().transformed(t), false, t,
-                         shapes[i] ? &*shapes[i] : nullptr});
+                         shapes[i] ? &*shapes[i] : nullptr, bentPieces(p, t)});
     }
     auto counted = [](const Item& x, const Item& y) { return x.group != y.group; };
     auto narrow = [&](const Item& x, const Item& y) {
         ++st.crossAssemblyPartPairsTested;
-        const ObbOverlap r = intersectObb(x.obb, y.obb, tol);
+        ObbOverlap r = intersectObb(x.obb, y.obb, tol);
         if (!r.intersects) return;
-        const auto exact = refine(x, y, tol, r, st);
+        const bool bent = !x.pieces.empty() || !y.pieces.empty();
+        if (bent && !(r = bentOverlap(x, y, tol)).intersects) return;
+        const auto exact = bent ? std::nullopt : refine(x, y, tol, r, st);
         if (exact && !exact->intersects) return;
         const auto [pen, other] = penetrator(x, y, r.axis);
         c.add(o.assemblyInterferenceSeverity, "validation.interference.assemblies",
@@ -248,6 +296,7 @@ void checkAssemblyInterference(Context& c) {
               {other->part->id.str(), other->assembly->id.str()});
     };
     sweep(items, tol, st.crossAssemblyBroadPhaseChecks, counted, narrow);
+    checkProfileInterference(c); // ADR-0010: no findings for models without profiles
 }
 
 } // namespace fos::validation::detail

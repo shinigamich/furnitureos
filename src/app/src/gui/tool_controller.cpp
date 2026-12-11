@@ -379,8 +379,10 @@ void Tools3dController::finishBoxSelect(QPointF from, QPointF to, bool additive)
         if (session_.itemOfPart(part.id).empty()) continue;
         ScreenPart b{part.id, {1e300, 1e300}, {-1e300, -1e300}};
         bool ok = true;
+        const geometry::Aabb lb = scene.localBounds(i); // bent parts (ADR-0009): the bent box
         for (int c = 0; c < 8 && ok; ++c) {
-            const geometry::Vec3 local{(c & 1) ? part.size.x : 0, (c & 2) ? part.size.y : 0, (c & 4) ? part.size.z : 0};
+            const geometry::Vec3 local{(c & 1) ? lb.max.x : lb.min.x, (c & 2) ? lb.max.y : lb.min.y,
+                                       (c & 4) ? lb.max.z : lb.min.z};
             const auto px = camera.projectToPixel(part.world.applyPoint(local));
             if (!px) ok = false;
             else {

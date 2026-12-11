@@ -10,6 +10,8 @@
 #include <QCoreApplication>
 #include <QStringList>
 
+#include <cmath>
+
 namespace fos::app {
 
 namespace {
@@ -41,12 +43,16 @@ void collect(const furniture::Section& s, const std::string& path, int depth, in
     row.front = s.front;
     row.hangingRail = s.hangingRail;
     row.innerDrawers = s.innerDrawers;
+    row.shelfRule = s.shelfRule;
+    row.dividerRule = s.dividerRule;
     out.push_back(row);
     if (s.split == SplitDirection::None)
         return;
     for (std::size_t k = 0; k < s.children.size(); ++k) {
         const std::string child = (path.empty() ? std::string() : path + ".") + std::to_string(k + 1);
+        const std::size_t at = out.size();
         collect(s.children[k], child, depth + 1, static_cast<int>(k + 1), row.childCount, s.split, out);
+        out[at].compartmentTemplate = s.dividerRule.has_value();
     }
 }
 
@@ -66,6 +72,8 @@ QString sectionCaption(const SectionRow& row) {
     if (row.isRoot())
         return InteriorText::tr("Whole interior");
     QString text = InteriorText::tr("Section %1").arg(QString::fromStdString(row.path));
+    if (row.compartmentTemplate)
+        return text + QLatin1Char(' ') + InteriorText::tr("(every compartment)");
     const bool first = row.index == 1;
     const bool last = row.index == row.siblings;
     if (row.parentSplit == SplitDirection::Vertical) {
@@ -96,10 +104,16 @@ QString sizeDescription(const SectionSize& size) {
 
 QString contentText(const SectionRow& row) {
     QString text;
-    if (row.split == SplitDirection::Vertical)
+    if (row.split == SplitDirection::Vertical && row.dividerRule)
+        text = InteriorText::tr("partitions: %1").arg(spacingRuleText(*row.dividerRule));
+    else if (row.split == SplitDirection::Horizontal && row.dividerRule)
+        text = InteriorText::tr("fixed shelves: %1").arg(spacingRuleText(*row.dividerRule));
+    else if (row.split == SplitDirection::Vertical)
         text = InteriorText::tr("%1 side by side").arg(row.childCount);
     else if (row.split == SplitDirection::Horizontal)
         text = InteriorText::tr("%1 stacked").arg(row.childCount);
+    else if (row.shelfRule)
+        text = InteriorText::tr("shelves: %1").arg(spacingRuleText(*row.shelfRule));
     else if (row.shelfCount > 0)
         text = InteriorText::tr("shelves: %1").arg(row.shelfCount);
     else if (!row.hangingRail && !row.innerDrawers)
@@ -232,6 +246,110 @@ core::Result<project::Command> sectionSizeCommand(const std::string& itemId, con
 
 project::Command clearInteriorCommand(const std::string& itemId) {
     return project::commands::setInterior(itemId, furniture::Section{});
+}
+
+QString spacingRuleText(const furniture::SpacingRule& rule) {
+    switch (rule.mode) {
+    case furniture::SpacingMode::Count:
+        return InteriorText::tr("%1 evenly").arg(rule.count);
+    case furniture::SpacingMode::Step:
+        return InteriorText::tr("every %1 mm").arg(number(rule.step));
+    case furniture::SpacingMode::MinGap:
+        return InteriorText::tr("as many as fit, at least %1 mm apart").arg(number(rule.minGap));
+    case furniture::SpacingMode::Positions:
+        return InteriorText::tr("at %1 mm").arg(spacingValueText(rule));
+    }
+    return {};
+}
+
+QString spacingValueText(const furniture::SpacingRule& rule) {
+    switch (rule.mode) {
+    case furniture::SpacingMode::Count:
+        return QString::number(rule.count);
+    case furniture::SpacingMode::Step:
+        return number(rule.step);
+    case furniture::SpacingMode::MinGap:
+        return number(rule.minGap);
+    case furniture::SpacingMode::Positions: {
+        QStringList parts;
+        for (double p : rule.positions)
+            parts << number(p);
+        return parts.join(QStringLiteral("; "));
+    }
+    }
+    return {};
+}
+
+core::Result<furniture::SpacingRule> parseSpacingRule(furniture::SpacingMode mode, const QString& text) {
+    furniture::SpacingRule rule;
+    rule.mode = mode;
+    const QString t = text.trimmed();
+    switch (mode) {
+    case furniture::SpacingMode::Count: {
+        const auto n = parsePlainNumber(t);
+        if (!n || *n < 0 || *n != std::floor(*n) || *n > 1000)
+            return inputError(InteriorText::tr("“%1” is not a number of boards: enter a whole number (e.g. 3).").arg(t));
+        rule.count = static_cast<int>(*n);
+        return rule;
+    }
+    case furniture::SpacingMode::Step:
+    case furniture::SpacingMode::MinGap: {
+        const auto v = parsePlainNumber(t);
+        if (!v || !(*v > 0))
+            return inputError(mode == furniture::SpacingMode::Step
+                                  ? InteriorText::tr("“%1” is not a step: enter a distance in mm greater than 0.").arg(t)
+                                  : InteriorText::tr("“%1” is not a gap: enter a clear distance in mm greater than 0.")
+                                        .arg(t));
+        (mode == furniture::SpacingMode::Step ? rule.step : rule.minGap) = *v;
+        return rule;
+    }
+    case furniture::SpacingMode::Positions: {
+        if (t.isEmpty())
+            return inputError(InteriorText::tr("Enter the positions in mm separated by “;” (e.g. 300; 650)."));
+        const QStringList parts = t.split(QLatin1Char(';'));
+        for (int i = 0; i < parts.size(); ++i) {
+            const auto v = parsePlainNumber(parts[i].trimmed());
+            if (!v)
+                return inputError(InteriorText::tr("Position %1 (“%2”) is not a distance in mm; separate the "
+                                                   "positions with “;”.")
+                                      .arg(i + 1)
+                                      .arg(parts[i].trimmed()));
+            rule.positions.push_back(*v);
+        }
+        return rule;
+    }
+    }
+    return inputError(InteriorText::tr("Unknown spacing mode."));
+}
+
+core::Result<project::Command> shelfSpacingCommand(const std::string& itemId, const std::string& path,
+                                                   furniture::SpacingMode mode, const QString& text) {
+    auto rule = parseSpacingRule(mode, text);
+    if (!rule)
+        return rule.error();
+    if (mode == furniture::SpacingMode::Count)
+        return project::commands::setShelfCount(itemId, path, rule.value().count);
+    return project::commands::setShelfRule(itemId, path, rule.value());
+}
+
+core::Result<project::Command> dividerSpacingCommand(const std::string& itemId, const std::string& path,
+                                                     SplitDirection direction, furniture::SpacingMode mode,
+                                                     const QString& text) {
+    auto rule = parseSpacingRule(mode, text);
+    if (!rule)
+        return rule.error();
+    return project::commands::setDividerRule(itemId, path, direction, rule.value());
+}
+
+core::Result<project::Command> removeDividerRuleCommand(const furniture::CabinetDefinition& cabinet,
+                                                        const std::string& itemId, const std::string& path) {
+    auto section = furniture::findSection(cabinet.interior, path);
+    if (!section)
+        return section.error();
+    if (!section.value()->dividerRule)
+        return inputError(InteriorText::tr("Section “%1” has no partitions or fixed shelves by rule.")
+                              .arg(path.empty() ? InteriorText::tr("whole interior") : QString::fromStdString(path)));
+    return project::commands::setDividerRule(itemId, path, section.value()->split, std::nullopt);
 }
 
 FrontInput frontInput(const std::optional<furniture::FrontSpec>& front) {

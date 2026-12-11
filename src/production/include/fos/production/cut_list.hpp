@@ -60,6 +60,10 @@ struct CutListRow {
     int outlineSegments = 0;
     std::vector<EdgeCell> outlineEdges; ///< Per outline segment, see PartRow::outlineEdges.
     std::string shapeSignature;
+    /// Bent members (ADR-0009): the bend, identical for all members (parts with different bends
+    /// never merge, nor bent with flat ones); nullopt = flat.
+    std::optional<domain::PartBend> bend;
+    double bendStraightAfter = 0;
 
     /// Distinct names joined with " / " (e.g. "Bottom / Top").
     std::string name() const;

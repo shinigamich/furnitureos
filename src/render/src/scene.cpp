@@ -113,7 +113,20 @@ void addHandle(Builder& b, const domain::Assembly& asm_, const domain::HardwareI
         h1 = {c.x - spacing / 2, c.y, 0};
     }
     h1.z = faceZ;
-    const Vec3 out{0, 0, outA ? 1.0 : -1.0};
+    Vec3 out{0, 0, outA ? 1.0 : -1.0};
+    if (domain::isBent(*front)) {
+        // Bent front (ADR-0009): the holes are flat coordinates; map them onto the bent face.
+        const Vec3 p1 = domain::bendPoint(*front, h1);
+        const Vec3 p2 = domain::bendPoint(*front, h1 + dir * spacing);
+        out = domain::bendVector(*front, h1.x, out);
+        Vec3 d = p2 - p1;
+        d = d - out * geometry::dot(d, out);
+        const double dl = geometry::length(d);
+        if (dl < 1) return;
+        dir = d * (1.0 / dl);
+        spacing = geometry::length(p2 - p1);
+        h1 = p1;
+    }
     const Vec3 side = geometry::cross(out, dir);
     // Handle frame (x along the holes, z outwards) -> part frame -> world.
     const Transform hf = Transform::fromAxes(dir, side, h1);
@@ -169,6 +182,8 @@ Scene buildScene(const domain::Model& model, const SceneOptions& options) {
                                                  part.id.str()});
                 }
             }
+            if (domain::isBent(part))
+                tris = detail::bentTriangles(part, std::clamp(std::max(part.length, part.width) / 2000.0, 0.05, 0.5));
             if (tris.empty()) tris = detail::boxTriangles(part);
             const float seed = seedOf(index);
             const bool alongWidth = part.grain == domain::GrainDirection::AlongWidth;
@@ -178,16 +193,26 @@ Scene buildScene(const domain::Model& model, const SceneOptions& options) {
                 const Vec3 n = world.applyVector(t.normal);
                 std::uint32_t app = boardApp;
                 Vec3 u = grainU, v = grainV;
+                Vec3 frameOrigin = world.origin;
+                if (t.localFrame) {
+                    // Bent part: texture along the bent length (developed station), see PartTriangle.
+                    const bool swap = t.cap && alongWidth;
+                    u = world.applyVector(swap ? t.widthAxis : t.lengthAxis);
+                    v = world.applyVector(swap ? t.lengthAxis : t.widthAxis);
+                    frameOrigin = world.applyPoint(t.uvOrigin);
+                }
                 if (!t.cap) {
-                    u = world.applyVector({-t.normal.y, t.normal.x, 0});
-                    v = world.applyVector({0, 0, 1});
+                    if (!t.localFrame) {
+                        u = world.applyVector({-t.normal.y, t.normal.x, 0});
+                        v = world.applyVector({0, 0, 1});
+                    }
                     if (!glass) {
                         const domain::EdgeBand* band =
                             (t.band != nullptr && t.band->has_value()) ? model.findEdgeBand(**t.band) : nullptr;
                         app = band ? b.appearance(edgeBandAppearance(*band, board, boardColor)) : rawApp;
                     }
                 }
-                b.add(world.applyPoint(t.a), world.applyPoint(t.b), world.applyPoint(t.c), n, u, v, world.origin, app, 0,
+                b.add(world.applyPoint(t.a), world.applyPoint(t.b), world.applyPoint(t.c), n, u, v, frameOrigin, app, 0,
                       seed);
             }
             furniture.expand(part.localBounds().transformed(world));

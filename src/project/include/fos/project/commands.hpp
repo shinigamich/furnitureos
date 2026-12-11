@@ -64,6 +64,11 @@ Command setPartContour(std::string itemId, std::string slot, std::optional<furni
 Command setInterior(std::string itemId, furniture::Section root);
 Command replaceSection(std::string itemId, std::string path, furniture::Section section);
 Command setShelfCount(std::string itemId, std::string path, int count);
+/// Shelves of the leaf at `path` by rule, or with nullopt no rule and no shelves (furniture::setShelfRule).
+Command setShelfRule(std::string itemId, std::string path, std::optional<furniture::SpacingRule> rule);
+/// Dividers of the section at `path` by rule, or with nullopt back to a leaf (furniture::setDividerRule).
+Command setDividerRule(std::string itemId, std::string path, furniture::SplitDirection direction,
+                       std::optional<furniture::SpacingRule> rule);
 Command setFront(std::string itemId, std::string path, std::optional<furniture::FrontSpec> front);
 Command splitSection(std::string itemId, std::string path, furniture::SplitDirection direction,
                      std::vector<furniture::SectionSize> sizes);

@@ -191,9 +191,11 @@ LibraryWindow::LibraryWindow(Session& session, QWidget* parent) : QMainWindow(pa
     pages_[0] = makeMaterialPage(session_, tabs_);
     pages_[1] = makeEdgeBandPage(session_, tabs_);
     pages_[2] = makeHardwarePage(session_, tabs_);
+    pages_[3] = makeProfileSectionPage(session_, tabs_);
     tabs_->addTab(pages_[0], tr("&Materials"));
     tabs_->addTab(pages_[1], tr("&Edge bands"));
     tabs_->addTab(pages_[2], tr("&Hardware"));
+    tabs_->addTab(pages_[3], tr("&Profiles"));
     setCentralWidget(tabs_);
 
     QMenu* file = menuBar()->addMenu(tr("&Library"));
@@ -215,6 +217,7 @@ LibraryPage* LibraryWindow::page(LibraryCategory category) const {
     case LibraryCategory::Material: return pages_[0];
     case LibraryCategory::EdgeBand: return pages_[1];
     case LibraryCategory::Hardware: return pages_[2];
+    case LibraryCategory::ProfileSection: return pages_[3];
     }
     return pages_[0];
 }

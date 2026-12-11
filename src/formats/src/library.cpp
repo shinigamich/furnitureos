@@ -19,6 +19,7 @@ Library libraryOf(const domain::Model& model) {
     library.materials = model.materials;
     library.edgeBands = model.edgeBands;
     library.hardware = model.hardwareCatalog;
+    library.profileSections = model.profileSections;
     return library;
 }
 
@@ -33,6 +34,11 @@ Json libraryToJson(const Library& library) {
     Json hardware = Json::array();
     for (const auto& definition : library.hardware) hardware.push_back(toJson(definition));
     j["hardware"] = std::move(hardware);
+    if (!library.profileSections.empty()) { // ADR-0010: written only when present
+        Json sections = Json::array();
+        for (const auto& section : library.profileSections) sections.push_back(toJson(section));
+        j["profileSections"] = std::move(sections);
+    }
     if (library.extra.is_object())
         for (const auto& [key, value] : library.extra.items())
             if (!j.contains(key)) j[key] = value;
@@ -45,15 +51,19 @@ core::Result<Library> libraryFromJson(const Json& payload, std::string_view path
     r.array("materials", library.materials, materialFromJson);
     r.array("edgeBands", library.edgeBands, edgeBandFromJson);
     r.array("hardware", library.hardware, hardwareDefinitionFromJson);
+    r.array("profileSections", library.profileSections, profileSectionFromJson);
     if (r.ok())
         if (auto duplicate = findDuplicateId(library.materials, r.childPath("materials"))) r.fail(*duplicate);
     if (r.ok())
         if (auto duplicate = findDuplicateId(library.edgeBands, r.childPath("edgeBands"))) r.fail(*duplicate);
     if (r.ok())
         if (auto duplicate = findDuplicateId(library.hardware, r.childPath("hardware"))) r.fail(*duplicate);
+    if (r.ok())
+        if (auto duplicate = findDuplicateId(library.profileSections, r.childPath("profileSections"))) r.fail(*duplicate);
     if (!r.ok()) return r.error();
     for (const auto& [key, value] : payload.items())
-        if (key != "materials" && key != "edgeBands" && key != "hardware") library.extra[key] = value;
+        if (key != "materials" && key != "edgeBands" && key != "hardware" && key != "profileSections")
+            library.extra[key] = value;
     return library;
 }
 
@@ -117,6 +127,7 @@ const char* toString(LibraryCategory category) noexcept {
     case LibraryCategory::Material: return "material";
     case LibraryCategory::EdgeBand: return "edge band";
     case LibraryCategory::Hardware: return "hardware definition";
+    case LibraryCategory::ProfileSection: return "profile section";
     }
     return "unknown";
 }
@@ -197,6 +208,10 @@ core::Result<MergeReport> mergeLibrary(Library& target, const Library& incoming,
     if (auto r = mergeCategory(merged.edgeBands, incoming.edgeBands, LibraryCategory::EdgeBand, policy, newId, report); !r)
         return r.error();
     if (auto r = mergeCategory(merged.hardware, incoming.hardware, LibraryCategory::Hardware, policy, newId, report); !r)
+        return r.error();
+    if (auto r = mergeCategory(merged.profileSections, incoming.profileSections, LibraryCategory::ProfileSection, policy,
+                               newId, report);
+        !r)
         return r.error();
     target = std::move(merged);
     return report;

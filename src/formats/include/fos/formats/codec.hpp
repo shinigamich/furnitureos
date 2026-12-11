@@ -74,6 +74,36 @@ core::Result<domain::Part> partFromJson(const Json& json, std::string_view path 
 core::Result<domain::Assembly> assemblyFromJson(const Json& json, std::string_view path = "");
 core::Result<domain::Model> modelFromJson(const Json& json, std::string_view path = "");
 
+/// PROFILES (ADR-0010). A section is {"id", "name", "manufacturer", "code", "supplier",
+/// "material", "finish", "outline", "stockLength", "pricePerMetre", "color"[, "custom"]};
+/// "outline" = {"outer": [vertex...], "holes": [[vertex...]...]} ("holes" written only when not
+/// empty). A profile part is {"id", "name", "section", "outline", "length", "placement"
+/// [, "startCut"][, "endCut"][, "custom"]}; an end cut {"angle"[, "plane": "width" | "height"]}
+/// is written only when it is not square ("plane" only when "height"). Unknown keys of sections
+/// and profile parts are kept in `custom` like those of materials. Decoding validates the outline
+/// (domain::validateProfileOutline) and the part (domain::validateProfilePart). A model writes
+/// "profileSections" and an assembly "profiles" only when not empty.
+inline constexpr std::size_t kMaxProfileHoles = 100; ///< Holes per section outline.
+
+Json toJson(const domain::ProfileOutline& outline);
+Json toJson(const domain::ProfileSection& section);
+Json toJson(const domain::ProfilePart& profile);
+core::Result<domain::ProfileOutline> profileOutlineFromJson(const Json& json, std::string_view path = "");
+core::Result<domain::ProfileSection> profileSectionFromJson(const Json& json, std::string_view path = "");
+core::Result<domain::ProfilePart> profilePartFromJson(const Json& json, std::string_view path = "");
+/// End cut {"angle"[, "plane": "height"]} (plane "width" is the default and not written).
+Json toJson(const domain::ProfileEndCut& cut);
+core::Result<domain::ProfileEndCut> profileEndCutFromJson(const Json& json, std::string_view path = "");
+
+/// BENT PANELS (ADR-0009): a part with `bend` gets a "bend" object {"radius", "angle",
+/// "direction": "a" | "b", "radiusOn": "inner" | "neutral" | "outer", "developedOn": "inner" |
+/// "neutral" | "outer", "straightBefore"}; every key is written (lossless), only "radius" and
+/// "angle" are required on load (defaults: "a", "inner", "neutral", 0). Flat parts are written
+/// exactly as before, without the key. Decoding checks domain::checkBend against the part's
+/// length and thickness and refuses a bend together with a "shape".
+Json toJson(const domain::PartBend& bend);
+core::Result<domain::PartBend> bendFromJson(const Json& json, std::string_view path = "");
+
 /// toJson(model) followed by a decode of the result. Fails (with the decoder's message)
 /// when the model holds values the format cannot represent or would reject on load —
 /// NaN/infinite numbers, non-positive sizes, non-rigid placements, duplicate ids, ... —

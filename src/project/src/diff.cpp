@@ -231,7 +231,7 @@ std::optional<ItemChange> diffItem(const Item& ia, const Json& a, const Item& ib
     return c;
 }
 
-ItemRef itemRef(const Item& item) { return {item.id(), item.name(), item.isCabinet() ? "cabinet" : "panel"}; }
+ItemRef itemRef(const Item& item) { return {item.id(), item.name(), item.isCabinet() ? "cabinet" : item.isProfile() ? "profile" : "panel"}; }
 
 void diffItems(const Project& pa, const Json& ja, const Project& pb, const Json& jb, double tolerance, ProjectDiff& d) {
     std::map<std::string, std::size_t> indexB;

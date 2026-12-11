@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include "fos/drawings/part_view.hpp"
 #include "fos/drawings/pictorial.hpp"
 #include "fos/drawings/sheet.hpp"
 #include "fos/drawings/view.hpp"
@@ -127,19 +128,42 @@ struct DraftHatch {
     bool operator==(const DraftHatch&) const = default;
 };
 
-enum class DraftDimensionKind { Horizontal, Vertical, Aligned, Radius, Diameter, Angular };
-/// "horizontal", "vertical", "aligned", "radius", "diameter", "angular".
+enum class DraftDimensionKind {
+    Horizontal,
+    Vertical,
+    Aligned,
+    Radius,
+    Diameter,
+    Angular,
+    OrdinateX, ///< ESKD coordinate method: X distance of a point from a base point.
+    OrdinateY, ///< Y distance of a point from a base point.
+    Level      ///< ESKD level mark: signed height of a point above a base (zero) level.
+};
+/// "horizontal", "vertical", "aligned", "radius", "diameter", "angular", "ordinate-x",
+/// "ordinate-y", "level".
 const char* toString(DraftDimensionKind k) noexcept;
+
+/// Unit of the value of a level mark: metres with 3 decimals and a decimal comma ("+0,720",
+/// the ESKD form) or millimetres ("+720").
+enum class DraftLevelUnit { Metres, Millimetres };
 
 /// A user dimension. Its value is ALWAYS computed (measureDimension(), drafting_render.hpp),
 /// never typed: the paper distance of the (resolved) points divided by the scale of view
 /// `viewId`, so it is the model size; `textOverride` only replaces the displayed text.
 /// Points:  Horizontal / Vertical / Aligned: {p1, p2};  Radius / Diameter: {centre, point on the
-///          circle};  Angular: {vertex, end of leg 1, end of leg 2}.
+///          circle};  Angular: {vertex, end of leg 1, end of leg 2};  OrdinateX / OrdinateY /
+///          Level: {base point (the zero), measured point}.
 /// `offset`: linear - signed paper distance of the dimension line from p1 along the left normal
 ///          of the measured direction (Horizontal: +Y, Vertical: -X, Aligned: left of p1->p2);
 ///          radius/diameter - leader length outside the circle; angular - radius of the
-///          dimension arc (paper mm).
+///          dimension arc (paper mm); ordinate - where the leader from the measured point ends,
+///          as a paper coordinate relative to the BASE point across the measured axis
+///          (OrdinateX: leader end y = base.y + offset; OrdinateY: leader end x = base.x +
+///          offset), so the ordinates of one base with the same offset end on one line; level -
+///          signed horizontal paper distance from the measured point to the tip of the mark
+///          (its sign also gives the side of the shelf).
+/// Values: ordinates show the unsigned distance from the base along their axis; a level shows
+///          the signed height above the base ("+0,720", "-0,350", "±0,000" in metres).
 struct DraftDimension {
     DraftDimensionKind kind = DraftDimensionKind::Aligned;
     std::vector<DraftPoint> points;
@@ -147,6 +171,7 @@ struct DraftDimension {
     std::string viewId; ///< View whose scale converts paper to model mm; empty = paper (1:1).
     std::optional<std::string> textOverride;
     double textHeight = 2.5;
+    DraftLevelUnit levelUnit = DraftLevelUnit::Metres; ///< Level marks only.
     bool operator==(const DraftDimension&) const = default;
 };
 
@@ -163,20 +188,39 @@ struct DraftEntity {
 /// What a placed view shows.
 ///
 /// ProjectElevation / ProjectPlan are the views of the project overview (overview.hpp): the front
-/// elevation / the plan of the FIRST straight run among the selected items (detectRuns(); the whole
-/// model when no item is selected), drawn in the frame of that run (X along the run, so a run that
-/// stands rotated in the room is shown straight), with the run's dimension chains
-/// (runElevationDimensions / runPlanDimensions) when `autoDimensions` is set. When the items form
-/// several runs a Info "drawings.overview.runs" says which run is shown; place one view per run by
-/// selecting the items of that run. Isometric views with `autoDimensions` get the overall
-/// dimensions along the three axes (isoOverallDimensions); Exploded views never have dimensions.
-enum class SheetViewKind { Front, Back, Left, Right, Top, Bottom, Isometric, Exploded, ProjectElevation, ProjectPlan };
-/// "front", ..., "isometric", "exploded", "project-elevation", "project-plan".
+/// elevation / the plan of straight run `SheetView::runIndex` (0 = the first) among the selected
+/// items (detectRuns(); the whole model when no item is selected), drawn in the frame of that run
+/// (X along the run, so a run that stands rotated in the room is shown straight), with the run's
+/// dimension chains (runElevationDimensions / runPlanDimensions) when `autoDimensions` is set.
+/// When the items form several runs an Info "drawings.overview.runs" says which run is shown; a
+/// run index beyond the last run makes the view fail ("drawings.drafting.view_failed").
+/// Isometric views with `autoDimensions` get the overall dimensions along the three axes
+/// (isoOverallDimensions); Exploded views never have dimensions.
+///
+/// Part is the workshop drawing of ONE part (part_view.hpp: face view with holes, grooves,
+/// outline, edge-band marks and dimensions, notes with name, material, finished size, cut
+/// size and quantity), `SheetView::partId` searched in all assemblies of the model, drawn in
+/// the part frame (view u = x, v = y on face A). Its annotations are always drawn.
+enum class SheetViewKind {
+    Front,
+    Back,
+    Left,
+    Right,
+    Top,
+    Bottom,
+    Isometric,
+    Exploded,
+    ProjectElevation,
+    ProjectPlan,
+    Part
+};
+/// "front", ..., "isometric", "exploded", "project-elevation", "project-plan", "part".
 const char* toString(SheetViewKind k) noexcept;
 bool isPictorial(SheetViewKind k) noexcept;
 /// True for ProjectElevation and ProjectPlan.
 bool isProjectView(SheetViewKind k) noexcept;
-/// The orthographic ViewKind (Front for the pictorial kinds and ProjectElevation, Top for ProjectPlan).
+/// The orthographic ViewKind (Front for the pictorial kinds, ProjectElevation and Part, Top for
+/// ProjectPlan).
 ViewKind orthoKind(SheetViewKind k) noexcept;
 
 /// A model view placed on a sheet.
@@ -196,6 +240,10 @@ struct SheetView {
     Scale scale{1, 10};
     Vec2 origin{}; ///< Paper position (mm) of view point (0, 0).
     std::string label; ///< Caption under the view; empty = none.
+    int runIndex = 0;  ///< Project kinds: which straight run (0 = first, see SheetViewKind).
+    std::string partId; ///< Part kind: the part drawn.
+    int quantity = 1;   ///< Part kind: number of identical parts printed in the notes (>= 1).
+    PartViewFace face = PartViewFace::A; ///< Part kind.
     bool operator==(const SheetView&) const = default;
 };
 
@@ -217,6 +265,13 @@ struct DraftSheet {
     PaperOrientation orientation = PaperOrientation::Landscape;
     PaperSize custom{}; ///< PaperFormat::Custom only.
     DraftTitleFields title;
+    /// Frame and title block (sheet.hpp). Eskd: DraftTitleFields fill name (title), designation
+    /// fallback (project), developer (drawnBy, date) and scale; `eskd` holds the other fields.
+    /// An empty material / mass of a sheet whose only placed view is a Part view is filled from
+    /// the model at render time (material name; mass only when DraftRenderOptions::partMassKg
+    /// knows it).
+    TitleBlockStyle titleStyle = TitleBlockStyle::Simple;
+    EskdTitleData eskd;
     std::vector<SheetView> views;
     std::vector<DraftEntity> entities; ///< Drawing order.
     bool operator==(const DraftSheet&) const = default;

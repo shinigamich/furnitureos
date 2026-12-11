@@ -14,4 +14,4 @@ fos_add_tests(cutting
     SOURCES tests/test_support.cpp tests/kerf_tests.cpp tests/constraint_tests.cpp tests/stock_tests.cpp
             tests/validator_tests.cpp tests/large_job_tests.cpp tests/svg_tests.cpp tests/offcut_tests.cpp)
 fos_add_tests(cutting_model
-    SOURCES tests/test_support.cpp tests/from_model_tests.cpp)
+    SOURCES tests/test_support.cpp tests/from_model_tests.cpp tests/bend_tests.cpp)

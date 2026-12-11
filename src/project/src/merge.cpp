@@ -59,6 +59,7 @@ std::set<std::string> libraryIds(const formats::Library& lib) {
     for (const auto& e : lib.materials) ids.insert(e.id.str());
     for (const auto& e : lib.edgeBands) ids.insert(e.id.str());
     for (const auto& e : lib.hardware) ids.insert(e.id.str());
+    for (const auto& e : lib.profileSections) ids.insert(e.id.str());
     return ids;
 }
 
@@ -67,6 +68,7 @@ formats::Library libraryOf(const Project& p) {
     lib.materials = p.libraries.materials;
     lib.edgeBands = p.libraries.edgeBands;
     lib.hardware = p.libraries.hardware;
+    lib.profileSections = p.libraries.profileSections;
     return lib;
 }
 
@@ -101,7 +103,7 @@ core::Result<Prepared> prepare(const Project& target, const Project& source, con
     Prepared out;
     std::vector<std::string> used;
     for (const auto& i : target.items) used.push_back(i.id());
-    std::map<std::string, std::string> mats, edges, hw; // referenced id -> first item referencing it
+    std::map<std::string, std::string> mats, edges, hw, sections; // referenced id -> first item referencing it
     for (const auto& item : source.items) {
         if (!wanted.empty() && wanted.count(item.id()) == 0) continue;
         out.items.push_back(&item);
@@ -113,10 +115,13 @@ core::Result<Prepared> prepare(const Project& target, const Project& source, con
         for (const auto& id : refs.materials) mats.emplace(id, item.id());
         for (const auto& id : refs.edgeBands) edges.emplace(id, item.id());
         for (const auto& id : refs.hardware) hw.emplace(id, item.id());
+        for (const auto& id : refs.profileSections) sections.emplace(id, item.id());
     }
     if (auto r = pick(source.libraries.materials, mats, "material", out.incoming.materials); !r) return r.error();
     if (auto r = pick(source.libraries.edgeBands, edges, "edge band", out.incoming.edgeBands); !r) return r.error();
     if (auto r = pick(source.libraries.hardware, hw, "hardware", out.incoming.hardware); !r) return r.error();
+    if (auto r = pick(source.libraries.profileSections, sections, "profile section", out.incoming.profileSections); !r)
+        return r.error();
 
     // The library merge of insertComponent(), dry-run on the union of the referenced entries.
     Component all;
@@ -135,6 +140,9 @@ core::Result<Prepared> prepare(const Project& target, const Project& source, con
             break;
         case LibraryCategory::Hardware:
             conflict = conflicts(target.libraries.hardware, findEntry(out.incoming.hardware, e.incomingId));
+            break;
+        case LibraryCategory::ProfileSection:
+            conflict = conflicts(target.libraries.profileSections, findEntry(out.incoming.profileSections, e.incomingId));
             break;
         }
         out.plan.library.push_back({e, conflict});
@@ -179,6 +187,10 @@ core::Result<std::pair<MergePlan, Affected>> apply(Project& p, const Project& so
             takeForApply(pr.incoming.hardware, e, changes.hardware);
             if (e.action == MergeAction::Renamed) remap.hardware[e.incomingId] = e.resultId;
             break;
+        case LibraryCategory::ProfileSection:
+            takeForApply(pr.incoming.profileSections, e, changes.profileSections);
+            if (e.action == MergeAction::Renamed) remap.profileSections[e.incomingId] = e.resultId;
+            break;
         }
     }
     formats::Library lib = libraryOf(p);
@@ -186,6 +198,7 @@ core::Result<std::pair<MergePlan, Affected>> apply(Project& p, const Project& so
     p.libraries.materials = std::move(lib.materials);
     p.libraries.edgeBands = std::move(lib.edgeBands);
     p.libraries.hardware = std::move(lib.hardware);
+    p.libraries.profileSections = std::move(lib.profileSections);
 
     // 2. Items: rewrite references, then insertComponent() (id, part ids, placement, generation
     //    check). Its own library merge is empty: every entry the item needs is now present.

@@ -53,6 +53,22 @@ standard keys and therefore differ between Windows and Linux.
 | Shift+G | Move/rotate dialog |
 | Shift+R | Rotate 90° |
 
+## Drawing Studio sheet
+
+These keys work while the sheet of the Drawing Studio has the keyboard focus.
+
+| Key | Tool |
+|---|---|
+| O | Offset |
+| T | Trim |
+| E | Extend |
+| F | Fillet |
+| Shift+F | Chamfer |
+| X | Explode the selected polylines and rectangles |
+| Tab / Shift+Tab | Next / previous field in the value box (chamfer distances) |
+| Enter | Apply the typed value; ends an ordinate or level mark series |
+| Esc | Clear the typed value, then the half-done step, then back to Select |
+
 ## Mouse
 
 | Action | 3D view | Plan |

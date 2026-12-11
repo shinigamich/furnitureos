@@ -5,6 +5,7 @@
 #include "edge_banding_view.hpp"
 #include "fos/app/edge_banding_rows.hpp"
 #include "fos/app/production_text.hpp"
+#include "fos/app/profile_tools.hpp"
 #include "fos/app/session.hpp"
 #include "fos/production/csv.hpp"
 
@@ -20,6 +21,11 @@
 #include <QVBoxLayout>
 
 namespace fos::app::gui {
+
+namespace {
+/// Index of the "Bought-in items" table among views_ (the profile tables follow it).
+constexpr std::size_t kBoughtInView = 6;
+} // namespace
 
 void fillTable(QTableWidget* view, const production::Table& table) {
     view->clear();
@@ -63,7 +69,7 @@ ProductionWorkspace::ProductionWorkspace(Session& session, QWidget* parent) : QW
     setObjectName(QStringLiteral("productionWorkspace"));
     tabs_ = new QTabWidget(this);
     const QStringList names{tr("Cut list"), tr("Parts"), tr("Materials"), tr("Edge banding"), tr("Hardware"),
-                            tr("Machining"), tr("Bought-in items")};
+                            tr("Machining"), tr("Bought-in items"), tr("Profiles"), tr("Profile sections")};
     for (const QString& name : names) {
         auto* view = new QTableWidget(tabs_);
         view->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -105,7 +111,9 @@ void ProductionWorkspace::refresh() {
     tables_ = {production::cutListTable(reports.cutList, loc),       production::partListTable(reports.parts, loc),
                production::materialTable(reports.materials, loc),    production::edgeBandingTable(reports.edgeBanding, loc),
                production::hardwareTable(reports.hardware, loc),     production::machiningTable(reports.machining, loc),
-               BoughtInText::table(reports.boughtIn)};
+               BoughtInText::table(reports.boughtIn),
+               production::profilePiecesTable(reports.profiles, ProfileText::billHeaders()), // ADR-0010
+               production::profileSectionsTable(reports.profiles, ProfileText::billHeaders())};
     for (std::size_t i = 0; i < views_.size(); ++i) fillTable(views_[i], tables_[i]);
     boughtInSummary_ = BoughtInText::summary(reports.boughtIn);
     banding_->refresh();
@@ -113,7 +121,7 @@ void ProductionWorkspace::refresh() {
 }
 
 void ProductionWorkspace::updateNote() {
-    const bool boughtIn = !views_.empty() && tabs_->currentWidget() == views_.back();
+    const bool boughtIn = views_.size() > kBoughtInView && tabs_->currentWidget() == views_[kBoughtInView];
     note_->setText(boughtIn ? tr("Bought-in items are ordered finished to size from a supplier (glass panes); they are "
                                  "not in the cut list, the material totals or the edge banding. %1")
                                   .arg(boughtInSummary_)

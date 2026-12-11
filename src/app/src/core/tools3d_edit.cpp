@@ -7,6 +7,7 @@
 #include "fos/app/parameter_rows.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/templates.hpp"
+#include "fos/project/profile_item.hpp"
 
 #include <QtGlobal>
 
@@ -63,6 +64,8 @@ Axis thicknessAxis(furniture::PanelOrientation o) {
 }
 
 std::optional<double> panelParameter(const project::Item& item, const std::string& name) {
+    if (const auto* prof = item.profile()) // profile (ADR-0010): push/pull of an end changes the length
+        return name == project::kProfileLengthParameter ? std::optional<double>(prof->length) : std::nullopt;
     if (!item.panel()) return std::nullopt;
     for (const auto& g : parameterGroups(item.panel()->panel))
         for (const auto& row : g.rows)

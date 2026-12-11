@@ -47,6 +47,7 @@ struct Settings {
 ///   cutting.adapter.thickness_mismatch (Warning) part thickness differs from the material's;
 ///   cutting.adapter.routed (Info)              shaped part left to routing / nesting;
 ///   cutting.adapter.bought_in (Info, once)     count of bought-in parts left out;
+///   cutting.adapter.bent (Info, once)          count of bent parts (ADR-0009) cut as flat blanks;
 ///   cutting.adapter.edgeband_missing (Warning)  an edge references an edge band not in the model
 ///                                               (one per edge; the band counts as 0 mm, so the
 ///                                               piece is cut oversize on that edge).

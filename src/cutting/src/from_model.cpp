@@ -29,6 +29,7 @@ ModelCutting cuttingFromModel(const domain::Model& model, const Settings& settin
     std::vector<char> badSheet(model.materials.size(), 0);
 
     int boughtIn = 0;
+    int bent = 0;
     for (const domain::Assembly& assembly : model.assemblies) {
         for (const domain::Part& part : assembly.parts) {
             // Bought-in parts (glass panes) are ordered cut to size; THE rule lives in domain. Only
@@ -50,6 +51,8 @@ ModelCutting cuttingFromModel(const domain::Model& model, const Settings& settin
                      part.id.str()});
                 continue;
             }
+            // Bent parts (ADR-0009) are cut as their flat blank: Part::length is the developed length.
+            if (domain::isBent(part)) ++bent;
             std::size_t mi = 0;
             while (mi < model.materials.size() && model.materials[mi].id != part.material) ++mi;
             if (mi == model.materials.size()) {
@@ -170,6 +173,12 @@ ModelCutting cuttingFromModel(const domain::Model& model, const Settings& settin
                                std::to_string(boughtIn) +
                                    " bought-in part(s) (glass panes, ordered cut to size) are not in any cutting job; "
                                    "see the bought-in items list.",
+                               ""});
+    if (bent > 0)
+        diagnostics.push_back({core::Severity::Info, "cutting.adapter.bent",
+                               std::to_string(bent) +
+                                   " bent part(s) are cut as flat blanks (developed length x width); bending is a "
+                                   "manual step after cutting.",
                                ""});
     return out;
 }
