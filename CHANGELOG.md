@@ -8,6 +8,8 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
+## [0.1.0-beta.7] - 2026-12-11
+
 ### Drawing Studio: editing the drawing
 - **Offset (O), Trim (T), Extend (E), Fillet (F), Chamfer (Shift+F) and Explode (X)** for lines, polylines, circles and arcs on a sheet. Trim and extend work against model view edges too. Distance, radius and chamfer sizes are typed in the on-canvas value box; each edit is one undo step.
 - **Ordinate dimensions** along X and Y from a clicked base, and **level marks** (ESKD triangle on a shelf) with signed values in metres (+0,720) or millimetres (+720).
