@@ -34,6 +34,10 @@ inline constexpr const char* kAssetWindowsSetup = "windows-x64-setup";
 /// pre-releases) or ".../releases?per_page=30" when pre-releases are included.
 QUrl releasesApiUrl(bool includePrereleases);
 
+/// Fallback when the API refuses (GitHub allows 60 anonymous API requests per hour per network):
+/// update.json of the release GitHub marks as latest, served by github.com outside the API limit.
+QUrl latestManifestUrl();
+
 /// One downloadable file of a GitHub release.
 struct ReleaseAsset {
     QString name;
@@ -63,6 +67,12 @@ core::Result<std::vector<ReleaseInfo>> parseGitHubReleases(const QByteArray& jso
 /// SHA256SUMS.txt; pre-releases only when `includePrereleases`. std::nullopt = up to date.
 std::optional<ReleaseInfo> selectUpdate(const std::vector<ReleaseInfo>& releases, const SemVer& current,
                                         bool includePrereleases);
+
+/// Builds the release described by the update.json at latestManifestUrl(): tag "v<version>", its
+/// release page and download URLs under github.com/<repo>/releases/download/<tag>/, the manifest's
+/// assets with their sizes, plus update.json and SHA256SUMS.txt. Integrity is still checked from
+/// the manifest's SHA-256 and SHA256SUMS.txt before anything is installed.
+core::Result<ReleaseInfo> releaseFromLatestManifest(const QByteArray& json);
 
 /// One asset entry of update.json, completed with the download URL from the release.
 struct UpdateAsset {

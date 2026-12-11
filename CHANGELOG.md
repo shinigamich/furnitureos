@@ -8,6 +8,9 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
+### Fixed
+- Check for updates works when GitHub's limit for anonymous API requests (60 per hour per network) is reached: it then reads the latest release's update.json from github.com directly.
+
 ## [0.1.0-beta.7] - 2026-12-11
 
 ### Drawing Studio: editing the drawing

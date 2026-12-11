@@ -54,6 +54,41 @@ QUrl releasesApiUrl(bool includePrereleases) {
     return QUrl(includePrereleases ? base + QStringLiteral("?per_page=30") : base + QStringLiteral("/latest"));
 }
 
+QUrl latestManifestUrl() {
+    return QUrl(QStringLiteral("https://github.com/%1/releases/latest/download/%2")
+                    .arg(QLatin1String(kUpdateRepository), QLatin1String(kUpdateManifestName)));
+}
+
+core::Result<ReleaseInfo> releaseFromLatestManifest(const QByteArray& json) {
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(json, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return makeError(ErrorCode::ParseError, "The latest update.json is not a valid JSON object.");
+    const QJsonObject o = doc.object();
+    const QString versionText = o.value(QLatin1String("version")).toString();
+    const auto v = parseSemVer(versionText.toStdString());
+    if (!v) return makeError(ErrorCode::ParseError, "The latest update.json has no valid \"version\".");
+    ReleaseInfo r;
+    r.tag = QStringLiteral("v") + QString::fromStdString(v->toString());
+    r.version = *v;
+    const QString base = QStringLiteral("https://github.com/%1/releases").arg(QLatin1String(kUpdateRepository));
+    r.htmlUrl = base + QStringLiteral("/tag/") + r.tag;
+    r.publishedAt = o.value(QLatin1String("published")).toString();
+    const QString download = base + QStringLiteral("/download/") + r.tag + QLatin1Char('/');
+    auto add = [&](const QString& name, qint64 size) {
+        if (name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) || r.findAsset(name)) return;
+        r.assets.push_back({name, size, QUrl(download + QString::fromLatin1(QUrl::toPercentEncoding(name)))});
+    };
+    const QJsonObject assets = o.value(QLatin1String("assets")).toObject();
+    for (auto it = assets.begin(); it != assets.end(); ++it) {
+        const QJsonObject a = it.value().toObject();
+        add(a.value(QLatin1String("name")).toString(), static_cast<qint64>(a.value(QLatin1String("size")).toDouble()));
+    }
+    add(QString::fromLatin1(kUpdateManifestName), static_cast<qint64>(json.size()));
+    add(QString::fromLatin1(kUpdateChecksumsName), 0);
+    return r;
+}
+
 const ReleaseAsset* ReleaseInfo::findAsset(const QString& name) const {
     for (const ReleaseAsset& a : assets)
         if (a.name == name) return &a;

@@ -454,4 +454,28 @@ TEST(UpdatePlan, OutcomeAndConsent) {
 }
 
 } // namespace
+TEST(UpdateRelease, LatestManifestFallbackBuildsTheRelease) {
+    EXPECT_EQ(latestManifestUrl().toString(),
+              QStringLiteral("https://github.com/shinigamich/furnitureos/releases/latest/download/update.json"));
+    const QByteArray json = manifestJson("0.2.0");
+    const auto rel = releaseFromLatestManifest(json);
+    ASSERT_TRUE(rel) << rel.error().message;
+    EXPECT_EQ(rel.value().tag, QStringLiteral("v0.2.0"));
+    EXPECT_EQ(rel.value().htmlUrl, QStringLiteral("https://github.com/shinigamich/furnitureos/releases/tag/v0.2.0"));
+    ASSERT_NE(rel.value().findAsset(QStringLiteral("update.json")), nullptr);
+    ASSERT_NE(rel.value().findAsset(QStringLiteral("SHA256SUMS.txt")), nullptr);
+    const ReleaseAsset* zip = rel.value().findAsset(QStringLiteral("FurnitureOS-0.2.0-windows-x64.zip"));
+    ASSERT_NE(zip, nullptr);
+    EXPECT_EQ(zip->size, 1000);
+    EXPECT_EQ(zip->downloadUrl.toString(),
+              QStringLiteral("https://github.com/shinigamich/furnitureos/releases/download/v0.2.0/FurnitureOS-0.2.0-windows-x64.zip"));
+    // Offered like an API release, and update.json still cross-checks against it.
+    const auto picked = selectUpdate({rel.value()}, *parseSemVer("0.1.0"), false);
+    ASSERT_TRUE(picked);
+    EXPECT_TRUE(parseUpdateManifest(json, *picked));
+    EXPECT_FALSE(selectUpdate({rel.value()}, *parseSemVer("0.2.0"), false));
+    EXPECT_FALSE(releaseFromLatestManifest("not json"));
+    EXPECT_FALSE(releaseFromLatestManifest(R"({"version":"latest"})"));
+}
+
 } // namespace fos::app

@@ -110,41 +110,72 @@ void UpdateController::startCheck(bool interactive) {
     interactive_ = interactive;
     if (window_) window_->statusBar()->showMessage(tr("Checking for updates…"), 5000);
     const bool pre = Preferences::load().includePrereleases;
-    fetch(releasesApiUrl(pre), true, 4 * 1024 * 1024, [this, pre](const QByteArray& body) {
-        const auto releases = parseGitHubReleases(body);
-        if (!releases) return fail(tr("The release list could not be read."), fromStd(releases.error().message));
-        const auto release = selectUpdate(releases.value(), currentVersion(), pre);
-        if (!release) {
-            finishCheck();
-            if (interactive_)
-                QMessageBox::information(window_, tr("Check for updates"),
-                                         tr("FurnitureOS %1 is the newest version.").arg(QString::fromLatin1(applicationVersion())));
-            return;
-        }
-        const QString version = fromStd(release->version.toString());
-        if (!interactive_ && QSettings().value(QLatin1String(kSkippedKey)).toString() == version) return finishCheck();
-        const ReleaseAsset* manifestAsset = release->findAsset(QLatin1String(kUpdateManifestName));
-        const ReleaseInfo rel = *release;
-        fetch(manifestAsset->downloadUrl, false, 1024 * 1024, [this, rel](const QByteArray& json) {
-            const auto manifest = parseUpdateManifest(json, rel);
-            if (!manifest) return fail(tr("The update description (update.json) is invalid."), fromStd(manifest.error().message));
-            finishCheck();
-            offer(rel, manifest.value());
-        });
-    });
+    fetch(
+        releasesApiUrl(pre), true, 4 * 1024 * 1024,
+        [this, pre](const QByteArray& body) {
+            const auto releases = parseGitHubReleases(body);
+            if (!releases) return fail(tr("The release list could not be read."), fromStd(releases.error().message));
+            const auto release = selectUpdate(releases.value(), currentVersion(), pre);
+            if (!release) return offerFrom(ReleaseInfo{}, nullptr);
+            offerFrom(*release, nullptr);
+        },
+        // The API limits anonymous requests (60 per hour per network): fall back to the latest
+        // release's update.json on github.com, which that limit does not apply to.
+        [this, pre](const QString& what, const QString& detail) { checkLatestManifest(pre, what, detail); });
 }
 
-void UpdateController::fetch(const QUrl& url, bool api, qint64 maxBytes, BodyHandler onBody) {
+void UpdateController::checkLatestManifest(bool includePrereleases, const QString& apiWhat, const QString& apiDetail) {
+    fetch(
+        latestManifestUrl(), false, 1024 * 1024,
+        [this, includePrereleases, apiWhat, apiDetail](const QByteArray& json) {
+            const auto latest = releaseFromLatestManifest(json);
+            if (!latest) return fail(apiWhat, apiDetail);
+            const auto release = selectUpdate({latest.value()}, currentVersion(), includePrereleases);
+            if (!release) return offerFrom(ReleaseInfo{}, nullptr);
+            offerFrom(*release, &json);
+        },
+        [this, apiWhat, apiDetail](const QString&, const QString&) { fail(apiWhat, apiDetail); });
+}
+
+/// Offers `release`, or reports "up to date" when it has no tag. `manifestJson` is the already
+/// downloaded update.json, if any; otherwise it is fetched from the release.
+void UpdateController::offerFrom(const ReleaseInfo& release, const QByteArray* manifestJson) {
+    if (release.tag.isEmpty()) {
+        finishCheck();
+        if (interactive_)
+            QMessageBox::information(window_, tr("Check for updates"),
+                                     tr("FurnitureOS %1 is the newest version.").arg(QString::fromLatin1(applicationVersion())));
+        return;
+    }
+    const QString version = fromStd(release.version.toString());
+    if (!interactive_ && QSettings().value(QLatin1String(kSkippedKey)).toString() == version) return finishCheck();
+    auto withManifest = [this, release](const QByteArray& json) {
+        const auto manifest = parseUpdateManifest(json, release);
+        if (!manifest) return fail(tr("The update description (update.json) is invalid."), fromStd(manifest.error().message));
+        finishCheck();
+        offer(release, manifest.value());
+    };
+    if (manifestJson) return withManifest(*manifestJson);
+    const ReleaseAsset* manifestAsset = release.findAsset(QLatin1String(kUpdateManifestName));
+    fetch(manifestAsset->downloadUrl, false, 1024 * 1024, withManifest);
+}
+
+void UpdateController::fetch(const QUrl& url, bool api, qint64 maxBytes, BodyHandler onBody, ErrorHandler onError) {
     QNetworkReply* reply = network_->get(makeRequest(url, api, kApiTimeoutMs));
     connect(reply, &QNetworkReply::downloadProgress, reply, [reply, maxBytes](qint64 received, qint64) {
         if (received > maxBytes) reply->abort();
     });
-    connect(reply, &QNetworkReply::finished, this, [this, reply, url, maxBytes, onBody = std::move(onBody)] {
+    connect(reply, &QNetworkReply::finished, this,
+            [this, reply, url, maxBytes, onBody = std::move(onBody), onError = std::move(onError)] {
         reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError)
-            return fail(tr("Could not reach %1.").arg(url.host()), replyError(reply));
+        auto failed = [&](const QString& detail) {
+            const QString what = tr("Could not reach %1.").arg(url.host());
+            if (onError) onError(what, detail);
+            else fail(what, detail);
+        };
+        if (reply->error() != QNetworkReply::NoError) return failed(replyError(reply));
         const QByteArray body = reply->readAll();
-        if (body.size() > maxBytes) return fail(tr("Could not reach %1.").arg(url.host()), tr("The answer is unexpectedly large."));
+        if (body.size() > maxBytes) return failed(tr("The answer is unexpectedly large."));
         onBody(body);
     });
 }

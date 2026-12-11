@@ -38,8 +38,11 @@ public:
 
 private:
     using BodyHandler = std::function<void(const QByteArray&)>;
+    using ErrorHandler = std::function<void(const QString& what, const QString& detail)>;
     void startCheck(bool interactive);
-    void fetch(const QUrl& url, bool api, qint64 maxBytes, BodyHandler onBody);
+    void checkLatestManifest(bool includePrereleases, const QString& apiWhat, const QString& apiDetail);
+    void offerFrom(const ReleaseInfo& release, const QByteArray* manifestJson);
+    void fetch(const QUrl& url, bool api, qint64 maxBytes, BodyHandler onBody, ErrorHandler onError = {});
     void finishCheck();
     void fail(const QString& what, const QString& detail);
     void offer(const ReleaseInfo& release, const UpdateManifest& manifest);
