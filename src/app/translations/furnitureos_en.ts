@@ -2,6 +2,57 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
+    <name>BendText</name>
+    <message>
+        <source>Enter the %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The %1 “%2” is not a number.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>bend radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>bend angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>straight before the bend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>straight after the bend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>inner surface</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>neutral layer (middle)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>outer surface</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Face A inside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Face B inside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flat blank %1 mm; arc %2 mm on the %3; lead-out %4 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BoughtInText</name>
     <message>
         <source>Item</source>
@@ -406,6 +457,14 @@
         <source>Project plan</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Part drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DrawingText</name>
@@ -447,6 +506,173 @@
     </message>
     <message>
         <source>Project overview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawn</source>
+        <comment>ESKD title block: Розроб.</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checked</source>
+        <comment>ESKD title block: Перев.</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tech. ctrl</source>
+        <comment>ESKD title block: Т.контр.</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Std. ctrl</source>
+        <comment>ESKD title block: Н.контр.</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approved</source>
+        <comment>ESKD title block: Затв.</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rev.</source>
+        <comment>ESKD title block: Зм.</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sh.</source>
+        <comment>ESKD title block, change table: Арк.</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Doc. No.</source>
+        <comment>ESKD title block: № докум.</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign.</source>
+        <comment>ESKD title block: Підп.</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <comment>ESKD title block: Дата</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lit.</source>
+        <comment>ESKD title block: Літ.</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mass</source>
+        <comment>ESKD title block: Маса</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <comment>ESKD title block: Масштаб</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheet</source>
+        <comment>ESKD title block: Аркуш</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <comment>ESKD title block: Аркушів</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finished size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cut size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>along length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>along width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge band</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hole</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>deep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not found in the model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>shaped part (routed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>outline segments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>inner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>neutral</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>outer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>inside face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>straights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>developed on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>flat blank shown</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -807,6 +1033,62 @@
         <source>The glass panel uses “%1”, which is not a glass material; add a glass material in the Libraries window and choose it as panel material.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>(every compartment)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>partitions: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>fixed shelves: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 evenly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>every %1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>as many as fit, at least %1 mm apart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>at %1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>“%1” is not a number of boards: enter a whole number (e.g. 3).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>“%1” is not a step: enter a distance in mm greater than 0.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>“%1” is not a gap: enter a clear distance in mm greater than 0.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter the positions in mm separated by “;” (e.g. 300; 650).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position %1 (“%2”) is not a distance in mm; separate the positions with “;”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown spacing mode.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Section “%1” has no partitions or fixed shelves by rule.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>JobPackText</name>
@@ -848,6 +1130,10 @@
     </message>
     <message>
         <source>Warnings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profiles</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -910,6 +1196,24 @@
     <message>
         <source>%1 with &apos;%2&apos; (%3 on %4)</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position %1 (“%2”) is not a distance in mm; separate the positions with “;”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n joint(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cabinet(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -1925,6 +2229,260 @@
         <source>Shaped</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Bend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>bent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>inner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>neutral</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>outer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>inside face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>straights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>developed on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bent</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProfileText</name>
+    <message>
+        <source>The stock length must be 0 (unknown) or more mm, got %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Price per metre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rectangle bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rectangular tube</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round tube or bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>L angle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quarter round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cove cornice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Width:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Height:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wall:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diameter:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wall (0 = solid):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leg (width):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leg (height):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thickness:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radius:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Projection:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back thickness:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along X (left to right)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along Y (front to back)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Along Z (upright)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>across the width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>across the height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>square</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mitre %1° (width)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mitre %1° (height)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm, area %3 mm²</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>, %n hole(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Short length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Total length (m)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part IDs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pieces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bars (lower bound)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Price per m</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cost</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mitre {0} deg (width)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>mitre {0} deg (height)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MISSING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>price unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>stock length unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New profile section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -2211,6 +2769,10 @@
     </message>
     <message>
         <source>applied length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2504,6 +3066,14 @@
     </message>
     <message>
         <source>Add: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2909,6 +3479,126 @@
         <source>Change render appearance of {0}</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Place shelves of section {1} of {0} by rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove shelves of section {1} of {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place dividers of section {1} of {0} by rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove dividers of section {1} of {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place shelves of the whole interior of {0} by rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove shelves of the whole interior of {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place dividers of the whole interior of {0} by rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove dividers of the whole interior of {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add profile {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit profile {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit profile section {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove profile section {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change profile cutting settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy joint {0} to the opposite end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror joint {0} to the symmetric panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace {0} with {1}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge band {0} on open edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add {0} panels between {1} and {2}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset drawing object</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trim drawing object</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extend drawing object</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fillet drawing lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer drawing lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Explode drawing objects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add ordinate dimensions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add level mark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change level marks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create part drawings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bend panel {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove bend of panel {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::GroupActions</name>
@@ -2929,6 +3619,14 @@
     <name>fos::app::PanelTools</name>
     <message>
         <source>Panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shelf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Partition</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3370,6 +4068,81 @@
     </message>
     <message>
         <source>Panel %1 × %2 × %3 mm, minimum corner at (%4, %5, %6) mm.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::AddProfileDialog</name>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>0 = square cut; 45° for a corner mitre. The sign chooses the side of the long point.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (built-in)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Built-in sections are generic shapes without price; the chosen one is copied into the project library, where its price and stock length can be entered.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Long-point length: measured between the long points of mitred ends.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Runs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>X (left)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Y (front)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Z (bottom)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minimum corner of the new profile&apos;s box in the project frame.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile box %1 × %2 × %3 mm, minimum corner at (%4, %5, %6) mm.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The built-in section is added to the project library.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3886,6 +4659,69 @@
     </message>
 </context>
 <context>
+    <name>fos::app::gui::BendEditor</name>
+    <message>
+        <source>Bend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bent panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bend the panel along its length: a straight lead-in, one arc and a straight lead-out. The panel&apos;s length is the flat blank (developed) length.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The layer whose length equals the flat blank length. The neutral layer is the usual choice; workshops with their own bending tables may use another.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radius (mm):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radius measured on:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Angle (°):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inside of the bend:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Straight before (mm):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Straight after (mm):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flat blank measured on:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Discard the changes in this section and show the stored bend.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from the length expression</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::ColorField</name>
     <message>
         <source>Default</source>
@@ -4340,6 +5176,34 @@
         <source>Convert to panels</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Shelves / partitions between…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Free panels in the gap between the two selected panels: a count, a fixed step, as many as fit or at positions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close with edge band</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open visible edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All open edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edges without a band that no other part covers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every edge without a band, also those against another part</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::CuttingWorkspace</name>
@@ -4740,6 +5604,125 @@
     <message>
         <source>Click on the sheet where the centre of the view goes.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset %1 mm: click the object to copy (line, polyline, circle, arc); type a distance and Enter to change it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset %1 mm: click the side of the copy; Esc picks another object.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trim: click each piece to remove (cut at the nearest crossings); Esc stops.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extend: click near each end to extend to the next object; Esc stops.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fillet R %1 mm: click the first line on the part to keep; type a radius and Enter to change it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fillet R %1 mm: click the second line on the part to keep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer %1 x %2 mm: click the first line on the part to keep; type the distances (e.g. 5x10) and Enter to change them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer %1 x %2 mm: click the second line on the part to keep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ordinate: click each point to dimension from the base; Enter or Esc ends.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ordinate: click the base point (0).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Level mark: click the base point (zero level).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Level mark: click the point to mark; Enter or Esc ends.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Level mark: click where the mark goes (the shelf points away from the point).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fillet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The offset distance must be greater than 0 mm.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The fillet radius must not be negative.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Both chamfer distances must be greater than 0 mm.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset: click a line, polyline, circle or arc.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trim: click the piece to remove.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extend: click near the end to extend.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a line (fillet and chamfer join two lines).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select one or more polylines (or rectangles) to explode them into lines.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Exploded into %n lines.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -5265,6 +6248,232 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale.
         <source>Printing failed</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Ordinate X</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ordinate dimensions along X: click the base (0), then every point to dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ordinate Y</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ordinate dimensions along Y: click the base (0), then every point to dimension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Level mark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Level marks: click the base (zero level), then the point and the mark position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Values in metres (+0,720)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Values in millimetres (+720)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offset: a parallel copy at a typed distance on the clicked side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trim</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trim: remove the clicked pieces up to the crossing objects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extend: lengthen the clicked ends to the next object</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fillet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fillet: join two lines with an arc of a typed radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chamfer: join two lines with a bevel at typed distances</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Explode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Explode the selected polylines and rectangles into lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ESKD title block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame with a 20 mm filing margin and the 185 x 55 mm title block (GOST 2.104 form 1). Name, scale, sheet numbers, developer and date come from the fields above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the part (one part on the sheet)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the material density (one part on the sheet)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Designation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mass, kg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Organisation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tech. control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Std. control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Approved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Surname</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create part drawings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New sheets with one drawing per distinct part of the ticked items (none ticked = whole project): face view with holes and grooves, finished and cut size, edge bands, quantity.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Project elevation / plan: which straight run of the items the view shows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part drawing: number of identical parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quantity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>The items form %n straight runs: one view per run was placed.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Create part drawings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only parts with machining</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only shaped parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A4 portrait</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A4 landscape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A3 landscape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One drawing per distinct part of the ticked items (none ticked = whole project); identical parts are drawn once with their quantity.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Part drawings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No. %1 — %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part drawing(s) on %1 new sheet(s).</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::DrawingsWorkspace</name>
@@ -5483,6 +6692,14 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     </message>
     <message>
         <source>Project overview — dimensioned elevations, plan and isometric</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ESKD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ESKD / DSTU frame (20 mm filing margin) and title block form 1, 185 x 55 mm</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5716,6 +6933,18 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     </message>
     <message>
         <source>Add connectors (confirmats, dowels, cam locks, …) between touching panels of the selection, or of the whole project when fewer than two items are selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add p&amp;rofile…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a profile (cornice, plinth, rail, tube, angle, …): a section extruded along a length, with square or mitred ends</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add profile</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6042,6 +7271,22 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     </message>
     <message>
         <source>Grip cut-out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count, evenly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fixed step</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As many as fit (minimum gap)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At positions</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6962,6 +8207,10 @@ Leave empty to remove the binding.</source>
         <source>Convert to panels</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::InteriorEditor</name>
@@ -7285,6 +8534,62 @@ Leave empty to remove the binding.</source>
         <source>Glass retention:</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>How the adjustable shelves are placed. A step, a minimum gap or positions are saved with the cabinet and applied again when its height changes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count: number of shelves. Step: pitch in mm from the bottom of the section to the top face of each shelf. Minimum gap: smallest clear gap in mm. Positions: distances in mm from the bottom of the section to the underside of each shelf, separated by “;”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place shelves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Placement:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Partitions by rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Partitions (side by side)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fixed shelves (stacked)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count: number of partitions. Step: pitch in mm from the left (bottom) of the section to the right (top) face of each partition. Minimum gap: smallest clear width in mm. Positions: distances in mm to the left (lower) face of each partition, separated by “;”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place partitions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove partitions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The section becomes one section again with the content of its compartments.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Boards:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The compartments all get the content of the section marked “every compartment”; the rule is applied again when the cabinet is resized.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::JobPackDialog</name>
@@ -7330,6 +8635,77 @@ Leave empty to remove the binding.</source>
     </message>
 </context>
 <context>
+    <name>fos::app::gui::JointPatternDialog</name>
+    <message>
+        <source>Edit joint %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Number of connectors; Automatic = from the maximum spacing, or the usual rule of thumb.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance of the first and last connector from the ends of the contact.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not limited</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Largest distance between neighbouring connectors when the count is automatic.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>from count and spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Explicit positions in mm from the start of the contact, separated by “;”; they override the count, the edge distance and the spacing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dowel beside every cam lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds an 8 × 30 mm dowel (generic) next to each cam lock, towards the middle of the contact.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Distance of each dowel from its cam lock.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge distance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum spacing:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Positions:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dowel distance:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::JointsBox</name>
     <message>
         <source>Joints</source>
@@ -7357,6 +8733,34 @@ Leave empty to remove the binding.</source>
     </message>
     <message>
         <source>Connect panels…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit pattern…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Same on the opposite end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The same connectors on the other end of the panel, against the panel there</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror to the symmetric panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The same connectors for the panel at the mirrored position on the same face</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mirror joint</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -7521,6 +8925,66 @@ Leave empty to remove the binding.</source>
         <source> kg/m³</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>e.g. Aluminium, Pine, MDF, Steel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. anodised silver, raw, primed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length of a bought bar; 0 = unknown (no cutting plan)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Per metre of profile; 0 = unknown (quotes list the profile as unpriced)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finish:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock length:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Price per metre:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Section shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Current outline (kept)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shape:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import DXF outline…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The largest closed loop of the file is the outline, loops inside it are holes (tubes). Units from the file ($INSUNITS), else mm.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import DXF outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DXF drawing (*.dxf);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::LibraryWindow</name>
@@ -7601,6 +9065,10 @@ Leave empty to remove the binding.</source>
     </message>
     <message>
         <source>Imported %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Profiles</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9203,6 +10671,72 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     </message>
 </context>
 <context>
+    <name>fos::app::gui::PanelsBetweenDialog</name>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shelves / partitions between panels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal (shelves)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vertical, side to side (partitions)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vertical, parallel to the front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None (raw edge)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2 mm)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Count: number of boards. Step: pitch in mm from the start of the gap to the far face of each board. Minimum gap: smallest clear gap in mm. Positions: distances in mm from the start of the gap to the near face of each board, separated by “;”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Boards:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Material:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Front edge (L1):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Placement:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The boards are ordinary free panels: they do not follow when the two panels move or change size.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n board(s) of %1 × %2 mm in a gap of %3 mm, at %4 mm.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::PlanCanvas</name>
     <message>
         <source>No generated items to show.</source>
@@ -9649,6 +11183,18 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source>Window:</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>ESKD frame and title block (GOST 2.104 form 1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New drawing sheets and generated drawings use the frame with a 20 mm filing margin and the 185 x 55 mm title block instead of the simple title block.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drawing sheets:</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::PricingSettingsDialog</name>
@@ -9757,6 +11303,207 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     </message>
     <message>
         <source>Bought-in items are ordered finished to size from a supplier (glass panes); they are not in the cut list, the material totals or the edge banding. %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile sections</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProfileCuttingBox</name>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profiles (linear cutting)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bars per profile section from a heuristic 1D optimiser (in general not optimal), checked by an independent validator. Mitred pieces are cut at their long-point length with a full kerf between pieces.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Section</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pieces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lower bound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Utilisation (heuristic)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unplaced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layout check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offcuts at least this long are reported as reusable; 0 = none.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply and re-optimise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kerf (blade width):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trim at bar start:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trim at bar end:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reusable offcut from:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>stock length unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>problems: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (count is minimal)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>valid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ERRORS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n bar(s) of %1 mm, kerf %2 mm; waste %3 mm, reusable offcuts %4 mm.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Bar cost: %1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProfileEditor</name>
+    <message>
+        <source>0 = square cut. A positive angle puts the long point on the minimum side of the section, a negative angle on the maximum side; 45° for a corner mitre.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sections of the project library, then the generic built-in sections (a built-in is copied into the project library when it is first used).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Long-point length: measured between the long points of mitred ends.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Section:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start cut:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End cut:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (built-in)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (missing)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The section &quot;%1&quot; is not in the project library.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Short length: %1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Price: %1 %2 per metre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Price per metre: unknown (not in quotes until entered in the library)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock bars: %1 mm</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stock length: unknown (no cutting plan)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -10347,6 +12094,53 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     </message>
     <message>
         <source>Render colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ReplaceConnectorsDialog</name>
+    <message>
+        <source>Replace connectors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dowel beside every cam lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Whole project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joints keep their count, spacing and positions; the drilling is regenerated. Cabinets change their confirmat / dowel construction (cabinets have no cam lock construction).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uses %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace connectors…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace one connector type by another (e.g. confirmats by cam locks and dowels) in the selection or the whole project</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

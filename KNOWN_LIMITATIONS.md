@@ -5,7 +5,7 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 ## Geometry and drawings
 * Hidden-line removal is rule-based and exact **for box-shaped parts only** (ADR-0002). Curved, tilted or free-form parts are not supported by drawings/HLR.
 * No STEP import/export. The optional Open CASCADE backend is planned, not implemented. Exchange is limited to the neutral formats listed in `docs/research/interoperability.md`, as and when implemented.
-* 2D offset/boolean operations beyond simple cases are not available until an in-house implementation or Clipper2 is added.
+* 2D boolean operations are not available. Offset, trim, extend, fillet and chamfer exist only for Drawing Studio sheet geometry (lines, polylines, circles, arcs), not for part contours.
 
 ## Dimensions and data
 * Part sizes are finished sizes; cut size subtracts edge-band thickness only. **No pre-milling or trimming allowance** is modelled (ADR-0004).
@@ -75,3 +75,37 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 - **Joints:** panels are treated as bounding boxes (shaped outlines are ignored) and only axis-aligned panels are detected; face-to-face screws go in one row; project compare and merge do not include joints yet.
 - **Groups:** there is no automatic `thickness` parameter (add it to the group); a formula typed into a panel's length/width in Placement is stored as the resulting number.
 - **Drawing Studio:** layer colours are screen-only (exports and prints are black); DXF is exported at paper scale; dimensions snapped to points other than corners/midpoints keep their relative position in the part box; ordinate dimensions, trim, offset and fillet are not available.
+
+## Drawing Studio drafting
+
+* Offset, trim, extend, fillet and chamfer work in paper millimetres, not model millimetres; typed values are remembered only while the program runs. Engine error messages in the status line are English only.
+* Ordinate values are unsigned and one series ends on a common line 10 mm from the base. The shelf of a level mark is always drawn above the level line.
+* Picking takes the nearest object, so a dimension lying on a line can be picked instead of the line.
+
+## ESKD sheets and part drawings
+
+* ESKD title block: column 26 is always at the top left; columns 19–23 of the filing strip are not drawn; signature cells stay empty; long values are shrunk to fit (estimated text width), not wrapped.
+* The ESKD designation defaults to the project name. Mass is filled only on a single-part sheet and only when the material density is set.
+* Per-run project views are stacked around the click point and may run off the sheet.
+* Part drawing sheets use scales 1:1 … 1:20 only; a part that does not fit at 1:20 stops the command.
+
+## Bent panels (ADR-0009)
+
+* One arc only (no S-curves or several radii), at most 180°, bent along the length only. A bent panel cannot also have a contour; cabinet parts cannot be bent (free panels only).
+* Hidden lines of bent panels in drawings are approximate: a bent panel is hidden by other panels but hides nothing, is not cut by section planes, and occludes as its bounding box in the isometric view.
+* Machining on bent panels is kept and drawn in flat coordinates (part drawing, CAM); the 3D view and assembly drawings do not show it on the bent body.
+* The minimum bend radius warning (8 × thickness) is a generic rule of thumb, not material data. The render shows bent panels with flat-shaded facets. The CLI cannot edit a bend.
+
+## Profile parts (ADR-0010)
+
+* Straight runs only; no coping, notches or holes along a profile; end cuts are square or mitre only. Profiles are free items only, not inside cabinets or templates.
+* Pictorial views and overview runs leave profiles out (with a diagnostic); orthographic views flag them approximate; there are no part drawings for profiles.
+* The overlap check uses oriented bounding boxes, so a hollow or L-shaped section counts as its full box.
+* Bar plans do not nest mitred ends against each other. Only the default profile saw settings are editable in the app. Mirrored copies do not reflect the section.
+
+## Shelves, connectors and edge bands
+
+* Spacing rules work only in rectangular cabinets; a partition rule repeats one template in every compartment. Boards placed between two free panels do not follow later edits of those panels.
+* The companion dowel and its 32 mm offset are generic. Cabinets have no cam-lock construction, so replacing with cam locks changes only free-panel joints. Mirror works only for edge-to-face joints of axis-aligned panels.
+* "Close with edge band" judges visible edges from geometry only (walls and appliances are not considered; the floor is z = 0); on cabinet parts it writes per-edge overrides.
+* The project overview's isometric overall dimensions measure the bounding box of all items, so for L-shaped layouts their extension lines may start in empty space.

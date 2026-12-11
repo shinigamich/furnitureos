@@ -2,6 +2,57 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="uk_UA">
 <context>
+    <name>BendText</name>
+    <message>
+        <source>Enter the %1.</source>
+        <translation>Введіть значення: %1.</translation>
+    </message>
+    <message>
+        <source>The %1 “%2” is not a number.</source>
+        <translation>%1: «%2» — не число.</translation>
+    </message>
+    <message>
+        <source>bend radius</source>
+        <translation>радіус гнуття</translation>
+    </message>
+    <message>
+        <source>bend angle</source>
+        <translation>кут гнуття</translation>
+    </message>
+    <message>
+        <source>straight before the bend</source>
+        <translation>пряма ділянка до гнуття</translation>
+    </message>
+    <message>
+        <source>straight after the bend</source>
+        <translation>пряма ділянка після гнуття</translation>
+    </message>
+    <message>
+        <source>inner surface</source>
+        <translation>внутрішня поверхня</translation>
+    </message>
+    <message>
+        <source>neutral layer (middle)</source>
+        <translation>нейтральний шар (середина)</translation>
+    </message>
+    <message>
+        <source>outer surface</source>
+        <translation>зовнішня поверхня</translation>
+    </message>
+    <message>
+        <source>Face A inside</source>
+        <translation>Пласть A всередині</translation>
+    </message>
+    <message>
+        <source>Face B inside</source>
+        <translation>Пласть B всередині</translation>
+    </message>
+    <message>
+        <source>Flat blank %1 mm; arc %2 mm on the %3; lead-out %4 mm</source>
+        <translation>Розгортка %1 мм; дуга %2 мм (%3); пряма після гнуття %4 мм</translation>
+    </message>
+</context>
+<context>
     <name>BoughtInText</name>
     <message>
         <source>Item</source>
@@ -407,6 +458,14 @@
         <source>Project plan</source>
         <translation>Проєктний план</translation>
     </message>
+    <message>
+        <source>Part drawing</source>
+        <translation>Креслення деталі</translation>
+    </message>
+    <message>
+        <source>Run %1</source>
+        <translation>Ряд %1</translation>
+    </message>
 </context>
 <context>
     <name>DrawingText</name>
@@ -449,6 +508,173 @@
     <message>
         <source>Project overview</source>
         <translation>Огляд проєкту</translation>
+    </message>
+    <message>
+        <source>Drawn</source>
+        <comment>ESKD title block: Розроб.</comment>
+        <translation>Розроб.</translation>
+    </message>
+    <message>
+        <source>Checked</source>
+        <comment>ESKD title block: Перев.</comment>
+        <translation>Перев.</translation>
+    </message>
+    <message>
+        <source>Tech. ctrl</source>
+        <comment>ESKD title block: Т.контр.</comment>
+        <translation>Т.контр.</translation>
+    </message>
+    <message>
+        <source>Std. ctrl</source>
+        <comment>ESKD title block: Н.контр.</comment>
+        <translation>Н.контр.</translation>
+    </message>
+    <message>
+        <source>Approved</source>
+        <comment>ESKD title block: Затв.</comment>
+        <translation>Затв.</translation>
+    </message>
+    <message>
+        <source>Rev.</source>
+        <comment>ESKD title block: Зм.</comment>
+        <translation>Зм.</translation>
+    </message>
+    <message>
+        <source>Sh.</source>
+        <comment>ESKD title block, change table: Арк.</comment>
+        <translation>Арк.</translation>
+    </message>
+    <message>
+        <source>Doc. No.</source>
+        <comment>ESKD title block: № докум.</comment>
+        <translation>№ докум.</translation>
+    </message>
+    <message>
+        <source>Sign.</source>
+        <comment>ESKD title block: Підп.</comment>
+        <translation>Підп.</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <comment>ESKD title block: Дата</comment>
+        <translation>Дата</translation>
+    </message>
+    <message>
+        <source>Lit.</source>
+        <comment>ESKD title block: Літ.</comment>
+        <translation>Літ.</translation>
+    </message>
+    <message>
+        <source>Mass</source>
+        <comment>ESKD title block: Маса</comment>
+        <translation>Маса</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <comment>ESKD title block: Масштаб</comment>
+        <translation>Масштаб</translation>
+    </message>
+    <message>
+        <source>Sheet</source>
+        <comment>ESKD title block: Аркуш</comment>
+        <translation>Аркуш</translation>
+    </message>
+    <message>
+        <source>Sheets</source>
+        <comment>ESKD title block: Аркушів</comment>
+        <translation>Аркушів</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Матеріал</translation>
+    </message>
+    <message>
+        <source>Finished size</source>
+        <translation>Чистовий розмір</translation>
+    </message>
+    <message>
+        <source>Cut size</source>
+        <translation>Розмір заготовки</translation>
+    </message>
+    <message>
+        <source>Qty</source>
+        <translation>К-сть</translation>
+    </message>
+    <message>
+        <source>Grain</source>
+        <translation>Текстура</translation>
+    </message>
+    <message>
+        <source>along length</source>
+        <translation>уздовж довжини</translation>
+    </message>
+    <message>
+        <source>along width</source>
+        <translation>уздовж ширини</translation>
+    </message>
+    <message>
+        <source>Edge band</source>
+        <translation>Кромка</translation>
+    </message>
+    <message>
+        <source>Hole</source>
+        <translation>Отвір</translation>
+    </message>
+    <message>
+        <source>through</source>
+        <translation>наскрізний</translation>
+    </message>
+    <message>
+        <source>deep</source>
+        <translation>глиб.</translation>
+    </message>
+    <message>
+        <source>face</source>
+        <translation>пласть</translation>
+    </message>
+    <message>
+        <source>not found in the model</source>
+        <translation>не знайдено в моделі</translation>
+    </message>
+    <message>
+        <source>shaped part (routed)</source>
+        <translation>фігурна деталь (фрезерування)</translation>
+    </message>
+    <message>
+        <source>outline segments</source>
+        <translation>сегм. контуру</translation>
+    </message>
+    <message>
+        <source>Bent</source>
+        <translation>Гнута</translation>
+    </message>
+    <message>
+        <source>inner</source>
+        <translation>внутрішній</translation>
+    </message>
+    <message>
+        <source>neutral</source>
+        <translation>нейтральний</translation>
+    </message>
+    <message>
+        <source>outer</source>
+        <translation>зовнішній</translation>
+    </message>
+    <message>
+        <source>inside face</source>
+        <translation>всередині пласть</translation>
+    </message>
+    <message>
+        <source>straights</source>
+        <translation>прямі ділянки</translation>
+    </message>
+    <message>
+        <source>developed on</source>
+        <translation>розгортка по</translation>
+    </message>
+    <message>
+        <source>flat blank shown</source>
+        <translation>показано розгортку</translation>
     </message>
 </context>
 <context>
@@ -813,6 +1039,62 @@
         <source>The glass panel uses “%1”, which is not a glass material; add a glass material in the Libraries window and choose it as panel material.</source>
         <translation>Скляна панель використовує «%1», а це не скляний матеріал; додайте скляний матеріал у вікні «Бібліотеки» і виберіть його як матеріал панелі.</translation>
     </message>
+    <message>
+        <source>(every compartment)</source>
+        <translation>(кожне відділення)</translation>
+    </message>
+    <message>
+        <source>partitions: %1</source>
+        <translation>перегородки: %1</translation>
+    </message>
+    <message>
+        <source>fixed shelves: %1</source>
+        <translation>нерухомі полиці: %1</translation>
+    </message>
+    <message>
+        <source>%1 evenly</source>
+        <translation>%1 рівномірно</translation>
+    </message>
+    <message>
+        <source>every %1 mm</source>
+        <translation>кожні %1 мм</translation>
+    </message>
+    <message>
+        <source>as many as fit, at least %1 mm apart</source>
+        <translation>скільки вміститься, просвіт не менше %1 мм</translation>
+    </message>
+    <message>
+        <source>at %1 mm</source>
+        <translation>на %1 мм</translation>
+    </message>
+    <message>
+        <source>“%1” is not a number of boards: enter a whole number (e.g. 3).</source>
+        <translation>«%1» — не кількість плит: введіть ціле число (наприклад, 3).</translation>
+    </message>
+    <message>
+        <source>“%1” is not a step: enter a distance in mm greater than 0.</source>
+        <translation>«%1» — не крок: введіть відстань у мм, більшу за 0.</translation>
+    </message>
+    <message>
+        <source>“%1” is not a gap: enter a clear distance in mm greater than 0.</source>
+        <translation>«%1» — не проміжок: введіть просвіт у мм, більший за 0.</translation>
+    </message>
+    <message>
+        <source>Enter the positions in mm separated by “;” (e.g. 300; 650).</source>
+        <translation>Введіть положення в мм через «;» (наприклад, 300; 650).</translation>
+    </message>
+    <message>
+        <source>Position %1 (“%2”) is not a distance in mm; separate the positions with “;”.</source>
+        <translation>Положення %1 («%2») — не відстань у мм; розділяйте положення знаком «;».</translation>
+    </message>
+    <message>
+        <source>Unknown spacing mode.</source>
+        <translation>Невідомий спосіб розстановки.</translation>
+    </message>
+    <message>
+        <source>Section “%1” has no partitions or fixed shelves by rule.</source>
+        <translation>Секція «%1» не має перегородок чи нерухомих полиць за правилом.</translation>
+    </message>
 </context>
 <context>
     <name>JobPackText</name>
@@ -855,6 +1137,10 @@
     <message>
         <source>Warnings</source>
         <translation>Попередження</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Профілі</translation>
     </message>
 </context>
 <context>
@@ -918,6 +1204,26 @@
     <message>
         <source>%1 with &apos;%2&apos; (%3 on %4)</source>
         <translation>%1 з «%2» (%3 на %4)</translation>
+    </message>
+    <message>
+        <source>Position %1 (“%2”) is not a distance in mm; separate the positions with “;”.</source>
+        <translation>Положення %1 («%2») — не відстань у мм; розділяйте положення знаком «;».</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n joint(s)</source>
+        <translation>
+            <numerusform>%n з&apos;єднання</numerusform>
+            <numerusform>%n з&apos;єднання</numerusform>
+            <numerusform>%n з&apos;єднань</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cabinet(s)</source>
+        <translation>
+            <numerusform>%n шафа</numerusform>
+            <numerusform>%n шафи</numerusform>
+            <numerusform>%n шаф</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -1940,6 +2246,261 @@
         <source>Shaped</source>
         <translation>Фігурна</translation>
     </message>
+    <message>
+        <source>Bend</source>
+        <translation>Гнуття</translation>
+    </message>
+    <message>
+        <source>bent</source>
+        <translation>гнута</translation>
+    </message>
+    <message>
+        <source>inner</source>
+        <translation>внутрішній</translation>
+    </message>
+    <message>
+        <source>neutral</source>
+        <translation>нейтральний</translation>
+    </message>
+    <message>
+        <source>outer</source>
+        <translation>зовнішній</translation>
+    </message>
+    <message>
+        <source>inside face</source>
+        <translation>всередині пласть</translation>
+    </message>
+    <message>
+        <source>straights</source>
+        <translation>прямі ділянки</translation>
+    </message>
+    <message>
+        <source>developed on</source>
+        <translation>розгортка по</translation>
+    </message>
+    <message>
+        <source>Bent</source>
+        <translation>Гнута</translation>
+    </message>
+</context>
+<context>
+    <name>ProfileText</name>
+    <message>
+        <source>The stock length must be 0 (unknown) or more mm, got %1.</source>
+        <translation>Довжина хлиста має бути 0 (невідомо) або більше мм, отримано %1.</translation>
+    </message>
+    <message>
+        <source>Price per metre</source>
+        <translation>Ціна за метр</translation>
+    </message>
+    <message>
+        <source>Rectangle bar</source>
+        <translation>Прямокутний брусок</translation>
+    </message>
+    <message>
+        <source>Rectangular tube</source>
+        <translation>Прямокутна труба</translation>
+    </message>
+    <message>
+        <source>Round tube or bar</source>
+        <translation>Кругла труба або пруток</translation>
+    </message>
+    <message>
+        <source>L angle</source>
+        <translation>Кутник</translation>
+    </message>
+    <message>
+        <source>Quarter round</source>
+        <translation>Чверть кола (галтель)</translation>
+    </message>
+    <message>
+        <source>Cove cornice</source>
+        <translation>Карниз із галтеллю</translation>
+    </message>
+    <message>
+        <source>Width:</source>
+        <translation>Ширина:</translation>
+    </message>
+    <message>
+        <source>Height:</source>
+        <translation>Висота:</translation>
+    </message>
+    <message>
+        <source>Wall:</source>
+        <translation>Стінка:</translation>
+    </message>
+    <message>
+        <source>Diameter:</source>
+        <translation>Діаметр:</translation>
+    </message>
+    <message>
+        <source>Wall (0 = solid):</source>
+        <translation>Стінка (0 = суцільний):</translation>
+    </message>
+    <message>
+        <source>Leg (width):</source>
+        <translation>Полиця (по ширині):</translation>
+    </message>
+    <message>
+        <source>Leg (height):</source>
+        <translation>Полиця (по висоті):</translation>
+    </message>
+    <message>
+        <source>Thickness:</source>
+        <translation>Товщина:</translation>
+    </message>
+    <message>
+        <source>Radius:</source>
+        <translation>Радіус:</translation>
+    </message>
+    <message>
+        <source>Projection:</source>
+        <translation>Виліт:</translation>
+    </message>
+    <message>
+        <source>Back thickness:</source>
+        <translation>Товщина спинки:</translation>
+    </message>
+    <message>
+        <source>Along X (left to right)</source>
+        <translation>Уздовж X (зліва направо)</translation>
+    </message>
+    <message>
+        <source>Along Y (front to back)</source>
+        <translation>Уздовж Y (спереду назад)</translation>
+    </message>
+    <message>
+        <source>Along Z (upright)</source>
+        <translation>Уздовж Z (вертикально)</translation>
+    </message>
+    <message>
+        <source>across the width</source>
+        <translation>по ширині</translation>
+    </message>
+    <message>
+        <source>across the height</source>
+        <translation>по висоті</translation>
+    </message>
+    <message>
+        <source>square</source>
+        <translation>прямий</translation>
+    </message>
+    <message>
+        <source>mitre %1° (width)</source>
+        <translation>ус %1° (по ширині)</translation>
+    </message>
+    <message>
+        <source>mitre %1° (height)</source>
+        <translation>ус %1° (по висоті)</translation>
+    </message>
+    <message>
+        <source>%1 × %2 mm, area %3 mm²</source>
+        <translation>%1 × %2 мм, площа %3 мм²</translation>
+    </message>
+    <message numerus="yes">
+        <source>, %n hole(s)</source>
+        <translation>
+            <numerusform>, %n отвір</numerusform>
+            <numerusform>, %n отвори</numerusform>
+            <numerusform>, %n отворів</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Section</source>
+        <translation>Переріз</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Матеріал</translation>
+    </message>
+    <message>
+        <source>Finish</source>
+        <translation>Покриття</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Довжина</translation>
+    </message>
+    <message>
+        <source>Short length</source>
+        <translation>Довжина по короткій стороні</translation>
+    </message>
+    <message>
+        <source>Start cut</source>
+        <translation>Торець на початку</translation>
+    </message>
+    <message>
+        <source>End cut</source>
+        <translation>Торець у кінці</translation>
+    </message>
+    <message>
+        <source>Qty</source>
+        <translation>К-сть</translation>
+    </message>
+    <message>
+        <source>Total length (m)</source>
+        <translation>Загальна довжина (м)</translation>
+    </message>
+    <message>
+        <source>Names</source>
+        <translation>Назви</translation>
+    </message>
+    <message>
+        <source>Part IDs</source>
+        <translation>ID деталей</translation>
+    </message>
+    <message>
+        <source>Pieces</source>
+        <translation>Шматки</translation>
+    </message>
+    <message>
+        <source>Stock length</source>
+        <translation>Довжина хлиста</translation>
+    </message>
+    <message>
+        <source>Bars (lower bound)</source>
+        <translation>Хлисти (нижня межа)</translation>
+    </message>
+    <message>
+        <source>Price per m</source>
+        <translation>Ціна за м</translation>
+    </message>
+    <message>
+        <source>Cost</source>
+        <translation>Вартість</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Примітка</translation>
+    </message>
+    <message>
+        <source>mitre {0} deg (width)</source>
+        <translation>ус {0}° (по ширині)</translation>
+    </message>
+    <message>
+        <source>mitre {0} deg (height)</source>
+        <translation>ус {0}° (по висоті)</translation>
+    </message>
+    <message>
+        <source>MISSING</source>
+        <translation>ВІДСУТНІЙ</translation>
+    </message>
+    <message>
+        <source>price unknown</source>
+        <translation>ціна невідома</translation>
+    </message>
+    <message>
+        <source>stock length unknown</source>
+        <translation>довжина хлиста невідома</translation>
+    </message>
+    <message>
+        <source>New profile section</source>
+        <translation>Новий переріз профілю</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Профіль</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -2229,6 +2790,10 @@
     <message>
         <source>applied length</source>
         <translation>наклеєна довжина</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Профіль</translation>
     </message>
 </context>
 <context>
@@ -2522,6 +3087,14 @@
     <message>
         <source>Add: %1</source>
         <translation>Додати: %1</translation>
+    </message>
+    <message>
+        <source>Profile section</source>
+        <translation>Переріз профілю</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Профіль</translation>
     </message>
 </context>
 <context>
@@ -2926,6 +3499,126 @@
         <source>Change render appearance of {0}</source>
         <translation>Змінити вигляд у рендері: {0}</translation>
     </message>
+    <message>
+        <source>Place shelves of section {1} of {0} by rule</source>
+        <translation>Розставити полиці секції {1} у {0} за правилом</translation>
+    </message>
+    <message>
+        <source>Remove shelves of section {1} of {0}</source>
+        <translation>Прибрати полиці секції {1} у {0}</translation>
+    </message>
+    <message>
+        <source>Place dividers of section {1} of {0} by rule</source>
+        <translation>Розставити перегородки секції {1} у {0} за правилом</translation>
+    </message>
+    <message>
+        <source>Remove dividers of section {1} of {0}</source>
+        <translation>Прибрати перегородки секції {1} у {0}</translation>
+    </message>
+    <message>
+        <source>Place shelves of the whole interior of {0} by rule</source>
+        <translation>Розставити полиці всього внутрішнього простору {0} за правилом</translation>
+    </message>
+    <message>
+        <source>Remove shelves of the whole interior of {0}</source>
+        <translation>Прибрати полиці всього внутрішнього простору {0}</translation>
+    </message>
+    <message>
+        <source>Place dividers of the whole interior of {0} by rule</source>
+        <translation>Розставити перегородки всього внутрішнього простору {0} за правилом</translation>
+    </message>
+    <message>
+        <source>Remove dividers of the whole interior of {0}</source>
+        <translation>Прибрати перегородки всього внутрішнього простору {0}</translation>
+    </message>
+    <message>
+        <source>Add profile {0}</source>
+        <translation>Додати профіль {0}</translation>
+    </message>
+    <message>
+        <source>Edit profile {0}</source>
+        <translation>Змінити профіль {0}</translation>
+    </message>
+    <message>
+        <source>Edit profile section {0}</source>
+        <translation>Змінити переріз профілю {0}</translation>
+    </message>
+    <message>
+        <source>Remove profile section {0}</source>
+        <translation>Видалити переріз профілю {0}</translation>
+    </message>
+    <message>
+        <source>Change profile cutting settings</source>
+        <translation>Змінити налаштування розкрою профілів</translation>
+    </message>
+    <message>
+        <source>Copy joint {0} to the opposite end</source>
+        <translation>Скопіювати з&apos;єднання {0} на протилежний торець</translation>
+    </message>
+    <message>
+        <source>Mirror joint {0} to the symmetric panel</source>
+        <translation>Віддзеркалити з&apos;єднання {0} на симетричну панель</translation>
+    </message>
+    <message>
+        <source>Replace {0} with {1}</source>
+        <translation>Замінити {0} на {1}</translation>
+    </message>
+    <message>
+        <source>Edge band {0} on open edges</source>
+        <translation>Крайка {0} на відкриті торці</translation>
+    </message>
+    <message>
+        <source>Add {0} panels between {1} and {2}</source>
+        <translation>Додати панелей: {0} між {1} і {2}</translation>
+    </message>
+    <message>
+        <source>Offset drawing object</source>
+        <translation>Зсув об&apos;єкта креслення</translation>
+    </message>
+    <message>
+        <source>Trim drawing object</source>
+        <translation>Обрізання об&apos;єкта креслення</translation>
+    </message>
+    <message>
+        <source>Extend drawing object</source>
+        <translation>Подовження об&apos;єкта креслення</translation>
+    </message>
+    <message>
+        <source>Fillet drawing lines</source>
+        <translation>Спряження ліній креслення</translation>
+    </message>
+    <message>
+        <source>Chamfer drawing lines</source>
+        <translation>Фаска на лініях креслення</translation>
+    </message>
+    <message>
+        <source>Explode drawing objects</source>
+        <translation>Розбиття об&apos;єктів креслення</translation>
+    </message>
+    <message>
+        <source>Add ordinate dimensions</source>
+        <translation>Додати ординатні розміри</translation>
+    </message>
+    <message>
+        <source>Add level mark</source>
+        <translation>Додати відмітку рівня</translation>
+    </message>
+    <message>
+        <source>Change level marks</source>
+        <translation>Змінити відмітки рівня</translation>
+    </message>
+    <message>
+        <source>Create part drawings</source>
+        <translation>Створити креслення деталей</translation>
+    </message>
+    <message>
+        <source>Bend panel {0}</source>
+        <translation>Гнуття панелі {0}</translation>
+    </message>
+    <message>
+        <source>Remove bend of panel {0}</source>
+        <translation>Прибрати гнуття панелі {0}</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::GroupActions</name>
@@ -2947,6 +3640,14 @@
     <message>
         <source>Panel</source>
         <translation>Панель</translation>
+    </message>
+    <message>
+        <source>Shelf</source>
+        <translation>Полиця</translation>
+    </message>
+    <message>
+        <source>Partition</source>
+        <translation>Перегородка</translation>
     </message>
 </context>
 <context>
@@ -3388,6 +4089,81 @@
     <message>
         <source>Panel %1 × %2 × %3 mm, minimum corner at (%4, %5, %6) mm.</source>
         <translation>Панель %1 × %2 × %3 мм, мінімальний кут у (%4, %5, %6) мм.</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::AddProfileDialog</name>
+    <message>
+        <source> mm</source>
+        <translation> мм</translation>
+    </message>
+    <message>
+        <source>0 = square cut; 45° for a corner mitre. The sign chooses the side of the long point.</source>
+        <translation>0 = прямий торець; 45° для кутового з&apos;єднання на ус. Знак визначає бік довгої точки.</translation>
+    </message>
+    <message>
+        <source>Add profile</source>
+        <translation>Додати профіль</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Назва</translation>
+    </message>
+    <message>
+        <source>%1 (built-in)</source>
+        <translation>%1 (вбудований)</translation>
+    </message>
+    <message>
+        <source>Built-in sections are generic shapes without price; the chosen one is copied into the project library, where its price and stock length can be entered.</source>
+        <translation>Вбудовані перерізи — типові форми без ціни; обраний копіюється до бібліотеки проєкту, де можна ввести його ціну й довжину хлиста.</translation>
+    </message>
+    <message>
+        <source>Section</source>
+        <translation>Переріз</translation>
+    </message>
+    <message>
+        <source>Long-point length: measured between the long points of mitred ends.</source>
+        <translation>Довжина по довгих точках: вимірюється між довгими точками торців на ус.</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Довжина</translation>
+    </message>
+    <message>
+        <source>Runs</source>
+        <translation>Напрямок</translation>
+    </message>
+    <message>
+        <source>Start cut</source>
+        <translation>Торець на початку</translation>
+    </message>
+    <message>
+        <source>End cut</source>
+        <translation>Торець у кінці</translation>
+    </message>
+    <message>
+        <source>X (left)</source>
+        <translation>X (ліворуч)</translation>
+    </message>
+    <message>
+        <source>Y (front)</source>
+        <translation>Y (спереду)</translation>
+    </message>
+    <message>
+        <source>Z (bottom)</source>
+        <translation>Z (знизу)</translation>
+    </message>
+    <message>
+        <source>Minimum corner of the new profile&apos;s box in the project frame.</source>
+        <translation>Мінімальний кут габариту нового профілю в системі координат проєкту.</translation>
+    </message>
+    <message>
+        <source>Profile box %1 × %2 × %3 mm, minimum corner at (%4, %5, %6) mm.</source>
+        <translation>Габарит профілю %1 × %2 × %3 мм, мінімальний кут у (%4, %5, %6) мм.</translation>
+    </message>
+    <message>
+        <source>The built-in section is added to the project library.</source>
+        <translation>Вбудований переріз буде додано до бібліотеки проєкту.</translation>
     </message>
 </context>
 <context>
@@ -3904,6 +4680,69 @@
     </message>
 </context>
 <context>
+    <name>fos::app::gui::BendEditor</name>
+    <message>
+        <source>Bend</source>
+        <translation>Гнуття</translation>
+    </message>
+    <message>
+        <source>Bent panel</source>
+        <translation>Гнута панель</translation>
+    </message>
+    <message>
+        <source>Bend the panel along its length: a straight lead-in, one arc and a straight lead-out. The panel&apos;s length is the flat blank (developed) length.</source>
+        <translation>Гнути панель уздовж довжини: пряма ділянка, одна дуга і ще одна пряма ділянка. Довжина панелі — це довжина розгортки (плоскої заготовки).</translation>
+    </message>
+    <message>
+        <source>The layer whose length equals the flat blank length. The neutral layer is the usual choice; workshops with their own bending tables may use another.</source>
+        <translation>Шар, довжина якого дорівнює довжині розгортки. Зазвичай це нейтральний шар; цехи з власними таблицями гнуття можуть обрати інший.</translation>
+    </message>
+    <message>
+        <source>Radius (mm):</source>
+        <translation>Радіус (мм):</translation>
+    </message>
+    <message>
+        <source>Radius measured on:</source>
+        <translation>Радіус виміряно по:</translation>
+    </message>
+    <message>
+        <source>Angle (°):</source>
+        <translation>Кут (°):</translation>
+    </message>
+    <message>
+        <source>Inside of the bend:</source>
+        <translation>Всередині гнуття:</translation>
+    </message>
+    <message>
+        <source>Straight before (mm):</source>
+        <translation>Пряма до гнуття (мм):</translation>
+    </message>
+    <message>
+        <source>Straight after (mm):</source>
+        <translation>Пряма після гнуття (мм):</translation>
+    </message>
+    <message>
+        <source>Flat blank measured on:</source>
+        <translation>Розгортка по:</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Застосувати</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Скинути</translation>
+    </message>
+    <message>
+        <source>Discard the changes in this section and show the stored bend.</source>
+        <translation>Скасувати зміни в цьому розділі й показати збережене гнуття.</translation>
+    </message>
+    <message>
+        <source>from the length expression</source>
+        <translation>з виразу довжини</translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::ColorField</name>
     <message>
         <source>Default</source>
@@ -4363,6 +5202,34 @@
         <source>Convert to panels</source>
         <translation>Перетворити на панелі</translation>
     </message>
+    <message>
+        <source>Shelves / partitions between…</source>
+        <translation>Полиці / перегородки між…</translation>
+    </message>
+    <message>
+        <source>Free panels in the gap between the two selected panels: a count, a fixed step, as many as fit or at positions</source>
+        <translation>Окремі панелі в проміжку між двома виділеними панелями: за кількістю, з фіксованим кроком, скільки вміститься або за положеннями</translation>
+    </message>
+    <message>
+        <source>Close with edge band</source>
+        <translation>Закрити крайкою</translation>
+    </message>
+    <message>
+        <source>Open visible edges</source>
+        <translation>Відкриті видимі торці</translation>
+    </message>
+    <message>
+        <source>All open edges</source>
+        <translation>Усі відкриті торці</translation>
+    </message>
+    <message>
+        <source>Edges without a band that no other part covers</source>
+        <translation>Торці без крайки, яких не закриває інша деталь</translation>
+    </message>
+    <message>
+        <source>Every edge without a band, also those against another part</source>
+        <translation>Усі торці без крайки, також ті, що прилягають до іншої деталі</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::CuttingWorkspace</name>
@@ -4764,6 +5631,126 @@
     <message>
         <source>Click on the sheet where the centre of the view goes.</source>
         <translation>Клацніть на аркуші, де має бути центр виду.</translation>
+    </message>
+    <message>
+        <source>Offset %1 mm: click the object to copy (line, polyline, circle, arc); type a distance and Enter to change it.</source>
+        <translation>Зсув %1 мм: клацніть об&apos;єкт для копії (лінія, полілінія, коло, дуга); щоб змінити відстань, введіть її та натисніть Enter.</translation>
+    </message>
+    <message>
+        <source>Offset %1 mm: click the side of the copy; Esc picks another object.</source>
+        <translation>Зсув %1 мм: клацніть бік, з якого буде копія; Esc — вибрати інший об&apos;єкт.</translation>
+    </message>
+    <message>
+        <source>Trim: click each piece to remove (cut at the nearest crossings); Esc stops.</source>
+        <translation>Обрізання: клацайте частини, які треба видалити (до найближчих перетинів); Esc — завершити.</translation>
+    </message>
+    <message>
+        <source>Extend: click near each end to extend to the next object; Esc stops.</source>
+        <translation>Подовження: клацайте біля кінців, щоб подовжити їх до найближчого об&apos;єкта; Esc — завершити.</translation>
+    </message>
+    <message>
+        <source>Fillet R %1 mm: click the first line on the part to keep; type a radius and Enter to change it.</source>
+        <translation>Спряження R %1 мм: клацніть першу лінію на тій частині, що залишається; щоб змінити радіус, введіть його та натисніть Enter.</translation>
+    </message>
+    <message>
+        <source>Fillet R %1 mm: click the second line on the part to keep.</source>
+        <translation>Спряження R %1 мм: клацніть другу лінію на тій частині, що залишається.</translation>
+    </message>
+    <message>
+        <source>Chamfer %1 x %2 mm: click the first line on the part to keep; type the distances (e.g. 5x10) and Enter to change them.</source>
+        <translation>Фаска %1 x %2 мм: клацніть першу лінію на тій частині, що залишається; щоб змінити катети, введіть їх (напр. 5x10) та натисніть Enter.</translation>
+    </message>
+    <message>
+        <source>Chamfer %1 x %2 mm: click the second line on the part to keep.</source>
+        <translation>Фаска %1 x %2 мм: клацніть другу лінію на тій частині, що залишається.</translation>
+    </message>
+    <message>
+        <source>Ordinate: click each point to dimension from the base; Enter or Esc ends.</source>
+        <translation>Ординати: клацайте точки, що відкладаються від бази; Enter або Esc — завершити.</translation>
+    </message>
+    <message>
+        <source>Ordinate: click the base point (0).</source>
+        <translation>Ординати: клацніть базову точку (0).</translation>
+    </message>
+    <message>
+        <source>Level mark: click the base point (zero level).</source>
+        <translation>Відмітка рівня: клацніть базову точку (нульовий рівень).</translation>
+    </message>
+    <message>
+        <source>Level mark: click the point to mark; Enter or Esc ends.</source>
+        <translation>Відмітка рівня: клацніть точку, рівень якої треба позначити; Enter або Esc — завершити.</translation>
+    </message>
+    <message>
+        <source>Level mark: click where the mark goes (the shelf points away from the point).</source>
+        <translation>Відмітка рівня: клацніть, де розмістити знак (полиця спрямована від точки).</translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation>Зсув</translation>
+    </message>
+    <message>
+        <source>Fillet</source>
+        <translation>Спряження</translation>
+    </message>
+    <message>
+        <source>Chamfer</source>
+        <translation>Фаска</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Відстань</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Радіус</translation>
+    </message>
+    <message>
+        <source>A</source>
+        <translation>A</translation>
+    </message>
+    <message>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <source>The offset distance must be greater than 0 mm.</source>
+        <translation>Відстань зсуву має бути більшою за 0 мм.</translation>
+    </message>
+    <message>
+        <source>The fillet radius must not be negative.</source>
+        <translation>Радіус спряження не може бути від&apos;ємним.</translation>
+    </message>
+    <message>
+        <source>Both chamfer distances must be greater than 0 mm.</source>
+        <translation>Обидва катети фаски мають бути більшими за 0 мм.</translation>
+    </message>
+    <message>
+        <source>Offset: click a line, polyline, circle or arc.</source>
+        <translation>Зсув: клацніть лінію, полілінію, коло або дугу.</translation>
+    </message>
+    <message>
+        <source>Trim: click the piece to remove.</source>
+        <translation>Обрізання: клацніть частину, яку треба видалити.</translation>
+    </message>
+    <message>
+        <source>Extend: click near the end to extend.</source>
+        <translation>Подовження: клацніть біля кінця, який треба подовжити.</translation>
+    </message>
+    <message>
+        <source>Click a line (fillet and chamfer join two lines).</source>
+        <translation>Клацніть лінію (спряження і фаска з&apos;єднують дві лінії).</translation>
+    </message>
+    <message>
+        <source>Select one or more polylines (or rectangles) to explode them into lines.</source>
+        <translation>Виділіть одну або кілька поліліній (чи прямокутників), щоб розбити їх на відрізки.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Exploded into %n lines.</source>
+        <translation>
+            <numerusform>Розбито на %n відрізок.</numerusform>
+            <numerusform>Розбито на %n відрізки.</numerusform>
+            <numerusform>Розбито на %n відрізків.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -5293,6 +6280,234 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale.
         <source>Printing failed</source>
         <translation>Помилка друку</translation>
     </message>
+    <message>
+        <source>Ordinate X</source>
+        <translation>Ординати X</translation>
+    </message>
+    <message>
+        <source>Ordinate dimensions along X: click the base (0), then every point to dimension</source>
+        <translation>Ординатні розміри вздовж X: клацніть базу (0), потім кожну точку для розміру</translation>
+    </message>
+    <message>
+        <source>Ordinate Y</source>
+        <translation>Ординати Y</translation>
+    </message>
+    <message>
+        <source>Ordinate dimensions along Y: click the base (0), then every point to dimension</source>
+        <translation>Ординатні розміри вздовж Y: клацніть базу (0), потім кожну точку для розміру</translation>
+    </message>
+    <message>
+        <source>Level mark</source>
+        <translation>Відмітка рівня</translation>
+    </message>
+    <message>
+        <source>Level marks: click the base (zero level), then the point and the mark position</source>
+        <translation>Відмітки рівня: клацніть базу (нульовий рівень), потім точку і місце знака</translation>
+    </message>
+    <message>
+        <source>Values in metres (+0,720)</source>
+        <translation>Значення в метрах (+0,720)</translation>
+    </message>
+    <message>
+        <source>Values in millimetres (+720)</source>
+        <translation>Значення в міліметрах (+720)</translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation>Зсув</translation>
+    </message>
+    <message>
+        <source>Offset: a parallel copy at a typed distance on the clicked side</source>
+        <translation>Зсув: паралельна копія на введеній відстані з клацнутого боку</translation>
+    </message>
+    <message>
+        <source>Trim</source>
+        <translation>Обрізати</translation>
+    </message>
+    <message>
+        <source>Trim: remove the clicked pieces up to the crossing objects</source>
+        <translation>Обрізати: видалити клацнуті частини до об&apos;єктів, що їх перетинають</translation>
+    </message>
+    <message>
+        <source>Extend</source>
+        <translation>Подовжити</translation>
+    </message>
+    <message>
+        <source>Extend: lengthen the clicked ends to the next object</source>
+        <translation>Подовжити: продовжити клацнуті кінці до найближчого об&apos;єкта</translation>
+    </message>
+    <message>
+        <source>Fillet</source>
+        <translation>Спряження</translation>
+    </message>
+    <message>
+        <source>Fillet: join two lines with an arc of a typed radius</source>
+        <translation>Спряження: з&apos;єднати дві лінії дугою введеного радіуса</translation>
+    </message>
+    <message>
+        <source>Chamfer</source>
+        <translation>Фаска</translation>
+    </message>
+    <message>
+        <source>Chamfer: join two lines with a bevel at typed distances</source>
+        <translation>Фаска: з&apos;єднати дві лінії скосом із введеними катетами</translation>
+    </message>
+    <message>
+        <source>Explode</source>
+        <translation>Розбити</translation>
+    </message>
+    <message>
+        <source>Explode the selected polylines and rectangles into lines</source>
+        <translation>Розбити виділені полілінії та прямокутники на відрізки</translation>
+    </message>
+    <message>
+        <source>ESKD title block</source>
+        <translation>Основний напис ЄСКД</translation>
+    </message>
+    <message>
+        <source>Frame with a 20 mm filing margin and the 185 x 55 mm title block (GOST 2.104 form 1). Name, scale, sheet numbers, developer and date come from the fields above.</source>
+        <translation>Рамка з полем для підшивання 20 мм і основним написом 185 x 55 мм (ГОСТ 2.104, форма 1). Найменування, масштаб, номери аркушів, розробник і дата беруться з полів вище.</translation>
+    </message>
+    <message>
+        <source>Project name</source>
+        <translation>Назва проєкту</translation>
+    </message>
+    <message>
+        <source>From the part (one part on the sheet)</source>
+        <translation>З деталі (одна деталь на аркуші)</translation>
+    </message>
+    <message>
+        <source>From the material density (one part on the sheet)</source>
+        <translation>За щільністю матеріалу (одна деталь на аркуші)</translation>
+    </message>
+    <message>
+        <source>Designation</source>
+        <translation>Позначення</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Матеріал</translation>
+    </message>
+    <message>
+        <source>Mass, kg</source>
+        <translation>Маса, кг</translation>
+    </message>
+    <message>
+        <source>Letter</source>
+        <translation>Літера</translation>
+    </message>
+    <message>
+        <source>Organisation</source>
+        <translation>Організація</translation>
+    </message>
+    <message>
+        <source>Drawn</source>
+        <translation>Розроб.</translation>
+    </message>
+    <message>
+        <source>Checked</source>
+        <translation>Перев.</translation>
+    </message>
+    <message>
+        <source>Tech. control</source>
+        <translation>Т.контр.</translation>
+    </message>
+    <message>
+        <source>Std. control</source>
+        <translation>Н.контр.</translation>
+    </message>
+    <message>
+        <source>Approved</source>
+        <translation>Затв.</translation>
+    </message>
+    <message>
+        <source>Surname</source>
+        <translation>Прізвище</translation>
+    </message>
+    <message>
+        <source>Create part drawings…</source>
+        <translation>Створити креслення деталей…</translation>
+    </message>
+    <message>
+        <source>New sheets with one drawing per distinct part of the ticked items (none ticked = whole project): face view with holes and grooves, finished and cut size, edge bands, quantity.</source>
+        <translation>Нові аркуші з окремим кресленням кожної різної деталі відмічених виробів (нічого не відмічено — увесь проєкт): вид на пласть з отворами й пазами, чистовий розмір і розмір заготовки, кромки, кількість.</translation>
+    </message>
+    <message>
+        <source>Project elevation / plan: which straight run of the items the view shows</source>
+        <translation>Розгортка / план проєкту: який прямий ряд виробів показує вид</translation>
+    </message>
+    <message>
+        <source>Part drawing: number of identical parts</source>
+        <translation>Креслення деталі: кількість однакових деталей</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>Ряд</translation>
+    </message>
+    <message>
+        <source>Quantity</source>
+        <translation>Кількість</translation>
+    </message>
+    <message numerus="yes">
+        <source>The items form %n straight runs: one view per run was placed.</source>
+        <translation>
+            <numerusform>Вироби утворюють %n прямий ряд: розміщено окремий вид для кожного ряду.</numerusform>
+            <numerusform>Вироби утворюють %n прямі ряди: розміщено окремий вид для кожного ряду.</numerusform>
+            <numerusform>Вироби утворюють %n прямих рядів: розміщено окремий вид для кожного ряду.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Create part drawings</source>
+        <translation>Створити креслення деталей</translation>
+    </message>
+    <message>
+        <source>All parts</source>
+        <translation>Усі деталі</translation>
+    </message>
+    <message>
+        <source>Only parts with machining</source>
+        <translation>Лише деталі з обробкою</translation>
+    </message>
+    <message>
+        <source>Only shaped parts</source>
+        <translation>Лише фігурні деталі</translation>
+    </message>
+    <message>
+        <source>A4 portrait</source>
+        <translation>A4 книжковий</translation>
+    </message>
+    <message>
+        <source>A4 landscape</source>
+        <translation>A4 альбомний</translation>
+    </message>
+    <message>
+        <source>A3 landscape</source>
+        <translation>A3 альбомний</translation>
+    </message>
+    <message>
+        <source>One drawing per distinct part of the ticked items (none ticked = whole project); identical parts are drawn once with their quantity.</source>
+        <translation>Окреме креслення кожної різної деталі відмічених виробів (нічого не відмічено — увесь проєкт); однакові деталі креслять один раз із зазначенням кількості.</translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation>Деталі</translation>
+    </message>
+    <message>
+        <source>Part drawings</source>
+        <translation>Креслення деталей</translation>
+    </message>
+    <message>
+        <source>No. %1 — %2</source>
+        <translation>№ %1 — %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part drawing(s) on %1 new sheet(s).</source>
+        <translation>
+            <numerusform>%n креслення деталі на нових аркушах: %1.</numerusform>
+            <numerusform>%n креслення деталей на нових аркушах: %1.</numerusform>
+            <numerusform>%n креслень деталей на нових аркушах: %1.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::DrawingsWorkspace</name>
@@ -5517,6 +6732,14 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     <message>
         <source>Project overview — dimensioned elevations, plan and isometric</source>
         <translation>Огляд проєкту — фасади, план та ізометрія з розмірами</translation>
+    </message>
+    <message>
+        <source>ESKD</source>
+        <translation>ЄСКД</translation>
+    </message>
+    <message>
+        <source>ESKD / DSTU frame (20 mm filing margin) and title block form 1, 185 x 55 mm</source>
+        <translation>Рамка за ЄСКД / ДСТУ (поле для підшивання 20 мм) і основний напис форми 1, 185 x 55 мм</translation>
     </message>
 </context>
 <context>
@@ -5755,6 +6978,18 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     <message>
         <source>Add connectors (confirmats, dowels, cam locks, …) between touching panels of the selection, or of the whole project when fewer than two items are selected</source>
         <translation>Додати з’єднувачі (конфірмати, шканти, ексцентрики, …) між дотичними деталями виділення або всього проєкту, якщо виділено менше двох виробів</translation>
+    </message>
+    <message>
+        <source>Add p&amp;rofile…</source>
+        <translation>Додати п&amp;рофіль…</translation>
+    </message>
+    <message>
+        <source>Add a profile (cornice, plinth, rail, tube, angle, …): a section extruded along a length, with square or mitred ends</source>
+        <translation>Додати профіль (карниз, цоколь, рейку, трубу, кутник, …): переріз, витягнутий на довжину, з прямими торцями або на ус</translation>
+    </message>
+    <message>
+        <source>Add profile</source>
+        <translation>Додати профіль</translation>
     </message>
 </context>
 <context>
@@ -6081,6 +7316,22 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale 
     <message>
         <source>Grip cut-out</source>
         <translation>Виріз-ручка</translation>
+    </message>
+    <message>
+        <source>Count, evenly</source>
+        <translation>Кількість, рівномірно</translation>
+    </message>
+    <message>
+        <source>Fixed step</source>
+        <translation>Фіксований крок</translation>
+    </message>
+    <message>
+        <source>As many as fit (minimum gap)</source>
+        <translation>Скільки вміститься (мінімальний проміжок)</translation>
+    </message>
+    <message>
+        <source>At positions</source>
+        <translation>За положеннями</translation>
     </message>
 </context>
 <context>
@@ -7003,6 +8254,10 @@ Leave empty to remove the binding.</source>
         <source>Convert to panels</source>
         <translation>Перетворити на панелі</translation>
     </message>
+    <message>
+        <source>Profile</source>
+        <translation>Профіль</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::InteriorEditor</name>
@@ -7326,6 +8581,62 @@ Leave empty to remove the binding.</source>
         <source>Glass retention:</source>
         <translation>Кріплення скла:</translation>
     </message>
+    <message>
+        <source>How the adjustable shelves are placed. A step, a minimum gap or positions are saved with the cabinet and applied again when its height changes.</source>
+        <translation>Як розставити переставні полиці. Крок, мінімальний проміжок чи положення зберігаються в шафі й застосовуються знову, коли змінюється її висота.</translation>
+    </message>
+    <message>
+        <source>Count: number of shelves. Step: pitch in mm from the bottom of the section to the top face of each shelf. Minimum gap: smallest clear gap in mm. Positions: distances in mm from the bottom of the section to the underside of each shelf, separated by “;”.</source>
+        <translation>Кількість: число полиць. Крок: відстань у мм від низу секції до верхньої пласті кожної полиці. Мінімальний проміжок: найменший просвіт у мм. Положення: відстані в мм від низу секції до нижньої пласті кожної полиці через «;».</translation>
+    </message>
+    <message>
+        <source>Place shelves</source>
+        <translation>Розставити полиці</translation>
+    </message>
+    <message>
+        <source>Placement:</source>
+        <translation>Розстановка:</translation>
+    </message>
+    <message>
+        <source>Partitions by rule</source>
+        <translation>Перегородки за правилом</translation>
+    </message>
+    <message>
+        <source>Partitions (side by side)</source>
+        <translation>Перегородки (секції поруч)</translation>
+    </message>
+    <message>
+        <source>Fixed shelves (stacked)</source>
+        <translation>Нерухомі полиці (секції одна над одною)</translation>
+    </message>
+    <message>
+        <source>Count: number of partitions. Step: pitch in mm from the left (bottom) of the section to the right (top) face of each partition. Minimum gap: smallest clear width in mm. Positions: distances in mm to the left (lower) face of each partition, separated by “;”.</source>
+        <translation>Кількість: число перегородок. Крок: відстань у мм від лівого (нижнього) краю секції до правої (верхньої) пласті кожної перегородки. Мінімальний проміжок: найменший просвіт у мм. Положення: відстані в мм до лівої (нижньої) пласті кожної перегородки через «;».</translation>
+    </message>
+    <message>
+        <source>Place partitions</source>
+        <translation>Розставити перегородки</translation>
+    </message>
+    <message>
+        <source>Remove partitions</source>
+        <translation>Прибрати перегородки</translation>
+    </message>
+    <message>
+        <source>The section becomes one section again with the content of its compartments.</source>
+        <translation>Секція знову стає однією, із вмістом своїх відділень.</translation>
+    </message>
+    <message>
+        <source>Boards:</source>
+        <translation>Плити:</translation>
+    </message>
+    <message>
+        <source>Value:</source>
+        <translation>Значення:</translation>
+    </message>
+    <message>
+        <source>The compartments all get the content of the section marked “every compartment”; the rule is applied again when the cabinet is resized.</source>
+        <translation>Усі відділення отримують вміст секції з позначкою «кожне відділення»; правило застосовується знову, коли змінюються розміри шафи.</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::JobPackDialog</name>
@@ -7371,6 +8682,77 @@ Leave empty to remove the binding.</source>
     </message>
 </context>
 <context>
+    <name>fos::app::gui::JointPatternDialog</name>
+    <message>
+        <source>Edit joint %1</source>
+        <translation>Змінити з&apos;єднання %1</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Автоматично</translation>
+    </message>
+    <message>
+        <source>Number of connectors; Automatic = from the maximum spacing, or the usual rule of thumb.</source>
+        <translation>Кількість кріплень; «Автоматично» — за найбільшим кроком або за типовим практичним правилом.</translation>
+    </message>
+    <message>
+        <source>Distance of the first and last connector from the ends of the contact.</source>
+        <translation>Відстань першого й останнього кріплення від кінців контакту.</translation>
+    </message>
+    <message>
+        <source>Not limited</source>
+        <translation>Не обмежено</translation>
+    </message>
+    <message>
+        <source>Largest distance between neighbouring connectors when the count is automatic.</source>
+        <translation>Найбільша відстань між сусідніми кріпленнями, коли кількість автоматична.</translation>
+    </message>
+    <message>
+        <source>from count and spacing</source>
+        <translation>за кількістю й кроком</translation>
+    </message>
+    <message>
+        <source>Explicit positions in mm from the start of the contact, separated by “;”; they override the count, the edge distance and the spacing.</source>
+        <translation>Точні положення в мм від початку контакту через «;»; вони замінюють кількість, відступ і крок.</translation>
+    </message>
+    <message>
+        <source>Dowel beside every cam lock</source>
+        <translation>Шкант біля кожної ексцентрикової стяжки</translation>
+    </message>
+    <message>
+        <source>Adds an 8 × 30 mm dowel (generic) next to each cam lock, towards the middle of the contact.</source>
+        <translation>Додає шкант 8 × 30 мм (типовий) поруч із кожною стяжкою, ближче до середини контакту.</translation>
+    </message>
+    <message>
+        <source>Distance of each dowel from its cam lock.</source>
+        <translation>Відстань кожного шканта від його стяжки.</translation>
+    </message>
+    <message>
+        <source>Connector:</source>
+        <translation>Кріплення:</translation>
+    </message>
+    <message>
+        <source>Count:</source>
+        <translation>Кількість:</translation>
+    </message>
+    <message>
+        <source>Edge distance:</source>
+        <translation>Відступ від краю:</translation>
+    </message>
+    <message>
+        <source>Maximum spacing:</source>
+        <translation>Найбільший крок:</translation>
+    </message>
+    <message>
+        <source>Positions:</source>
+        <translation>Положення:</translation>
+    </message>
+    <message>
+        <source>Dowel distance:</source>
+        <translation>Відстань до шканта:</translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::JointsBox</name>
     <message>
         <source>Joints</source>
@@ -7399,6 +8781,34 @@ Leave empty to remove the binding.</source>
     <message>
         <source>Connect panels…</source>
         <translation>З&apos;єднати деталі…</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Ще</translation>
+    </message>
+    <message>
+        <source>Edit pattern…</source>
+        <translation>Змінити схему…</translation>
+    </message>
+    <message>
+        <source>Same on the opposite end</source>
+        <translation>Те саме на протилежному торці</translation>
+    </message>
+    <message>
+        <source>The same connectors on the other end of the panel, against the panel there</source>
+        <translation>Таке саме кріплення на іншому торці панелі, до панелі, що там прилягає</translation>
+    </message>
+    <message>
+        <source>Mirror to the symmetric panel</source>
+        <translation>Віддзеркалити на симетричну панель</translation>
+    </message>
+    <message>
+        <source>The same connectors for the panel at the mirrored position on the same face</source>
+        <translation>Таке саме кріплення для панелі в дзеркальному положенні на тій самій пласті</translation>
+    </message>
+    <message>
+        <source>Mirror joint</source>
+        <translation>Віддзеркалити з&apos;єднання</translation>
     </message>
 </context>
 <context>
@@ -7562,6 +8972,66 @@ Leave empty to remove the binding.</source>
         <source> kg/m³</source>
         <translation> кг/м³</translation>
     </message>
+    <message>
+        <source>e.g. Aluminium, Pine, MDF, Steel</source>
+        <translation>напр. алюміній, сосна, МДФ, сталь</translation>
+    </message>
+    <message>
+        <source>e.g. anodised silver, raw, primed</source>
+        <translation>напр. анодоване срібло, без покриття, ґрунтоване</translation>
+    </message>
+    <message>
+        <source>Length of a bought bar; 0 = unknown (no cutting plan)</source>
+        <translation>Довжина купованого хлиста; 0 = невідома (без карти розкрою)</translation>
+    </message>
+    <message>
+        <source>Per metre of profile; 0 = unknown (quotes list the profile as unpriced)</source>
+        <translation>За метр профілю; 0 = невідома (кошторис показує профіль без ціни)</translation>
+    </message>
+    <message>
+        <source>Material:</source>
+        <translation>Матеріал:</translation>
+    </message>
+    <message>
+        <source>Finish:</source>
+        <translation>Покриття:</translation>
+    </message>
+    <message>
+        <source>Stock length:</source>
+        <translation>Довжина хлиста:</translation>
+    </message>
+    <message>
+        <source>Price per metre:</source>
+        <translation>Ціна за метр:</translation>
+    </message>
+    <message>
+        <source>Section shape</source>
+        <translation>Форма перерізу</translation>
+    </message>
+    <message>
+        <source>Current outline (kept)</source>
+        <translation>Поточний контур (без змін)</translation>
+    </message>
+    <message>
+        <source>Shape:</source>
+        <translation>Форма:</translation>
+    </message>
+    <message>
+        <source>Import DXF outline…</source>
+        <translation>Імпортувати контур DXF…</translation>
+    </message>
+    <message>
+        <source>The largest closed loop of the file is the outline, loops inside it are holes (tubes). Units from the file ($INSUNITS), else mm.</source>
+        <translation>Найбільший замкнений контур файлу — зовнішній контур, контури всередині — отвори (труби). Одиниці з файлу ($INSUNITS), інакше мм.</translation>
+    </message>
+    <message>
+        <source>Import DXF outline</source>
+        <translation>Імпорт контуру DXF</translation>
+    </message>
+    <message>
+        <source>DXF drawing (*.dxf);;All files (*)</source>
+        <translation>Креслення DXF (*.dxf);;Усі файли (*)</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::LibraryWindow</name>
@@ -7644,6 +9114,10 @@ Leave empty to remove the binding.</source>
     <message>
         <source>Imported %1: %2</source>
         <translation>Імпортовано %1: %2</translation>
+    </message>
+    <message>
+        <source>&amp;Profiles</source>
+        <translation>&amp;Профілі</translation>
     </message>
 </context>
 <context>
@@ -9254,6 +10728,73 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     </message>
 </context>
 <context>
+    <name>fos::app::gui::PanelsBetweenDialog</name>
+    <message>
+        <source> mm</source>
+        <translation> мм</translation>
+    </message>
+    <message>
+        <source>Shelves / partitions between panels</source>
+        <translation>Полиці / перегородки між панелями</translation>
+    </message>
+    <message>
+        <source>Horizontal (shelves)</source>
+        <translation>Горизонтально (полиці)</translation>
+    </message>
+    <message>
+        <source>Vertical, side to side (partitions)</source>
+        <translation>Вертикально, поперек (перегородки)</translation>
+    </message>
+    <message>
+        <source>Vertical, parallel to the front</source>
+        <translation>Вертикально, паралельно фасаду</translation>
+    </message>
+    <message>
+        <source>None (raw edge)</source>
+        <translation>Без крайки</translation>
+    </message>
+    <message>
+        <source>%1 (%2 mm)</source>
+        <translation>%1 (%2 мм)</translation>
+    </message>
+    <message>
+        <source>Count: number of boards. Step: pitch in mm from the start of the gap to the far face of each board. Minimum gap: smallest clear gap in mm. Positions: distances in mm from the start of the gap to the near face of each board, separated by “;”.</source>
+        <translation>Кількість: число плит. Крок: відстань у мм від початку проміжку до дальньої пласті кожної плити. Мінімальний проміжок: найменший просвіт у мм. Положення: відстані в мм від початку проміжку до ближньої пласті кожної плити через «;».</translation>
+    </message>
+    <message>
+        <source>Boards:</source>
+        <translation>Плити:</translation>
+    </message>
+    <message>
+        <source>Material:</source>
+        <translation>Матеріал:</translation>
+    </message>
+    <message>
+        <source>Front edge (L1):</source>
+        <translation>Передній торець (L1):</translation>
+    </message>
+    <message>
+        <source>Placement:</source>
+        <translation>Розстановка:</translation>
+    </message>
+    <message>
+        <source>Value:</source>
+        <translation>Значення:</translation>
+    </message>
+    <message>
+        <source>The boards are ordinary free panels: they do not follow when the two panels move or change size.</source>
+        <translation>Плити — звичайні окремі панелі: вони не змінюються, коли дві панелі переміщуються чи змінюють розмір.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n board(s) of %1 × %2 mm in a gap of %3 mm, at %4 mm.</source>
+        <translation>
+            <numerusform>%n плита %1 × %2 мм у проміжку %3 мм, на %4 мм.</numerusform>
+            <numerusform>%n плити %1 × %2 мм у проміжку %3 мм, на %4 мм.</numerusform>
+            <numerusform>%n плит %1 × %2 мм у проміжку %3 мм, на %4 мм.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>fos::app::gui::PlanCanvas</name>
     <message>
         <source>No generated items to show.</source>
@@ -9700,6 +11241,18 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source>Window:</source>
         <translation>Вікно:</translation>
     </message>
+    <message>
+        <source>ESKD frame and title block (GOST 2.104 form 1)</source>
+        <translation>Рамка й основний напис за ЄСКД (ГОСТ 2.104, форма 1)</translation>
+    </message>
+    <message>
+        <source>New drawing sheets and generated drawings use the frame with a 20 mm filing margin and the 185 x 55 mm title block instead of the simple title block.</source>
+        <translation>Нові аркуші й згенеровані креслення мають рамку з полем для підшивання 20 мм і основний напис 185 x 55 мм замість простого штампа.</translation>
+    </message>
+    <message>
+        <source>Drawing sheets:</source>
+        <translation>Аркуші креслень:</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::PricingSettingsDialog</name>
@@ -9809,6 +11362,208 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Bought-in items are ordered finished to size from a supplier (glass panes); they are not in the cut list, the material totals or the edge banding. %1</source>
         <translation>Покупні вироби замовляють у постачальника готовими в розмір (скло); їх немає в карті розкрою, підсумках матеріалів і кромкуванні. %1</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Профілі</translation>
+    </message>
+    <message>
+        <source>Profile sections</source>
+        <translation>Перерізи профілів</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProfileCuttingBox</name>
+    <message>
+        <source> mm</source>
+        <translation> мм</translation>
+    </message>
+    <message>
+        <source>Profiles (linear cutting)</source>
+        <translation>Профілі (лінійний розкрій)</translation>
+    </message>
+    <message>
+        <source>Bars per profile section from a heuristic 1D optimiser (in general not optimal), checked by an independent validator. Mitred pieces are cut at their long-point length with a full kerf between pieces.</source>
+        <translation>Хлисти для кожного перерізу від евристичного одновимірного оптимізатора (загалом не оптимальні), перевірені незалежним валідатором. Шматки з торцями на ус ріжуться по довжині довгих точок із повним пропилом між шматками.</translation>
+    </message>
+    <message>
+        <source>Section</source>
+        <translation>Переріз</translation>
+    </message>
+    <message>
+        <source>Pieces</source>
+        <translation>Шматки</translation>
+    </message>
+    <message>
+        <source>Stock bar</source>
+        <translation>Хлист</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Хлисти</translation>
+    </message>
+    <message>
+        <source>Lower bound</source>
+        <translation>Нижня межа</translation>
+    </message>
+    <message>
+        <source>Utilisation (heuristic)</source>
+        <translation>Використання (евристика)</translation>
+    </message>
+    <message>
+        <source>Unplaced</source>
+        <translation>Не розміщено</translation>
+    </message>
+    <message>
+        <source>Layout check</source>
+        <translation>Перевірка карти</translation>
+    </message>
+    <message>
+        <source>Offcuts at least this long are reported as reusable; 0 = none.</source>
+        <translation>Обрізки щонайменше такої довжини вважаються діловими; 0 = жодних.</translation>
+    </message>
+    <message>
+        <source>Apply and re-optimise</source>
+        <translation>Застосувати й переоптимізувати</translation>
+    </message>
+    <message>
+        <source>Kerf (blade width):</source>
+        <translation>Пропил (ширина пилки):</translation>
+    </message>
+    <message>
+        <source>Trim at bar start:</source>
+        <translation>Обрізка на початку хлиста:</translation>
+    </message>
+    <message>
+        <source>Trim at bar end:</source>
+        <translation>Обрізка в кінці хлиста:</translation>
+    </message>
+    <message>
+        <source>Reusable offcut from:</source>
+        <translation>Діловий обрізок від:</translation>
+    </message>
+    <message>
+        <source>%1 mm</source>
+        <translation>%1 мм</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>невідома</translation>
+    </message>
+    <message>
+        <source>no plan</source>
+        <translation>без плану</translation>
+    </message>
+    <message>
+        <source>stock length unknown</source>
+        <translation>довжина хлиста невідома</translation>
+    </message>
+    <message>
+        <source>problems: %1</source>
+        <translation>проблем: %1</translation>
+    </message>
+    <message>
+        <source>%1 (count is minimal)</source>
+        <translation>%1 (кількість мінімальна)</translation>
+    </message>
+    <message>
+        <source>valid</source>
+        <translation>коректний</translation>
+    </message>
+    <message>
+        <source>ERRORS</source>
+        <translation>ПОМИЛКИ</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n bar(s) of %1 mm, kerf %2 mm; waste %3 mm, reusable offcuts %4 mm.</source>
+        <translation>
+            <numerusform>%n хлист по %1 мм, пропил %2 мм; відходи %3 мм, ділові обрізки %4 мм.</numerusform>
+            <numerusform>%n хлисти по %1 мм, пропил %2 мм; відходи %3 мм, ділові обрізки %4 мм.</numerusform>
+            <numerusform>%n хлистів по %1 мм, пропил %2 мм; відходи %3 мм, ділові обрізки %4 мм.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Bar cost: %1 %2</source>
+        <translation>Вартість хлистів: %1 %2</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProfileEditor</name>
+    <message>
+        <source>0 = square cut. A positive angle puts the long point on the minimum side of the section, a negative angle on the maximum side; 45° for a corner mitre.</source>
+        <translation>0 = прямий торець. Додатний кут ставить довгу точку на мінімальний бік перерізу, від&apos;ємний — на максимальний; 45° для кутового з&apos;єднання на ус.</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Профіль</translation>
+    </message>
+    <message>
+        <source>Sections of the project library, then the generic built-in sections (a built-in is copied into the project library when it is first used).</source>
+        <translation>Перерізи бібліотеки проєкту, потім типові вбудовані перерізи (вбудований копіюється до бібліотеки проєкту під час першого використання).</translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation> мм</translation>
+    </message>
+    <message>
+        <source>Long-point length: measured between the long points of mitred ends.</source>
+        <translation>Довжина по довгих точках: вимірюється між довгими точками торців на ус.</translation>
+    </message>
+    <message>
+        <source>Section:</source>
+        <translation>Переріз:</translation>
+    </message>
+    <message>
+        <source>Length:</source>
+        <translation>Довжина:</translation>
+    </message>
+    <message>
+        <source>Start cut:</source>
+        <translation>Торець на початку:</translation>
+    </message>
+    <message>
+        <source>End cut:</source>
+        <translation>Торець у кінці:</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Застосувати</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Скинути</translation>
+    </message>
+    <message>
+        <source>%1 (built-in)</source>
+        <translation>%1 (вбудований)</translation>
+    </message>
+    <message>
+        <source>%1 (missing)</source>
+        <translation>%1 (відсутній)</translation>
+    </message>
+    <message>
+        <source>The section &quot;%1&quot; is not in the project library.</source>
+        <translation>Перерізу «%1» немає в бібліотеці проєкту.</translation>
+    </message>
+    <message>
+        <source>Short length: %1 mm</source>
+        <translation>Довжина по короткій стороні: %1 мм</translation>
+    </message>
+    <message>
+        <source>Price: %1 %2 per metre</source>
+        <translation>Ціна: %1 %2 за метр</translation>
+    </message>
+    <message>
+        <source>Price per metre: unknown (not in quotes until entered in the library)</source>
+        <translation>Ціна за метр: невідома (не входить до кошторису, доки її не введено в бібліотеці)</translation>
+    </message>
+    <message>
+        <source>Stock bars: %1 mm</source>
+        <translation>Хлисти: %1 мм</translation>
+    </message>
+    <message>
+        <source>Stock length: unknown (no cutting plan)</source>
+        <translation>Довжина хлиста: невідома (без карти розкрою)</translation>
     </message>
 </context>
 <context>
@@ -10401,6 +12156,53 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Render colour</source>
         <translation>Колір у рендері</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ReplaceConnectorsDialog</name>
+    <message>
+        <source>Replace connectors</source>
+        <translation>Замінити кріплення</translation>
+    </message>
+    <message>
+        <source>Dowel beside every cam lock</source>
+        <translation>Шкант біля кожної ексцентрикової стяжки</translation>
+    </message>
+    <message>
+        <source>Selected items</source>
+        <translation>Виділені вироби</translation>
+    </message>
+    <message>
+        <source>Whole project</source>
+        <translation>Увесь проєкт</translation>
+    </message>
+    <message>
+        <source>Replace:</source>
+        <translation>Замінити:</translation>
+    </message>
+    <message>
+        <source>With:</source>
+        <translation>На:</translation>
+    </message>
+    <message>
+        <source>In:</source>
+        <translation>Де:</translation>
+    </message>
+    <message>
+        <source>Joints keep their count, spacing and positions; the drilling is regenerated. Cabinets change their confirmat / dowel construction (cabinets have no cam lock construction).</source>
+        <translation>З&apos;єднання зберігають кількість, крок і положення; присадка створюється заново. Шафи змінюють кріплення конфірматами / шкантами (стяжок у конструкції шаф немає).</translation>
+    </message>
+    <message>
+        <source>Uses %1: %2</source>
+        <translation>Використовують %1: %2</translation>
+    </message>
+    <message>
+        <source>Replace connectors…</source>
+        <translation>Замінити кріплення…</translation>
+    </message>
+    <message>
+        <source>Replace one connector type by another (e.g. confirmats by cam locks and dowels) in the selection or the whole project</source>
+        <translation>Замінити один тип кріплення іншим (наприклад, конфірмати на стяжки зі шкантами) у виділеному або в усьому проєкті</translation>
     </message>
 </context>
 <context>

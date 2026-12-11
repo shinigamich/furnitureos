@@ -141,6 +141,12 @@ plugins 35 · project 33 · viewport 16 + 2 (OpenGL) · app 27 + GUI smoke · cl
 | T-093 | Panel properties and user machining (holes, hole rows, grooves, pockets) | Done | 11 project + 4 app tests |
 | T-094 | Drawing Studio: user sheets, placed views, drafting tools, live dimensions, layers, export | Done | drawings + 4 app tests |
 | T-095 | Interface redesign: icon set, per-workspace toolbars, value box, placement fields, typed handles, gap dimensions, H/V/F panel tools, compact Properties | Done | 1658 tests pass |
+| T-096 | Drawing Studio modify tools (offset, trim, extend, fillet, chamfer, explode), ordinate dimensions, level marks | Done | 21 drawings + 1 app core + 4 GUI tests |
+| T-097 | ESKD/DSTU frame and title block form 1, one view per run, part drawing sheets with blank size | Done | 10 drawings + 6 app core + 2 GUI tests |
+| T-098 | Bent panels (ADR-0009): one arc with straights, through 3D, drawings, production, cutting, CAM, validation, app | Done (single arc, free panels) | 64 tests across 15 modules |
+| T-099 | Profile parts (ADR-0010): section library, mitred ends, 3D, drawings, bill, quotes, linear cutting, app, CLI | Done (straight runs, free items) | about 60 tests across 11 modules |
+| T-100 | Shelves/partitions by step, max count or positions; joint pattern editing, copy to opposite end, mirror, replace connectors; close with edge band | Done | 29 tests |
+| T-101 | Render crash on edit during rendering, window-close crash, overview isometric layout fixes | Done | 1999 tests pass |
 
 ## Independent review 2026-11-12 (calculation-critical modules)
 

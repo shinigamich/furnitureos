@@ -8,6 +8,35 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
+### Drawing Studio: editing the drawing
+- **Offset (O), Trim (T), Extend (E), Fillet (F), Chamfer (Shift+F) and Explode (X)** for lines, polylines, circles and arcs on a sheet. Trim and extend work against model view edges too. Distance, radius and chamfer sizes are typed in the on-canvas value box; each edit is one undo step.
+- **Ordinate dimensions** along X and Y from a clicked base, and **level marks** (ESKD triangle on a shelf) with signed values in metres (+0,720) or millimetres (+720).
+
+### ESKD sheets and part drawings
+- **ESKD / DSTU sheets**: GOST 2.301 frame with the 20 mm filing margin and the main title block form 1 of GOST 2.104 / ДСТУ ГОСТ 2.104 (185 × 55 mm). Available in the Drawings tab and per Drawing Studio sheet, with a default in Preferences ▸ General. Scale, sheet n of N, name, designation, developer and date are filled automatically; material and mass of a single-part sheet come from the model (mass only when the material density is set).
+- **Create part drawings…**: sheets with one drawing per distinct part, grouped as in the cut list, each with its face view, holes and grooves, finished and cut (blank) size, edge bands and quantity. Filters: all parts, parts with machining, shaped parts; A4 or A3.
+- Project elevations and plans of items forming several straight runs get **one view per run**; the run of a view can be chosen in the view panel.
+
+### Bent panels
+- A free panel can be **bent along its length**: a straight lead-in, one arc of up to 180° and a straight lead-out (Properties ▸ Bend). The radius can be measured on the inner, neutral or outer surface, and you choose which layer gives the flat blank. The 3D view, render, OBJ export, snapping and the interference check use the bent shape; drawings draw it as outlines; the part drawing, cut list and labels show the flat blank with the bend data; CAM machines the flat blank and warns that bending is manual.
+
+### Profile parts
+- **Profiles** (cornices, plinth and frame profiles, rails, tubes, glazing beads, trims): a 2D section run straight along a length with square or mitred ends. Edit ▸ Add profile…, editing in Properties, a Profiles tab in the library with a shape editor and DXF import, six generic built-in sections.
+- Profiles appear in 3D, drawings, validation, reports and quotes (priced per metre; unpriced sections are flagged). **Profile bar cutting** from stock lengths in the Cutting tab and with `fos profile-cut`.
+
+### Shelves, partitions, connectors, edge bands
+- Shelves and partitions **by count, fixed step, as many as fit with a minimum gap, or explicit positions**; the rule is saved and applied again when the cabinet is resized. "Shelves / partitions between…" for two free panels.
+- Joint pattern editor (count, edge distance, maximum spacing, positions) with an optional dowel beside each cam lock; **Same on the opposite end** and **Mirror to the symmetric panel**.
+- **Edit ▸ Replace connectors…** swaps one connector type for another in the selection or the whole project in one undo step; drilling is regenerated.
+- **Close with edge band**: bands all open (or only visible open) edges of the selection in one step.
+
+### Fixes
+- Fixed a crash when the project was edited while the Render tab was rendering, and a possible crash when closing a project window or tab.
+- Project overview: the isometric depth dimension no longer crosses the furniture in the front-left view, dimension values no longer overlap their lines, and views keep clear of the frame and title block when a standard scale allows it.
+
+### Files
+- New optional keys (`bend`, `profileSections`, `profiles`, `shelfRule`, `dividerRule`, joint `maxSpacing`/`addDowels`/`dowelOffset`, Drawing Studio `titleBlock`/`eskd`/`run`/`part`, level and ordinate dimensions) are written only when used; older files load and save unchanged.
+
 ## [0.1.0-beta.6] - 2026-12-10
 
 ### Photorealistic rendering
