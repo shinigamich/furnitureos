@@ -78,6 +78,7 @@ void checkPart(Context& c, const domain::Assembly& a, const domain::Part& p) {
                   num(c.options.minPartSize) + " mm in length or width cannot be machined safely.",
               pid, aid, pid);
     checkPartShape(c, a, p);
+    checkPartBend(c, a, p);
     if (m) checkSheetFit(c, a, p, *m);
 }
 } // namespace

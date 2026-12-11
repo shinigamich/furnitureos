@@ -31,6 +31,9 @@ struct PanelDefinition {
     /// Parametric outline (README "Contoured parts"); expressions are evaluated over
     /// `parameters`. std::nullopt = rectangle.
     std::optional<ContourSpec> contour;
+    /// Bent panel (ADR-0009, fos/domain/bend.hpp); `length` is then the developed (flat blank)
+    /// length. std::nullopt = flat. Cannot be combined with `contour` in this version.
+    std::optional<domain::PartBend> bend;
 };
 
 /// A panel 600 x 300 at the origin (all five parameters constants).
@@ -51,6 +54,9 @@ struct PanelResult {
 /// non-positive / absurd thickness (messages start with "furniture.geometry.invalid_size:"),
 /// and an invalid `contour` (checkContourSpec / buildPartShape errors, naming the panel).
 /// Machining outside a contour cannot occur (generated panels carry no operations).
+/// A `bend` is copied to the part after domain::checkBend (errors name the panel; a bend together
+/// with a contour is refused); the placement then puts the minimum corner of the BENT body's box
+/// (domain::bentLocalBounds, rotated by the orientation) at (x, y, z).
 core::Result<PanelResult> generatePanel(const PanelDefinition& definition, const Libraries& libraries);
 
 } // namespace fos::furniture

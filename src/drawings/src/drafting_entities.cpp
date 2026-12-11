@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 namespace fos::drawings {
 namespace {
@@ -137,8 +138,40 @@ DimensionMeasure measureDimension(const DraftDimension& dim, const DraftSheetRen
         }
         break;
     }
+    case DraftDimensionKind::OrdinateX:
+    case DraftDimensionKind::OrdinateY:
+    case DraftDimensionKind::Level: {
+        if (pts.size() != 2) break;
+        const Vec2 d = pts[1].p - pts[0].p;
+        if (dim.kind == DraftDimensionKind::OrdinateX) m.value = std::fabs(d.x) / scale;
+        else if (dim.kind == DraftDimensionKind::OrdinateY) m.value = std::fabs(d.y) / scale;
+        else m.value = d.y / scale;
+        if (view != nullptr && isPictorial(view->kind)) {
+            m.notTrueLength = true;
+            if (m.problem.empty())
+                m.problem = "measured on a pictorial view: coordinates there are not true model distances";
+        }
+        break;
+    }
     }
     return m;
+}
+
+std::string formatLevel(double mm, DraftLevelUnit unit, int decimals) {
+    std::string digits;
+    if (unit == DraftLevelUnit::Metres) {
+        const double r = core::roundTo(std::fabs(mm) / 1000.0, 3);
+        char buf[64];
+        std::snprintf(buf, sizeof buf, "%.3f", r);
+        digits = buf;
+        for (char& c : digits)
+            if (c == '.') c = ','; // ESKD decimal comma (snprintf may also give ',' under a locale)
+        if (r == 0.0) return "±" + digits;
+    } else {
+        digits = core::formatLength(std::fabs(mm), decimals);
+        if (digits == "0") return "±0";
+    }
+    return (mm > 0 ? "+" : "-") + digits;
 }
 
 std::string dimensionLabel(const DraftDimension& dim, const DimensionMeasure& m, const DraftRenderOptions& options) {
@@ -151,6 +184,7 @@ std::string dimensionLabel(const DraftDimension& dim, const DimensionMeasure& m,
         case DraftDimensionKind::Radius: text = "R " + v; break;
         case DraftDimensionKind::Diameter: text = "Ø " + v; break;
         case DraftDimensionKind::Angular: text = v + "°"; break;
+        case DraftDimensionKind::Level: text = formatLevel(m.value, dim.levelUnit, options.dimensionDecimals); break;
         default: text = v; break;
         }
     }
@@ -317,6 +351,56 @@ void renderAngular(Emitter& em, const DraftDimension& dim, Vec2 v, Vec2 p1, Vec2
             VAlign::Middle, 0);
 }
 
+/// ESKD coordinate method: a leader from the measured point across the measured axis to the
+/// common line of its base (see DraftDimension::offset), the value written along the leader at
+/// its end.
+void renderOrdinate(Emitter& em, const DraftDimension& dim, Vec2 base, Vec2 p, const std::string& label,
+                    const DimensionStyle& ds) {
+    const bool xAxis = dim.kind == DraftDimensionKind::OrdinateX;
+    const Vec2 end = xAxis ? Vec2{p.x, base.y + dim.offset} : Vec2{base.x + dim.offset, p.y};
+    const Vec2 v = end - p;
+    const double len = length(v);
+    // Reading direction of the text: up for X ordinates (vertical leaders), right for Y.
+    const Vec2 along = xAxis ? Vec2{0, 1} : Vec2{1, 0};
+    const double rot = xAxis ? 90.0 : 0.0;
+    if (len > ds.extensionGap) {
+        const Vec2 u = v * (1.0 / len);
+        em.line(p + u * ds.extensionGap, end, LineStyle::Dimension);
+    }
+    // The text lies beside the leader and ends at (leader going up / right) or starts at (going
+    // down / left) the leader end; "up" of the text is left of a vertical leader, above a
+    // horizontal one.
+    const bool towardsReading = dot(v, along) >= 0;
+    const Vec2 up = unitAt(rot + 90.0);
+    em.text(end + up * ds.textGap, label, dim.textHeight, towardsReading ? HAlign::Right : HAlign::Left,
+            VAlign::Baseline, rot);
+}
+
+/// ESKD level mark: an extension line from the measured point to the tip, a 90° triangle whose
+/// apex touches the level line, a vertical stroke up to a horizontal shelf and the value on the
+/// shelf (shelf on the side of the offset; right for offset 0).
+void renderLevel(Emitter& em, const DraftDimension& dim, Vec2 p, const std::string& label, const DimensionStyle& ds) {
+    const Vec2 tip{p.x + dim.offset, p.y};
+    const double side = dim.offset < 0 ? -1.0 : 1.0;
+    if (std::fabs(dim.offset) > ds.extensionGap)
+        em.line({p.x + side * ds.extensionGap, p.y}, {tip.x + side * ds.extensionOvershoot, p.y}, LineStyle::Dimension);
+    const double h = std::max(ds.arrowSize * 1.2, 1.0); // triangle height = half its width (90° apex)
+    Polyline tri;
+    tri.points = {tip, tip + Vec2{-h, h}, tip + Vec2{h, h}};
+    tri.closed = true;
+    tri.style = LineStyle::Dimension;
+    tri.weight = em.weight;
+    tri.elementId = em.element;
+    em.add(std::move(tri));
+    const double shelfY = tip.y + h + dim.textHeight + 2.0 * ds.textGap;
+    const Vec2 stemTop{tip.x, shelfY};
+    em.line(tip, stemTop, LineStyle::Dimension);
+    const double width = estimateTextWidth(label, dim.textHeight) + 2.0 * ds.textGap;
+    em.line(stemTop, stemTop + Vec2{side * std::max(width, h), 0}, LineStyle::Dimension);
+    em.text(stemTop + Vec2{side * ds.textGap, ds.textGap}, label, dim.textHeight, side > 0 ? HAlign::Left : HAlign::Right,
+            VAlign::Baseline, 0);
+}
+
 } // namespace
 
 void renderEntities(const DraftDocument& doc, const DraftSheet& sheet, const DraftRenderOptions& options,
@@ -438,6 +522,11 @@ void renderEntities(const DraftDocument& doc, const DraftSheet& sheet, const Dra
                         renderRadius(em, s, q[0], q[1], label, ds);
                     else if (s.kind == DraftDimensionKind::Angular && q.size() == 3)
                         renderAngular(em, s, q[0], q[1], q[2], label, ds);
+                    else if ((s.kind == DraftDimensionKind::OrdinateX || s.kind == DraftDimensionKind::OrdinateY) &&
+                             q.size() == 2)
+                        renderOrdinate(em, s, q[0], q[1], label, ds);
+                    else if (s.kind == DraftDimensionKind::Level && q.size() == 2)
+                        renderLevel(em, s, q[1], label, ds);
                 }
             },
             e.shape);

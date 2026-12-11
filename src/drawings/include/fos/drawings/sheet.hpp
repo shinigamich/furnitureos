@@ -74,6 +74,64 @@ struct TitleBlockData {
     int sheetCount = 1;
 };
 
+/// Frame and title block of a sheet.
+enum class TitleBlockStyle {
+    /// Border frame inside SheetOptions::margins and the 180 x 28 mm title block (default).
+    Simple,
+    /// ESKD / DSTU (GOST 2.301, GOST 2.104 / ДСТУ ГОСТ 2.104): frame 20 mm from the left paper
+    /// edge and 5 mm from the others (SheetOptions::margins are ignored), main title block
+    /// form 1 (185 x 55 mm) in the bottom-right corner of the frame and the additional column
+    /// 26 (70 x 14 mm, document designation turned by 180 degrees) in the top-left corner of
+    /// the frame. Layout: see makeSheet().
+    Eskd
+};
+/// "simple", "eskd".
+const char* toString(TitleBlockStyle s) noexcept;
+
+/// Captions of the ESKD title block (form 1). Defaults are English; the app supplies the
+/// translated ones (Ukrainian: Розроб., Перев., Т.контр., Н.контр., Затв., Зм., Арк.,
+/// № докум., Підп., Дата, Літ., Маса, Масштаб, Аркуш, Аркушів).
+struct EskdTitleLabels {
+    std::string developer = "Drawn";   ///< Розроб.
+    std::string checker = "Checked";   ///< Перев.
+    std::string techControl = "Tech."; ///< Т.контр.
+    std::string normControl = "Std.";  ///< Н.контр.
+    std::string approver = "Appr.";    ///< Затв.
+    std::string change = "Rev.";       ///< Зм.
+    std::string changeSheet = "Sh.";   ///< Арк. (column of the change table)
+    std::string document = "Doc. No."; ///< № докум.
+    std::string signature = "Sign.";   ///< Підп.
+    std::string date = "Date";         ///< Дата
+    std::string letter = "Lit.";       ///< Літ.
+    std::string mass = "Mass";         ///< Маса
+    std::string scale = "Scale";       ///< Масштаб
+    std::string sheet = "Sheet";       ///< Аркуш
+    std::string sheets = "Sheets";     ///< Аркушів
+};
+
+/// A person in the signature rows of the ESKD title block: column 11 surname, column 13
+/// date. The signature column 12 is always left empty (handwritten signature).
+struct EskdSignatory {
+    std::string surname;
+    std::string date;
+    bool operator==(const EskdSignatory&) const = default;
+};
+
+/// Fields of the ESKD title block that TitleBlockData does not have (column numbers of
+/// GOST 2.104). Name (column 1) = TitleBlockData::title, scale (6) = the sheet scale, sheet
+/// (7) / sheets (8) = TitleBlockData::sheetNumber / sheetCount.
+struct EskdTitleData {
+    std::string designation;  ///< Columns 2 and 26; empty = TitleBlockData::project.
+    std::string material;     ///< Column 3.
+    std::string mass;         ///< Column 5 as printed (kg); empty = blank.
+    std::string letter;       ///< Column 4 (litera, e.g. "О", "А"); one character per cell, 3 cells.
+    std::string organisation; ///< Column 9.
+    /// Rows Розроб. / Перев. / Т.контр. / Н.контр. / Затв. An empty developer surname / date
+    /// falls back to TitleBlockData::author / date.
+    EskdSignatory developer, checker, techControl, normControl, approver;
+    bool operator==(const EskdTitleData&) const = default;
+};
+
 enum class CalibrationKind {
     None,
     Line100,       ///< 100 mm horizontal line with ticks every 10 mm.
@@ -98,6 +156,9 @@ struct SheetOptions {
     TitleBlockLabels labels;
     CalibrationOptions calibration;
     ScaleRequest scale;
+    TitleBlockStyle titleStyle = TitleBlockStyle::Simple;
+    EskdTitleData eskd;         ///< TitleBlockStyle::Eskd only.
+    EskdTitleLabels eskdLabels; ///< TitleBlockStyle::Eskd only.
 };
 
 /// A view as placed on a sheet; lets a UI convert between paper and view coordinates.
@@ -113,6 +174,7 @@ struct Sheet {
     Scale scale;                  ///< Scale of the views (also printed in the title block).
     Rect2 frame;                  ///< Border frame.
     Rect2 drawingArea;            ///< Area inside the frame left for views.
+    Rect2 titleBlock;             ///< Outer box of the (main) title block.
     std::vector<Primitive> primitives;
     std::vector<PlacedView> views;
 };
@@ -125,8 +187,30 @@ struct Sheet {
 /// "sheet/calibration.line" (exactly 100 mm long), "sheet/calibration.tick",
 /// "sheet/calibration.rect" (exactly 100 x 50 mm), "sheet/calibration.label",
 /// "sheet/calibration.note".
+///
+/// TitleBlockStyle::Eskd (all sizes mm, x from the left edge and y from the bottom edge of the
+/// 185 x 55 title block, form 1 of GOST 2.104):
+///   columns x = 0 | 7 | 17 | 40 | 55 | 65 (left part: Зм. 7, Арк. 10, № докум. 23, Підп. 15,
+///   Дата 10; in the signature rows the first two cells form one 17 mm caption cell);
+///   left part 11 rows of 5 mm: signature rows Затв. [0,5], Н.контр. [5,10], free row [10,15],
+///   Т.контр. [15,20], Перев. [20,25], Розроб. [25,30], change-table header [30,35] and four
+///   change rows [35,55];
+///   middle x 65..135: material (column 3) [0,15], name (column 1) [15,40];
+///   designation (column 2) x 65..185, y [40,55];
+///   right x 135..185: organisation (column 9) [0,15]; Аркуш x 135..155 and Аркушів x 155..185
+///   at [15,20]; values of Літ. (three 5 mm cells x 135..150), Маса (x 150..167) and Масштаб
+///   (x 167..185) at [20,35] under their captions at [35,40].
+/// Frame lines and the outline / main divisions of the title block are thick (0.7 / 0.5 mm),
+/// row lines thin. Element ids: "sheet/frame", "sheet/titleblock" (all title block lines),
+/// "sheet/title.<title|designation|material|mass|letter|scale|sheet|sheets|organisation>",
+/// "sheet/title.<developer|checker|techControl|normControl|approver>[.label|.date]",
+/// "sheet/title.change.<column>.label", "sheet/title.mass|letter|scale|sheet|sheets.label",
+/// "sheet/column26" (box) and "sheet/title.designation26" (text turned by 180 degrees).
+/// `drawingArea` excludes the strip of the title block (and the calibration block) and the
+/// 14 mm of column 26 at the top.
+///
 /// Fails (InvalidArgument) when paper or margins are invalid or leave less than
-/// 40 x 40 mm for drawing.
+/// 40 x 40 mm for drawing (ESKD: when the frame is narrower than the 185 mm title block).
 core::Result<Sheet> makeSheet(const SheetOptions& options, const Scale& scale, std::string id = "sheet");
 
 } // namespace fos::drawings

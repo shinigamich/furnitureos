@@ -108,10 +108,12 @@ empty).
 price per m² in the project currency, `domain::Material::costPerSquareMeter`); it is handled by the
 project codec, written only when > 0, so files without it are unchanged. (The standalone formats
 material codec does not know the key; it keeps it as a preserved unknown key.)
+`profileSections` (ADR-0010): array of formats ProfileSection (formats README §3.12), unique ids, written only
+when not empty.
 
 ### 2.4 Item *(extensible)*
 
-`type` (R): `"cabinet"` or `"panel"`.
+`type` (R): `"cabinet"`, `"panel"` or `"profile"`.
 
 **Cabinet** (`furniture::CabinetDefinition`):
 
@@ -134,6 +136,15 @@ material codec does not know the key; it keeps it as a preserved unknown key.)
 `parameters` (R), `constraints`, `contour` (Contour, optional; absent = rectangle). Per-panel user data (§4h),
 written only when set so older files stay byte-identical: `grain` (GrainDirection token `none` | `along_length` |
 `along_width` per formats §3.1; absent = automatic) and `userOperations` (array of UserOperation, ≤ 2000).
+
+**Profile** (`ProfileItem`, ADR-0010; `fos/project/profile_item.hpp`): `id` (R, assembly id), `name` (R),
+`placement` (profile frame → project frame: X = length, Y = section u, Z = section v), `partId` (R, non-empty; new
+profiles use `<id>/profile`), `section` (R, id in `libraries.profileSections`), `length` (R, > 0, long-point
+length), `startCut` / `endCut` (formats ProfileEndCut, written only when not square; \|angle\| ≤ 80). The item
+resolves to an assembly with one profile part (identity placement) and no panels; the section outline is copied
+into the part. Its one parameter for `setParameter` is `length`; expressions are refused. Commands:
+`setProfile`, `addProfileItem` (adds a missing built-in section in the same step), `upsertProfileSection`,
+`removeProfileSection` (refused while used), `setProfileCuttingSettings`.
 
 **UserOperation** — closed, tagged by `type`; `id` (R, unique in the panel), `note` (written when non-empty);
 face tokens as formats §3.1, `axis` `"u"` | `"v"`, all lengths mm in face coordinates:
@@ -230,6 +241,9 @@ all materials — closed: `toolDiameter` (0 < d ≤ 100, default 8), `clearance`
 `minRemnantLength` (0 … 100 000, 300), `iterations` (integer 0 … 1000, 20; bounds the work a file can request),
 `seed` (integer 0 … 4294967295, 12345). Values are checked on load and by `setNestingSettings` with
 `checkNestingSettings` (message names the field and the value).
+`profiles` (optional, ADR-0010; absent = generic defaults and **not written**): saw settings of the linear cutting
+of profiles — `{"defaults": ProfileSaw, "sections": {sectionId: ProfileSaw}}`, ProfileSaw = `{kerf, trimStart,
+trimEnd, minReusableOffcut}` (finite, ≥ 0; generic kerf 3 mm). Checked with `production::checkProfileCuttingSettings`.
 
 ### 2.7 Settings *(extensible)*
 
@@ -591,13 +605,33 @@ pick them up like any other operation.
   never dropped.
 * **Commands**: `setJoint`, `setJoints` (one undo step), `removeJoint`, `autoConnect(items, settings,
   tolerance)`; missing generic fittings are added to the hardware library.
+* **Pattern**: `maxSpacing` (> 0, used with `count` 0 and no `positions`) gives
+  `max(2, ceil((L - 2e) / maxSpacing) + 1)` connectors evenly between the edge offsets
+  (`hardware::fastenerPositions`). `addDowels` (CamLock only) adds a companion dowel
+  (`hw.dowel_8x30`, generic) `dowelOffset` (default 32 mm) from every cam towards the middle of the
+  contact (s <= L/2: s + offset, else s - offset); they are drilled like a dowel butt joint into both
+  parts and reported as the instance `<joint id>.dowels`.
+* **Copy / mirror / replace** (`joint_commands.hpp`): `oppositeEndJoints` / `copyJointToOppositeEnd`
+  (contacts on the opposite edge of end a's panel, with the same settings), `mirroredJoint` /
+  `mirrorJoint` (EdgeToFace: the panel whose contact with the same face of b sits at the contact
+  centre reflected across b's mid-plane along its in-plane axes, within 1 mm + tolerance), and
+  `replaceConnectors(ConnectorReplacement)`: every joint of type `from` in scope whose kind supports
+  `to` gets `to` (pattern kept); cabinets in scope switch `JointFastener` Confirmat / Dowel in
+  construction, drawer boxes and inner drawers (no cabinet cam locks). One undo step each.
 
 Payload key `joints` (root; written only when non-empty, so older files stay byte-identical): array of
 closed objects `{"id", "kind": "EdgeToFace"|"FaceToFace"|"EdgeToEdge", "a": End, "b": End, "connector":
 Connector, "tolerance"?}` with End `{"item", "part", "face": "a"|"b"|"l1"|"l2"|"w1"|"w2"}` and Connector
 `{"type": "None"|"Confirmat"|"Dowel"|"CamLock"|"ShelfPin"|"Screw", "hardware"?, "count"? (1..1000),
-"edgeOffset"?, "positions"? (numbers ≥ 0), "glue"?, "camFace"? ("a"/"b")}`; optional keys are written only
-when not default (tolerance 0.5, count 0, edgeOffset 50, camFace b). Joint ids are unique.
+"edgeOffset"?, "positions"? (numbers ≥ 0), "glue"?, "camFace"? ("a"/"b"), "maxSpacing"?, "addDowels"?,
+"dowelOffset"?}`; optional keys are written only when not default (tolerance 0.5, count 0, edgeOffset 50,
+camFace b, maxSpacing 0, addDowels false, dowelOffset 32). Joint ids are unique.
+
+**Close with edge band** (`edge_banding.hpp`): `openEdges(project, model, targets)` lists the edges
+without a band of the target parts (backs and drawer bottoms skipped) and marks an edge `covered`
+when other parts within `kCoveredEdgeGap` (2 mm) cover at least half of it, or when it lies on the
+floor (z = 0). `bandOpenEdges(targets, band, All | Visible)` bands them in one undo step: free panels
+in their `PanelDefinition::edges`, cabinet parts through `MaterialAssignment::overrides[slot].edges`.
 
 Limitations: contours are ignored (bounding box); rotated (non-axis-aligned) panels are not detected;
 no mitre joints; face-to-face screws in one row only; joints are not part of `diff` / `merge`.

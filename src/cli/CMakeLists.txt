@@ -40,7 +40,7 @@ endif()
 fos_set_warnings(fos PRIVATE)
 
 fos_add_tests(cli
-    SOURCES tests/cli_tests.cpp tests/cli_binary_tests.cpp tests/cli_shaped_tests.cpp tests/cli_import_dxf_tests.cpp tests/cli_import_svg_tests.cpp tests/cli_linear_tests.cpp tests/cli_component_tests.cpp tests/cli_batch_tests.cpp tests/cli_quote_tests.cpp tests/cli_worktop_tests.cpp tests/cli_plinth_tests.cpp tests/cli_packing_tests.cpp
+    SOURCES tests/cli_tests.cpp tests/cli_binary_tests.cpp tests/cli_shaped_tests.cpp tests/cli_import_dxf_tests.cpp tests/cli_import_svg_tests.cpp tests/cli_linear_tests.cpp tests/cli_component_tests.cpp tests/cli_batch_tests.cpp tests/cli_quote_tests.cpp tests/cli_worktop_tests.cpp tests/cli_plinth_tests.cpp tests/cli_packing_tests.cpp tests/cli_profile_tests.cpp tests/cli_bend_tests.cpp
         tests/cli_merge_tests.cpp
         tests/cli_edgeband_tests.cpp
         tests/cli_diff_tests.cpp

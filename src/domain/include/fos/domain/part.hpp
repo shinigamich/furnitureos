@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include "fos/domain/bend.hpp"
 #include "fos/domain/ids.hpp"
 #include "fos/domain/operation.hpp"
 #include "fos/geometry/aabb.hpp"
@@ -66,12 +67,16 @@ struct Part {
     std::map<std::string, std::string> custom;
     /// Contoured parts only (ADR-0008); empty for rectangular panels.
     std::optional<PartShape> shape;
+    /// Bent panels only (ADR-0009, bend.hpp); empty for flat parts. length/width/thickness stay
+    /// the FLAT (developed) blank; the bend never combines with `shape` in this version.
+    std::optional<PartBend> bend;
 
     const std::optional<EdgeBandId>& edge(EdgeSide s) const { return edges[static_cast<std::size_t>(s)]; }
     std::optional<EdgeBandId>& edge(EdgeSide s) { return edges[static_cast<std::size_t>(s)]; }
 
-    /// Bounding box in the part's own frame.
-    geometry::Aabb localBounds() const { return geometry::Aabb::fromSize({length, width, thickness}); }
+    /// Bounding box in the part's own frame: [0,L]x[0,W]x[0,T], or for a bent part (isBent())
+    /// the exact box of the bent body (bentLocalBounds()).
+    geometry::Aabb localBounds() const;
     /// Bounding box in the owning assembly's frame.
     geometry::Aabb bounds() const { return localBounds().transformed(placement); }
 };

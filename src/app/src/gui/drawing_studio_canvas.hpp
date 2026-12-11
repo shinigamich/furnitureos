@@ -6,6 +6,8 @@
 /// every finished operation hands a complete new DraftDocument to the `commit` callback, which
 /// the studio executes as ONE project command (so undo / redo is the project's).
 #include "fos/app/drawing_studio.hpp"
+#include "fos/app/tools3d_entry.hpp"
+#include "fos/drawings/drafting_modify.hpp"
 
 #include <QColor>
 #include <QWidget>
@@ -14,6 +16,8 @@
 #include <optional>
 #include <string>
 #include <vector>
+
+class QPainter;
 
 namespace fos::app::gui {
 
@@ -38,8 +42,18 @@ public:
         DimRadius,
         DimDiameter,
         DimAngular,
-        PlaceView
+        PlaceView,
+        // Modify tools (fos/drawings/drafting_modify.hpp) and ESKD coordinate / level marks.
+        Offset,
+        Trim,
+        Extend,
+        Fillet,
+        Chamfer,
+        DimOrdinateX,
+        DimOrdinateY,
+        Level
     };
+    Q_ENUM(Tool)
 
     explicit DraftCanvas(QWidget* parent = nullptr);
 
@@ -73,6 +87,28 @@ public:
     void copySelection();
     void paste();
 
+    /// Explodes the selected polylines into lines (ONE commit); the status line says why when
+    /// nothing is selected that can be exploded.
+    void explodeSelection();
+
+    /// Remembered values of the modify tools (paper mm; also shown and typed in the value box).
+    double offsetDistance() const noexcept { return offsetDistance_; }
+    double filletRadius() const noexcept { return filletRadius_; }
+    double chamferDistanceA() const noexcept { return chamferA_; }
+    double chamferDistanceB() const noexcept { return chamferB_; }
+    /// The value box of the current tool (empty for tools without typed values).
+    const ValueFields& toolValues() const noexcept { return values_; }
+    /// Unit of new level marks. Setting it also converts the selected level marks (ONE commit).
+    void setLevelUnit(drawings::DraftLevelUnit unit);
+    drawings::DraftLevelUnit levelUnit() const noexcept { return levelUnit_; }
+    /// The first pick of a two-step modify tool (offset object, first fillet / chamfer line)
+    /// or the base of an ordinate / level run; empty / nullopt when none.
+    const std::string& pendingEntity() const noexcept { return modifyEntity_; }
+    bool hasBase() const noexcept { return base_.has_value(); }
+    /// The last message of a modify / ordinate / level tool (an engine error, a missed pick);
+    /// it stays in the status line until the next operation or tool change. Empty when none.
+    const QString& message() const noexcept { return message_; }
+
     /// The new document + label of every finished operation.
     std::function<void(drawings::DraftDocument, project::CommandLabel)> commit;
     /// Place-view tool clicked at a paper point.
@@ -83,6 +119,8 @@ public:
 signals:
     void selectionChanged();
     void statusChanged(const QString& text);
+    /// The tool changed (also by a canvas key or Esc), so tool buttons can follow.
+    void toolChanged(fos::app::gui::DraftCanvas::Tool tool);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -110,6 +148,22 @@ private:
     std::string viewOf(const drawings::DraftPoint& p) const;
     void pickCircleDimension(geometry::Vec2 raw, bool diameter);
     QString toolHint() const;
+    // Modify tools, ordinates and level marks (drawing_studio_modify.cpp).
+    bool modifyClick(geometry::Vec2 raw);
+    bool isModifyTool() const noexcept;
+    bool hasValueBox() const noexcept;
+    void defineValues();
+    bool applyTypedValues();
+    bool modifyKey(QKeyEvent* event);
+    void resetModify();
+    void finishModify(drawings::DraftDocument doc, const drawings::ModifyResult& result, const char* label);
+    std::string pickEntity(geometry::Vec2 raw, bool linesOnly, bool modifiable) const;
+    void updatePreview();
+    void paintModify(QPainter& painter);
+    void addShapes(std::vector<drawings::DraftShape> shapes, const char* label);
+    void report(const QString& message);
+    bool isOwnTool() const noexcept;
+    drawings::DraftDimension ordinateAt(const drawings::DraftPoint& p) const;
 
     const drawings::DraftDocument* doc_ = nullptr;
     const drawings::DraftSheetRender* render_ = nullptr;
@@ -135,6 +189,22 @@ private:
         drawings::DraftPoint last;
     };
     std::optional<Run> run_;
+    // Modify tools: remembered values, the value box, the first pick, hover and offset preview.
+    double offsetDistance_ = 10;
+    double filletRadius_ = 5;
+    double chamferA_ = 5;
+    double chamferB_ = 5;
+    ValueFields values_;
+    std::string modifyEntity_;
+    geometry::Vec2 modifyPick_{};
+    std::string hoverEntity_;
+    std::vector<drawings::DraftEntity> preview_;
+    // Ordinate and level runs: the base point (the zero) and the leader line of the ordinates.
+    std::optional<drawings::DraftPoint> base_;
+    std::optional<double> ordinateOffset_;
+    std::optional<drawings::DraftPoint> levelPoint_; ///< Level tool: the point being marked.
+    QString message_;
+    drawings::DraftLevelUnit levelUnit_ = drawings::DraftLevelUnit::Metres;
 
     std::vector<std::string> selection_;
     std::string selectedView_;

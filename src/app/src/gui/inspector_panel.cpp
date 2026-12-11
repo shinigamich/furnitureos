@@ -16,6 +16,8 @@
 #include "interior_editor.hpp"
 #include "joint_inspector.hpp"
 #include "panel_ops_properties.hpp"
+#include "bend_editor.hpp"
+#include "profile_editor.hpp"
 #include "shape_editor.hpp"
 
 #include <QFormLayout>
@@ -97,12 +99,15 @@ void InspectorPanel::rebuild() {
     } else if (const project::Item* owner = session_.project().findItem(sel.itemId);
                sel.partIds.size() == 1 && owner != nullptr && owner->panel() != nullptr) {
         buildPanelItem(layout, sel.itemId); // a free panel (also one of a converted cabinet): full Properties
+    } else if (owner != nullptr && owner->isProfile() && sel.partIds.size() <= 1) {
+        buildProfileItem(layout, sel.itemId); // a profile (ADR-0010): its one part is the item
     } else if (sel.partIds.size() == 1) {
         buildPart(layout, sel.partIds.front());
     } else if (sel.partIds.size() > 1) {
         layout->addWidget(new QLabel(tr("%1 parts selected.").arg(sel.partIds.size()), content));
     } else if (const project::Item* item = session_.project().findItem(sel.itemId)) {
         if (item->isCabinet()) buildCabinet(layout, sel.itemId);
+        else if (item->isProfile()) buildProfileItem(layout, sel.itemId);
         else buildPanelItem(layout, sel.itemId);
     } else {
         auto* hint = new QLabel(tr("Select a cabinet or a part in the project browser or the 3D view."), content);
@@ -128,7 +133,8 @@ bool InspectorPanel::run(const project::Command& command, QLabel* errorLabel) {
 void InspectorPanel::buildNameEditor(QVBoxLayout* layout, const std::string& itemId) {
     const project::Item* item = session_.project().findItem(itemId);
     const auto* cab = item->cabinet();
-    const QString heading = !item->isCabinet()   ? tr("Panel")
+    const QString heading = item->isProfile()    ? tr("Profile")
+                            : !item->isCabinet() ? tr("Panel")
                             : cab && cab->desk   ? tr("Desk / table")
                                                  : tr("Cabinet");
     auto* box = new QGroupBox(heading, layout->parentWidget());
@@ -259,8 +265,17 @@ void InspectorPanel::buildPanelItem(QVBoxLayout* layout, const std::string& item
     layout->addWidget(collapsibleSection(props, QStringLiteral("materialEdges")));
     layout->addWidget(collapsibleSection(props->machiningBox(), QStringLiteral("machining")));
     buildShape(layout, itemId, {});
+    layout->addWidget(collapsibleSection(new BendEditor(session_, itemId, layout->parentWidget()), // ADR-0009
+                                         QStringLiteral("bend"), false));
     layout->addWidget(collapsibleSection(new JointsBox(session_, itemId, layout->parentWidget()), // joints of the panel
                                          QStringLiteral("joints")));
+}
+
+void InspectorPanel::buildProfileItem(QVBoxLayout* layout, const std::string& itemId) {
+    buildNameEditor(layout, itemId);
+    buildPlacement(layout, itemId);
+    layout->addWidget(collapsibleSection(new ProfileEditor(session_, itemId, layout->parentWidget()),
+                                         QStringLiteral("profile")));
 }
 
 void InspectorPanel::buildShape(QVBoxLayout* layout, const std::string& itemId, const std::string& partId) {

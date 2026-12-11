@@ -51,6 +51,8 @@ private:
     void rebuild();
     void buildCabinet(QVBoxLayout* layout, const std::string& itemId);
     void buildPanelItem(QVBoxLayout* layout, const std::string& itemId);
+    /// A profile item (ADR-0010): name, placement and the Profile section (profile_editor.hpp).
+    void buildProfileItem(QVBoxLayout* layout, const std::string& itemId);
     void buildPart(QVBoxLayout* layout, const std::string& partId);
     void buildParameters(QVBoxLayout* layout, const std::string& itemId, const std::vector<ParameterGroup>& groups,
                          bool cabinet);

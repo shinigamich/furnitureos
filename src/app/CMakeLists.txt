@@ -22,6 +22,7 @@ add_library(fos_app_core STATIC
     src/core/edit_tools.cpp
     src/core/edit_layout.cpp
     src/core/panel_tools.cpp
+    src/core/distribute_panels.cpp
     src/core/tools3d_snap.cpp
     src/core/tools3d_entry.cpp
     src/core/placement_fields.cpp
@@ -42,6 +43,7 @@ add_library(fos_app_core STATIC
     src/core/drawing_studio.cpp
     src/core/drawing_studio_codec.cpp
     src/core/contour_rows.cpp
+    src/core/bend_rows.cpp
     src/core/resize.cpp
     src/core/component_browser.cpp
     src/core/batch_editor.cpp
@@ -84,6 +86,7 @@ add_library(fos_app_core STATIC
     src/core/projection_edit_snap.cpp
     src/core/part_editing.cpp
     src/core/render_setup.cpp
+    src/core/profile_tools.cpp
     resources/samples.qrc)
 add_library(fos::app_core ALIAS fos_app_core)
 # moc (Qt 6.4) cannot parse libstdc++ C++20 concepts with the compiler predefines (see viewport).
@@ -112,8 +115,10 @@ if(FOS_BUILD_TESTS)
         tests/core/cabinet_parts_tests.cpp
         tests/core/drawing_edit_tests.cpp
         tests/core/drawing_studio_tests.cpp
+        tests/core/drawing_sheets_tests.cpp
         tests/core/cutting_settings_tests.cpp
         tests/core/contour_tests.cpp
+        tests/core/bend_tests.cpp
         tests/core/drawer_dxf_tests.cpp
         tests/core/resize_tests.cpp
         tests/core/component_tests.cpp
@@ -143,12 +148,14 @@ if(FOS_BUILD_TESTS)
         tests/core/relaunch_tests.cpp
         tests/core/view_visibility_tests.cpp
         tests/core/context_actions_tests.cpp
+        tests/core/interior_hardware_tests.cpp
         tests/core/group_tests.cpp
         tests/core/gl_rendering_tests.cpp
         tests/core/render_setup_tests.cpp
         tests/core/projection_edit_tests.cpp
         tests/core/project_tabs_tests.cpp
-        tests/core/part_editing_tests.cpp)
+        tests/core/part_editing_tests.cpp
+        tests/core/profile_tools_tests.cpp)
     target_link_libraries(fos_app_core_tests PRIVATE fos::app_core Qt6::Test GTest::gtest GTest::gmock)
     fos_set_warnings(fos_app_core_tests PRIVATE)
     gtest_discover_tests(fos_app_core_tests DISCOVERY_TIMEOUT 60
@@ -243,6 +250,7 @@ set(FOS_APP_GUI_SOURCES
     src/gui/drawing_studio.cpp
     src/gui/drawing_studio_canvas.hpp
     src/gui/drawing_studio_canvas.cpp
+    src/gui/drawing_studio_modify.cpp
     src/gui/production_workspace.hpp
     src/gui/production_workspace.cpp
     src/gui/cutting_workspace.hpp
@@ -266,6 +274,15 @@ set(FOS_APP_GUI_SOURCES
     src/gui/enum_text.cpp
     src/gui/shape_editor.hpp
     src/gui/shape_editor.cpp
+    src/gui/bend_editor.hpp
+    src/gui/bend_editor.cpp
+    src/gui/profile_editor.hpp
+    src/gui/profile_editor.cpp
+    src/gui/add_profile_dialog.hpp
+    src/gui/add_profile_dialog.cpp
+    src/gui/library_profile_page.cpp
+    src/gui/profile_cutting_box.hpp
+    src/gui/profile_cutting_box.cpp
     src/gui/panel_ops_preview.hpp
     src/gui/panel_ops_preview.cpp
     src/gui/panel_ops_dialog.hpp
@@ -274,6 +291,8 @@ set(FOS_APP_GUI_SOURCES
     src/gui/panel_ops_properties.cpp
     src/gui/joint_dialog.hpp
     src/gui/joint_dialog.cpp
+    src/gui/interior_hardware_dialogs.hpp
+    src/gui/interior_hardware_dialogs.cpp
     src/gui/joint_inspector.hpp
     src/gui/joint_inspector.cpp
     src/gui/import_dxf_dialog.hpp
@@ -378,11 +397,13 @@ qt_add_translations(furnitureos
 if(FOS_BUILD_TESTS)
     # GUI smoke test: needs an X display; run under xvfb-run when available. Without a
     # display the test skips itself (label `gui`).
-    add_executable(fos_app_gui_tests tests/gui/gui_smoke_tests.cpp tests/gui/shape_gui_tests.cpp
+    add_executable(fos_app_gui_tests tests/gui/gui_smoke_tests.cpp tests/gui/shape_gui_tests.cpp tests/gui/bend_gui_tests.cpp
         tests/gui/drawer_gui_tests.cpp tests/gui/edit_tools_gui_tests.cpp tests/gui/walkthrough_gui_tests.cpp
         tests/gui/toolbar_gui_tests.cpp tests/gui/context_menu_gui_tests.cpp tests/gui/workflow_gui_tests.cpp
         tests/gui/projection_gui_tests.cpp tests/gui/shell_gui_tests.cpp tests/gui/style_gui_tests.cpp
-        tests/gui/chrome_gui_tests.cpp tests/gui/room_gui_tests.cpp)
+        tests/gui/chrome_gui_tests.cpp tests/gui/room_gui_tests.cpp tests/gui/drawing_studio_gui_tests.cpp
+        tests/gui/drawing_sheets_gui_tests.cpp tests/gui/profile_gui_tests.cpp
+        tests/gui/interior_hardware_gui_tests.cpp)
     target_link_libraries(fos_app_gui_tests PRIVATE fos_app_gui Qt6::Test GTest::gtest)
     fos_set_warnings(fos_app_gui_tests PRIVATE)
     # The test loads the compiled Ukrainian catalogue from the build tree.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 /// \file
-/// Free-modelling actions of the main window (Edit menu): Add panel…, Copy / Cut / Paste of
+/// Free-modelling actions of the main window (Edit menu): Add panel…, Add profile…, Copy / Cut / Paste of
 /// items (system clipboard, fos::app::item_clipboard.hpp), Move / rotate…, Rotate 90°, Mirror,
 /// Array…, Align and Distribute. Every action runs ONE command (one undo step) built by
 /// fos::app (edit_tools.hpp / panel_tools.hpp); errors are shown with the core's message.
@@ -30,6 +30,8 @@ public:
     QList<QAction*> multiSelectionActions() const;
 
     QAction* addPanelAction() const noexcept { return addPanel_; }
+    /// Edit > Add profile… (ADR-0010).
+    QAction* addProfileAction() const noexcept { return addProfile_; }
     QAction* copyAction() const noexcept { return copy_; }
     QAction* cutAction() const noexcept { return cut_; }
     QAction* pasteAction() const noexcept { return paste_; }
@@ -40,6 +42,7 @@ public:
 
     /// Runs the tools (also used by tests).
     void addPanel();
+    void addProfile();
     void copy();
     void cut();
     void paste();
@@ -57,6 +60,7 @@ private:
 
     Session& session_;
     QWidget* window_;
+    QAction* addProfile_ = nullptr;
     QAction *addPanel_ = nullptr, *copy_ = nullptr, *cut_ = nullptr, *paste_ = nullptr;
     QAction *transform_ = nullptr, *rotate90_ = nullptr, *array_ = nullptr, *connect_ = nullptr;
     QList<QAction*> mirror_, align_, distribute_;

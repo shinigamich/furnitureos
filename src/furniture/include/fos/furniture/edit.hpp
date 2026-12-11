@@ -59,8 +59,26 @@ core::Result<EditResult> setInterior(CabinetDefinition& definition, const Librar
 /// Replaces the section at `path` ("" = root) but keeps its `size` within the parent.
 core::Result<EditResult> replaceSection(CabinetDefinition& definition, const Libraries& libraries, const std::string& path,
                                         const Section& section);
+/// Sets the number of evenly distributed adjustable shelves of the leaf at `path`; a shelf rule
+/// of that section is removed (the count is the Count rule of the editor).
 core::Result<EditResult> setShelfCount(CabinetDefinition& definition, const Libraries& libraries, const std::string& path,
                                        int count);
+/// Places the adjustable shelves of the leaf at `path` by `rule` (Section::shelfRule; the shelf
+/// count becomes 0), or with std::nullopt removes the rule and the shelves. The rule is saved and
+/// re-applied on every generation (resizing the cabinet re-spaces the shelves).
+core::Result<EditResult> setShelfRule(CabinetDefinition& definition, const Libraries& libraries, const std::string& path,
+                                      const std::optional<SpacingRule>& rule);
+/// Places the dividers of the section at `path` by `rule` (Section::dividerRule) in `direction`
+/// (Vertical = partitions, Horizontal = fixed shelves). A leaf becomes split with ONE child, the
+/// compartment template, which takes over the leaf's shelves, shelf rule, hanging rail and
+/// inner drawers; a section that is already split keeps its FIRST child as the template (the
+/// other children are removed). With std::nullopt the rule is removed: the section becomes a
+/// leaf again holding the template's shelves, rail and inner drawers (and the template's front
+/// when the section has none). InvalidArgument for direction None, or for nullopt on a section
+/// without a divider rule.
+core::Result<EditResult> setDividerRule(CabinetDefinition& definition, const Libraries& libraries,
+                                        const std::string& path, SplitDirection direction,
+                                        const std::optional<SpacingRule>& rule);
 /// Sets or removes (std::nullopt) the front of the section at `path`.
 core::Result<EditResult> setFront(CabinetDefinition& definition, const Libraries& libraries, const std::string& path,
                                   const std::optional<FrontSpec>& front);

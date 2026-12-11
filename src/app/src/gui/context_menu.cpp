@@ -7,6 +7,7 @@
 #include "fos/viewport/viewport_widget.hpp"
 #include "inspector_panel.hpp"
 #include "interior_editor.hpp"
+#include "interior_hardware_dialogs.hpp"
 #include "panel_ops_dialog.hpp"
 #include "project_browser.hpp"
 #include "tool_draw_panel.hpp"
@@ -232,7 +233,15 @@ void ContextMenuController::addEntry(QMenu* menu, ContextAction action, const st
               "ctxDelete", "actionDeleteItem");
         break;
     case A::Material:
-    case A::EdgeBands: addPanelSubmenu(menu, action); break;
+    case A::EdgeBands:
+    case A::CloseEdges: addPanelSubmenu(menu, action); break;
+    case A::PanelsBetween:
+        entry(tr("Shelves / partitions between…"), "ctxPanelsBetween", [this] {
+            PanelsBetweenDialog dialog(session_, session_.selection().allItems(), &window_);
+            dialog.exec();
+        })->setToolTip(tr("Free panels in the gap between the two selected panels: a count, a fixed step, as many "
+                          "as fit or at positions"));
+        break;
     case A::Machining:
         entry(tr("Machining…"), "ctxMachining", [this, id = plan_.itemId] {
             PanelMachiningDialog dialog(session_, id, &window_);

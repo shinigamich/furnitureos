@@ -51,6 +51,7 @@ void DraftCanvas::setSheet(const drawings::DraftDocument* doc, std::size_t sheet
     if (sheetChanged) {
         points_.clear();
         run_.reset();
+        resetModify();
         fitted_ = false;
     }
     // Drop selected ids that no longer exist.
@@ -66,6 +67,9 @@ void DraftCanvas::setSheet(const drawings::DraftDocument* doc, std::size_t sheet
             selectedView_.clear();
             emit selectionChanged();
         }
+        if (!modifyEntity_.empty() && render_->findEntity(modifyEntity_) == nullptr) modifyEntity_.clear();
+        if (!hoverEntity_.empty() && render_->findEntity(hoverEntity_) == nullptr) hoverEntity_.clear();
+        preview_.clear();
     }
     rebuildLayers();
     if (!fitted_ && render_ != nullptr && width() > 0) zoomToFit();
@@ -100,7 +104,19 @@ void DraftCanvas::setTool(Tool tool) {
     tool_ = tool;
     points_.clear();
     run_.reset();
+    resetModify();
+    message_.clear();
+    defineValues();
+    // Offset starts with the selected object when exactly one that can be offset is selected.
+    if (tool == Tool::Offset && selection_.size() == 1 && doc_ != nullptr && sheet_ < doc_->sheets.size())
+        if (const auto* e = drawings::findEntity(doc_->sheets[sheet_], selection_.front());
+            e != nullptr && (std::holds_alternative<drawings::DraftLine>(e->shape) ||
+                             std::holds_alternative<drawings::DraftPolyline>(e->shape) ||
+                             std::holds_alternative<drawings::DraftCircle>(e->shape) ||
+                             std::holds_alternative<drawings::DraftArc>(e->shape)))
+            modifyEntity_ = e->id;
     setCursor(tool == Tool::Select ? Qt::ArrowCursor : Qt::CrossCursor);
+    emit toolChanged(tool);
     emit statusChanged(toolHint());
     update();
 }
@@ -143,7 +159,7 @@ double DraftCanvas::tolerance() const { return kSnapPixels / scale_; }
 void DraftCanvas::updateSnap(Vec2 raw) {
     cursor_ = raw;
     snapHit_.reset();
-    if (render_ == nullptr || tool_ == Tool::Select || tool_ == Tool::PlaceView) return;
+    if (render_ == nullptr || tool_ == Tool::Select || tool_ == Tool::PlaceView || isModifyTool()) return;
     drawings::SnapOptions o = snap_;
     o.tolerance = tolerance();
     std::optional<Vec2> from;
@@ -229,6 +245,10 @@ void DraftCanvas::toolClick(Vec2 raw) {
     }
     if (tool_ == Tool::DimRadius || tool_ == Tool::DimDiameter) {
         pickCircleDimension(raw, tool_ == Tool::DimDiameter);
+        return;
+    }
+    if (modifyClick(raw)) {
+        update();
         return;
     }
     DraftPoint p = pick(raw);
@@ -353,17 +373,22 @@ void DraftCanvas::finishTool() {
     }
     points_.clear();
     run_.reset();
+    base_.reset();
+    ordinateOffset_.reset();
+    levelPoint_.reset();
     update();
 }
 
 void DraftCanvas::cancelTool() {
-    if (points_.empty() && !run_) {
+    if (points_.empty() && !run_ && modifyEntity_.empty() && !base_ && !levelPoint_) {
         selection_.clear();
         selectedView_.clear();
         emit selectionChanged();
     }
     points_.clear();
     run_.reset();
+    resetModify();
+    message_.clear();
     update();
 }
 
@@ -515,6 +540,8 @@ void DraftCanvas::paintEvent(QPaintEvent*) {
         painter.drawLine(toWidget(drawings::resolvedPoint(tool_ == Tool::DimChain ? run_->last : run_->base, *render_)),
                          toWidget(cur));
     }
+    paintModify(painter);
+    painter.setPen(preview);
     if (drag_ == Drag::Band) {
         painter.setPen(sel);
         painter.drawRect(QRectF(toWidget(dragStart_), toWidget(cursor_)));
@@ -562,11 +589,13 @@ void DraftCanvas::mouseMoveEvent(QMouseEvent* event) {
     }
     if (render_ == nullptr) return;
     updateSnap(toPaper(event->position()));
+    updatePreview();
     const Vec2 p = snapHit_ ? snapHit_->point : cursor_;
     emit statusChanged(QStringLiteral("x %1  y %2 mm   %3")
                            .arg(p.x, 0, 'f', 1)
                            .arg(p.y, 0, 'f', 1)
-                           .arg(snapHit_ ? DrawingStudioText::snapName(snapHit_->kind) : toolHint()));
+                           .arg(snapHit_ ? DrawingStudioText::snapName(snapHit_->kind)
+                                         : (message_.isEmpty() ? toolHint() : message_)));
     update();
 }
 
@@ -607,11 +636,38 @@ bool DraftCanvas::event(QEvent* event) {
             event->accept();
             return true;
         }
+        // Tool keys (O, T, E, F, Shift+F, X) and the value box of offset / fillet / chamfer must not
+        // trigger the window's single-key shortcuts (T = measure, F = zoom, 1..5 = display modes).
+        const bool plain = !(k->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier));
+        const int key = k->key();
+        if (plain && (key == Qt::Key_O || key == Qt::Key_T || key == Qt::Key_E || key == Qt::Key_F || key == Qt::Key_X)) {
+            event->accept();
+            return true;
+        }
+        if (plain && hasValueBox() &&
+            ((key >= Qt::Key_0 && key <= Qt::Key_9) || key == Qt::Key_Period || key == Qt::Key_Comma ||
+             key == Qt::Key_Minus || key == Qt::Key_Plus || key == Qt::Key_Asterisk || key == Qt::Key_Semicolon ||
+             key == Qt::Key_Space)) {
+            event->accept();
+            return true;
+        }
+    }
+    // Tab / Shift+Tab switch the value-box fields instead of moving the focus.
+    if (event->type() == QEvent::KeyPress && hasValueBox()) {
+        auto* k = static_cast<QKeyEvent*>(event);
+        if (k->key() == Qt::Key_Tab || k->key() == Qt::Key_Backtab) {
+            keyPressEvent(k);
+            return true;
+        }
     }
     return QWidget::event(event);
 }
 
 void DraftCanvas::keyPressEvent(QKeyEvent* event) {
+    if (modifyKey(event)) {
+        event->accept();
+        return;
+    }
     if (event == QKeySequence::Copy) copySelection();
     else if (event == QKeySequence::Paste) paste();
     else if (event == QKeySequence::Delete || event->key() == Qt::Key_Backspace) deleteSelection();
@@ -645,6 +701,38 @@ QString DraftCanvas::toolHint() const {
     case Tool::DimDiameter: return tr("Click on a circle or an arc.");
     case Tool::DimAngular: return tr("Angle: click the vertex, a point on each leg, then the arc position.");
     case Tool::PlaceView: return tr("Click on the sheet where the centre of the view goes.");
+    case Tool::Offset:
+        return modifyEntity_.empty()
+                   ? tr("Offset %1 mm: click the object to copy (line, polyline, circle, arc); type a distance and Enter "
+                        "to change it.")
+                         .arg(QString::fromStdString(core::formatLength(offsetDistance_)))
+                   : tr("Offset %1 mm: click the side of the copy; Esc picks another object.")
+                         .arg(QString::fromStdString(core::formatLength(offsetDistance_)));
+    case Tool::Trim: return tr("Trim: click each piece to remove (cut at the nearest crossings); Esc stops.");
+    case Tool::Extend: return tr("Extend: click near each end to extend to the next object; Esc stops.");
+    case Tool::Fillet:
+        return modifyEntity_.empty()
+                   ? tr("Fillet R %1 mm: click the first line on the part to keep; type a radius and Enter to change it.")
+                         .arg(QString::fromStdString(core::formatLength(filletRadius_)))
+                   : tr("Fillet R %1 mm: click the second line on the part to keep.")
+                         .arg(QString::fromStdString(core::formatLength(filletRadius_)));
+    case Tool::Chamfer:
+        return modifyEntity_.empty()
+                   ? tr("Chamfer %1 x %2 mm: click the first line on the part to keep; type the distances (e.g. 5x10) "
+                        "and Enter to change them.")
+                         .arg(QString::fromStdString(core::formatLength(chamferA_)),
+                              QString::fromStdString(core::formatLength(chamferB_)))
+                   : tr("Chamfer %1 x %2 mm: click the second line on the part to keep.")
+                         .arg(QString::fromStdString(core::formatLength(chamferA_)),
+                              QString::fromStdString(core::formatLength(chamferB_)));
+    case Tool::DimOrdinateX:
+    case Tool::DimOrdinateY:
+        return base_ ? tr("Ordinate: click each point to dimension from the base; Enter or Esc ends.")
+                     : tr("Ordinate: click the base point (0).");
+    case Tool::Level:
+        return !base_        ? tr("Level mark: click the base point (zero level).")
+               : !levelPoint_ ? tr("Level mark: click the point to mark; Enter or Esc ends.")
+                              : tr("Level mark: click where the mark goes (the shelf points away from the point).");
     }
     return {};
 }

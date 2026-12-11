@@ -30,7 +30,12 @@ std::vector<BrowserNode> buildBrowserTree(const project::Project& project, const
         const domain::Assembly* assembly = resolved ? resolved->model.findAssembly(domain::AssemblyId(item.id())) : nullptr;
         if (assembly) {
             node.generated = true;
-            if (assembly->parts.size() == 1) {
+            if (const auto* prof = item.profile(); prof != nullptr && assembly->parts.empty()) {
+                // A free profile (ADR-0010): one row for the item and its profile part.
+                node.singlePartId = prof->partId.str();
+                const domain::ProfileSection* section = project.libraries.findProfileSection(prof->section);
+                node.detail = (section ? section->name : prof->section.str()) + ", L " + core::formatLength(prof->length);
+            } else if (assembly->parts.size() == 1) {
                 // A free panel: one row for the item and its part.
                 const auto& part = assembly->parts.front();
                 node.singlePartId = part.id.str();

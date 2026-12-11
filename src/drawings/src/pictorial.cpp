@@ -3,6 +3,8 @@
 // extruded outlines and visibility (see pictorial.hpp for the method and its limits).
 #include "fos/drawings/pictorial.hpp"
 
+#include "view_bend.hpp"
+
 #include "fos/geometry/contour.hpp"
 
 #include <algorithm>
@@ -259,6 +261,12 @@ core::Result<PictorialView> generatePictorialView(const domain::Assembly& assemb
     const Vec3 asmSize = asmBounds.size();
     const auto project = [&](Vec3 p) { return isoProject(options.direction, p); };
 
+    for (const domain::ProfilePart& prof : assembly.profiles) // ADR-0010
+        view.diagnostics.push_back({core::Severity::Info, "drawings.pictorial.profile_omitted",
+                                    "Profile '" + prof.name +
+                                        "' is not drawn in pictorial views in this version; the orthographic views "
+                                        "show it.",
+                                    prof.id.str()});
     std::vector<Work> works;
     for (std::size_t i = 0; i < assembly.parts.size(); ++i) {
         const domain::Part& part = assembly.parts[i];
@@ -281,8 +289,10 @@ core::Result<PictorialView> generatePictorialView(const domain::Assembly& assemb
             w.offset = dir * ((options.explodeFactor - 1.0) * extent);
         }
         const geometry::Transform& T = part.placement;
+        const bool bent = domain::isBent(part);
+        const geometry::Aabb lb = bent ? part.localBounds() : geometry::Aabb{{0, 0, 0}, {part.length, part.width, part.thickness}};
         for (int c = 0; c < 8; ++c) {
-            const Vec3 local{(c & 1) ? part.length : 0.0, (c & 2) ? part.width : 0.0, (c & 4) ? part.thickness : 0.0};
+            const Vec3 local{(c & 1) ? lb.max.x : lb.min.x, (c & 2) ? lb.max.y : lb.min.y, (c & 4) ? lb.max.z : lb.min.z};
             w.corners[static_cast<std::size_t>(c)] = T.applyPoint(local) + w.offset;
         }
         w.axes = {T.xAxis, T.yAxis, T.zAxis};
@@ -301,6 +311,21 @@ core::Result<PictorialView> generatePictorialView(const domain::Assembly& assemb
             const Vec2 a = toView(q0, z0), b = toView(q1, z1);
             if (length(b - a) > kEps) w.edges.push_back({a, b});
         };
+        if (bent) {
+            // Bent part (ADR-0009): tessellated body lines, all kept (APPROXIMATION, see header).
+            for (const geometry::Edge3& e : detail::bentPartLines(part, wl, options.chordTolerance)) {
+                const Vec2 a = project(T.applyPoint(e.a) + w.offset), b = project(T.applyPoint(e.b) + w.offset);
+                if (length(b - a) > kEps) w.edges.push_back({a, b});
+            }
+            view.diagnostics.push_back({core::Severity::Warning, "drawings.pictorial.bent_approximate",
+                                        "Part " + partLabel(part) +
+                                            " is bent; it is drawn as a tessellated body with all of its edges (its "
+                                            "own far edges are not hidden), and it hides other parts as its "
+                                            "bounding box.",
+                                        part.id.str()});
+            works.push_back(std::move(w));
+            continue;
+        }
         const std::vector<OutlinePiece> outline = tessellateOutline(domain::finishedContour(part), options.chordTolerance);
         std::vector<bool> wallFront(outline.size());
         for (std::size_t k = 0; k < outline.size(); ++k) {

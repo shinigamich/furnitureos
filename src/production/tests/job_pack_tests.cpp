@@ -44,7 +44,7 @@ domain::Model jobModel() {
 
 TEST(JobPack, SectionNamesRoundTrip) {
     const auto all = allJobPackSections();
-    ASSERT_EQ(all.size(), 10u);
+    ASSERT_EQ(all.size(), 11u);
     for (const auto s : all) EXPECT_EQ(jobPackSectionFromString(toString(s)), s);
     EXPECT_FALSE(jobPackSectionFromString("Cover").has_value());
     EXPECT_FALSE(jobPackSectionFromString("").has_value());

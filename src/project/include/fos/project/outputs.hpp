@@ -9,6 +9,7 @@
 #include "fos/nesting/from_model.hpp"
 #include "fos/nesting/types.hpp"
 #include "fos/production/production.hpp"
+#include "fos/production/profiles.hpp"
 #include "fos/production/quote.hpp"
 #include "fos/project/resolve.hpp"
 
@@ -33,6 +34,7 @@ struct ProductionReports {
     production::HardwareReport hardware;
     production::MachiningSummary machining;
     production::ProjectSummary summary;
+    production::ProfileBill profiles;      ///< Profile parts (ADR-0010); empty without profiles.
 };
 
 /// All production reports of resolved.model (each generator's own diagnostics stay in its report).

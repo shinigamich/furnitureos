@@ -188,6 +188,12 @@ PreferencesDialog::PreferencesDialog(const Preferences& current, QWidget* parent
     updateChannel_->setCurrentIndex(current.includePrereleases ? 1 : 0);
     form->addRow(tr("Updates:"), checkUpdates_);
     form->addRow(tr("Update channel:"), updateChannel_);
+    eskdTitleBlock_ = new QCheckBox(tr("ESKD frame and title block (GOST 2.104 form 1)"), this);
+    eskdTitleBlock_->setObjectName(QStringLiteral("eskdTitleBlock"));
+    eskdTitleBlock_->setChecked(current.eskdTitleBlock);
+    eskdTitleBlock_->setToolTip(tr("New drawing sheets and generated drawings use the frame with a 20 mm filing margin "
+                                   "and the 185 x 55 mm title block instead of the simple title block."));
+    form->addRow(tr("Drawing sheets:"), eskdTitleBlock_);
 
     auto* general = new QWidget(this);
     auto* generalLayout = new QVBoxLayout(general);
@@ -335,6 +341,7 @@ Preferences PreferencesDialog::preferences() const {
     p.customTheme = p.theme == ThemeMode::Custom ? customTheme_->currentText() : QString();
     p.rendering = static_cast<RenderingMode>(rendering_->currentData().toInt());
     p.systemTitleBar = systemTitleBar_ ? systemTitleBar_->isChecked() : initialSystemTitleBar_;
+    p.eskdTitleBlock = eskdTitleBlock_->isChecked();
     return p;
 }
 

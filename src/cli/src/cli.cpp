@@ -29,6 +29,7 @@ constexpr auto kCommands = std::to_array<CommandEntry>({
     {"cut", "Optimise cutting plans (heuristic) and write one SVG per sheet.", detail::cmdCut},
     {"linear", "1D cutting plan (heuristic) for bars/profiles from a pieces CSV.", detail::cmdLinear},
     {"edgeband-rolls", "Edge-band strips per band and the rolls needed (heuristic 1D plan).", detail::cmdEdgebandRolls},
+    {"profile-cut", "Bars per profile section for the profile parts of a project (heuristic 1D plan).", detail::cmdProfileCut},
     {"edgeband-jobs", "Edge-banding job list per band for the machine operator (text/CSV/JSON, SVG sheets).", detail::cmdEdgebandJobs},
     {"drawing", "Assembly or part drawing as SVG (exact scale) or DXF (1:1).", detail::cmdDrawing},
     {"labels", "Part labels as SVG pages.", detail::cmdLabels},

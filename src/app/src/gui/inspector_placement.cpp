@@ -69,7 +69,7 @@ void InspectorPanel::buildPlacement(QVBoxLayout* layout, const std::string& item
     addField(QStringLiteral("z"), tr("Z (bottom):"), minTip, view->min.z, mmUnit, PlacementField::Z);
     const QString rotTip = tr("Rotation about the project axis; the item turns about the centre of its box.");
     const QString deg = QStringLiteral("°");
-    if (view->freePanel) {
+    if (view->freePanel || view->profile) {
         addField(QStringLiteral("rx"), tr("Rotation X:"), rotTip, view->rotation.x, deg, PlacementField::RotateX);
         addField(QStringLiteral("ry"), tr("Rotation Y:"), rotTip, view->rotation.y, deg, PlacementField::RotateY);
     }

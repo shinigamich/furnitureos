@@ -230,6 +230,11 @@ int cmdInfo(const std::vector<std::string>& args, Io& io) {
         const std::size_t parts = partCount(r, item.id());
         totalParts += parts;
         const auto* g = graphOf(item);
+        if (const auto* prof = item.profile()) { // ADR-0010: no parameter graph
+            out << "  " << item.id() << "  profile  \"" << item.name() << "\"  section " << prof->section.str()
+                << ", length " << core::formatLength(prof->length) << " mm\n";
+            continue;
+        }
         out << "  " << item.id() << "  " << (item.isCabinet() ? "cabinet" : "panel") << "  \"" << item.name() << "\"";
         if (item.isCabinet())
             out << "  W " << valueText(*g, "width") << " x H " << valueText(*g, "height") << " x D "

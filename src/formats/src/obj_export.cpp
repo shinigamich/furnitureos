@@ -125,6 +125,22 @@ core::Result<void> appendExtrudedShape(std::string& obj, const domain::Part& par
     return {};
 }
 
+/// Bent part (ADR-0009): the swept body of domain::bentPartMesh at kObjChordTolerance, one "v" and
+/// one "vn" per mesh vertex (smooth normals on the bent faces), one triangle per mesh triangle.
+void appendBentPart(std::string& obj, const domain::Part& part, const geometry::Transform& toProject,
+                    std::size_t& vertexBase, std::size_t& normalBase) {
+    const geometry::SweptBox body = domain::bentPartMesh(part, kObjChordTolerance);
+    const geometry::TriangleMesh mesh = geometry::transformed(body.mesh, toProject);
+    for (const Vec3 v : mesh.positions) appendVector(obj, "v", v);
+    for (const Vec3 n : mesh.normals) appendVector(obj, "vn", n);
+    for (std::size_t t = 0; t + 2 < mesh.indices.size(); t += 3)
+        obj += "f " + corner(vertexBase + mesh.indices[t], normalBase + mesh.indices[t]) + " " +
+               corner(vertexBase + mesh.indices[t + 1], normalBase + mesh.indices[t + 1]) + " " +
+               corner(vertexBase + mesh.indices[t + 2], normalBase + mesh.indices[t + 2]) + "\n";
+    vertexBase += mesh.positions.size();
+    normalBase += mesh.normals.size();
+}
+
 } // namespace
 
 core::Result<ObjExport> exportObj(const domain::Model& model, const ObjExportOptions& options) {
@@ -148,6 +164,12 @@ core::Result<ObjExport> exportObj(const domain::Model& model, const ObjExportOpt
     if (anyShaped) // only then, so that files of rectangular models stay byte-identical
         obj += "# Shaped parts: finished outline with cut-outs extruded over the thickness; arcs as chords with a "
                "maximum deviation of " + number(kObjChordTolerance) + " mm.\n";
+    bool anyBent = false;
+    for (const domain::Assembly& assembly : model.assemblies)
+        for (const domain::Part& part : assembly.parts) anyBent = anyBent || domain::isBent(part);
+    if (anyBent) // only then (unchanged files of flat models)
+        obj += "# Bent parts: the panel bent along its length; arcs as chords with a maximum deviation of " +
+               number(kObjChordTolerance) + " mm.\n";
     obj += "mtllib " + options.mtlFileName + "\n";
 
     // OBJ material name per model material id, assigned on first use (deterministic order).
@@ -220,8 +242,14 @@ core::Result<ObjExport> exportObj(const domain::Model& model, const ObjExportOpt
                    " mm, assembly " + commentText(assembly.id.str());
             if (part.shape)
                 obj += ", shaped outline with " + std::to_string(part.shape->cutouts.size()) + " cut-out(s)";
+            const bool bent = !part.shape && domain::isBent(part);
+            if (bent) obj += ", " + domain::describeBend(*part.bend, L, T);
             obj += "\n";
             obj += "o " + name + "\ng " + name + "\nusemtl " + materialFor(part) + "\n";
+            if (bent) {
+                appendBentPart(obj, part, toProject, vertexBase, normalBase);
+                continue;
+            }
             if (part.shape) {
                 if (auto r = appendExtrudedShape(obj, part, toProject, vertexBase, normalBase); !r)
                     return makeError(ErrorCode::InvalidArgument,

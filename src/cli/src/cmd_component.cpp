@@ -95,7 +95,7 @@ int componentList(const ParsedArgs& a, Io& io) {
             category = m.category;
             io.out << (category.empty() ? std::string("(uncategorised)") : category) << "\n";
         }
-        io.out << "  " << m.name << "  [" << m.id << "]  " << (e.component.item.isCabinet() ? "cabinet" : "panel") << "  "
+        io.out << "  " << m.name << "  [" << m.id << "]  " << (e.component.item.isCabinet() ? "cabinet" : e.component.item.isProfile() ? "profile" : "panel") << "  "
                << number(m.previewSize.width) << " x " << number(m.previewSize.height) << " x "
                << number(m.previewSize.depth) << " mm";
         if (!m.tags.empty()) {

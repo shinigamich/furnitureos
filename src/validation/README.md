@@ -53,6 +53,9 @@ cut-out numbers in messages are 0-based indices into `PartShape::outer` / `cutou
 | `validation.shape.edges_with_shape` | error | shaped part with a band in `Part::edges` (must be empty) |
 | `validation.shape.outer_edges_count` | error | `outerEdges` neither empty nor one entry per outline segment |
 | `validation.shape.cut_contour` | error | `domain::cutContour` fails (geometry message appended); only when outline, bounds, band count and `Part::edges` are fine |
+| `validation.bend.with_shape` | error | bent part (ADR-0009) that also has a `shape`; the part is treated as flat |
+| `validation.bend.invalid` | error | `domain::checkBend` fails (message appended); the part is treated as flat |
+| `validation.bend.tight_radius` | warning | inner bend radius < 8 × thickness. GENERIC heuristic, not material data (the message says so) |
 
 ### 2. edge-banding (`checkEdgeBanding`)
 | Code | Severity | Condition |
@@ -122,6 +125,13 @@ For contoured parts `missing_band` and `band_too_narrow` are also checked per ou
 
 Same SAT/sweep and contoured-part refinement as check 3, no groove allowance. Stats: `possibleCrossAssemblyPartPairs`,
 `crossAssemblyBroadPhaseChecks`, `crossAssemblyPartPairsTested`.
+
+Profile parts (ADR-0010, `check_profiles.cpp`) run with this check:
+
+| Code | Severity | Condition |
+|---|---|---|
+| `validation.profile.invalid` | error | a profile part fails `domain::validateProfilePart` (outline, length, mitres) or has a non-rigid placement; excluded from the next row |
+| `validation.profile.interference` | warning | a profile's box and a panel's box, or two profiles' boxes, overlap by more than `interferenceTolerance` in the project frame (oriented boxes, SAT). **Bounding boxes only**: the section shape and the mitred ends are not considered, and the message says so |
 
 ### 5. machining (`checkMachining`)
 * All `machining.*` codes of `machining::validateOperations` (options `machining`), per part

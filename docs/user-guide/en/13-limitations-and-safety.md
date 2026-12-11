@@ -30,6 +30,10 @@ folder / repository.
 * Corners: blind corner and 90° L-shape only.
 * Frame-and-panel fronts use generic frame defaults; glass-panel fronts cannot be set up in the desktop window.
 * Wardrobe rail limits (500 mm depth, 800 mm hanging space) are generic rules of thumb.
+* Shelves and partitions by rule work in rectangular cabinets only; boards placed between two free panels do not
+  follow later edits of those panels.
+* Cam locks with companion dowels use a generic 8 × 30 mm dowel 32 mm from each cam; cabinets have no cam lock
+  construction. **Close with edge band** judges visibility geometrically (another part within 2 mm, or the floor).
 
 ## Documents
 

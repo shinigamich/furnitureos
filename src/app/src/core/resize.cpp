@@ -5,6 +5,7 @@
 #include "fos/app/session.hpp"
 #include "fos/furniture/panel.hpp"
 #include "fos/furniture/parameters.hpp"
+#include "fos/project/profile_item.hpp"
 
 #include <QCoreApplication>
 
@@ -17,6 +18,8 @@ namespace fos::app {
 namespace {
 
 std::optional<double> parameterValue(const project::Item& item, const std::string& name) {
+    if (const auto* prof = item.profile()) // profile (ADR-0010): its only parameter is the length
+        return name == project::kProfileLengthParameter ? std::optional<double>(prof->length) : std::nullopt;
     const auto groups = item.cabinet() ? parameterGroups(*item.cabinet()) : parameterGroups(item.panel()->panel);
     for (const auto& g : groups)
         for (const auto& row : g.rows)
@@ -49,6 +52,9 @@ std::optional<std::string> resizeParameter(const project::Item& item, ResizeAxis
         }
         return std::nullopt;
     }
+    if (item.profile()) // profile (ADR-0010): the length runs along its own X axis
+        return axis == ResizeAxis::X ? std::optional<std::string>(project::kProfileLengthParameter) : std::nullopt;
+    if (!item.panel()) return std::nullopt;
     using furniture::PanelOrientation;
     const std::string length = furniture::panel_param::kLength, width = furniture::panel_param::kWidth;
     switch (item.panel()->panel.orientation) {

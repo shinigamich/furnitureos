@@ -44,6 +44,14 @@ void checkPartShape(Context& c, const domain::Assembly& a, const domain::Part& p
 /// ... and per-segment edge bands (called by checkEdgeBanding).
 void checkShapeBands(Context& c, const domain::Assembly& a, const domain::Part& p);
 
+/// Bent parts (ADR-0009): bend values, bend with a shape, and the GENERIC minimum-radius
+/// heuristic (called by checkParts for parts with a valid size).
+void checkPartBend(Context& c, const domain::Assembly& a, const domain::Part& p);
+
+/// Profile parts (ADR-0010): validation.profile.invalid and validation.profile.interference
+/// (oriented bounding boxes against panels and other profiles); called by checkAssemblyInterference.
+void checkProfileInterference(Context& c);
+
 /// core::formatLength (0.1 mm), but "NaN"/"inf" for non-finite values.
 std::string num(double mm);
 /// "'Name'" or, for an unnamed part, "part 'id'".

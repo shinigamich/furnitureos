@@ -53,6 +53,15 @@ struct PartDrawingLabels {
     std::string missing = "not found in the model";
     std::string shapedPart = "shaped part (routed)"; ///< Appended to the cut-size note of contoured parts.
     std::string outlineSegments = "outline segments"; ///< Edge-band legend of contoured parts.
+    // Bent parts (ADR-0009), note "<view>/note.bend".
+    std::string bent = "Bent";
+    std::string bendInner = "inner";
+    std::string bendNeutral = "neutral";
+    std::string bendOuter = "outer";
+    std::string bendInsideFace = "inside face";
+    std::string bendStraights = "straights";
+    std::string bendDevelopedOn = "developed on";
+    std::string bendFlatBlank = "flat blank shown";
 };
 
 struct PartViewOptions {
@@ -96,6 +105,11 @@ View generatePartView(const domain::Part& part, const PartViewOptions& options =
 ///    of banded segments and their exact finished length;
 ///  * the cut-size note ends with ", " + labels.shapedPart when the outline is not a plain
 ///    rectangle (domain::isRectangularOutline).
+/// Bent parts (domain::isBent, ADR-0009) are drawn as their FLAT BLANK (length = developed
+/// length), with Center lines across the width at the start and end of the bend zone (stations
+/// straightBefore and straightBefore + bendArcLength; sourceId "<part-id>/bend"; omitted at the
+/// part ends), and the note "<view>/note.bend" below the cut-size note, e.g.
+/// "Bent: R 300 inner, 90°, inside face A, straights 100 / 50 mm, developed on neutral; flat blank shown".
 ViewAnnotations annotatePartView(const domain::Model& model, const domain::Part& part, const View& view,
                                  double scale, const DimensionStyle& style, const PartViewOptions& options = {});
 

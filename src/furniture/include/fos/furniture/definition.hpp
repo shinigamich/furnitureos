@@ -26,10 +26,13 @@ struct Libraries {
     std::vector<domain::Material> materials;
     std::vector<domain::EdgeBand> edgeBands;
     std::vector<domain::HardwareDefinition> hardware;
+    /// Profile section library (ADR-0010); empty unless the project uses profiles.
+    std::vector<domain::ProfileSection> profileSections;
 
     const domain::Material* findMaterial(const domain::MaterialId& id) const noexcept;
     const domain::EdgeBand* findEdgeBand(const domain::EdgeBandId& id) const noexcept;
     const domain::HardwareDefinition* findHardware(const domain::HardwareId& id) const noexcept;
+    const domain::ProfileSection* findProfileSection(const domain::ProfileSectionId& id) const noexcept;
 };
 
 /// A domain::Model holding the libraries and the given assemblies (for cutSize(), reports, ...).
@@ -208,6 +211,31 @@ struct InnerDrawerSpec {
     bool operator==(const InnerDrawerSpec&) const = default;
 };
 
+/// Placement rule for identical boards across a span (README "Shelves and dividers by rule").
+/// The span is the clear space the boards stand in: the clear height of a section for
+/// adjustable or fixed shelves (from the top face of the panel below), its clear width for
+/// partitions (from the inner face of the panel on the left). Each board has the carcass
+/// thickness T. spacingOffsets() (spacing.hpp) turns a rule into board positions:
+///  * Count: `count` boards (>= 0) leaving count + 1 equal clear gaps;
+///  * Step: boards at a fixed pitch `step` (> T): board k's FAR face (top face / right face)
+///    lies k * step from the start of the span, so every clear gap below / left of a board is
+///    step - T; as many boards as leave a clear gap above / right of the last one, the rest
+///    stays at the end of the span;
+///  * MinGap: as many boards as fit with every clear gap >= `minGap` (> 0), evenly distributed
+///    (0 boards when not even one fits);
+///  * Positions: one board per entry, the entry being the distance from the start of the span to
+///    the board's NEAR face (underside / left face), ascending, every clear gap > 0.
+/// Only the field of the chosen mode is used. Re-applied on every generation, so the boards
+/// follow when the cabinet or the section is resized.
+struct SpacingRule {
+    SpacingMode mode = SpacingMode::Count;
+    int count = 0;                 ///< Count.
+    double step = 0;               ///< Step, mm.
+    double minGap = 0;             ///< MinGap, mm.
+    std::vector<double> positions; ///< Positions, mm.
+    bool operator==(const SpacingRule&) const = default;
+};
+
 /// Node of the interior layout tree. PATHS: the root has the empty path ""; the k-th child
 /// (1-based) of a section with path P has path "P.k" ("k" below the root), e.g. "2.1".
 struct Section {
@@ -215,6 +243,14 @@ struct Section {
     SplitDirection split = SplitDirection::None;
     std::vector<Section> children;    ///< Used when split != None (at least 2).
     int shelfCount = 0;               ///< Leaf only: adjustable shelves, evenly distributed.
+    /// Leaf only: adjustable shelves placed by a rule (SpacingRule) instead of `shelfCount`,
+    /// which must then be 0. std::nullopt (default) = `shelfCount` applies.
+    std::optional<SpacingRule> shelfRule;
+    /// Split sections only: the dividers (partitions of a Vertical split, fixed shelves of a
+    /// Horizontal one) are placed by this rule instead of the children's sizes. The section then
+    /// holds exactly ONE child, the compartment template: every compartment the rule produces
+    /// (paths "P.1", "P.2", ... as usual) is generated from a copy of it (its `size` is ignored).
+    std::optional<SpacingRule> dividerRule;
     std::optional<FrontSpec> front;   ///< Front covering this section's opening (leaf or split).
     /// Leaf only: hanging rail (no adjustable shelves; front none, Door, DoorPair or SlidingDoors).
     std::optional<HangingRailSpec> hangingRail;
@@ -222,6 +258,11 @@ struct Section {
     std::optional<InnerDrawerSpec> innerDrawers;
     bool operator==(const Section&) const = default;
 };
+
+/// True when the section holds adjustable shelves (shelfCount != 0 or a shelf rule).
+bool hasShelves(const Section& section) noexcept;
+/// True when the section or one below it uses a shelf or divider rule.
+bool containsSpacingRules(const Section& section) noexcept;
 
 /// Section at `path` ("" = root); NotFound error naming the path otherwise.
 core::Result<Section*> findSection(Section& root, std::string_view path);

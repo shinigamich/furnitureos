@@ -23,6 +23,8 @@ struct PartListHeaders {
                 edgeL2 = "Edge L2", edgeW1 = "Edge W1", edgeW2 = "Edge W2", operations = "Operations";
     /// Appended only when the report contains a contoured part (see partListTable).
     std::string shape = "Shape", outlineArea = "Outline area (m2)", outlineEdges = "Outline edges";
+    /// Appended only when the report contains a bent part (ADR-0009).
+    std::string bend = "Bend";
 };
 struct CutListHeaders {
     std::string material = "Material", thickness = "Thickness", cutLength = "Cut length",
@@ -33,6 +35,8 @@ struct CutListHeaders {
                 partIds = "Part IDs";
     /// Appended only when the report contains a contoured part (see cutListTable).
     std::string shape = "Shape", outlineArea = "Outline area (m2)", outlineEdges = "Outline edges";
+    /// Appended only when the report contains a bent part (ADR-0009).
+    std::string bend = "Bend";
 };
 struct MaterialHeaders {
     std::string material = "Material", thickness = "Thickness", parts = "Parts",
@@ -93,6 +97,10 @@ struct Terms {
     std::string totalIncomplete = "incomplete (some prices unknown)";
     /// Marks contoured parts (Shape column, label edge code).
     std::string shaped = "shaped";
+    /// Bent parts (ADR-0009), see bendCell(): "bent R300 inner, 90°, inside face A, straights 100 / 50,
+    /// developed on neutral".
+    std::string bent = "bent", bendInner = "inner", bendNeutral = "neutral", bendOuter = "outer",
+                bendInsideFace = "inside face", bendStraights = "straights", bendDevelopedOn = "developed on";
     /// Role captions; roles not listed fall back to `domain::toString(PartRole)`.
     std::map<domain::PartRole, std::string> roles;
 };
@@ -125,6 +133,13 @@ struct NumberFormat {
 /// "<shaped> <outline code>" in the edge-code column. The machining table gets Routed contours
 /// and Routing length when some part is routed. Reports of rectangular parts only are
 /// unchanged, column for column.
+/// Bent parts (ADR-0009): when at least one row is bent, the part list and cut list get a trailing
+/// Bend column (bendCell() or empty), and the label table appends bendCell() to the edge code.
+/// Reports without bent parts are unchanged, column for column.
+/// "<bent> R<radius> <surface>, <angle>°, <inside face> A|B, <straights> <before> / <after>,
+/// <developed on> <surface>", numbers with `lengthDecimals` (angle: 2 decimals).
+std::string bendCell(const domain::PartBend& bend, double straightAfter, const Terms& terms, int lengthDecimals);
+
 Table partListTable(const PartList& r, const Localisation& loc = {}, const NumberFormat& nf = {});
 Table cutListTable(const CutList& r, const Localisation& loc = {}, const NumberFormat& nf = {});
 Table materialTable(const MaterialReport& r, const Localisation& loc = {}, const NumberFormat& nf = {});

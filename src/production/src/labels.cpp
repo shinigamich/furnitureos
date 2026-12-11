@@ -49,6 +49,8 @@ LabelSet labels(const domain::Model& model, const LabelOptions& options, const S
             if (r.outlineEdges.empty()) l.outlineEdgeCode.assign(static_cast<std::size_t>(r.outlineSegments), '0');
             for (const auto& e : r.outlineEdges) l.outlineEdgeCode += e.missing ? '?' : (e.banded() ? '1' : '0');
         }
+        l.bend = r.bend;
+        l.bendStraightAfter = r.bendStraightAfter;
         const auto pos = position.at(r.number); // every part is in exactly one group
         l.indexInGroup = pos.first;
         l.groupQuantity = pos.second;

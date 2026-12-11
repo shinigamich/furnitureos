@@ -4,6 +4,7 @@
 #include "collect.hpp"
 
 #include "fos/core/units.hpp"
+#include "fos/production/profiles.hpp"
 
 #include <cmath>
 
@@ -145,6 +146,7 @@ const char* toString(QuoteCategory c) noexcept {
     case QuoteCategory::Hardware: return "Hardware";
     case QuoteCategory::Labour: return "Labour";
     case QuoteCategory::BoughtIn: return "Bought-in";
+    case QuoteCategory::Profile: return "Profile";
     }
     return "Unknown";
 }
@@ -243,6 +245,29 @@ core::Result<Quote> quote(const domain::Model& model, const PricingSettings& set
         b.add(std::move(line), b.q.hardwareSubtotal);
     }
 
+    const ProfileBill profiles = profileBill(model, options.scope);
+    core::Diagnostics profileFindings; // the unpriced Info is replaced by the quote's own warning
+    for (const auto& d : profiles.diagnostics)
+        if (d.code != "production.profile.unpriced") profileFindings.push_back(d);
+    b.take(profileFindings);
+    for (const auto& row : profiles.sections) {
+        QuoteLine line;
+        line.category = QuoteCategory::Profile;
+        line.id = row.sectionId.str();
+        line.description = row.name;
+        line.quantity = row.totalLengthM;
+        line.unit = "m";
+        if (row.missing)
+            line.note = "profile section is not in the libraries";
+        else if (row.costKnown)
+            line.unitPrice = row.pricePerMetre;
+        else
+            line.note = "no price per metre in the library";
+        const std::string pieces = std::to_string(row.pieces) + " pc, long-point lengths";
+        line.note = line.note.empty() ? pieces : pieces + "; " + line.note;
+        b.add(std::move(line), b.q.profilesSubtotal);
+    }
+
     const LabourRates& rates = settings.labour;
     if (rates.perCutMetre || rates.perHole) {
         const MachiningSummary mach = machiningSummary(model, {}, options.scope);
@@ -277,7 +302,8 @@ core::Result<Quote> quote(const domain::Model& model, const PricingSettings& set
     }
 
     Quote& q = b.q;
-    q.subtotal = q.materialsSubtotal + q.boughtInSubtotal + q.edgeBandsSubtotal + q.hardwareSubtotal + q.labourSubtotal;
+    q.subtotal = q.materialsSubtotal + q.boughtInSubtotal + q.edgeBandsSubtotal + q.hardwareSubtotal +
+                 q.profilesSubtotal + q.labourSubtotal;
     q.markup = q.subtotal * settings.markupPercent / 100.0;
     q.tax = (q.subtotal + q.markup) * settings.taxPercent / 100.0;
     q.total = q.subtotal + q.markup + q.tax;

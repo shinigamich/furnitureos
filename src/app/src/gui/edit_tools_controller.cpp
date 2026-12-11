@@ -3,6 +3,7 @@
 #include "joint_dialog.hpp"
 
 #include "add_panel_dialog.hpp"
+#include "add_profile_dialog.hpp"
 #include "fos/app/edit_tools.hpp"
 #include "fos/app/item_clipboard.hpp"
 #include "fos/app/panel_tools.hpp"
@@ -32,6 +33,9 @@ EditToolsController::EditToolsController(Session& session, QWidget* window, QLis
     addPanel_ = make(tr("Add &panel…"), QStringLiteral("actionAddPanel"));
     addPanel_->setToolTip(tr("Add a free panel at the origin, next to the selection or filling the gap between two "
                              "selected items"));
+    addProfile_ = make(tr("Add p&rofile…"), QStringLiteral("actionAddProfile"));
+    addProfile_->setToolTip(tr("Add a profile (cornice, plinth, rail, tube, angle, …): a section extruded along a "
+                               "length, with square or mitred ends"));
     copy_ = make(tr("&Copy"), QStringLiteral("actionCopyItems"), QKeySequence::Copy);
     cut_ = make(tr("Cu&t"), QStringLiteral("actionCutItems"), QKeySequence::Cut);
     paste_ = make(tr("&Paste"), QStringLiteral("actionPasteItems"), QKeySequence::Paste);
@@ -61,6 +65,7 @@ EditToolsController::EditToolsController(Session& session, QWidget* window, QLis
         connect(distribute_.back(), &QAction::triggered, this, [this, i] { distribute(i); });
     }
     connect(addPanel_, &QAction::triggered, this, &EditToolsController::addPanel);
+    connect(addProfile_, &QAction::triggered, this, &EditToolsController::addProfile);
     connect(copy_, &QAction::triggered, this, &EditToolsController::copy);
     connect(cut_, &QAction::triggered, this, &EditToolsController::cut);
     connect(paste_, &QAction::triggered, this, &EditToolsController::paste);
@@ -75,6 +80,7 @@ EditToolsController::EditToolsController(Session& session, QWidget* window, QLis
 void EditToolsController::populateMenu(QMenu* edit) {
     edit->addSeparator();
     edit->addAction(addPanel_);
+    edit->addAction(addProfile_);
     edit->addSeparator();
     edit->addAction(cut_);
     edit->addAction(copy_);
@@ -120,6 +126,12 @@ void EditToolsController::addPanel() {
     AddPanelDialog dialog(session_, session_.selection().allItems(), window_);
     if (dialog.exec() != QDialog::Accepted) return;
     if (auto r = applyAddPanel(session_, dialog.request()); !r) report(tr("Add panel"), err(r.error()));
+}
+
+void EditToolsController::addProfile() {
+    AddProfileDialog dialog(session_, session_.selection().allItems(), window_);
+    if (dialog.exec() != QDialog::Accepted) return;
+    if (auto r = applyAddProfile(session_, dialog.request()); !r) report(tr("Add profile"), err(r.error()));
 }
 
 void EditToolsController::connectPanels() {

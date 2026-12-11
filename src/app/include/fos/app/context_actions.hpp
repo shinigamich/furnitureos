@@ -14,6 +14,7 @@
 #include "fos/core/result.hpp"
 #include "fos/geometry/vec.hpp"
 #include "fos/project/commands.hpp"
+#include "fos/project/edge_banding.hpp"
 
 #include <optional>
 #include <string>
@@ -37,6 +38,7 @@ enum class ContextAction {
     Delete,
     Material,          ///< Submenu: project materials (panel or cabinet part).
     EdgeBands,         ///< Submenu: all / none / per side (panel or cabinet part).
+    CloseEdges,        ///< Submenu: band the open edges (visible / all) of the selection with a band.
     Machining,         ///< Panel machining dialog (free panels only).
     ConnectNeighbours, ///< Connect panels… dialog.
     Group,
@@ -47,6 +49,7 @@ enum class ContextAction {
     Interior,          ///< Interior tab of the cabinet inspector.
     AddShelf,          ///< One more adjustable shelf in an undivided cabinet interior.
     AddDivider,        ///< Divides an undivided cabinet interior into two columns.
+    PanelsBetween,     ///< "Shelves / partitions between…" for two free panels with a gap (distribute_panels.hpp).
     ConvertToPanels,   ///< "Convert to panels": the generated item becomes a group of free panels.
     SaveAsComponent,
     DrawPanelHere,     ///< Starts the Draw panel tool.
@@ -90,6 +93,8 @@ struct ContextMenuPlan {
 ///  * exactly one item: Rename, EditSize, SaveAsComponent (cabinets and panels);
 ///  * Panel / CabinetPart: Material (project has materials), EdgeBands (always: "none" works
 ///    without bands); Machining only for a free panel;
+///  * any selected item: CloseEdges when the project has edge bands;
+///  * exactly two free panel items with a gap between them: PanelsBetween;
 ///  * Cabinet / CabinetPart of an ordinary cabinet (not a desk or appliance gap): Interior;
 ///    AddShelf / AddDivider when the interior root is an undivided section without a hanging
 ///    rail or inner drawers; ConvertToPanels when exactly one item is selected.
@@ -119,6 +124,13 @@ core::Result<project::Command> contextMaterialCommand(const project::Project& pr
 /// overrides, so "raw" stays raw even where the cabinet rule would band). NotFound for an unknown band.
 core::Result<project::Command> contextEdgeBandCommand(const project::Project& project, const ContextMenuPlan& plan,
                                                       const EdgeBandChange& change);
+/// Targets of "Close with edge band" for the session selection: the selected parts (each with its
+/// item) when parts are selected, otherwise every selected item as a whole.
+std::vector<project::EdgeTarget> edgeTargets(const Session& session);
+/// commands::bandOpenEdges(edgeTargets(session), bandId, filter).
+core::Result<project::Command> closeEdgesCommand(const Session& session, const std::string& bandId,
+                                                 project::EdgeFilter filter);
+
 /// setShelfCount(root, shelfCount + 1) of cabinet `itemId`. InvalidArgument when the interior
 /// root is divided or holds a hanging rail / inner drawers (the shelf would have no defined place).
 core::Result<project::Command> addShelfCommand(const project::Project& project, const std::string& itemId);

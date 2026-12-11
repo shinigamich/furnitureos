@@ -19,6 +19,11 @@ Json toJson(const domain::PartShape& shape);
 /// limits of codec.hpp). Geometry is checked by checkPartShape().
 core::Result<domain::PartShape> shapeFromJson(const Json& json, std::string_view path);
 
+/// One contour as an array of vertices (shared with the profile section codec).
+Json contourJson(const geometry::Contour& contour);
+/// Structural decode of one contour array (kMaxContourVertices); `what` names it in messages.
+core::Result<geometry::Contour> contourFromJsonAt(const Json& json, std::string_view path, const std::string& what);
+
 /// Message of the kMaxShapeVertices limit.
 std::string totalVerticesMessage(std::size_t count);
 

@@ -33,6 +33,9 @@ std::optional<ConnectorType> connectorTypeFromString(std::string_view text) noex
 
 /// Default distance of the first / last connector from the ends of the contact, mm.
 inline constexpr double kDefaultEdgeOffset = 50.0;
+/// Default distance of a companion dowel from its cam lock (ConnectorSettings::addDowels), mm:
+/// one 32 mm system pitch (a GENERIC choice).
+inline constexpr double kDefaultDowelOffset = 32.0;
 /// Default allowed gap / overlap between the touching surfaces, mm.
 inline constexpr double kDefaultContactTolerance = 0.5;
 
@@ -60,6 +63,15 @@ struct ConnectorSettings {
     /// CamLock: face (A or B) of panel a (the edge panel) that carries the cam housings.
     /// B by default (a GENERIC choice; set it to the hidden face of the panel).
     domain::Face camFace = domain::Face::B;
+    /// Largest distance between neighbouring connectors, mm; 0 = not limited (the rule of
+    /// thumb decides). Used only when count is 0 and positions is empty (joints.hpp:
+    /// connectorPositions).
+    double maxSpacing = 0;
+    /// CamLock only: a dowel (defaultHardwareId(Dowel), hw.dowel_8x30) beside every cam lock,
+    /// `dowelOffset` mm from it towards the middle of the contact (a common cam + dowel pattern;
+    /// the dowels take the shear, the cams pull the joint tight).
+    bool addDowels = false;
+    double dowelOffset = kDefaultDowelOffset; ///< mm, > 0; used with addDowels.
     bool operator==(const ConnectorSettings&) const = default;
 };
 

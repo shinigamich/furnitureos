@@ -82,3 +82,108 @@ desktop window yet. The legs are **generic** fittings: check the real legs' data
 A free panel (for example a single shelf or a shaped board) is created with **File ▸ Import DXF outline…**
 ([chapter 11](11-files.md#importing-a-dxf-outline)), by a worktop or plinth ([chapter 5](05-kitchen-tools.md)),
 or comes from a component.
+
+### Bent panels
+
+A free panel can be **bent** along its length, like a radius door or a curved end panel: a straight part, one
+arc and another straight part. Add a panel (**Edit ▸ Add panel…**), select it and open the **Bend** section in
+Properties:
+
+* tick **Bent panel**;
+* **Radius** and **Radius measured on** (inner surface, neutral layer or outer surface);
+* **Angle** in degrees, up to 180;
+* **Inside of the bend**: face A or face B on the concave side;
+* **Straight before** and **Straight after** the arc, in mm;
+* **Flat blank measured on**: the layer whose length is the flat blank (developed) length. The neutral layer is
+  the usual choice; use another one if your bending table says so.
+
+Press **Apply** (one undo step). The panel's length becomes the flat blank length (straight before + arc + straight
+after); the summary line under the fields shows it. If the length is an expression, **Straight after** follows from
+it and cannot be typed. Untick **Bent panel** and apply to make the panel flat again (it keeps the flat blank
+length).
+
+What you get:
+
+* the 3D view, the photo render, the OBJ export, snapping and collision checks use the bent shape;
+* assembly drawings draw the bent outline from short straight pieces, and the isometric view draws the bent body.
+  Hidden-line removal is **approximate** for bent panels: other panels hide them, but a bent panel hides nothing,
+  not even its own far edges; a note in the drawing's diagnostics says so;
+* the part drawing shows the **flat blank** with centre lines at the start and end of the arc and a note such as
+  "Bent: R 300 inner, 90°, inside face A, straights 100 / 50 mm, developed on neutral; flat blank shown";
+* the part list, cut list and labels get a **Bend** entry; cutting plans, nesting and CAM use the flat blank and
+  say that **bending is a manual step** (CAM machines the flat blank in its flat coordinates);
+* validation warns when the inner radius is smaller than 8 × the thickness. This is a **generic rule of thumb**,
+  not data for your material: check with your supplier how tightly the board (for example a bendable plywood or a
+  kerfed board) may be bent.
+
+Not yet possible: more than one arc, an angle above 180°, a bent panel that also has a shape (contour), bent
+cabinet parts.
+
+## Profiles
+
+A **profile** is a cross-section extruded along a length: a cornice, a plinth or skirting profile, an aluminium
+frame profile, a handle profile, a rail, a tube post or leg, a glazing bead or a trim. It is a project item of its
+own, next to cabinets and panels.
+
+### Add a profile
+
+Choose **Edit ▸ Add profile…**:
+
+* **Section**: a section of the project library, or one of the generic built-in sections (rectangle bar 40 × 20,
+  square tube 20 × 2, round tube 25 × 2, L angle 30 × 30 × 3, quarter round R 20, cove cornice 60 × 60). The
+  built-ins are **generic shapes without price**; the one you choose is copied into the project library, where you
+  can enter its price per metre and stock length;
+* **Length**: the long-point length. With mitred ends it is measured between the long points;
+* **Runs**: along X (left to right, the section stands with its width towards the back and its height up), along
+  Y (front to back) or along Z (upright, a post or leg);
+* **Start cut** and **End cut**: 0° is a square cut, 45° a corner mitre (up to 80°). The sign chooses on which side
+  of the section the long point lies; the plane chooses whether the mitre runs across the section width or height;
+* **X / Y / Z**: the minimum corner of the profile's box. With a cabinet selected it starts on top of the cabinet
+  (a cornice), otherwise right of the model.
+
+The line under the fields shows the resulting box or the reason the profile cannot be made (for example two mitres
+that meet inside a short piece). **OK** adds the profile in one undo step.
+
+### Edit a profile
+
+Select the profile. **Properties** shows its name, the **Placement** fields (position and rotation about all three
+axes) and the **Profile** section: section, length and both end cuts. Press **Apply** (one undo step). The summary
+shows the section size and area, the short length between the mitres, the price per metre and the stock length, or
+says that they are unknown. The 3D move, rotate, copy, array and mirror tools work on profiles as on panels; pushing
+an end of a profile in the 3D view changes its length.
+
+### Profile sections in the library
+
+**Project ▸ Libraries… ▸ Profiles** lists the sections of the project. A section has an id, a name, manufacturer,
+code, supplier, material and finish (free text), the **stock length** of a bought bar and the **price per metre**
+(0 = unknown in both), a colour and its outline:
+
+* **Shape**: rectangle bar, rectangular tube, round tube or bar, L angle, quarter round or cove cornice, with their
+  sizes; the drawing on the right shows the section;
+* **Import DXF outline…**: the largest closed loop of the file is the outline, closed loops inside it are holes
+  (tubes). Lines, arcs, circles and polylines are read; units come from the file, otherwise millimetres;
+* **Current outline (kept)** leaves the stored outline as it is.
+
+A section that a profile uses cannot be deleted; a change that would break a profile (for example a section too wide
+for its mitres) is refused with the reason. Sections are also written to and read from `.foslib` library files.
+
+### What you get
+
+* 3D view, snapping (corner and middle points of the long edges), selection and collision checks. Collisions with
+  panels and other profiles are checked **by bounding boxes**: the section shape and the mitres are not taken into
+  account, and the warning says so;
+* assembly drawings show the section outline at both ends and lines along the length; on mitred ends the drawn
+  outline follows the cut. Hidden-line removal is **approximate**: panels hide profiles, a profile hides nothing. The
+  isometric view and the overview drawings do not show profiles yet (a note says so); there are no part drawings of
+  profiles;
+* **Production** has the tabs **Profiles** (one row per length and end cuts, with the short length, quantity and
+  metres) and **Profile sections** (pieces, metres, stock length, a lower bound of bars, cost); both export as CSV.
+  The job pack gets a **Profiles** section when the project has profiles;
+* the **Cutting** workspace plans the bars per section (see [chapter 8](08-cutting-and-nesting.md));
+* **Quotes** price profiles per metre. A section without a price is listed as **unpriced** and is not in the total;
+  no price is ever guessed;
+* on the command line, `fos report <file.fosp> profiles` and `fos report <file.fosp> profilesections` print the
+  tables, and `fos profile-cut <file.fosp>` prints the bar plans.
+
+Not yet possible: curved or swept profiles, copes and notches, end caps, profiles inside cabinets (profiles are free
+items), per-section saw settings in the application (the command and file support them).

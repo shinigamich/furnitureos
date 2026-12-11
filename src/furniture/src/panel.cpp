@@ -95,6 +95,19 @@ core::Result<PanelResult> generatePanel(const PanelDefinition& def, const Librar
         };
         if (auto r = applyContour(p, *def.contour, lookup, "panel '" + def.id.str() + "'"); !r) return r.error();
     }
+    if (def.bend) {
+        if (def.contour)
+            return fail(core::ErrorCode::InvalidArgument, "a bent panel cannot also have a contour in this version.");
+        if (auto r = domain::checkBend(*def.bend, length, m->thickness); !r)
+            return fail(core::ErrorCode::InvalidArgument, r.error().message);
+        p.bend = def.bend;
+        // Same rotation as the flat panel; the bent body's box gets its minimum corner at o.
+        Transform rotation = p.placement;
+        rotation.origin = {};
+        const geometry::Aabb box = p.localBounds().transformed(rotation);
+        rotation.origin = o - box.min;
+        p.placement = rotation;
+    }
     return out;
 }
 

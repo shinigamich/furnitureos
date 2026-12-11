@@ -8,7 +8,7 @@ std::vector<DiagnosticRow> diagnosticRows(const project::Resolved& resolved,
     std::vector<DiagnosticRow> rows;
     auto ownerOfPart = [&](const std::string& id) -> std::string {
         for (const auto& a : resolved.model.assemblies)
-            if (a.findPart(domain::PartId(id))) return a.id.str();
+            if (a.findPart(domain::PartId(id)) || a.findProfile(domain::PartId(id))) return a.id.str();
         return {};
     };
     for (const auto& d : resolved.diagnostics) {

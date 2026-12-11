@@ -223,6 +223,59 @@ core::Result<EditResult> setShelfCount(CabinetDefinition& definition, const Libr
                                        int count) {
     return editSection(definition, libs, path, [&](Section& s) -> core::Result<void> {
         s.shelfCount = count;
+        s.shelfRule.reset();
+        return {};
+    });
+}
+
+core::Result<EditResult> setShelfRule(CabinetDefinition& definition, const Libraries& libs, const std::string& path,
+                                      const std::optional<SpacingRule>& rule) {
+    return editSection(definition, libs, path, [&](Section& s) -> core::Result<void> {
+        s.shelfRule = rule;
+        s.shelfCount = 0;
+        return {};
+    });
+}
+
+core::Result<EditResult> setDividerRule(CabinetDefinition& definition, const Libraries& libs, const std::string& path,
+                                        SplitDirection direction, const std::optional<SpacingRule>& rule) {
+    return editSection(definition, libs, path, [&](Section& s) -> core::Result<void> {
+        const std::string label = "Section '" + (path.empty() ? std::string("root") : path) + "'";
+        if (!rule) {
+            if (!s.dividerRule)
+                return core::makeError(core::ErrorCode::InvalidArgument,
+                                       label + " has no divider rule to remove.", path);
+            Section tmpl = s.children.empty() ? Section{} : std::move(s.children.front());
+            s.split = SplitDirection::None;
+            s.dividerRule.reset();
+            s.children.clear();
+            s.shelfCount = tmpl.shelfCount;
+            s.shelfRule = std::move(tmpl.shelfRule);
+            s.hangingRail = std::move(tmpl.hangingRail);
+            s.innerDrawers = std::move(tmpl.innerDrawers);
+            if (!s.front) s.front = std::move(tmpl.front);
+            return {};
+        }
+        if (direction == SplitDirection::None)
+            return core::makeError(core::ErrorCode::InvalidArgument,
+                                   label + ": a divider rule needs a direction (Vertical for partitions, Horizontal "
+                                           "for fixed shelves).", path);
+        if (s.split == SplitDirection::None) {
+            Section tmpl;
+            tmpl.shelfCount = s.shelfCount;
+            tmpl.shelfRule = std::move(s.shelfRule);
+            tmpl.hangingRail = std::move(s.hangingRail);
+            tmpl.innerDrawers = std::move(s.innerDrawers);
+            s.shelfCount = 0;
+            s.shelfRule.reset();
+            s.hangingRail.reset();
+            s.innerDrawers.reset();
+            s.children.assign(1, std::move(tmpl));
+        } else if (s.children.size() > 1) {
+            s.children.erase(s.children.begin() + 1, s.children.end());
+        }
+        s.split = direction;
+        s.dividerRule = rule;
         return {};
     });
 }
@@ -255,6 +308,8 @@ core::Result<EditResult> splitSection(CabinetDefinition& definition, const Libra
         }
         s.children.front().shelfCount = s.shelfCount;
         s.shelfCount = 0;
+        s.children.front().shelfRule = std::move(s.shelfRule);
+        s.shelfRule.reset();
         s.children.front().hangingRail = std::move(s.hangingRail); // a rail belongs to a leaf
         s.hangingRail.reset();
         s.children.front().innerDrawers = std::move(s.innerDrawers); // inner drawers belong to a leaf

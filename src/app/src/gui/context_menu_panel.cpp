@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Material ▸ and Edge bands ▸ submenus of the context menu (one panel or one cabinet part).
+// Material ▸ and Edge bands ▸ submenus of the context menu (one panel or one cabinet part) and
+// Close with edge band ▸ (any selection).
 #include "context_menu.hpp"
 
 #include "fos/app/session.hpp"
@@ -14,6 +15,32 @@ void ContextMenuController::addPanelSubmenu(QMenu* menu, ContextAction which) {
     const project::Project& project = session_.project();
     const domain::Part* part = session_.findPart(plan_.partId);
     const auto& libs = project.libraries;
+
+    if (which == ContextAction::CloseEdges) {
+        QMenu* sub = menu->addMenu(tr("Close with edge band"));
+        sub->setObjectName(QStringLiteral("ctxCloseEdgesMenu"));
+        sub->menuAction()->setObjectName(QStringLiteral("ctxCloseEdges"));
+        sub->setToolTipsVisible(true);
+        const std::pair<project::EdgeFilter, QString> filters[] = {
+            {project::EdgeFilter::Visible, tr("Open visible edges")}, {project::EdgeFilter::All, tr("All open edges")}};
+        for (const auto& [filter, title] : filters) {
+            QMenu* bands = sub->addMenu(title);
+            const QString key = filter == project::EdgeFilter::Visible ? QStringLiteral("visible") : QStringLiteral("all");
+            bands->menuAction()->setObjectName(QStringLiteral("ctxCloseEdges:") + key);
+            bands->menuAction()->setToolTip(filter == project::EdgeFilter::Visible
+                                                ? tr("Edges without a band that no other part covers")
+                                                : tr("Every edge without a band, also those against another part"));
+            for (const auto& b : libs.edgeBands) {
+                QAction* a = bands->addAction(
+                    tr("%1 (%2 mm)").arg(QString::fromStdString(b.name), QString::number(b.thickness)));
+                a->setObjectName(QStringLiteral("ctxCloseEdges:%1:%2").arg(key, QString::fromStdString(b.id.str())));
+                connect(a, &QAction::triggered, this, [this, f = filter, id = b.id.str()] {
+                    runCommand(tr("Close with edge band"), closeEdgesCommand(session_, id, f));
+                });
+            }
+        }
+        return;
+    }
 
     if (which == ContextAction::Material) {
         QMenu* sub = menu->addMenu(tr("Material"));

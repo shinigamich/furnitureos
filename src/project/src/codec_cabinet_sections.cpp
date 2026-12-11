@@ -280,6 +280,39 @@ core::Result<furniture::InnerDrawerSpec> innerDrawersFromJson(const Json& json, 
     return d;
 }
 
+/// Only the field of the rule's mode is written.
+Json spacingRuleJson(const furniture::SpacingRule& rule) {
+    Json j = Json::object();
+    j["mode"] = furniture::toString(rule.mode);
+    switch (rule.mode) {
+    case furniture::SpacingMode::Count: j["count"] = rule.count; break;
+    case furniture::SpacingMode::Step: j["step"] = rule.step; break;
+    case furniture::SpacingMode::MinGap: j["minGap"] = rule.minGap; break;
+    case furniture::SpacingMode::Positions: j["positions"] = rule.positions; break;
+    }
+    return j;
+}
+
+core::Result<double> positionFromJson(const Json& json, std::string_view path) {
+    return readNumber(json, path, Num::NonNegative);
+}
+
+core::Result<furniture::SpacingRule> spacingRuleFromJson(const Json& json, std::string_view path) {
+    using furniture::SpacingMode;
+    Reader r(json, path, "a spacing rule");
+    furniture::SpacingRule rule;
+    r.token("mode", rule.mode, furnitureEnum<SpacingMode>(),
+            furnitureTokens({SpacingMode::Count, SpacingMode::Step, SpacingMode::MinGap, SpacingMode::Positions}), true);
+    r.integerInRange("count", rule.count, 0, furniture::limits::kMaxShelvesPerSection);
+    r.number("step", rule.step, Num::NonNegative);
+    r.number("minGap", rule.minGap, Num::NonNegative);
+    r.limitArray("positions", static_cast<std::size_t>(furniture::limits::kMaxShelvesPerSection), "positions");
+    r.array("positions", rule.positions, positionFromJson);
+    r.rejectUnknown();
+    if (!r.ok()) return r.error();
+    return rule;
+}
+
 } // namespace
 
 Json toJson(const furniture::Section& s) {
@@ -292,6 +325,9 @@ Json toJson(const furniture::Section& s) {
     if (s.hangingRail) j["hangingRail"] = hangingRailJson(*s.hangingRail);
     // Written only when set, so files without inner drawers stay byte-identical.
     if (s.innerDrawers) j["innerDrawers"] = innerDrawersJson(*s.innerDrawers);
+    // Written only when set, so files without spacing rules stay byte-identical.
+    if (s.shelfRule) j["shelfRule"] = spacingRuleJson(*s.shelfRule);
+    if (s.dividerRule) j["dividerRule"] = spacingRuleJson(*s.dividerRule);
     Json children = Json::array();
     for (const auto& c : s.children) children.push_back(toJson(c));
     j["children"] = std::move(children);
@@ -309,6 +345,8 @@ core::Result<furniture::Section> sectionFromJson(const Json& json, std::string_v
     if (const Json* f = r.find("front"); f != nullptr && !f->is_null()) r.nested("front", s.front, frontFromJson);
     r.nested("hangingRail", s.hangingRail, hangingRailFromJson);
     r.nested("innerDrawers", s.innerDrawers, innerDrawersFromJson);
+    r.nested("shelfRule", s.shelfRule, spacingRuleFromJson);
+    r.nested("dividerRule", s.dividerRule, spacingRuleFromJson);
     r.limitArray("children", furniture::limits::kMaxSectionChildren, "child sections");
     r.array("children", s.children, sectionFromJson);
     r.rejectUnknown();

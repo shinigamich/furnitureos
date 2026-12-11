@@ -200,3 +200,84 @@ TEST(RenderScene, RoomSolidsFacingInterior) {
     EXPECT_NEAR(std::abs(s.shading[4].uAxis.x), 1.0f, 1e-6f);
     EXPECT_NEAR(s.shading[4].vAxis.z, 1.0f, 1e-6f);
 }
+
+// Bent part (ADR-0009): the swept body, bands on its long edge, texture along the bend.
+// Quarter bend toward A: R_i 300, T 18, lead-in 100, 400 wide; arc centre (100, *, 318).
+TEST(RenderScene, BentPartIsTheSweptBody) {
+    domain::Model m = singlePanel(domain::MaterialKind::Particleboard);
+    domain::Part& p = m.assemblies[0].parts[0];
+    domain::PartBend b;
+    b.radius = 300;
+    b.angle = 90;
+    b.straightBefore = 100;
+    p.bend = b;
+    p.length = 150 + 3.14159265358979323846 / 2 * 309; // lead-out 50
+    SceneOptions o;
+    o.defaultFloor = false;
+    const Scene s = buildScene(m, o);
+    EXPECT_TRUE(s.diagnostics.empty());
+    EXPECT_EQ(s.partCount, 1u);
+    EXPECT_GT(s.bvh.triangleCount(), 12u);
+    EXPECT_NEAR(s.furnitureMax.x, 418.0f, 1e-3f);
+    EXPECT_NEAR(s.furnitureMax.z, 368.0f, 1e-3f);
+    // Down through the concave side at x = 300 (inside the bounding box): the ray meets the arc
+    // inner face A at z = 318 - sqrt(300^2 - 200^2) = 94.39.
+    const auto h = s.bvh.intersect({{300, 200, 500}, {0, 0, -1}});
+    ASSERT_TRUE(h);
+    // Chords (render chord tolerance 635.4 / 2000 = 0.32 mm) lie inside each circle, so the hit is
+    // slightly above the exact face, by up to the tolerance over the face's slope.
+    EXPECT_GT(500.0f - h->t, 94.38f);
+    EXPECT_LT(500.0f - h->t, 94.39f + 0.5f);
+    // Horizontally at z = 300 from x = 1000 toward -X: the lead-out ends at z = 368, so the ray
+    // hits the outer face B of the arc at x = 100 + sqrt(318^2 - 18^2) = 417.49.
+    const auto side = s.bvh.intersect({{1000, 200, 300}, {-1, 0, 0}});
+    ASSERT_TRUE(side);
+    EXPECT_LT(1000.0f - side->t, 417.50f);
+    EXPECT_GT(1000.0f - side->t, 417.49f - 0.5f);
+    // Face A on the lead-out (normal -X): its texture u follows the bent length, i.e. +Z.
+    bool found = false;
+    for (const TriangleShading& sh : s.shading)
+        if (sh.normal.x < -0.999f && sh.uAxis.z > 0.999f) found = true;
+    EXPECT_TRUE(found);
+}
+
+// A handle on a bent front sits on the bent face (ADR-0009). Door: R_i 300 toward A, lead-in 100,
+// lead-out 400 (L = 100 + pi/2 x 309 + 400), holes on face A at u = 700 and 828, v = 300. The
+// lead-out face A is the plane x = 100 + 300 = 400 (normal -X), the holes at z = 318 + (u - 585.38),
+// so the bar (24..36 mm off the face) spans x 364..376, y 294..306.
+TEST(RenderScene, HandleFollowsABentFront) {
+    domain::Model m = singlePanel(domain::MaterialKind::Particleboard);
+    domain::Assembly& a = m.assemblies[0];
+    domain::Part& p = a.parts[0];
+    p.width = 600;
+    domain::PartBend b;
+    b.radius = 300;
+    b.angle = 90;
+    b.straightBefore = 100;
+    p.bend = b;
+    const double arcEnd = 100 + 3.14159265358979323846 / 2 * 309;
+    p.length = arcEnd + 400;
+    domain::HardwareDefinition handle;
+    handle.id = domain::HardwareId("hw.handle");
+    handle.kind = domain::HardwareKind::Handle;
+    m.hardwareCatalog.push_back(handle);
+    domain::HardwareInstance inst;
+    inst.id = domain::HardwareInstanceId("h1");
+    inst.definition = handle.id;
+    inst.parts = {p.id};
+    a.hardware.push_back(inst);
+    for (const double u : {700.0, 828.0}) {
+        domain::Operation op;
+        op.id = domain::OperationId("h1." + std::to_string(static_cast<int>(u)));
+        op.source = "h1";
+        op.shape = domain::Hole{domain::Face::A, u, 300, 5, 12, false};
+        p.operations.push_back(op);
+    }
+    SceneOptions o;
+    o.defaultFloor = false;
+    const Scene s = buildScene(m, o);
+    const float zMid = static_cast<float>(318 + (764 - arcEnd));
+    const auto hit = s.bvh.intersect({{370, -100, zMid}, {0, 1, 0}});
+    ASSERT_TRUE(hit);
+    EXPECT_NEAR(hit->t, 394.0f, 1e-2f); // the bar's side y = 294
+}

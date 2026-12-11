@@ -22,6 +22,86 @@ The **Drawing** list offers, for each item:
   does not fit is refused with the required and available size, never silently changed.
 * **Sheet**: when a drawing needs several sheets.
 * **Zoom**: 100 % = real paper size on a correctly calibrated screen.
+* **ESKD**: ESKD / DSTU sheet instead of the simple title block (see below). The default comes from **Edit ▸
+  Preferences ▸ General ▸ Drawing sheets**.
+
+## ESKD / DSTU sheets
+
+With **ESKD** switched on, the sheet has the frame of GOST 2.301 (20 mm filing margin on the left, 5 mm on the other
+sides) and the main title block form 1 of GOST 2.104 / ДСТУ ГОСТ 2.104 (185 × 55 mm) in the bottom right corner,
+plus the 70 × 14 mm box (column 26) with the designation turned upside down in the top left corner. The program
+fills in what it knows:
+
+* **Name**: the drawing title; **designation**: the project name unless you type one;
+* **Scale**, **Sheet** / **Sheets** (the sheet number and count of the drawing);
+* **Drawn**: the author and date of the project;
+* **Material** and **Mass** only on a sheet with a single part: the material name, and the mass from the material
+  **density** in the library (left empty when the density is not set; the mass is never estimated).
+
+Signatures are left empty for signing by hand. The paper must be at least 185 mm wide.
+
+In the **Drawing Studio** every sheet has its own **ESKD title block** group in the sheet panel: tick it, then type
+the designation, material, mass, letter, organisation and the surname and date of each person (Drawn, Checked,
+Tech. control, Std. control, Approved) and press **Apply sheet**. Empty fields keep the automatic values. New sheets
+take the ESKD setting from the preferences.
+
+## Drawing Studio: one view per run
+
+A project elevation or plan shows one straight run of items. When the items you place form several runs (for
+example an L-shaped kitchen), **Place view…** puts one view per run on the sheet, one above the other, each
+captioned with its run ("Run 1", "Run 2", …). For an existing view, choose the run in **Run** in the view panel and
+press **Apply view**.
+
+## Drawing Studio: part drawings
+
+**Create part drawings…** in the view panel adds sheets with one drawing for each distinct part of the ticked items
+(none ticked = the whole project), like bCAD's part drawings and blank sizes. Identical parts (same material, size,
+edge bands, machining and shape, as in the cut list) are drawn once with their quantity and part numbers. Each
+drawing shows the face view with holes, grooves and the outline, automatic dimensions, the part name, material,
+**finished size**, **cut size** (blank size after the edge band allowance, the same value as in the cut list), edge
+bands on each edge and the quantity.
+
+Choose which parts to draw: **All parts**, **Only parts with machining** or **Only shaped parts**, the **paper** (A4
+portrait, A4 landscape or A3 landscape) and the **ESKD title block**. Each drawing gets the largest scale of 1:1, 1:2,
+1:5, 1:10 or 1:20 at which it fits the sheet; small parts share a sheet, and a new sheet is started when one is
+full. The **Quantity** of a part drawing can be changed in the view panel.
+
+## Drawing Studio: modify tools
+
+The tool bar of the Drawing Studio has the drafting edits of a 2D CAD program. Each finished edit is one step of
+**Undo**. Values are paper millimetres, like all lines you draw on the sheet. The tool keys work while the sheet has
+the keyboard focus (click the sheet first).
+
+| Tool | Key | How it works |
+|------|-----|--------------|
+| **Offset** | O | Click a line, polyline, circle or arc, then click the side for the parallel copy. The tool stays on the same object, so more clicks add more copies; Esc picks another object. |
+| **Trim** | T | Click each piece to remove: it is cut at the nearest crossing objects. Click piece after piece; Esc stops. |
+| **Extend** | E | Click near the end of a line, arc or open polyline: it is lengthened to the next object. Click end after end; Esc stops. |
+| **Fillet** | F | Click two lines on the parts to keep: they are joined by an arc of the typed radius (radius 0 makes a sharp corner). |
+| **Chamfer** | Shift+F | Click two lines: they are joined by a bevel at the two typed distances (the first distance on the first line). |
+| **Explode** | X | Splits the selected polylines and rectangles into separate lines. |
+
+Offset distance, fillet radius and chamfer distances are shown in a value box near the cursor. Type a number (for a
+chamfer two numbers, for example `5x10`; Tab moves between them) and press Enter: the value is used and remembered
+for the next use of the tool while the program runs. The status line shows the current value and what to click; if an
+edit is impossible (for example the lines are parallel or the radius does not fit), the reason appears there and the
+drawing does not change. After an edit the new or changed objects are selected.
+
+## Drawing Studio: ordinate dimensions and level marks
+
+**Ordinate X** and **Ordinate Y** dimension many points from one base, as ESKD ordinate dimensions: click the base
+point (it gets the value 0), then click each point to dimension. Every point gets a leader to a common line beside
+the base with its distance from the base along X (or Y), in model millimetres at the view scale. Snap to the corners
+of a model view so the values follow the model when it changes. Enter or Esc ends the series.
+
+**Level mark** marks heights as on building drawings (a triangle with its tip on the level, on a shelf with the
+value): click the base point (zero level), then the point to mark, then where the mark goes; the shelf points away
+from the point. The value is signed: in metres with three decimals (`+0,720`, `-0,150`, `±0,000`) or in millimetres
+(`+720`). Choose the unit in the menu of the **Level mark** button; with level marks selected, the choice also
+changes them (one Undo step).
+
+Ordinates and level marks on a pictorial (isometric or exploded) view are marked as not true lengths, as other
+dimensions there.
 
 ## Editing dimensions (annotations)
 

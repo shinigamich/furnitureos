@@ -5,8 +5,8 @@
 
 #include <cstddef>
 
-/// `.foslib` library files: materials, edge bands and hardware definitions that can be
-/// shared between projects. Container kind "furnitureos-library", version 1.
+/// `.foslib` library files: materials, edge bands, hardware definitions and profile sections
+/// (ADR-0010) that can be shared between projects. Container kind "furnitureos-library", version 1.
 namespace fos::formats {
 
 inline constexpr std::string_view kLibraryFormatKind = "furnitureos-library";
@@ -17,18 +17,21 @@ struct Library {
     std::vector<domain::Material> materials;
     std::vector<domain::EdgeBand> edgeBands;
     std::vector<domain::HardwareDefinition> hardware;
-    /// Payload keys other than "materials", "edgeBands", "hardware" found in a loaded
-    /// file; written back unchanged.
+    /// Profile sections (ADR-0010); payload key "profileSections", written only when not empty.
+    std::vector<domain::ProfileSection> profileSections;
+    /// Payload keys other than "materials", "edgeBands", "hardware", "profileSections" found in
+    /// a loaded file; written back unchanged.
     Json extra = Json::object();
 };
 
 /// Kind, current version and migrations (none yet) of library files.
 const FormatSpec& libraryFormatSpec();
 
-/// The library part of a model (materials, edge bands, hardware catalogue).
+/// The library part of a model (materials, edge bands, hardware catalogue, profile sections).
 Library libraryOf(const domain::Model& model);
 
-/// Payload object {"materials": [...], "edgeBands": [...], "hardware": [...], <extra>}.
+/// Payload object {"materials": [...], "edgeBands": [...], "hardware": [...]
+/// [, "profileSections": [...]], <extra>}.
 Json libraryToJson(const Library& library);
 
 /// Strict decode (see codec.hpp). Ids must be unique within each list.
@@ -60,7 +63,7 @@ enum class ConflictPolicy {
 };
 
 enum class MergeAction { Added, Skipped, Replaced, Renamed };
-enum class LibraryCategory { Material, EdgeBand, Hardware };
+enum class LibraryCategory { Material, EdgeBand, Hardware, ProfileSection };
 const char* toString(MergeAction action) noexcept;
 const char* toString(LibraryCategory category) noexcept;
 
@@ -73,7 +76,7 @@ struct MergeEntry {
 };
 
 struct MergeReport {
-    std::vector<MergeEntry> entries; ///< One per incoming entry: materials, edge bands, hardware; file order.
+    std::vector<MergeEntry> entries; ///< One per incoming entry: materials, edge bands, hardware, profile sections; file order.
     std::size_t count(MergeAction action) const noexcept;
 };
 

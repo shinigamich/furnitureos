@@ -21,11 +21,18 @@ const domain::HardwareDefinition* Libraries::findHardware(const domain::Hardware
     return nullptr;
 }
 
+const domain::ProfileSection* Libraries::findProfileSection(const domain::ProfileSectionId& id) const noexcept {
+    for (const auto& p : profileSections)
+        if (p.id == id) return &p;
+    return nullptr;
+}
+
 domain::Model toModel(const Libraries& libraries, std::vector<domain::Assembly> assemblies) {
     domain::Model m;
     m.materials = libraries.materials;
     m.edgeBands = libraries.edgeBands;
     m.hardwareCatalog = libraries.hardware;
+    m.profileSections = libraries.profileSections;
     m.assemblies = std::move(assemblies);
     return m;
 }
@@ -55,6 +62,15 @@ core::Result<Section*> findSection(Section& root, std::string_view path) {
     auto r = findSection(static_cast<const Section&>(root), path);
     if (!r) return r.error();
     return const_cast<Section*>(r.value());
+}
+
+bool hasShelves(const Section& section) noexcept { return section.shelfCount != 0 || section.shelfRule.has_value(); }
+
+bool containsSpacingRules(const Section& section) noexcept {
+    if (section.shelfRule || section.dividerRule) return true;
+    for (const auto& c : section.children)
+        if (containsSpacingRules(c)) return true;
+    return false;
 }
 
 std::optional<DrawerBoxSpec> drawerBoxFor(const FrontSpec& front, std::size_t index) {

@@ -20,6 +20,7 @@ QString categoryText(formats::LibraryCategory category) {
     case formats::LibraryCategory::Material: return tr("Material");
     case formats::LibraryCategory::EdgeBand: return tr("Edge band");
     case formats::LibraryCategory::Hardware: return tr("Hardware");
+    case formats::LibraryCategory::ProfileSection: return tr("Profile section");
     }
     return {};
 }
@@ -34,7 +35,7 @@ core::Result<project::Project> loadMergeSource(const std::filesystem::path& path
 std::vector<MergeSourceRow> mergeSourceRows(const project::Project& source) {
     std::vector<MergeSourceRow> rows;
     for (const auto& item : source.items)
-        rows.push_back({item.id(), q(item.name()), item.isCabinet() ? tr("Cabinet") : tr("Panel")});
+        rows.push_back({item.id(), q(item.name()), item.isCabinet() ? tr("Cabinet") : item.isProfile() ? tr("Profile") : tr("Panel")});
     return rows;
 }
 

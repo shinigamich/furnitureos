@@ -3,6 +3,7 @@
 #include "fos/domain/hardware.hpp"
 #include "fos/domain/material.hpp"
 #include "fos/domain/part.hpp"
+#include "fos/domain/profile.hpp"
 
 #include <string>
 #include <vector>
@@ -20,11 +21,15 @@ struct Assembly {
     geometry::Transform placement; ///< Assembly frame -> project (room) frame.
     std::vector<Part> parts;
     std::vector<HardwareInstance> hardware;
+    /// Profile parts (ADR-0010): straight extrusions of library sections, a separate list so
+    /// that panel consumers never see them.
+    std::vector<ProfilePart> profiles;
 
-    /// Bounding box of all parts in the assembly frame.
+    /// Bounding box of all parts and profile parts in the assembly frame.
     geometry::Aabb bounds() const;
     const Part* findPart(const PartId& id) const;
     Part* findPart(const PartId& id);
+    const ProfilePart* findProfile(const PartId& id) const;
 };
 
 /// The resolved engineering model of a project: the single input for drawings,
@@ -36,11 +41,14 @@ struct Model {
     std::vector<EdgeBand> edgeBands;
     std::vector<HardwareDefinition> hardwareCatalog;
     std::vector<Assembly> assemblies;
+    /// Profile section library (ADR-0010); empty when the project has no profiles.
+    std::vector<ProfileSection> profileSections;
 
     const Material* findMaterial(const MaterialId& id) const;
     const EdgeBand* findEdgeBand(const EdgeBandId& id) const;
     const HardwareDefinition* findHardware(const HardwareId& id) const;
     const Assembly* findAssembly(const AssemblyId& id) const;
+    const ProfileSection* findProfileSection(const ProfileSectionId& id) const;
 };
 
 /// Saw size of a part before edge banding is applied.

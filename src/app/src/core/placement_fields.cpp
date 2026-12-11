@@ -4,6 +4,7 @@
 #include "fos/app/edit_tools.hpp"
 #include "fos/app/parameter_rows.hpp"
 #include "fos/app/session.hpp"
+#include "fos/project/profile_item.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -78,6 +79,9 @@ std::optional<PlacementView> placementView(const project::Project& project, cons
         v.length = parameterValue(*item, "length");
         v.width = parameterValue(*item, "width");
         if (const domain::Material* m = resolved.model.findMaterial(panel->panel.material)) v.thickness = m->thickness;
+    } else if (const auto* prof = item->profile()) {
+        v.profile = true;
+        v.length = prof->length;
     }
     return v;
 }
@@ -133,6 +137,10 @@ core::Result<project::Command> placementCommand(const project::Project& project,
     }
     case PlacementField::Length:
     case PlacementField::Width:
+        if (item->profile() && field == PlacementField::Length)
+            return project::commands::setParameter(itemId, project::kProfileLengthParameter, value);
+        if (item->profile())
+            return invalid("'" + item->name() + "' is a profile: its section sets the width; change the section.");
         if (!item->panel())
             return invalid("'" + item->name() +
                            "' is a cabinet: change its width, height and depth in the parameters below.");

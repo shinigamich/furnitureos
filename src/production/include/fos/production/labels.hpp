@@ -28,6 +28,10 @@ struct Label {
     /// '?'). The SVG label prints LabelText::shaped and that code instead of the rectangle.
     bool shaped = false;
     std::string outlineEdgeCode;
+    /// Bent part (ADR-0009): the bend (nullopt = flat). The SVG label prints LabelText::bent with
+    /// the radius and angle in bold; length is the developed (flat blank) length.
+    std::optional<domain::PartBend> bend;
+    double bendStraightAfter = 0;
     int indexInGroup = 0;  ///< 1-based position inside its cut-list group.
     int groupQuantity = 0; ///< Size of that group.
 
@@ -48,6 +52,7 @@ struct LabelText {
     std::string cut = "Cut";
     std::string number = "No.";
     std::string shaped = "Shaped";
+    std::string bent = "Bent"; ///< Bent parts (ADR-0009), followed by "R<radius> <angle>°".
 };
 
 /// Machine-readable code printed on each part label.

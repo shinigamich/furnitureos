@@ -29,6 +29,7 @@ class Session;
 namespace fos::app::gui {
 
 class NestingSettingsForm;
+class ProfileCuttingBox;
 
 /// Paints an SVG document scaled to fit, keeping its aspect ratio.
 class SvgView : public QWidget {
@@ -65,6 +66,8 @@ public:
     /// Kind of the sheet shown (nullopt when none).
     std::optional<PlanKind> shownSheetKind() const;
     NestingSettingsForm* nestingSettings() const noexcept { return nesting_; }
+    /// Profile bars (ADR-0010); hidden while the project has no profile parts.
+    ProfileCuttingBox* profileCutting() const noexcept { return profiles_; }
     /// Same as pressing "Apply and re-optimise".
     void apply() { applySettings(); }
     /// Workshop offcut stock (`.fosremnants`): use `path` (remembered in QSettings) and offer
@@ -115,6 +118,7 @@ private:
     QLabel* error_;
     QLabel* routed_;
     NestingSettingsForm* nesting_;
+    ProfileCuttingBox* profiles_ = nullptr;
     QCheckBox* useWorkshop_ = nullptr;
     QLabel* workshopFile_ = nullptr;
     QLabel* workshopSummary_ = nullptr;

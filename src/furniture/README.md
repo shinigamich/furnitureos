@@ -50,6 +50,33 @@ Errors name the section and the numbers (sum of fixed sizes, available space, ex
 amount). Adjustable shelves: n shelves leave n + 1 equal clear spaces; each shelf is
 `shelf_clearance` shorter than the opening at both ends and set back `shelf_setback`.
 
+### Shelves and dividers by rule
+
+`Section::shelfRule` (leaf; `shelfCount` must be 0) places the adjustable shelves and
+`Section::dividerRule` (split section) the partitions (`Vertical`) or fixed shelves (`Horizontal`)
+by a `SpacingRule` that is saved with the cabinet and evaluated again on every generation, so the
+boards follow a resize. `spacingOffsets(rule, span, T, limit)` (spacing.hpp) gives the distance from
+the start of the span (inner bottom / left face) to the near face of each board:
+
+| Mode | Value | Boards | Offsets |
+| --- | --- | --- | --- |
+| `Count` | `count` n | n | equal clear gaps `c = (span - nT) / (n + 1)`: `k c + (k - 1) T` |
+| `Step` | `step` s (> T) | `floor(span / s)` (a remainder gap at the end) | far face at `k s`: `k s - T` |
+| `MinGap` | `minGap` g (> 0) | `floor((span - g) / (g + T))` | as `Count` with that n |
+| `Positions` | `positions` (ascending) | one per entry | as given; every gap, the last one included, > 0 |
+
+Example (span 684, T 18): `Count` 2 -> 216, 450; `Step` 320 -> 302, 622 (at span 1000: 302, 622,
+942); `MinGap` 250 -> 333. More boards than the limit (`kMaxShelvesPerSection`,
+`kMaxSectionChildren - 1`) or a rule that leaves no clear gap is refused with the numbers.
+
+A section with a `dividerRule` holds exactly ONE child, the compartment TEMPLATE: it is generated in
+every compartment (paths `P.1`, `P.2`, … as for an ordinary split, so slots stay
+`shelf.P.k.j`); the child's own size is not used. `setDividerRule` (edit.hpp) turns a leaf into such
+a section (the template takes its shelves, rail and inner drawers) and with `nullopt` back into a
+leaf with the template's content. Rules are refused in L-corner, appliance-gap and desk
+constructions (`Unsupported`). Project files store `shelfRule` / `dividerRule` only when set
+(`mode` plus the field of that mode).
+
 ### Shared panels (interior dividers)
 
 A partition or fixed shelf can be drilled at the same spot from both faces. Rule (constant

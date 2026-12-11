@@ -39,13 +39,14 @@ struct LibraryRefs {
     std::vector<std::string> materials;
     std::vector<std::string> edgeBands;
     std::vector<std::string> hardware;
+    std::vector<std::string> profileSections; ///< Profile items (ADR-0010).
 };
 LibraryRefs libraryReferences(const Item& item);
 
 /// incomingId -> resultId of renamed library entries, per category.
 struct LibraryRemap {
-    std::map<std::string, std::string> materials, edgeBands, hardware;
-    bool empty() const { return materials.empty() && edgeBands.empty() && hardware.empty(); }
+    std::map<std::string, std::string> materials, edgeBands, hardware, profileSections;
+    bool empty() const { return materials.empty() && edgeBands.empty() && hardware.empty() && profileSections.empty(); }
 };
 /// Rewrites every library reference of `item` (the same fields as libraryReferences) through `remap`.
 void remapLibraryReferences(Item& item, const LibraryRemap& remap);

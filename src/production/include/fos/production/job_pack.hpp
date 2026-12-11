@@ -30,10 +30,12 @@
 namespace fos::production {
 
 /// Sections in document order.
-enum class JobPackSection { Cover, Parts, CutList, BoughtIn, EdgeBanding, Hardware, Packing, Assembly, Plans, Warnings };
+/// Profiles (ADR-0010) is rendered only when the model has profile parts; otherwise it is left
+/// out (also from the contents), so documents of models without profiles are unchanged.
+enum class JobPackSection { Cover, Parts, CutList, BoughtIn, EdgeBanding, Hardware, Profiles, Packing, Assembly, Plans, Warnings };
 
 /// Command-line / anchor name: "cover", "parts", "cutlist", "boughtin", "edgebanding",
-/// "hardware", "packing", "assembly", "plans", "warnings". Also the HTML id of the section.
+/// "hardware", "profiles", "packing", "assembly", "plans", "warnings". Also the HTML id of the section.
 const char* toString(JobPackSection section) noexcept;
 /// Inverse of toString (exact, lower case); nullopt for anything else.
 std::optional<JobPackSection> jobPackSectionFromString(std::string_view name) noexcept;

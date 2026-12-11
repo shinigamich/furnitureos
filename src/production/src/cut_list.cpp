@@ -102,7 +102,7 @@ CutList cutList(const domain::Model& model, const CutListOptions& options, const
         const std::string shapeSig = shapeSignature(*ref.part);
         auto matches = [&](const CutListRow& g) {
             if (g.materialId != r.materialId || g.grain != r.grain || g.operationSignature != sig ||
-                g.shapeSignature != shapeSig)
+                g.shapeSignature != shapeSig || g.bend != r.bend)
                 return false;
             if (!same(g.thickness, r.thickness, tol) || !same(g.cutLength, r.cutLength, tol) ||
                 !same(g.cutWidth, r.cutWidth, tol) || !same(g.length, r.length, tol) ||
@@ -134,6 +134,8 @@ CutList cutList(const domain::Model& model, const CutListOptions& options, const
             g.outlineEdges = r.outlineEdges;
             g.outlineSegments = r.outlineSegments;
             g.shapeSignature = shapeSig;
+            g.bend = r.bend;
+            g.bendStraightAfter = r.bendStraightAfter;
             out.rows.push_back(std::move(g));
             it = std::prev(out.rows.end());
         }

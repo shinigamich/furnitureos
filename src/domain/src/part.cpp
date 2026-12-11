@@ -6,6 +6,11 @@
 
 namespace fos::domain {
 
+geometry::Aabb Part::localBounds() const {
+    if (bend) return bentLocalBounds(*this); // flat box when the bend is invalid
+    return geometry::Aabb::fromSize({length, width, thickness});
+}
+
 double edgeLength(const Part& part, EdgeSide s) noexcept {
     return (s == EdgeSide::L1 || s == EdgeSide::L2) ? part.length : part.width;
 }

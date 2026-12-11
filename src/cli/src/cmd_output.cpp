@@ -13,7 +13,8 @@ namespace fos::cli::detail {
 namespace {
 
 const char* kReportHelp =
-    "Usage: fos report <file.fosp> --type parts|cutlist|boughtin|materials|edgebanding|hardware|machining|summary\n"
+    "Usage: fos report <file.fosp> --type parts|cutlist|boughtin|materials|edgebanding|hardware|machining|summary|\n"
+    "                  profiles|profilesections\n"
     "                  [--csv out.csv] [--separator ';']\n"
     "       fos report <file.fosp> --html out.html <item-id>\n\n"
     "Production reports of the resolved model. Without --csv the report is printed as a text\n"
@@ -25,7 +26,10 @@ const char* kReportHelp =
     "Cut sizes are saw sizes (finished size minus edge banding). Material sheet counts in the\n"
     "materials report are AREA LOWER BOUNDS; real sheet counts come from 'fos cut'.\n"
     "Bought-in items (glass panes of glass-panel fronts, ordered cut to size) are not in the cut\n"
-    "list, materials, edge banding or machining reports; '--type boughtin' lists them.\n";
+    "list, materials, edge banding or machining reports; '--type boughtin' lists them.\n"
+    "Profile parts (cornices, rails, tubes) are listed by '--type profiles' (one row per part and\n"
+    "length, long-point lengths and end cuts) and '--type profilesections' (total metres, cost and\n"
+    "a bar-count lower bound per section); 'fos profile-cut' plans the bars.\n";
 
 const char* kLabelsHelp =
     "Usage: fos labels <file.fosp> --svg-dir DIR [--barcode none|code128]\n"
@@ -61,6 +65,8 @@ std::optional<ReportTable> reportTable(const std::string& type, const project::P
     if (type == "hardware") return ReportTable{production::hardwareTable(r.hardware), r.hardware.diagnostics};
     if (type == "machining") return ReportTable{production::machiningTable(r.machining), r.machining.diagnostics};
     if (type == "summary") return ReportTable{production::summaryTable(r.summary), {}};
+    if (type == "profiles") return ReportTable{production::profilePiecesTable(r.profiles), r.profiles.diagnostics};
+    if (type == "profilesections") return ReportTable{production::profileSectionsTable(r.profiles), r.profiles.diagnostics};
     return std::nullopt;
 }
 
@@ -105,9 +111,10 @@ int cmdReport(const std::vector<std::string>& args, Io& io) {
     }
     const std::string type = a.value("type").value_or("");
     if (!html && type != "parts" && type != "cutlist" && type != "boughtin" && type != "materials" && type != "edgebanding" &&
-        type != "hardware" && type != "machining" && type != "summary")
+        type != "hardware" && type != "machining" && type != "summary" && type != "profiles" && type != "profilesections")
         return usageError(io, "report", "unknown report type '" + type +
-                                            "' (parts, cutlist, boughtin, materials, edgebanding, hardware, machining, summary).");
+                                            "' (parts, cutlist, boughtin, materials, edgebanding, hardware, machining, "
+                                            "summary, profiles, profilesections).");
 
     auto loaded = loadProjectOrReport(io, "report", a.positional[0]);
     if (!loaded) return kExitUsageOrIo;

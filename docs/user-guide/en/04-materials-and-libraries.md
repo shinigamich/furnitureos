@@ -7,8 +7,8 @@ unknown), example sizes. Replace them with your real stock before quoting or pro
 
 ## Opening the library editor
 
-**Project ▸ Libraries…** opens the **Project libraries** window with three tabs: **Materials**, **Edge bands**,
-**Hardware**. The list shows every entry; the tooltip "Used by" names the items that use it.
+**Project ▸ Libraries…** opens the **Project libraries** window with four tabs: **Materials**, **Edge bands**,
+**Hardware**, **Profiles** (profile sections, see [chapter 2](02-templates.md#profile-sections-in-the-library)). The list shows every entry; the tooltip "Used by" names the items that use it.
 
 Buttons: **New**, **Duplicate** (creates `<id>-copy`), **Delete**, **Apply**. Every applied change is one undo step
 in the main window. Invalid values are refused with the reason.

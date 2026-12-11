@@ -30,7 +30,7 @@ geometry::Aabb ViewportWidget::Impl::selectedBounds() const {
     geometry::Aabb b;
     for (std::size_t i = 0; i < scene.parts().size(); ++i)
         if (scene.isVisible(i) && scene.isSelected(i))
-            b.expand(geometry::Aabb::fromSize(scene.parts()[i].size).transformed(scene.parts()[i].world));
+            b.expand(scene.localBounds(i).transformed(scene.parts()[i].world));
     return b;
 }
 

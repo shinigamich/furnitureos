@@ -2,8 +2,8 @@
 #pragma once
 /// \file
 /// "Joints" group of the panel inspector: the saved joints of a panel item with their state
-/// (generated or the resolve diagnostic), Show (highlights both panels), Remove, and
-/// "Connect panels…".
+/// (generated or the resolve diagnostic), Show (highlights both panels), Remove, More (Edit
+/// pattern…, Same on the opposite end, Mirror to the symmetric panel) and "Connect panels…".
 #include <QGroupBox>
 
 #include <string>

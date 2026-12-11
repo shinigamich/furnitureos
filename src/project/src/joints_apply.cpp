@@ -9,6 +9,7 @@
 #include "fos/project/joints.hpp"
 #include "joints_internal.hpp"
 
+#include <algorithm>
 #include <map>
 
 namespace fos::project {
@@ -285,6 +286,27 @@ std::string describe(const Joint& j) {
            j.a.part + "' to face " + domain::toString(j.b.face) + " of '" + j.b.part + "')";
 }
 
+/// Companion dowels of a cam joint (ConnectorSettings::addDowels): butt dowels of the library's
+/// default dowel at companionDowelPositions, as instance "<joint>.dowels".
+core::Result<hardware::Placement> companionDowels(const domain::Model& model, const Joint& joint,
+                                                  const Contact& contact, const Part& a, const Part& b,
+                                                  const std::vector<double>& camPositions) {
+    const std::string dowelId = defaultHardwareId(ConnectorType::Dowel);
+    const domain::HardwareDefinition* def = nullptr;
+    for (const auto& h : model.hardwareCatalog)
+        if (h.id.str() == dowelId) def = &h;
+    if (def == nullptr)
+        return err(kHardwareMissing, describe(joint) + " adds dowels beside the cam locks, but the dowel '" + dowelId +
+                                         "' is not in the project's hardware library; add it to the library.");
+    auto positions = companionDowelPositions(contact.length, camPositions, joint.connector.dowelOffset);
+    if (!positions) return err(kPlacementFailed, positions.error().message);
+    Joint dowelJoint = joint;
+    dowelJoint.id = joint.id + ".dowels";
+    dowelJoint.connector.type = ConnectorType::Dowel;
+    dowelJoint.connector.addDowels = false;
+    return buttFasteners(Ctx{dowelJoint, contact, a, b, *def, positions.value()});
+}
+
 } // namespace
 
 core::Result<JointOutput> evaluateJoint(const domain::Model& model, const Joint& joint) {
@@ -331,6 +353,19 @@ core::Result<JointOutput> evaluateJoint(const domain::Model& model, const Joint&
         break;
     case ContactKind::FaceToFace: placed = faceScrews(ctx); break;
     case ContactKind::EdgeToEdge: placed = edgeDowels(ctx); break;
+    }
+    if (placed && joint.connector.type == ConnectorType::CamLock && joint.connector.addDowels) {
+        if (auto dowels = companionDowels(model, joint, out.contact, a, b, positions.value()); !dowels) {
+            placed = dowels.error();
+        } else {
+            for (auto& i : dowels.value().instances) placed.value().instances.push_back(std::move(i));
+            for (auto& po : dowels.value().operations) {
+                auto same = std::find_if(placed.value().operations.begin(), placed.value().operations.end(),
+                                         [&](const hardware::PartOperations& x) { return x.part == po.part; });
+                if (same == placed.value().operations.end()) placed.value().operations.push_back(std::move(po));
+                else same->operations.insert(same->operations.end(), po.operations.begin(), po.operations.end());
+            }
+        }
     }
     if (!placed) {
         if (placed.error().context == kPlacementFailed && placed.error().message.rfind("Joint '", 0) != 0)

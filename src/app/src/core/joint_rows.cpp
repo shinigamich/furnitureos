@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/joint_rows.hpp"
 
+#include "fos/app/parameter_rows.hpp"
 #include "fos/core/units.hpp"
 
 #include <QCoreApplication>
+#include <QStringList>
+
+#include <algorithm>
 
 namespace fos::app {
 namespace {
@@ -154,6 +158,101 @@ std::vector<ItemJointRow> itemJointRows(const project::Project& project, const p
         out.push_back(std::move(row));
     }
     return out;
+}
+
+JointPatternInput jointPatternInput(const project::Joint& joint) {
+    const project::ConnectorSettings& s = joint.connector;
+    JointPatternInput in;
+    in.type = s.type;
+    in.count = s.count;
+    in.edgeOffset = s.edgeOffset;
+    in.maxSpacing = s.maxSpacing;
+    QStringList parts;
+    for (double p : s.positions) parts << QString::fromStdString(core::formatLength(p, 3));
+    in.positions = parts.join(QStringLiteral("; "));
+    in.addDowels = s.addDowels;
+    in.dowelOffset = s.dowelOffset;
+    return in;
+}
+
+core::Result<project::Joint> editedJoint(const project::Joint& joint, const JointPatternInput& input) {
+    project::Joint j = joint;
+    project::ConnectorSettings& s = j.connector;
+    if (s.type != input.type) {
+        s.type = input.type;
+        s.hardwareId.clear(); // the default fitting of the new type
+    }
+    s.count = input.count;
+    s.edgeOffset = input.edgeOffset;
+    s.maxSpacing = input.maxSpacing;
+    s.positions.clear();
+    const QString list = input.positions.trimmed();
+    if (!list.isEmpty()) {
+        const QStringList parts = list.split(QLatin1Char(';'));
+        for (int i = 0; i < parts.size(); ++i) {
+            const auto v = parsePlainNumber(parts[i].trimmed());
+            if (!v)
+                return core::makeError(core::ErrorCode::InvalidArgument,
+                                       JointText::tr("Position %1 (“%2”) is not a distance in mm; separate the positions "
+                                                     "with “;”.")
+                                           .arg(i + 1)
+                                           .arg(parts[i].trimmed())
+                                           .toStdString());
+            s.positions.push_back(*v);
+        }
+    }
+    s.addDowels = input.type == ConnectorType::CamLock && input.addDowels;
+    s.dowelOffset = input.dowelOffset;
+    if (auto r = project::validateJoint(j); !r) return r.error();
+    return j;
+}
+
+core::Result<project::Command> jointPatternCommand(const project::Project& project, const std::string& jointId,
+                                                   const JointPatternInput& input) {
+    const auto it = std::find_if(project.joints.begin(), project.joints.end(),
+                                 [&](const project::Joint& j) { return j.id == jointId; });
+    if (it == project.joints.end())
+        return core::makeError(core::ErrorCode::NotFound, "There is no joint '" + jointId + "' in the project.", jointId);
+    auto joint = editedJoint(*it, input);
+    if (!joint) return joint.error();
+    return project::commands::setJoint(std::move(joint).value());
+}
+
+std::vector<ConnectorType> replaceableConnectors() {
+    return {ConnectorType::Confirmat, ConnectorType::Dowel, ConnectorType::CamLock, ConnectorType::ShelfPin,
+            ConnectorType::Screw};
+}
+
+QString connectorUsageText(const project::Project& project, ConnectorType type, const std::vector<std::string>& items) {
+    const auto inScope = [&](const std::string& id) {
+        return items.empty() || std::find(items.begin(), items.end(), id) != items.end();
+    };
+    int joints = 0;
+    for (const project::Joint& j : project.joints)
+        if (j.connector.type == type && (inScope(j.a.item) || inScope(j.b.item))) ++joints;
+    int cabinets = 0;
+    const auto fastener = type == ConnectorType::Confirmat ? furniture::JointFastener::Confirmat
+                          : type == ConnectorType::Dowel   ? furniture::JointFastener::Dowel
+                                                           : furniture::JointFastener::None;
+    if (fastener != furniture::JointFastener::None)
+        for (const project::Item& item : project.items) {
+            const furniture::CabinetDefinition* cab = item.cabinet();
+            if (cab == nullptr || !inScope(item.id())) continue;
+            const auto& o = cab->construction;
+            bool uses = o.topFastener == fastener || o.bottomFastener == fastener || o.dividerFastener == fastener;
+            const auto front = [&](const furniture::Section& s, const auto& self) -> void {
+                if (s.front && s.front->drawerBox && s.front->drawerBox->joint == fastener) uses = true;
+                if (s.front)
+                    for (const auto& b : s.front->drawerBoxes)
+                        if (b && b->joint == fastener) uses = true;
+                if (s.innerDrawers && s.innerDrawers->joint == fastener) uses = true;
+                for (const auto& c : s.children) self(c, self);
+            };
+            front(cab->interior, front);
+            if (uses) ++cabinets;
+        }
+    return JointText::tr("%n joint(s)", nullptr, joints) + QStringLiteral(", ") +
+           JointText::tr("%n cabinet(s)", nullptr, cabinets);
 }
 
 } // namespace fos::app

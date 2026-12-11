@@ -6,6 +6,7 @@
 #include "fos/production/cut_list.hpp"
 #include "fos/production/html.hpp"
 #include "fos/production/part_list.hpp"
+#include "fos/production/profiles.hpp"
 #include "fos/production/reports.hpp"
 #include "fos/production/tables.hpp"
 #include "job_pack_sections.hpp"
@@ -17,10 +18,16 @@
 namespace fos::production {
 namespace {
 
-constexpr std::array<JobPackSection, 10> kAll = {
-    JobPackSection::Cover,       JobPackSection::Parts,    JobPackSection::CutList, JobPackSection::BoughtIn,
-    JobPackSection::EdgeBanding, JobPackSection::Hardware, JobPackSection::Packing, JobPackSection::Assembly,
-    JobPackSection::Plans,       JobPackSection::Warnings};
+constexpr std::array<JobPackSection, 11> kAll = {
+    JobPackSection::Cover,       JobPackSection::Parts,    JobPackSection::CutList,  JobPackSection::BoughtIn,
+    JobPackSection::EdgeBanding, JobPackSection::Hardware, JobPackSection::Profiles, JobPackSection::Packing,
+    JobPackSection::Assembly,    JobPackSection::Plans,    JobPackSection::Warnings};
+
+bool hasProfiles(const domain::Model& model) {
+    for (const auto& a : model.assemblies)
+        if (!a.profiles.empty()) return true;
+    return false;
+}
 
 const char* title(JobPackSection s) noexcept {
     switch (s) {
@@ -30,6 +37,7 @@ const char* title(JobPackSection s) noexcept {
     case JobPackSection::BoughtIn: return "Bought-in items";
     case JobPackSection::EdgeBanding: return "Edge-banding jobs";
     case JobPackSection::Hardware: return "Hardware";
+    case JobPackSection::Profiles: return "Profiles";
     case JobPackSection::Packing: return "Packing list";
     case JobPackSection::Assembly: return "Assembly sheets";
     case JobPackSection::Plans: return "Cutting plans";
@@ -140,6 +148,11 @@ struct Pack {
         total("Cut area", core::formatLength(summary.cutAreaM2, 4) + " m2");
         total("Edge banding applied", core::formatLength(summary.edgeBandingAppliedM, 3) + " m");
         total("Hardware pieces", std::to_string(summary.hardwareQuantity));
+        if (hasProfiles(model)) { // ADR-0010: only with profiles (documents without them unchanged)
+            const auto bill = profileBill(model);
+            total("Profile pieces", std::to_string(bill.totalPieces) + " (" + core::formatLength(bill.totalLengthM, 3) +
+                                        " m)");
+        }
         total("Operations", std::to_string(summary.operationCount));
         if (o.cuttingPlans.size() > 0) total("Cutting-plan sheets", std::to_string(o.cuttingPlans.size()));
         out += "</table>\n<h3>Contents</h3>\n<ol class=\"toc\">\n";
@@ -171,6 +184,7 @@ const char* toString(JobPackSection s) noexcept {
     case JobPackSection::BoughtIn: return "boughtin";
     case JobPackSection::EdgeBanding: return "edgebanding";
     case JobPackSection::Hardware: return "hardware";
+    case JobPackSection::Profiles: return "profiles";
     case JobPackSection::Packing: return "packing";
     case JobPackSection::Assembly: return "assembly";
     case JobPackSection::Plans: return "plans";
@@ -190,7 +204,9 @@ std::vector<JobPackSection> allJobPackSections() { return {kAll.begin(), kAll.en
 core::Result<std::string> jobPackHtml(const domain::Model& model, const JobPackOptions& o) {
     if (o.sections.empty()) return invalid("The job pack needs at least one section (none was selected).");
     std::vector<JobPackSection> sections;
+    const bool profiles = hasProfiles(model);
     for (const auto s : kAll)
+        if (s != JobPackSection::Profiles || profiles)
         for (const auto chosen : o.sections)
             if (chosen == s) {
                 sections.push_back(s);
@@ -255,6 +271,15 @@ core::Result<std::string> jobPackHtml(const domain::Model& model, const JobPackO
             content = "<p class=\"note\">Total length (m) is given for linear fittings cut to length (rails, "
                       "tracks).</p>\n" +
                       tableOrNone(hardwareTable(hw));
+            break;
+        }
+        case JobPackSection::Profiles: {
+            const auto bill = profileBill(model);
+            pack.collect(bill.diagnostics);
+            content = "<p class=\"note\">Lengths in mm are long-point lengths (outside of the mitres). Total length "
+                      "and bars per section; the bar count is a lower bound before saw kerf.</p>\n" +
+                      tableOrNone(profilePiecesTable(bill)) + "<h3>Per section</h3>\n" +
+                      tableOrNone(profileSectionsTable(bill));
             break;
         }
         case JobPackSection::Packing:

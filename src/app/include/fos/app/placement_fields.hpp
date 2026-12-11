@@ -48,7 +48,8 @@ struct PlacementView {
     geometry::Vec3 size;       ///< Box size along X / Y / Z, mm.
     EulerAngles rotation;      ///< Degrees.
     bool freePanel = false;    ///< RotateX / RotateY / Length / Width apply.
-    double length = 0, width = 0, thickness = 0; ///< Free panel only, mm (thickness from the material).
+    bool profile = false;      ///< A profile item (ADR-0010): RotateX / RotateY and Length apply.
+    double length = 0, width = 0, thickness = 0; ///< Free panel only, mm (thickness from the material); a profile: length.
 };
 
 /// Values of item `itemId`; nullopt when the item is unknown or was not generated.

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /// Interior: recursive section tree -> partitions, fixed shelves, adjustable shelves, fronts.
+#include "fos/furniture/limits.hpp"
+#include "fos/furniture/spacing.hpp"
 #include "gen_context.hpp"
 #include <algorithm>
 #include <cmath>
@@ -18,9 +20,10 @@ core::Result<void> checkInnerDrawers(const Gen& g, const Section& s, const std::
     if (s.split != SplitDirection::None)
         return invalid(label + " is split into child sections and cannot hold inner drawers itself; put them into a "
                                "leaf section.", g);
-    if (s.shelfCount != 0 || s.hangingRail)
+    if (hasShelves(s) || s.hangingRail)
         return invalid(label + " has inner drawers and " +
                            (s.hangingRail ? std::string("a hanging rail")
+                            : s.shelfRule ? std::string("adjustable shelves by rule")
                                           : std::to_string(s.shelfCount) + " adjustable shelves") +
                            "; a section with inner drawers holds nothing else. Split it horizontally to combine both.",
                        g);
@@ -48,11 +51,25 @@ core::Result<void> checkInnerDrawers(const Gen& g, const Section& s, const std::
 }
 
 /// Structural checks that do not depend on dimensions. `cover` = the front of an enclosing section.
+/// "2 adjustable shelves" / "adjustable shelves by rule" for the messages.
+std::string shelvesText(const Section& s) {
+    return s.shelfRule ? std::string("adjustable shelves by rule") : std::to_string(s.shelfCount) + " adjustable shelves";
+}
+
 core::Result<void> checkTree(const Gen& g, const Section& s, const std::string& path, const FrontSpec* cover) {
     const bool coveredByFront = cover != nullptr;
     const std::string label = "Section '" + sectionLabel(path) + "' of cabinet '" + g.def.id.str() + "'";
     if (s.shelfCount < 0)
         return invalid(label + " has shelf count " + std::to_string(s.shelfCount) + "; it must be 0 or more.", g);
+    if (s.shelfRule && s.shelfCount != 0)
+        return invalid(label + " has a shelf rule and a shelf count of " + std::to_string(s.shelfCount) +
+                           "; give one of the two (set the count to 0 to use the rule).", g);
+    if (s.dividerRule && s.split == SplitDirection::None)
+        return invalid(label + " has a divider rule but no split direction; set Vertical (partitions) or Horizontal "
+                               "(fixed shelves).", g);
+    if (s.dividerRule && s.children.size() != 1)
+        return invalid(label + " places its dividers by rule and must hold exactly one child section (the compartment "
+                               "template); it has " + std::to_string(s.children.size()) + ".", g);
     if (s.front) {
         if (coveredByFront)
             return invalid(label + " has a front, but an enclosing section already has one covering it. Remove one of the "
@@ -65,11 +82,10 @@ core::Result<void> checkTree(const Gen& g, const Section& s, const std::string& 
             (s.front->sliding.count < kMinSlidingDoors || s.front->sliding.count > kMaxSlidingDoors))
             return invalid(label + " has " + std::to_string(s.front->sliding.count) + " sliding doors; use " +
                                std::to_string(kMinSlidingDoors) + " to " + std::to_string(kMaxSlidingDoors) + ".", g);
-        if (s.front->kind == FrontKind::ApplianceNiche && (s.split != SplitDirection::None || s.shelfCount != 0))
+        if (s.front->kind == FrontKind::ApplianceNiche && (s.split != SplitDirection::None || hasShelves(s)))
             return invalid(label + " is an appliance niche but " +
                                (s.split != SplitDirection::None ? std::string("is split into child sections")
-                                                                : "has " + std::to_string(s.shelfCount) +
-                                                                      " adjustable shelves") +
+                                                                : "has " + shelvesText(s)) +
                                "; a niche must be an empty leaf section (the appliance stands on the panel below it).",
                            g);
         if (auto r = checkFrontStyle(g, *s.front, label); !r) return r;
@@ -86,10 +102,10 @@ core::Result<void> checkTree(const Gen& g, const Section& s, const std::string& 
         if (s.split != SplitDirection::None)
             return invalid(label + " is split into child sections and cannot hold a hanging rail itself; put the rail "
                                    "into a leaf section.", g);
-        if (s.shelfCount != 0)
-            return invalid(label + " has a hanging rail and " + std::to_string(s.shelfCount) +
-                               " adjustable shelves; a section takes either a hanging rail or shelves. Split it "
-                               "horizontally to combine both.", g);
+        if (hasShelves(s))
+            return invalid(label + " has a hanging rail and " + shelvesText(s) +
+                               "; a section takes either a hanging rail or shelves. Split it horizontally to combine "
+                               "both.", g);
         if (s.front && s.front->kind != FrontKind::Door && s.front->kind != FrontKind::DoorPair &&
             s.front->kind != FrontKind::SlidingDoors)
             return invalid(label + " has a hanging rail and a front of kind " + std::string(toString(s.front->kind)) +
@@ -107,12 +123,13 @@ core::Result<void> checkTree(const Gen& g, const Section& s, const std::string& 
                                " child sections. Set the split direction or remove the children.", g);
         return {};
     }
-    if (s.children.size() < 2)
+    if (!s.dividerRule && s.children.size() < 2)
         return invalid(label + " is split but has " + std::to_string(s.children.size()) +
                            " child section(s); a split needs at least 2.", g);
-    if (s.shelfCount != 0)
+    if (hasShelves(s))
         return invalid(label + " is split and cannot hold adjustable shelves itself (shelf count " +
-                           std::to_string(s.shelfCount) + "); put the shelves into its child sections.", g);
+                           std::to_string(s.shelfCount) + (s.shelfRule ? ", shelf rule set" : "") +
+                           "); put the shelves into its child sections.", g);
     for (std::size_t i = 0; i < s.children.size(); ++i)
         if (auto r = checkTree(g, s.children[i], joinSlot({path, std::to_string(i + 1)}), s.front ? &*s.front : cover); !r)
             return r;
@@ -138,7 +155,7 @@ void corner(Gen& g, std::size_t facePart, std::size_t edgePart, const std::strin
 
 core::Result<void> buildShelves(Gen& g, const Section& s, const std::string& path, const Box& box, const Bounds& b) {
     namespace p = param;
-    if (s.shelfCount == 0) return {};
+    if (!hasShelves(s)) return {};
     const double T = g.v(p::kThickness), clearance = g.v(p::kShelfClearance);
     // INTERIOR DEPTH RULE (sliding doors): shelves start behind the tracks (box.y0) and keep
     // the rear edge of a normal shelf, i.e. they lose the depth taken by the tracks.
@@ -146,25 +163,35 @@ core::Result<void> buildShelves(Gen& g, const Section& s, const std::string& pat
     const double shelfDepth = box.y0 > g.v(p::kShelfSetback)
                                   ? std::min(g.v(p::kShelfDepth), g.v(p::kInteriorDepth) - setback)
                                   : g.v(p::kShelfDepth);
-    const int n = s.shelfCount;
     const double height = box.z1 - box.z0, length = box.x1 - box.x0 - 2 * clearance;
-    // n shelves of thickness T leave n + 1 equal clear spaces.
-    const double space = (height - n * T) / (n + 1);
-    if (space <= core::kLengthEps)
-        return core::makeError(core::ErrorCode::ConstraintViolation,
-                               "Section '" + sectionLabel(path) + "' of cabinet '" + g.def.id.str() + "' is " + num(height) +
-                                   " mm high; " + std::to_string(n) + " shelves of " + num(T) + " mm need more than " +
-                                   num(n * T) + " mm. Reduce the shelf count.",
-                               g.def.id.str());
+    const std::string who = "Section '" + sectionLabel(path) + "' of cabinet '" + g.def.id.str() + "'";
+    std::vector<double> offsets; // underside of each shelf above box.z0
+    if (s.shelfRule) {
+        auto r = spacingOffsets(*s.shelfRule, height, T, limits::kMaxShelvesPerSection,
+                                who + " (clear height " + num(height) + " mm, shelves by rule)");
+        if (!r) return core::makeError(r.error().code, r.error().message, g.def.id.str());
+        offsets = std::move(r).value();
+    } else {
+        // n shelves of thickness T leave n + 1 equal clear spaces.
+        const int n = s.shelfCount;
+        const double space = (height - n * T) / (n + 1);
+        if (space <= core::kLengthEps)
+            return core::makeError(core::ErrorCode::ConstraintViolation,
+                                   who + " is " + num(height) + " mm high; " + std::to_string(n) + " shelves of " + num(T) +
+                                       " mm need more than " + num(n * T) + " mm. Reduce the shelf count.",
+                                   g.def.id.str());
+        for (int i = 1; i <= n; ++i) offsets.push_back(i * space + (i - 1) * T);
+    }
+    if (offsets.empty()) return {};
     if (length <= core::kLengthEps)
         return core::makeError(core::ErrorCode::ConstraintViolation,
                                "Section '" + sectionLabel(path) + "' of cabinet '" + g.def.id.str() + "' is " +
                                    num(box.x1 - box.x0) + " mm wide; with a shelf clearance of " + num(clearance) +
                                    " mm on each side no shelf length remains.",
                                g.def.id.str());
-    for (int i = 1; i <= n; ++i) {
-        const std::string slot = joinSlot({"shelf", path, std::to_string(i)});
-        const double z = box.z0 + i * space + (i - 1) * T;
+    for (std::size_t k = 0; k < offsets.size(); ++k) {
+        const std::string slot = joinSlot({"shelf", path, std::to_string(k + 1)});
+        const double z = box.z0 + offsets[k];
         const std::size_t shelf =
             g.addPart(slot, "Shelf", domain::PartRole::Shelf, MaterialRole::Carcass, length, shelfDepth, T,
                       Transform::translation({box.x0 + clearance, setback, z}),
@@ -211,21 +238,39 @@ core::Result<void> buildSection(Gen& g, const Section& s, const std::string& pat
     }
 
     const bool vertical = s.split == SplitDirection::Vertical;
-    const std::size_t n = s.children.size();
     const double extent = vertical ? box.x1 - box.x0 : box.z1 - box.z0;
-    const double available = extent - static_cast<double>(n - 1) * T;
-    std::vector<SectionSize> sizes;
-    for (const auto& c : s.children) sizes.push_back(c.size);
-    const std::string what = "Section '" + sectionLabel(path) + "' of cabinet '" + g.def.id.str() + "' (" +
-                             (vertical ? "width " : "height ") + num(extent) + " mm, " + std::to_string(n - 1) +
-                             (vertical ? " partition(s) of " : " fixed shelf/shelves of ") + num(T) + " mm)";
-    if (available <= core::kLengthEps)
-        return core::makeError(core::ErrorCode::ConstraintViolation,
-                               what + ": the dividers alone need " + num(static_cast<double>(n - 1) * T) +
-                                   " mm; nothing is left for the child sections.",
-                               g.def.id.str());
-    auto dist = distribute(g, available, sizes, what);
-    if (!dist) return core::makeError(dist.error().code, dist.error().message, g.def.id.str());
+    std::vector<double> widths; // clear size of each compartment along the split, in order
+    if (s.dividerRule) {
+        // Dividers by rule: the compartments between them all copy the one template child.
+        const std::string what = "Section '" + sectionLabel(path) + "' of cabinet '" + g.def.id.str() + "' (clear " +
+                                 (vertical ? "width " : "height ") + num(extent) + " mm, " +
+                                 (vertical ? "partitions" : "fixed shelves") + " by rule)";
+        auto offsets = spacingOffsets(*s.dividerRule, extent, T, static_cast<int>(limits::kMaxSectionChildren) - 1, what);
+        if (!offsets) return core::makeError(offsets.error().code, offsets.error().message, g.def.id.str());
+        double start = 0;
+        for (const double o : offsets.value()) {
+            widths.push_back(o - start);
+            start = o + T;
+        }
+        widths.push_back(extent - start);
+    } else {
+        const std::size_t count = s.children.size();
+        const double available = extent - static_cast<double>(count - 1) * T;
+        std::vector<SectionSize> sizes;
+        for (const auto& c : s.children) sizes.push_back(c.size);
+        const std::string what = "Section '" + sectionLabel(path) + "' of cabinet '" + g.def.id.str() + "' (" +
+                                 (vertical ? "width " : "height ") + num(extent) + " mm, " + std::to_string(count - 1) +
+                                 (vertical ? " partition(s) of " : " fixed shelf/shelves of ") + num(T) + " mm)";
+        if (available <= core::kLengthEps)
+            return core::makeError(core::ErrorCode::ConstraintViolation,
+                                   what + ": the dividers alone need " + num(static_cast<double>(count - 1) * T) +
+                                       " mm; nothing is left for the child sections.",
+                                   g.def.id.str());
+        auto dist = distribute(g, available, sizes, what);
+        if (!dist) return core::makeError(dist.error().code, dist.error().message, g.def.id.str());
+        widths = std::move(dist).value();
+    }
+    const std::size_t n = widths.size();
 
     // Create all dividers first so that every child knows both of its neighbours.
     std::vector<std::size_t> dividers;
@@ -233,7 +278,7 @@ core::Result<void> buildSection(Gen& g, const Section& s, const std::string& pat
     std::vector<double> starts;
     for (std::size_t i = 0; i < n; ++i) {
         starts.push_back(pos);
-        pos += dist.value()[i];
+        pos += widths[i];
         if (i + 1 == n) break;
         const std::string k = std::to_string(i + 1);
         if (vertical) {
@@ -262,7 +307,7 @@ core::Result<void> buildSection(Gen& g, const Section& s, const std::string& pat
     for (std::size_t i = 0; i < n; ++i) {
         Box cb = box;
         Bounds cbnd = b;
-        const double a = starts[i], e = starts[i] + dist.value()[i];
+        const double a = starts[i], e = starts[i] + widths[i];
         if (vertical) {
             cb.x0 = a;
             cb.x1 = e;
@@ -274,7 +319,8 @@ core::Result<void> buildSection(Gen& g, const Section& s, const std::string& pat
             if (i > 0) { cbnd.bottom = {dividers[i - 1]}; cbnd.bottomOuter = false; }
             if (i + 1 < n) { cbnd.top = {dividers[i]}; cbnd.topOuter = false; }
         }
-        if (auto r = buildSection(g, s.children[i], joinSlot({path, std::to_string(i + 1)}), cb, cbnd, cover); !r)
+        const Section& child = s.dividerRule ? s.children.front() : s.children[i];
+        if (auto r = buildSection(g, child, joinSlot({path, std::to_string(i + 1)}), cb, cbnd, cover); !r)
             return r;
     }
     return {};

@@ -435,9 +435,9 @@ TEST(CodecUnknownKeys, ReservedPrefixEntriesThatCannotBeRestoredStayCustomProper
 
 TEST(CodecUnknownKeys, RejectedForTypesWithoutCustomMap) {
     EXPECT_EQ(modelError([](Json& j) { j["extra"] = 1; }).message,
-              "/extra: unknown key (allowed keys here: \"materials\", \"edgeBands\", \"hardwareCatalog\", \"assemblies\")");
+              "/extra: unknown key (allowed keys here: \"materials\", \"edgeBands\", \"hardwareCatalog\", \"assemblies\", \"profileSections\")");
     EXPECT_THAT(modelError([](Json& j) { j["assemblies"][0]["color"] = "#FFFFFF"; }).message,
-                HasSubstr("/assemblies/0/color: unknown key (allowed keys here: \"id\", \"name\", \"placement\", \"parts\", \"hardware\")"));
+                HasSubstr("/assemblies/0/color: unknown key (allowed keys here: \"id\", \"name\", \"placement\", \"parts\", \"hardware\", \"profiles\")"));
     EXPECT_THAT(modelError([](Json& j) { j["assemblies"][0]["hardware"][0]["torque"] = 2; }).message,
                 HasSubstr("/assemblies/0/hardware/0/torque: unknown key"));
     EXPECT_THAT(modelError([](Json& j) { j["assemblies"][0]["parts"][0]["operations"][0]["feed"] = 3000; }).message,

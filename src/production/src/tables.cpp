@@ -60,6 +60,19 @@ std::string money(double v, bool known, const NumberFormat& nf) { return known ?
 
 } // namespace
 
+std::string bendCell(const domain::PartBend& b, double straightAfter, const Terms& terms, int d) {
+    const auto surface = [&terms](domain::BendSurface s) -> const std::string& {
+        return s == domain::BendSurface::Inner ? terms.bendInner
+               : s == domain::BendSurface::Neutral ? terms.bendNeutral
+                                                   : terms.bendOuter;
+    };
+    return terms.bent + " R" + formatLength(b.radius, d) + " " + surface(b.radiusOn) + ", " +
+           formatLength(b.angle, 2) + "\xC2\xB0, " + terms.bendInsideFace + " " +
+           (b.direction == domain::BendDirection::TowardA ? "A" : "B") + ", " + terms.bendStraights + " " +
+           formatLength(b.straightBefore, d) + " / " + formatLength(std::max(0.0, straightAfter), d) + ", " +
+           terms.bendDevelopedOn + " " + surface(b.developedOn);
+}
+
 Table partListTable(const PartList& r, const Localisation& loc, const NumberFormat& nf) {
     const auto& h = loc.partList;
     Table t;
@@ -85,6 +98,15 @@ Table partListTable(const PartList& r, const Localisation& loc, const NumberForm
             row.push_back(p.shaped ? loc.terms.shaped : "");
             row.push_back(p.shaped ? formatLength(p.outlineAreaM2, nf.area) : "");
             row.push_back(p.shaped ? outlineCode(p.outlineEdges, p.outlineSegments) : "");
+        }
+    }
+    bool anyBent = false;
+    for (const auto& p : r.rows) anyBent = anyBent || p.bend.has_value();
+    if (anyBent) {
+        t.header.push_back(h.bend);
+        for (std::size_t i = 0; i < r.rows.size(); ++i) {
+            const auto& p = r.rows[i];
+            t.rows[i].push_back(p.bend ? bendCell(*p.bend, p.bendStraightAfter, loc.terms, nf.length) : "");
         }
     }
     return t;
@@ -122,6 +144,15 @@ Table cutListTable(const CutList& r, const Localisation& loc, const NumberFormat
             row.push_back(g.shaped ? loc.terms.shaped : "");
             row.push_back(g.shaped ? formatLength(g.outlineAreaM2, nf.area) : "");
             row.push_back(g.shaped ? outlineCode(g.outlineEdges, g.outlineSegments) : "");
+        }
+    }
+    bool anyBent = false;
+    for (const auto& g : r.rows) anyBent = anyBent || g.bend.has_value();
+    if (anyBent) {
+        t.header.push_back(h.bend);
+        for (std::size_t i = 0; i < r.rows.size(); ++i) {
+            const auto& g = r.rows[i];
+            t.rows[i].push_back(g.bend ? bendCell(*g.bend, g.bendStraightAfter, loc.terms, nf.length) : "");
         }
     }
     return t;
@@ -229,7 +260,8 @@ Table labelTable(const LabelSet& r, const Localisation& loc, const NumberFormat&
                           formatLength(l.thickness, nf.length), formatLength(l.cutLength, nf.length),
                           formatLength(l.cutWidth, nf.length),
                           l.materialMissing ? flagged(l.materialName, loc.terms.missing) : l.materialName,
-                          l.shaped ? loc.terms.shaped + " " + l.outlineEdgeCode : l.edgeCode,
+                          (l.shaped ? loc.terms.shaped + " " + l.outlineEdgeCode : l.edgeCode) +
+                              (l.bend ? " " + bendCell(*l.bend, l.bendStraightAfter, loc.terms, nf.length) : ""),
                           l.quantityText()});
     return t;
 }

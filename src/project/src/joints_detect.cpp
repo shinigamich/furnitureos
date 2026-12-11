@@ -130,7 +130,7 @@ std::vector<Contact> detectContacts(const Project& project, const domain::Model&
     std::vector<Candidate> parts;
     for (const auto& assembly : model.assemblies) {
         const Item* item = project.findItem(assembly.id.str());
-        if (item == nullptr || item->isCabinet()) continue;
+        if (item == nullptr || item->panel() == nullptr) continue; // panels only (no cabinets, no profiles)
         if (!wanted.empty() && wanted.count(assembly.id.str()) == 0) continue;
         for (const auto& part : assembly.parts) {
             domain::Part p = detail::inProjectFrame(assembly, part);

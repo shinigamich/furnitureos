@@ -58,17 +58,28 @@ std::optional<domain::Assembly> subjectAssembly(const SheetView& spec, const dom
             copy.placement = a.placement * p.placement;
             out.parts.push_back(std::move(copy));
         }
+        for (const domain::ProfilePart& p : a.profiles) { // ADR-0010
+            domain::ProfilePart copy = p;
+            copy.placement = a.placement * p.placement;
+            out.profiles.push_back(std::move(copy));
+        }
     }
     for (const std::string& id : wanted)
         if (!found.contains(id)) {
             problem = "item '" + id + "' is not in the model (deleted, or its generation failed)";
             return std::nullopt;
         }
-    if (out.parts.empty()) {
+    if (out.parts.empty() && out.profiles.empty()) {
         problem = "the model has no parts to draw";
         return std::nullopt;
     }
     return out;
+}
+
+const domain::Part* findModelPart(const domain::Model& model, const std::string& partId) {
+    for (const domain::Assembly& a : model.assemblies)
+        if (const domain::Part* p = a.findPart(domain::PartId(partId))) return p;
+    return nullptr;
 }
 
 void collectOrtho(const View& view, const ViewPlacement& pl, GeneratedSheetView& g) {
@@ -79,6 +90,24 @@ void collectOrtho(const View& view, const ViewPlacement& pl, GeneratedSheetView&
     for (const ViewArc& a : view.arcs)
         g.circles.push_back(
             {pl.toPaper(a.center), a.radius * pl.scale, false, a.startDeg, a.endDeg, view.id, a.sourceId, {}, {}});
+}
+
+/// Marks a generated view as drawn: paper bounds and the caption under it.
+GeneratedSheetView finishView(const SheetView& spec, const DraftRenderOptions& options, GeneratedSheetView& g) {
+    RenderedSheetView& rv = g.view;
+    rv.ok = true;
+    rv.paperBounds = boundsOf(g.primitives);
+    if (!spec.label.empty() && !rv.paperBounds.empty()) {
+        Text t;
+        t.position = {rv.paperBounds.center().x, rv.paperBounds.min.y - 3.0 - options.viewLabelHeight};
+        t.height = options.viewLabelHeight;
+        t.hAlign = HAlign::Center;
+        t.text = spec.label;
+        t.elementId = spec.id + "/label";
+        rv.paperBounds.expand(textBox(t));
+        g.primitives.emplace_back(std::move(t));
+    }
+    return std::move(g);
 }
 
 } // namespace
@@ -99,6 +128,28 @@ GeneratedSheetView generateSheetView(const SheetView& spec, const domain::Model&
                                  spec.id});
         return g;
     };
+    if (spec.kind == SheetViewKind::Part) {
+        const domain::Part* part = findModelPart(model, spec.partId);
+        if (part == nullptr)
+            return fail("part '" + spec.partId + "' is not in the model (deleted, or its generation failed)");
+        PartViewOptions po;
+        po.face = spec.face;
+        po.quantity = spec.quantity;
+        po.labels = options.partLabels;
+        View view = generatePartView(*part, po);
+        view.id = spec.id;
+        if (view.segments.empty() && view.arcs.empty() && view.circles.empty())
+            return fail(view.diagnostics.empty() ? "the part has no drawable outline" : view.diagnostics.front().message);
+        rv.basis = view.basis;
+        const ViewAnnotations ann =
+            annotatePartView(model, *part, view, rv.placement.scale, options.style.dimension, po);
+        g.primitives = renderView(view, ann, rv.placement, options.style);
+        collectOrtho(view, rv.placement, g);
+        rv.parts.emplace(part->id.str(), DraftPartFrame{{part->length, part->width, part->thickness},
+                                                        geometry::Transform::identity()});
+        for (const core::Diagnostic& d : view.diagnostics) g.diagnostics.push_back(d);
+        return finishView(spec, options, g);
+    }
     std::string problem;
     const auto assembly = subjectAssembly(spec, model, problem);
     if (!assembly) return fail(problem);
@@ -154,14 +205,19 @@ GeneratedSheetView generateSheetView(const SheetView& spec, const domain::Model&
             oo.assemblyIds = spec.assemblyIds;
             std::vector<Run> runs = detectRuns(model, oo);
             if (runs.empty()) return fail("the selected items have no part with a positive size");
+            const auto index = static_cast<std::size_t>(spec.runIndex);
+            if (index >= runs.size())
+                return fail("it shows straight run " + std::to_string(index + 1) + ", but the selected items form only " +
+                            std::to_string(runs.size()) + " run(s)");
             if (runs.size() > 1)
                 g.diagnostics.push_back({core::Severity::Info, "drawings.overview.runs",
                                          "View '" + spec.id + "': the selected items form " + std::to_string(runs.size()) +
-                                             " straight runs (items with the same rotation and back line); the view shows the first, which holds " +
-                                             std::to_string(runs.front().items.size()) +
-                                             " item(s). Select the items of a run to draw the others.",
+                                             " straight runs (items with the same rotation and back line); the view shows run " +
+                                             std::to_string(index + 1) + ", which holds " +
+                                             std::to_string(runs[index].items.size()) +
+                                             " item(s). Choose the run in the view properties, or place one view per run.",
                                          spec.id});
-            run = std::move(runs.front());
+            run = std::move(runs[index]);
             runFrame = runAssembly(model, *run);
         }
         const domain::Assembly& shown = runFrame ? *runFrame : *assembly;
@@ -185,19 +241,7 @@ GeneratedSheetView generateSheetView(const SheetView& spec, const domain::Model&
                              DraftPartFrame{{part.length, part.width, part.thickness}, part.placement});
         for (const core::Diagnostic& d : view.diagnostics) g.diagnostics.push_back(d);
     }
-    rv.ok = true;
-    rv.paperBounds = boundsOf(g.primitives);
-    if (!spec.label.empty() && !rv.paperBounds.empty()) {
-        Text t;
-        t.position = {rv.paperBounds.center().x, rv.paperBounds.min.y - 3.0 - options.viewLabelHeight};
-        t.height = options.viewLabelHeight;
-        t.hAlign = HAlign::Center;
-        t.text = spec.label;
-        t.elementId = spec.id + "/label";
-        rv.paperBounds.expand(textBox(t));
-        g.primitives.emplace_back(std::move(t));
-    }
-    return g;
+    return finishView(spec, options, g);
 }
 
 } // namespace detail
@@ -307,6 +351,19 @@ std::vector<std::string> splitLines(const std::string& text) {
     return lines;
 }
 
+/// ESKD material / mass of a sheet whose only placed view is a Part view (empty fields only).
+void fillSinglePartFields(const DraftSheet& ds, const domain::Model& model, const DraftRenderOptions& options,
+                          EskdTitleData& eskd) {
+    if (ds.views.size() != 1 || ds.views.front().kind != SheetViewKind::Part) return;
+    const domain::Part* part = detail::findModelPart(model, ds.views.front().partId);
+    if (part == nullptr) return;
+    if (eskd.material.empty())
+        if (const domain::Material* m = model.findMaterial(part->material)) eskd.material = m->name;
+    if (eskd.mass.empty() && options.partMassKg)
+        if (const auto kg = options.partMassKg(*part); kg && std::isfinite(*kg) && *kg > 0)
+            eskd.mass = core::formatLength(*kg, 2);
+}
+
 } // namespace
 
 core::Result<DraftSheetRender> renderDraftSheet(const DraftDocument& doc, std::size_t sheetIndex,
@@ -329,6 +386,10 @@ core::Result<DraftSheetRender> renderDraftSheet(const DraftDocument& doc, std::s
     so.title.date = ds.title.date;
     so.title.sheetNumber = static_cast<int>(sheetIndex) + 1;
     so.title.sheetCount = static_cast<int>(doc.sheets.size());
+    so.titleStyle = ds.titleStyle;
+    so.eskd = ds.eskd;
+    so.eskdLabels = options.eskdLabels;
+    if (ds.titleStyle == TitleBlockStyle::Eskd) fillSinglePartFields(ds, model, options, so.eskd);
     const Scale firstScale = ds.views.empty() ? Scale{} : ds.views.front().scale;
     auto sheet = makeSheet(so, firstScale, ds.id);
     if (!sheet) return sheet.error();

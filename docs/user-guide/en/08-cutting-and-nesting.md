@@ -50,6 +50,19 @@ tolerance**, **Margin left / right / top / bottom**, **Iterations**, **Seed** (s
 Shaped and sawn parts of the same material never share a sheet. Nesting quality has not been tested against
 benchmarks.
 
+## Profile bars
+
+When the project has profiles ([chapter 2](02-templates.md#profiles)), the box **Profiles (linear cutting)** shows one
+row per profile section: pieces, stock bar length, bars used, the lower bound, utilisation, unplaced pieces and the
+result of the independent layout check. Select a row to see its bars drawn, with waste and reusable offcuts. The bars
+come from a **heuristic** 1D optimiser and are in general not optimal. A section without a stock length gets no plan
+("stock length unknown"); enter the length in the library. Mitred pieces are cut at their long-point length with a
+full kerf between them; two mitres that could share one cut are not nested against each other.
+
+**Kerf**, **Trim at bar start / end** and **Reusable offcut from** apply to all profile sections; press **Apply and
+re-optimise** (one undo step). The command line prints the same plans with `fos profile-cut <file.fosp>` (with
+`--svg-dir DIR` for one SVG per section).
+
 ## Exports
 
 Cutting plans are included in the job pack ([chapter 7](07-production.md#job-pack-everything-in-one-document)) and

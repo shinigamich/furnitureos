@@ -6,6 +6,9 @@
 #include "fos/drawings/svg.hpp"
 #include "fos/printing/pdf.hpp"
 #include "fos/production/csv.hpp"
+#include "fos/production/part_list.hpp"
+
+#include <cmath>
 
 namespace fos::app {
 
@@ -42,6 +45,74 @@ drawings::CalibrationOptions DrawingText::calibration() {
     return c;
 }
 
+drawings::EskdTitleLabels DrawingText::eskdLabels() {
+    drawings::EskdTitleLabels l;
+    l.developer = s(tr("Drawn", "ESKD title block: Розроб."));
+    l.checker = s(tr("Checked", "ESKD title block: Перев."));
+    l.techControl = s(tr("Tech. ctrl", "ESKD title block: Т.контр."));
+    l.normControl = s(tr("Std. ctrl", "ESKD title block: Н.контр."));
+    l.approver = s(tr("Approved", "ESKD title block: Затв."));
+    l.change = s(tr("Rev.", "ESKD title block: Зм."));
+    l.changeSheet = s(tr("Sh.", "ESKD title block, change table: Арк."));
+    l.document = s(tr("Doc. No.", "ESKD title block: № докум."));
+    l.signature = s(tr("Sign.", "ESKD title block: Підп."));
+    l.date = s(tr("Date", "ESKD title block: Дата"));
+    l.letter = s(tr("Lit.", "ESKD title block: Літ."));
+    l.mass = s(tr("Mass", "ESKD title block: Маса"));
+    l.scale = s(tr("Scale", "ESKD title block: Масштаб"));
+    l.sheet = s(tr("Sheet", "ESKD title block: Аркуш"));
+    l.sheets = s(tr("Sheets", "ESKD title block: Аркушів"));
+    return l;
+}
+
+drawings::PartDrawingLabels DrawingText::partLabels() {
+    drawings::PartDrawingLabels l;
+    l.material = s(tr("Material"));
+    l.finishedSize = s(tr("Finished size"));
+    l.cutSize = s(tr("Cut size"));
+    l.quantity = s(tr("Qty"));
+    l.grain = s(tr("Grain"));
+    l.grainAlongLength = s(tr("along length"));
+    l.grainAlongWidth = s(tr("along width"));
+    l.edgeBand = s(tr("Edge band"));
+    l.hole = s(tr("Hole"));
+    l.through = s(tr("through"));
+    l.deep = s(tr("deep"));
+    l.face = s(tr("face"));
+    l.unit = s(tr("mm"));
+    l.missing = s(tr("not found in the model"));
+    l.shapedPart = s(tr("shaped part (routed)"));
+    l.outlineSegments = s(tr("outline segments"));
+    l.bent = s(tr("Bent"));
+    l.bendInner = s(tr("inner"));
+    l.bendNeutral = s(tr("neutral"));
+    l.bendOuter = s(tr("outer"));
+    l.bendInsideFace = s(tr("inside face"));
+    l.bendStraights = s(tr("straights"));
+    l.bendDevelopedOn = s(tr("developed on"));
+    l.bendFlatBlank = s(tr("flat blank shown"));
+    return l;
+}
+
+std::optional<double> partMassKg(const domain::Model& model, const domain::Part& part) {
+    const domain::Assembly* owner = nullptr;
+    for (const domain::Assembly& a : model.assemblies)
+        if (a.findPart(part.id) != nullptr) {
+            owner = &a;
+            break;
+        }
+    const domain::Material* mat = model.findMaterial(part.material);
+    if (owner == nullptr || mat == nullptr || !(std::isfinite(mat->density) && mat->density > 0)) return std::nullopt;
+    const production::PartList list = production::partList(model, production::Scope{owner->id});
+    for (const production::PartRow& row : list.rows)
+        if (row.partId == part.id) {
+            const double area = row.finishedAreaM2();
+            if (!(std::isfinite(area) && area > 0)) return std::nullopt;
+            return area * (row.thickness / 1000.0) * mat->density;
+        }
+    return std::nullopt;
+}
+
 bool isPictorial(const DrawingRequest& request) noexcept {
     return request.kind == DrawingRequest::Kind::Isometric || request.kind == DrawingRequest::Kind::Exploded;
 }
@@ -58,6 +129,8 @@ core::Result<drawings::DrawingResult> generateDrawing(const project::Project& pr
     sheet.title.project = project.metadata.name;
     sheet.title.author = project.metadata.author;
     sheet.title.date = request.date;
+    sheet.titleStyle = request.titleStyle;
+    sheet.eskdLabels = DrawingText::eskdLabels();
     sheet.scale = request.scale ? drawings::ScaleRequest::explicitScale(request.scale->numerator, request.scale->denominator)
                                 : drawings::ScaleRequest::fit();
     if (isOverview(request)) {
@@ -94,6 +167,13 @@ core::Result<drawings::DrawingResult> generateDrawing(const project::Project& pr
     }
     drawings::PartDrawingOptions options;
     options.sheet = sheet; // empty title -> the part name
+    options.view.labels = DrawingText::partLabels();
+    if (request.titleStyle == drawings::TitleBlockStyle::Eskd)
+        for (const domain::Assembly& a : resolved.model.assemblies)
+            if (const domain::Part* part = a.findPart(domain::PartId(request.id))) {
+                if (const auto kg = partMassKg(resolved.model, *part)) options.sheet.eskd.mass = core::formatLength(*kg, 2);
+                break;
+            }
     return project::partDrawing(project, resolved, request.id, options);
 }
 

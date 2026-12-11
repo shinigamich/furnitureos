@@ -107,6 +107,10 @@ void renderLabel(std::string& out, const Label& l, const LabelSheetOptions& o, d
         text(out, pad, 34.5, 2.6, l.edgeCode);
         edgeDiagram(out, l, w - pad - dw, 13.5, dw, dh);
     }
+    if (l.bend) // ADR-0009: the workshop bends this blank after machining
+        text(out, w - pad, 25.0, 2.8,
+             o.text.bent + " R" + len(l.bend->radius) + " " + core::formatLength(l.bend->angle, 2) + "\xC2\xB0",
+             " text-anchor=\"end\" font-weight=\"bold\"");
     text(out, w - pad, 34.5, 4.0, l.quantityText(), " text-anchor=\"end\" font-weight=\"bold\"");
     if (barcode) {
         out += "</g>\n";

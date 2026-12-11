@@ -135,6 +135,7 @@ int cmdImportSvg(const std::vector<std::string>& args, Io& io);
 int cmdExportDxf(const std::vector<std::string>& args, Io& io);
 int cmdLinear(const std::vector<std::string>& args, Io& io);
 int cmdEdgebandRolls(const std::vector<std::string>& args, Io& io);
+int cmdProfileCut(const std::vector<std::string>& args, Io& io);
 int cmdEdgebandJobs(const std::vector<std::string>& args, Io& io);
 int cmdBatch(const std::vector<std::string>& args, Io& io);
 int cmdQuote(const std::vector<std::string>& args, Io& io);

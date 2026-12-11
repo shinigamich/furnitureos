@@ -54,7 +54,8 @@ DraftDocument fullDocument() {
         {"e6", {}, DraftLeader{a, b, "Hinge", 2.5}},
         {"e7", {}, DraftHatch{{a, b, {{30, 40}, {}}}, 135, 2}},
         {"e8", {DraftLineType::Solid, 0.18, "0"},
-         DraftDimension{DraftDimensionKind::Angular, {a, b, {{30, 40}, {}}}, 12, "v1", std::string("approx."), 3}},
+         DraftDimension{DraftDimensionKind::Angular, {a, b, {{30, 40}, {}}}, 12, "v1", std::string("approx."), 3,
+                        DraftLevelUnit::Metres}},
     };
     doc.sheets.push_back(s);
     return doc;
@@ -67,6 +68,53 @@ TEST(DrawingStudio, CodecRoundTripIsLossless) {
     EXPECT_EQ(back.value(), doc);
     // Same text again (deterministic).
     EXPECT_EQ(draftToJson(back.value()).dump(), draftToJson(doc).dump());
+}
+
+TEST(DrawingStudio, CodecStoresOrdinatesAndLevelMarks) {
+    DraftDocument doc = fullDocument();
+    const DraftPoint base{{10, 20}, DraftAnchor{"v1", "cab1/bottom", {0, 0, 0}}};
+    const DraftPoint p{{40, 35}, {}};
+    DraftDimension ox;
+    ox.kind = DraftDimensionKind::OrdinateX;
+    ox.points = {base, p};
+    ox.offset = -10;
+    ox.viewId = "v1";
+    DraftDimension oy = ox;
+    oy.kind = DraftDimensionKind::OrdinateY;
+    DraftDimension lv = ox;
+    lv.kind = DraftDimensionKind::Level;
+    lv.offset = 12;
+    DraftDimension lvmm = lv;
+    lvmm.levelUnit = DraftLevelUnit::Millimetres;
+    auto& ents = doc.sheets[0].entities;
+    ents.push_back({"o1", {}, ox});
+    ents.push_back({"o2", {}, oy});
+    ents.push_back({"l1", {}, lv});
+    ents.push_back({"l2", {}, lvmm});
+    const formats::Json j = draftToJson(doc);
+    const auto& je = j["sheets"][0]["entities"];
+    const std::size_t n = je.size();
+    ASSERT_EQ(n, 12u);
+    EXPECT_EQ(je[n - 4]["kind"], "ordinateX");
+    EXPECT_EQ(je[n - 3]["kind"], "ordinateY");
+    EXPECT_EQ(je[n - 2]["kind"], "level");
+    // The level unit is written only when it is not the default (metres).
+    EXPECT_FALSE(je[n - 2].contains("levelUnit"));
+    EXPECT_EQ(je[n - 1]["levelUnit"], "mm");
+    for (std::size_t i = 0; i + 4 < n; ++i) EXPECT_FALSE(je[i].contains("levelUnit"));
+    const auto back = draftFromJson(j);
+    ASSERT_TRUE(back.ok()) << back.error().message;
+    EXPECT_EQ(back.value(), doc);
+    // An unknown unit is refused with its path.
+    formats::Json bad = j;
+    bad["sheets"][0]["entities"][n - 1]["levelUnit"] = "inch";
+    const auto r = draftFromJson(bad);
+    ASSERT_FALSE(r.ok());
+    EXPECT_NE(r.error().message.find("levelUnit"), std::string::npos) << r.error().message;
+    // A level mark needs its two points.
+    bad = j;
+    bad["sheets"][0]["entities"][n - 2]["points"].erase(1);
+    EXPECT_FALSE(draftFromJson(bad).ok());
 }
 
 TEST(DrawingStudio, CodecRefusesMalformedData) {

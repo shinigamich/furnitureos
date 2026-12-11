@@ -17,6 +17,8 @@ fos_add_module(drawings
         src/contour_view.cpp
         src/part_shape.cpp
         src/view_shape.cpp
+        src/view_bend.cpp
+        src/view_profile.cpp
         src/pictorial.cpp
         src/pictorial_render.cpp
         src/drafting.cpp
@@ -31,6 +33,7 @@ fos_add_module(drawings
     DEPS fos::core fos::geometry fos::domain)
 fos_add_tests(drawings
     SOURCES
+        tests/bend_tests.cpp
         tests/view_tests.cpp
         tests/dimension_tests.cpp
         tests/sheet_tests.cpp
@@ -43,4 +46,7 @@ fos_add_tests(drawings
         tests/pictorial_tests.cpp
         tests/drafting_tests.cpp
         tests/drafting_modify_tests.cpp
-        tests/overview_tests.cpp)
+        tests/overview_tests.cpp
+        tests/eskd_sheet_tests.cpp
+        tests/drafting_part_run_tests.cpp
+        tests/profile_view_tests.cpp)

@@ -41,7 +41,7 @@ constexpr std::array<std::pair<PaperFormat, const char*>, 5> kFormats{{{PaperFor
                                                                        {PaperFormat::Custom, "custom"}}};
 constexpr std::array<std::pair<PaperOrientation, const char*>, 2> kOrientations{
     {{PaperOrientation::Landscape, "landscape"}, {PaperOrientation::Portrait, "portrait"}}};
-constexpr std::array<std::pair<SheetViewKind, const char*>, 10> kViewKinds{{{SheetViewKind::Front, "front"},
+constexpr std::array<std::pair<SheetViewKind, const char*>, 11> kViewKinds{{{SheetViewKind::Front, "front"},
                                                                            {SheetViewKind::Back, "back"},
                                                                            {SheetViewKind::Left, "left"},
                                                                            {SheetViewKind::Right, "right"},
@@ -50,18 +50,47 @@ constexpr std::array<std::pair<SheetViewKind, const char*>, 10> kViewKinds{{{She
                                                                            {SheetViewKind::Isometric, "isometric"},
                                                                            {SheetViewKind::Exploded, "exploded"},
                                                                            {SheetViewKind::ProjectElevation, "projectElevation"},
-                                                                           {SheetViewKind::ProjectPlan, "projectPlan"}}};
+                                                                           {SheetViewKind::ProjectPlan, "projectPlan"},
+                                                                           {SheetViewKind::Part, "part"}}};
+constexpr std::array<std::pair<TitleBlockStyle, const char*>, 2> kTitleStyles{
+    {{TitleBlockStyle::Simple, "simple"}, {TitleBlockStyle::Eskd, "eskd"}}};
+constexpr std::array<std::pair<PartViewFace, const char*>, 2> kFaces{{{PartViewFace::A, "A"}, {PartViewFace::B, "B"}}};
+
+/// The ESKD fields of a sheet (only non-empty ones are written), in a fixed order.
+struct EskdTextField {
+    const char* key;
+    std::string EskdTitleData::*text;
+};
+constexpr std::array<EskdTextField, 5> kEskdTexts{{{"designation", &EskdTitleData::designation},
+                                                   {"material", &EskdTitleData::material},
+                                                   {"mass", &EskdTitleData::mass},
+                                                   {"letter", &EskdTitleData::letter},
+                                                   {"organisation", &EskdTitleData::organisation}}};
+struct EskdPersonField {
+    const char* key;
+    EskdSignatory EskdTitleData::*person;
+};
+constexpr std::array<EskdPersonField, 5> kEskdPeople{{{"developer", &EskdTitleData::developer},
+                                                      {"checker", &EskdTitleData::checker},
+                                                      {"techControl", &EskdTitleData::techControl},
+                                                      {"normControl", &EskdTitleData::normControl},
+                                                      {"approver", &EskdTitleData::approver}}};
 constexpr std::array<std::pair<IsoDirection, const char*>, 2> kDirections{
     {{IsoDirection::FrontLeft, "frontLeft"}, {IsoDirection::FrontRight, "frontRight"}}};
 constexpr std::array<std::pair<HiddenLineMode, const char*>, 2> kHidden{
     {{HiddenLineMode::Dashed, "dashed"}, {HiddenLineMode::Omit, "omit"}}};
-constexpr std::array<std::pair<DraftDimensionKind, const char*>, 6> kDimKinds{
+constexpr std::array<std::pair<DraftDimensionKind, const char*>, 9> kDimKinds{
     {{DraftDimensionKind::Aligned, "aligned"},
      {DraftDimensionKind::Horizontal, "horizontal"},
      {DraftDimensionKind::Vertical, "vertical"},
      {DraftDimensionKind::Radius, "radius"},
      {DraftDimensionKind::Diameter, "diameter"},
-     {DraftDimensionKind::Angular, "angular"}}};
+     {DraftDimensionKind::Angular, "angular"},
+     {DraftDimensionKind::OrdinateX, "ordinateX"},
+     {DraftDimensionKind::OrdinateY, "ordinateY"},
+     {DraftDimensionKind::Level, "level"}}};
+constexpr std::array<std::pair<DraftLevelUnit, const char*>, 2> kLevelUnits{
+    {{DraftLevelUnit::Metres, "m"}, {DraftLevelUnit::Millimetres, "mm"}}};
 
 // --- writing ---------------------------------------------------------------------------------
 Json vec2(Vec2 v) { return Json::array({v.x, v.y}); }
@@ -132,6 +161,7 @@ Json entityJson(const DraftEntity& e) {
                 if (!s.viewId.empty()) j["view"] = s.viewId;
                 if (s.textOverride) j["textOverride"] = *s.textOverride;
                 j["textHeight"] = s.textHeight;
+                if (s.levelUnit != DraftLevelUnit::Metres) j["levelUnit"] = token(s.levelUnit, kLevelUnits);
             }
         },
         e.shape);
@@ -158,6 +188,27 @@ Json viewJson(const SheetView& v) {
     j["scale"] = Json::array({v.scale.numerator, v.scale.denominator});
     j["origin"] = vec2(v.origin);
     if (!v.label.empty()) j["label"] = v.label;
+    if (v.runIndex != 0) j["run"] = v.runIndex;
+    if (v.kind == SheetViewKind::Part) {
+        j["part"] = v.partId;
+        if (v.quantity != 1) j["quantity"] = v.quantity;
+        if (v.face != PartViewFace::A) j["face"] = token(v.face, kFaces);
+    }
+    return j;
+}
+
+Json eskdJson(const EskdTitleData& e) {
+    Json j = Json::object();
+    for (const EskdTextField& f : kEskdTexts)
+        if (!(e.*f.text).empty()) j[f.key] = e.*f.text;
+    for (const EskdPersonField& f : kEskdPeople) {
+        const EskdSignatory& who = e.*f.person;
+        if (who == EskdSignatory{}) continue;
+        Json p = Json::object();
+        if (!who.surname.empty()) p["surname"] = who.surname;
+        if (!who.date.empty()) p["date"] = who.date;
+        j[f.key] = p;
+    }
     return j;
 }
 
@@ -264,6 +315,8 @@ DraftEntity readEntity(const Json& j, const std::string& path) {
         d.viewId = textOr(j, "view", path);
         if (const Json* t = optional(j, "textOverride")) d.textOverride = text(*t, path + ".textOverride");
         d.textHeight = numberOr(j, "textHeight", d.textHeight, path);
+        if (const Json* u = optional(j, "levelUnit"))
+            d.levelUnit = fromToken(text(*u, path + ".levelUnit"), kLevelUnits, path + ".levelUnit");
         e.shape = d;
     } else {
         throw Bad(path + ".type: unknown drawing object type \"" + type + "\"");
@@ -289,7 +342,31 @@ SheetView readView(const Json& j, const std::string& path) {
     v.scale = {sc.x, sc.y};
     v.origin = readVec2(field(j, "origin", path), path + ".origin");
     v.label = textOr(j, "label", path);
+    if (const Json* r = optional(j, "run")) {
+        if (!r->is_number_integer()) throw Bad(path + ".run: expected a whole number");
+        v.runIndex = r->get<int>();
+    }
+    v.partId = textOr(j, "part", path);
+    if (const Json* q = optional(j, "quantity")) {
+        if (!q->is_number_integer()) throw Bad(path + ".quantity: expected a whole number");
+        v.quantity = q->get<int>();
+    }
+    if (const Json* f = optional(j, "face")) v.face = fromToken(text(*f, path + ".face"), kFaces, path + ".face");
     return v;
+}
+
+EskdTitleData readEskd(const Json& j, const std::string& path) {
+    if (!j.is_object()) throw Bad(path + ": expected an object");
+    EskdTitleData e;
+    for (const EskdTextField& f : kEskdTexts) e.*f.text = textOr(j, f.key, path);
+    for (const EskdPersonField& f : kEskdPeople)
+        if (const Json* p = optional(j, f.key)) {
+            const std::string pp = path + "." + f.key;
+            if (!p->is_object()) throw Bad(pp + ": expected an object");
+            (e.*f.person).surname = textOr(*p, "surname", pp);
+            (e.*f.person).date = textOr(*p, "date", pp);
+        }
+    return e;
 }
 
 } // namespace
@@ -311,6 +388,8 @@ formats::Json draftToJson(const DraftDocument& doc) {
         if (s.format == PaperFormat::Custom) js["custom"] = Json::array({s.custom.width, s.custom.height});
         js["title"] = Json{{"project", s.title.project}, {"title", s.title.title}, {"drawnBy", s.title.drawnBy},
                            {"date", s.title.date},       {"scale", s.title.scale}, {"notes", s.title.notes}};
+        if (s.titleStyle != TitleBlockStyle::Simple) js["titleBlock"] = token(s.titleStyle, kTitleStyles);
+        if (!(s.eskd == EskdTitleData{})) js["eskd"] = eskdJson(s.eskd);
         Json views = Json::array();
         for (const SheetView& v : s.views) views.push_back(viewJson(v));
         js["views"] = views;
@@ -365,6 +444,9 @@ core::Result<DraftDocument> draftFromJson(const formats::Json& j) {
                 s.title = {textOr(*t, "project", tp), textOr(*t, "title", tp), textOr(*t, "drawnBy", tp),
                            textOr(*t, "date", tp),    textOr(*t, "scale", tp), textOr(*t, "notes", tp)};
             }
+            if (const Json* tb = optional(js, "titleBlock"))
+                s.titleStyle = fromToken(text(*tb, p + ".titleBlock"), kTitleStyles, p + ".titleBlock");
+            if (const Json* e = optional(js, "eskd")) s.eskd = readEskd(*e, p + ".eskd");
             const Json& views = field(js, "views", p);
             if (!views.is_array()) throw Bad(p + ".views: expected an array");
             for (std::size_t k = 0; k < views.size(); ++k)

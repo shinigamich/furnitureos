@@ -60,7 +60,7 @@ struct QuoteOptions {
     std::map<domain::MaterialId, SheetUsage> sheetUsage;
 };
 
-enum class QuoteCategory { Material, EdgeBand, Hardware, Labour, BoughtIn };
+enum class QuoteCategory { Material, EdgeBand, Hardware, Labour, BoughtIn, Profile };
 const char* toString(QuoteCategory c) noexcept;
 
 struct QuoteLine {
@@ -77,9 +77,10 @@ struct QuoteLine {
 
 struct Quote {
     std::string currency;
-    std::vector<QuoteLine> lines; ///< Materials (model order), bought-in items, edge bands, hardware, labour.
+    std::vector<QuoteLine> lines; ///< Materials (model order), bought-in items, edge bands, hardware, profiles, labour.
     double materialsSubtotal = 0, edgeBandsSubtotal = 0, hardwareSubtotal = 0, labourSubtotal = 0;
     double boughtInSubtotal = 0; ///< Bought-in items (glass panes).
+    double profilesSubtotal = 0; ///< Profile sections (ADR-0010).
     double subtotal = 0;
     double markupPercent = 0, markup = 0; ///< markup = subtotal * markupPercent / 100.
     double taxPercent = 0, tax = 0;       ///< tax = (subtotal + markup) * taxPercent / 100.
@@ -106,6 +107,10 @@ struct Quote {
 /// in "pc"; a definition sold per metre (custom "unit" = "m", isPricedPerMetre) has unitCost PER
 /// METRE and is quoted as total length (HardwareRow::totalLengthM) in "m" * unitCost, unpriced when
 /// any of its instances has no length. Linear lines note the piece count and total length.
+/// Profile lines (category Profile, one per ProfileSectionRow of profileBill, in its order): id =
+/// section id, quantity = total long-point length in "m", price = ProfileSection::pricePerMetre;
+/// unpriced when 0 or the section is missing (no waste added: whole bars come from the profile
+/// cutting plan).
 /// Labour: one line per set rate. The cut-metre line needs a cutting plan for the panel-saw cuts:
 /// without options.sheetUsage it is unpriced (quantity = routing length of shaped parts only).
 /// InvalidArgument when checkPricingSettings fails or a SheetUsage value is negative / not finite.

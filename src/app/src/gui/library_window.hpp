@@ -2,7 +2,7 @@
 #pragma once
 /// \file
 /// Project library editor (Project > Libraries…, non-modal): tabs Materials / Edge bands /
-/// Hardware, each a list plus a form with New / Duplicate / Delete / Apply. Logic and
+/// Hardware / Profiles, each a list plus a form with New / Duplicate / Delete / Apply. Logic and
 /// validation live in fos/app/library_editor.hpp; every Apply / Delete / Import is one
 /// undoable project command. Hardware drilling geometry is not editable here.
 #include "fos/app/library_editor.hpp"
@@ -73,6 +73,11 @@ private:
 LibraryPage* makeMaterialPage(Session& session, QWidget* parent);
 LibraryPage* makeEdgeBandPage(Session& session, QWidget* parent);
 LibraryPage* makeHardwarePage(Session& session, QWidget* parent);
+/// Profile sections (ADR-0010; library_profile_page.cpp).
+LibraryPage* makeProfileSectionPage(Session& session, QWidget* parent);
+/// Reads a DXF outline into the section form of `page` (a profile sections page), as its
+/// "Import DXF outline…" button does; false when refused (the message is shown on the page).
+bool importProfileSectionDxfIntoPage(LibraryPage* page, const QString& path);
 
 class LibraryWindow : public QMainWindow {
     Q_OBJECT
@@ -91,7 +96,7 @@ private:
 
     Session& session_;
     QTabWidget* tabs_ = nullptr;
-    LibraryPage* pages_[3] = {};
+    LibraryPage* pages_[4] = {};
 };
 
 } // namespace fos::app::gui

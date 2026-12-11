@@ -8,6 +8,7 @@
 #include "fos/project/limits.hpp"
 #include "fos/project/resolve.hpp"
 
+#include <cmath>
 #include <set>
 
 namespace fos::project {
@@ -91,6 +92,7 @@ Json panelJson(const PanelItem& p) {
     j["edges"] = writeEdges(p.panel.edges);
     writeGraph(j, p.panel.parameters);
     if (p.panel.contour) j["contour"] = writeContour(*p.panel.contour); // absent key = rectangle
+    if (p.panel.bend) j["bend"] = formats::toJson(*p.panel.bend);        // ADR-0009: absent key = flat
     writePanelUserData(j, p); // "grain" / "userOperations" only when set
     return j;
 }
@@ -112,7 +114,51 @@ void readPanelFields(Reader& r, PanelItem& p) {
     r.nested("edges", p.panel.edges, readEdges);
     readGraph(r, p.panel.parameters);
     if (const Json* c = r.find("contour"); c != nullptr && !c->is_null()) r.nested("contour", p.panel.contour, readContour);
+    if (const Json* b = r.find("bend"); b != nullptr && !b->is_null())
+        r.nested("bend", p.panel.bend, [](const Json& value, std::string_view at) -> core::Result<std::optional<domain::PartBend>> {
+            auto bend = formats::bendFromJson(value, at);
+            if (!bend) return bend.error();
+            return std::optional<domain::PartBend>(bend.value());
+        });
     readPanelUserData(r, p);
+}
+
+// Profile item (ADR-0010): {"type":"profile","id","name","placement","partId","section","length"
+// [,"startCut"][,"endCut"]}; square end cuts are not written.
+Json profileItemJson(const ProfileItem& p) {
+    Json j = Json::object();
+    j["id"] = p.id.str();
+    j["name"] = p.name;
+    j["placement"] = formats::toJson(p.placement);
+    j["partId"] = p.partId.str();
+    j["section"] = p.section.str();
+    j["length"] = p.length;
+    if (!p.startCut.isSquare()) j["startCut"] = formats::toJson(p.startCut);
+    if (!p.endCut.isSquare()) j["endCut"] = formats::toJson(p.endCut);
+    return j;
+}
+
+void readProfileFields(Reader& r, ProfileItem& p) {
+    std::string id, partId, section;
+    r.text("id", id, true, true);
+    p.id = domain::AssemblyId(id);
+    r.text("name", p.name, true);
+    r.nested("placement", p.placement, formats::transformFromJson);
+    r.text("partId", partId, true, true);
+    p.partId = domain::PartId(partId);
+    r.text("section", section, true, true);
+    p.section = domain::ProfileSectionId(section);
+    r.number("length", p.length, Num::Positive, true);
+    auto cut = [](const Json& value, std::string_view at) -> core::Result<domain::ProfileEndCut> {
+        auto c = formats::profileEndCutFromJson(value, at);
+        if (!c) return c.error();
+        if (!std::isfinite(c.value().angle) || std::abs(c.value().angle) > domain::kMaxMitreAngle)
+            return schemaError(joinPath(at, "angle"), "expected an angle from -80 to 80 degrees, got " +
+                                                          describe(value["angle"]));
+        return c.value();
+    };
+    r.nested("startCut", p.startCut, cut);
+    r.nested("endCut", p.endCut, cut);
 }
 
 } // namespace
@@ -124,6 +170,10 @@ Json toJson(const Item& item) {
     if (const auto* c = item.cabinet()) {
         j["type"] = "cabinet";
         const Json body = toJson(*c);
+        for (auto it = body.begin(); it != body.end(); ++it) j[it.key()] = it.value();
+    } else if (const auto* prof = item.profile()) {
+        j["type"] = "profile";
+        const Json body = profileItemJson(*prof);
         for (auto it = body.begin(); it != body.end(); ++it) j[it.key()] = it.value();
     } else {
         j["type"] = "panel";
@@ -148,8 +198,12 @@ core::Result<Item> itemFromJson(const Json& json, std::string_view path) {
             PanelItem p;
             readPanelFields(r, p);
             item.definition = std::move(p);
+        } else if (type == "profile") {
+            ProfileItem p;
+            readProfileFields(r, p);
+            item.definition = std::move(p);
         } else {
-            r.failAt("type", "expected one of \"cabinet\", \"panel\", got " + describe(json["type"]));
+            r.failAt("type", "expected one of \"cabinet\", \"panel\", \"profile\", got " + describe(json["type"]));
         }
     }
     if (!r.ok()) return r.error();
@@ -340,11 +394,13 @@ core::Result<furniture::Libraries> librariesFromJson(const Json& json, std::stri
     r.array("materials", l.materials, materialFromJson);
     r.array("edgeBands", l.edgeBands, formats::edgeBandFromJson);
     r.array("hardware", l.hardware, formats::hardwareDefinitionFromJson);
+    r.array("profileSections", l.profileSections, formats::profileSectionFromJson); // ADR-0010, optional key
     r.rejectUnknown();
     if (!r.ok()) return r.error();
     if (auto e = duplicateId(l.materials, joinPath(path, "materials"))) return *e;
     if (auto e = duplicateId(l.edgeBands, joinPath(path, "edgeBands"))) return *e;
     if (auto e = duplicateId(l.hardware, joinPath(path, "hardware"))) return *e;
+    if (auto e = duplicateId(l.profileSections, joinPath(path, "profileSections"))) return *e;
     return l;
 }
 
@@ -395,6 +451,32 @@ core::Result<NestingSettings> nestingFromJson(const Json& json, std::string_view
     return s;
 }
 
+core::Result<production::ProfileSawSettings> profileSawFromJson(const Json& json, std::string_view path) {
+    Reader r(json, path, "profile saw settings");
+    production::ProfileSawSettings s;
+    r.number("kerf", s.kerf, Num::NonNegative);
+    r.number("trimStart", s.trimStart, Num::NonNegative);
+    r.number("trimEnd", s.trimEnd, Num::NonNegative);
+    r.number("minReusableOffcut", s.minReusableOffcut, Num::NonNegative);
+    r.rejectUnknown();
+    if (!r.ok()) return r.error();
+    return s;
+}
+
+core::Result<production::ProfileCuttingSettings> profileCuttingFromJson(const Json& json, std::string_view path) {
+    Reader r(json, path, "profile cutting settings");
+    production::ProfileCuttingSettings s;
+    r.nested("defaults", s.defaults, profileSawFromJson);
+    readKeyedObject(r, "sections", s.sections, profileSawFromJson, "profile section id");
+    r.rejectUnknown();
+    if (!r.ok()) return r.error();
+    return s;
+}
+
+Json profileSawJson(const production::ProfileSawSettings& s) {
+    return {{"kerf", s.kerf}, {"trimStart", s.trimStart}, {"trimEnd", s.trimEnd}, {"minReusableOffcut", s.minReusableOffcut}};
+}
+
 } // namespace
 
 core::Result<ProjectCuttingSettings> projectCuttingSettingsFromJson(const Json& json, std::string_view path) {
@@ -406,6 +488,11 @@ core::Result<ProjectCuttingSettings> projectCuttingSettingsFromJson(const Json& 
         NestingSettings n;
         r.nested("nesting", n, nestingFromJson);
         if (r.ok()) c.nesting = n;
+    }
+    if (r.find("profiles") != nullptr) { // ADR-0010: only when set
+        production::ProfileCuttingSettings prof;
+        r.nested("profiles", prof, profileCuttingFromJson);
+        if (r.ok()) c.profiles = prof;
     }
     r.rejectUnknown();
     if (!r.ok()) return r.error();
@@ -420,6 +507,14 @@ Json toJson(const ProjectCuttingSettings& c) {
     for (const auto& [id, s] : c.materials) perMaterial[id] = toJson(s);
     cut["materials"] = std::move(perMaterial);
     if (c.nesting) cut["nesting"] = toJson(*c.nesting);
+    if (c.profiles) {
+        Json prof = Json::object();
+        prof["defaults"] = profileSawJson(c.profiles->defaults);
+        Json per = Json::object();
+        for (const auto& [id, s] : c.profiles->sections) per[id] = profileSawJson(s);
+        prof["sections"] = std::move(per);
+        cut["profiles"] = std::move(prof);
+    }
     return cut;
 }
 
@@ -434,6 +529,11 @@ Json projectToJson(const Project& p) {
     libs["materials"] = std::move(mats);
     libs["edgeBands"] = std::move(bands);
     libs["hardware"] = std::move(hw);
+    if (!p.libraries.profileSections.empty()) { // ADR-0010: only when present (old files unchanged)
+        Json sections = Json::array();
+        for (const auto& sec : p.libraries.profileSections) sections.push_back(formats::toJson(sec));
+        libs["profileSections"] = std::move(sections);
+    }
     j["libraries"] = std::move(libs);
     Json items = Json::array();
     for (const auto& item : p.items) items.push_back(toJson(item));

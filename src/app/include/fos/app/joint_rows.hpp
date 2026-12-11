@@ -66,4 +66,29 @@ struct ItemJointRow {
 std::vector<ItemJointRow> itemJointRows(const project::Project& project, const project::Resolved* resolved,
                                         const std::string& itemId);
 
+/// What the "Edit joint" dialog shows / submits (project::ConnectorSettings of a saved joint).
+struct JointPatternInput {
+    project::ConnectorType type = project::ConnectorType::Confirmat;
+    int count = 0;              ///< 0 = automatic (maxSpacing, else the rule of thumb).
+    double edgeOffset = project::kDefaultEdgeOffset;
+    double maxSpacing = 0;      ///< 0 = not limited.
+    QString positions;          ///< ";"-separated mm from the start of the contact; empty = count / spacing.
+    bool addDowels = false;     ///< Cam lock only.
+    double dowelOffset = project::kDefaultDowelOffset;
+};
+JointPatternInput jointPatternInput(const project::Joint& joint);
+/// The joint with the input applied (a new type takes that type's default fitting). Positions
+/// are parsed here (InvalidArgument for a bad entry); everything else is judged by
+/// project::validateJoint (its message is returned).
+core::Result<project::Joint> editedJoint(const project::Joint& joint, const JointPatternInput& input);
+/// commands::setJoint of editedJoint() for the saved joint `jointId` (NotFound when absent).
+core::Result<project::Command> jointPatternCommand(const project::Project& project, const std::string& jointId,
+                                                   const JointPatternInput& input);
+/// Connector types that may replace others in "Replace connectors" (all but None).
+std::vector<project::ConnectorType> replaceableConnectors();
+/// How many saved joints and cabinets of `items` (empty = the whole project) use `type`
+/// ("3 joints, 2 cabinets"); the dialog shows it before the replacement.
+QString connectorUsageText(const project::Project& project, project::ConnectorType type,
+                           const std::vector<std::string>& items);
+
 } // namespace fos::app
