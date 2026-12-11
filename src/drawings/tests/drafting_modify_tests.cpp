@@ -272,7 +272,7 @@ TEST(DraftingModify, TrimToModelViewEdges) {
     auto rr = renderDraftSheet(doc, 0, model);
     ASSERT_TRUE(rr.ok());
     ASSERT_TRUE(trimEntity(doc, 0, rr.value(), "h", {110, 150}).ok());
-    const DraftLine& got = lineOf(doc, "h");
+    const DraftLine got = lineOf(doc, "h");
     EXPECT_TRUE(sameLine(got, {50, 150}, {101.8, 150}, 1e-6)) << got.a.paper.x << " " << got.b.paper.x;
 }
 

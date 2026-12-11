@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <vector>
 
 namespace fos::drawings {
 namespace {
@@ -284,6 +285,163 @@ TEST(OverviewIso, ChainOfFloorItemsForASingleRunIsStackedInsideTheOverallLength)
     ASSERT_TRUE(offset.contains("iso/dim.iso.width[A]"));
     ASSERT_TRUE(offset.contains("iso/dim.iso.gap[A..B]"));
     EXPECT_LT(offset["iso/dim.iso.width[A]"], offset["iso/dim.iso.length"]);
+}
+
+/// Convex outline (counter-clockwise) of the eight corners of `box` in the isometric view.
+std::vector<Vec2> isoOutline(const geometry::Aabb& box, IsoDirection direction, const ViewPlacement& at) {
+    std::vector<Vec2> pts;
+    for (int i = 0; i < 8; ++i) {
+        const Vec3 c{(i & 1) ? box.max.x : box.min.x, (i & 2) ? box.max.y : box.min.y, (i & 4) ? box.max.z : box.min.z};
+        pts.push_back(at.toPaper(isoProject(direction, c)));
+    }
+    std::sort(pts.begin(), pts.end(), [](Vec2 a, Vec2 b) { return a.x < b.x || (a.x == b.x && a.y < b.y); });
+    const auto cross = [](Vec2 o, Vec2 a, Vec2 b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); };
+    std::vector<Vec2> hull(2 * pts.size());
+    std::size_t k = 0;
+    for (std::size_t i = 0; i < pts.size(); ++i) {
+        while (k >= 2 && cross(hull[k - 2], hull[k - 1], pts[i]) <= 0) --k;
+        hull[k++] = pts[i];
+    }
+    for (std::size_t i = pts.size() - 1, t = k + 1; i > 0; --i) {
+        while (k >= t && cross(hull[k - 2], hull[k - 1], pts[i - 1]) <= 0) --k;
+        hull[k++] = pts[i - 1];
+    }
+    hull.resize(k - 1);
+    return hull;
+}
+
+/// True when `p` lies strictly inside the counter-clockwise outline (more than `eps` from it).
+bool strictlyInside(const std::vector<Vec2>& outline, Vec2 p, double eps = 1e-6) {
+    for (std::size_t i = 0; i < outline.size(); ++i) {
+        const Vec2 a = outline[i], b = outline[(i + 1) % outline.size()];
+        const Vec2 e = b - a;
+        if ((e.x * (p.y - a.y) - e.y * (p.x - a.x)) / length(e) <= eps) return false;
+    }
+    return true;
+}
+
+/// Corners of a (rotated) text box.
+std::vector<Vec2> textCorners(const Text& t) {
+    Text local = t;
+    local.position = {0, 0};
+    local.rotationDeg = 0;
+    const Rect2 r = textBox(local);
+    const double a = core::degToRad(t.rotationDeg), c = std::cos(a), s = std::sin(a);
+    std::vector<Vec2> out;
+    for (const Vec2 p : {r.min, Vec2{r.max.x, r.min.y}, r.max, Vec2{r.min.x, r.max.y}})
+        out.push_back(t.position + Vec2{p.x * c - p.y * s, p.x * s + p.y * c});
+    return out;
+}
+
+TEST(OverviewIso, DimensionsStayOutsideThePictureInBothDirections) {
+    // Regression: seen from the front left, the depth was dimensioned along the bottom edge of the
+    // right-hand end, which lies behind the furniture: the shifted line crossed the picture. Every
+    // line, arrow and text of the three overall dimensions must lie outside the outline of the box
+    // (front right: depth on the right-hand end, height at the left; front left: the mirror image).
+    const DimensionStyle style;
+    const ViewPlacement at{{0, 0}, 0.1};
+    for (const geometry::Aabb box : {geometry::Aabb{{0, 0, 0}, {2500, 660, 2120}}, geometry::Aabb{{0, 0, 0}, {2416, 603, 858}},
+                                     geometry::Aabb{{0, 0, 0}, {600, 583, 820}}}) {
+        for (const IsoDirection dir : {IsoDirection::FrontLeft, IsoDirection::FrontRight}) {
+            const std::vector<Vec2> outline = isoOutline(box, dir, at);
+            ASSERT_EQ(outline.size(), 6u); // an isometric box outline is a hexagon
+            const auto dims = isoOverallDimensions(box, dir, nullptr, 0.1, style, "iso");
+            ASSERT_EQ(dims.size(), 3u);
+            for (const IsoDimension& d : dims) {
+                std::vector<Primitive> out;
+                renderIsoDimension(d, dir, at, 0.1, style, out);
+                ASSERT_FALSE(out.empty()) << d.id;
+                for (const Primitive& p : out) {
+                    std::vector<Vec2> pts;
+                    if (const Line* l = std::get_if<Line>(&p)) pts = {l->a, l->b, (l->a + l->b) * 0.5};
+                    if (const Marker* m = std::get_if<Marker>(&p)) pts = {m->position};
+                    if (const Text* t = std::get_if<Text>(&p)) pts = textCorners(*t);
+                    for (const Vec2 q : pts)
+                        EXPECT_FALSE(strictlyInside(outline, q))
+                            << d.id << (dir == IsoDirection::FrontLeft ? " front left " : " front right ") << q.x << ", " << q.y;
+                }
+            }
+            // Depth: bottom edge of the end facing the viewer; height: front vertical edge of the other end.
+            const bool right = dir == IsoDirection::FrontRight;
+            for (const IsoDimension& d : dims) {
+                if (d.id == "iso/dim.iso.depth") {
+                    const double x = right ? box.max.x : box.min.x;
+                    EXPECT_TRUE(near(d.p1.z, box.min.z) && near(d.p2.z, box.min.z) && near(d.p1.x, x) && near(d.p2.x, x));
+                    EXPECT_TRUE(near(d.p2.y - d.p1.y, box.max.y - box.min.y));
+                    EXPECT_TRUE(near(d.shift.x, right ? 1.0 : -1.0));
+                }
+                if (d.id == "iso/dim.iso.height") {
+                    const double x = right ? box.min.x : box.max.x;
+                    EXPECT_TRUE(near(d.p1.x, x) && near(d.p2.x, x) && near(d.p1.y, box.min.y) && near(d.p2.y, box.min.y));
+                    EXPECT_TRUE(near(d.p2.z - d.p1.z, box.max.z - box.min.z));
+                    EXPECT_TRUE(near(d.shift.x, right ? -1.0 : 1.0));
+                }
+            }
+        }
+    }
+}
+
+TEST(OverviewIso, TextIsBesideItsLineOnTheOuterSide) {
+    // Regression: text whose outer side is below its reading direction stood on its baseline across
+    // the dimension line. Expected alignment, from the screen directions of the axes: front left: X
+    // at +30 deg, shift -Y down to the right (below the text) -> Top; depth along Y at 150 deg (text
+    // -30 deg), shift -X down to the left (below) -> Top; height vertical (text 90 deg, its up = left),
+    // shift +X to the right (below) -> Top. Front right: X at -30 deg, shift -Y down to the left
+    // (below) -> Top; Y at +30 deg, shift +X down to the right (below) -> Top; height, shift -X to
+    // the left (above) -> Baseline.
+    const geometry::Aabb box{{0, 0, 0}, {2416, 603, 858}};
+    const DimensionStyle style;
+    const ViewPlacement at{{0, 0}, 0.1};
+    const std::map<std::string, VAlign> expectedLeft{{"iso/dim.iso.length", VAlign::Top},
+                                                     {"iso/dim.iso.depth", VAlign::Top},
+                                                     {"iso/dim.iso.height", VAlign::Top}};
+    const std::map<std::string, VAlign> expectedRight{{"iso/dim.iso.length", VAlign::Top},
+                                                      {"iso/dim.iso.depth", VAlign::Top},
+                                                      {"iso/dim.iso.height", VAlign::Baseline}};
+    for (const IsoDirection dir : {IsoDirection::FrontLeft, IsoDirection::FrontRight}) {
+        const auto& expected = dir == IsoDirection::FrontLeft ? expectedLeft : expectedRight;
+        for (const IsoDimension& d : isoOverallDimensions(box, dir, nullptr, 0.1, style, "iso")) {
+            std::vector<Primitive> out;
+            renderIsoDimension(d, dir, at, 0.1, style, out);
+            const Text* text = nullptr;
+            for (const Primitive& p : out)
+                if (const Text* t = std::get_if<Text>(&p)) text = t;
+            ASSERT_NE(text, nullptr) << d.id;
+            EXPECT_EQ(text->vAlign, expected.at(d.id)) << d.id;
+            // Signed distances of the text box from the dimension line along the text's own up
+            // direction: all on one side, at least the text gap away (descenders included), and on
+            // the side away from the measured edge.
+            const Vec3 shift = d.shift * (d.offset / 0.1);
+            const Vec2 a = at.toPaper(isoProject(dir, d.p1 + shift)), e = at.toPaper(isoProject(dir, d.p1));
+            const double r = core::degToRad(text->rotationDeg);
+            const Vec2 up{-std::sin(r), std::cos(r)};
+            const double side = dot(a - e, up) > 0 ? 1.0 : -1.0;
+            double nearest = 1e300;
+            for (const Vec2 c : textCorners(*text)) nearest = std::min(nearest, side * dot(c - a, up));
+            EXPECT_GT(nearest, 0.0) << d.id;
+        }
+    }
+}
+
+TEST(OverviewDrawing, ViewsKeepClearOfTheFrameAndTitleBlock) {
+    // Regression: the largest fitting scale was taken even when the views then filled the drawing
+    // area to its edge, so the isometric view touched the frame. With a smaller standard scale
+    // available, every view keeps 2 mm from the edges of the drawing area.
+    for (const double width : {600.0, 800.0, 1000.0, 1200.0, 1800.0, 2400.0})
+        for (const double height : {720.0, 820.0, 2100.0}) {
+            domain::Model m;
+            m.assemblies.push_back(boxItem("A", domain::PartRole::Generic, width, 583, height, {0, 0, 0}));
+            auto r = generateOverviewDrawing(m, OverviewOptions{});
+            ASSERT_TRUE(r.ok()) << r.error().message;
+            for (const Sheet& s : r.value().sheets)
+                for (const PlacedView& v : s.views) {
+                    const Rect2& area = s.drawingArea;
+                    const Rect2& b = v.paperBounds;
+                    EXPECT_TRUE(b.min.x >= area.min.x + 2 - 1e-6 && b.max.x <= area.max.x - 2 + 1e-6 &&
+                                b.min.y >= area.min.y + 2 - 1e-6 && b.max.y <= area.max.y - 2 + 1e-6)
+                        << width << " x " << height << " " << v.viewId << " at " << s.scale.text();
+                }
+        }
 }
 
 TEST(OverviewDrawing, KitchenOnOneSheetWithDimensionsInSvgAndDxf) {

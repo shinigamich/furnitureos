@@ -113,32 +113,40 @@ core::Error fitError(const Scale& scale, const Sheet& sheet, const Rect2& total,
         "overview");
 }
 
-/// Largest candidate scale at which the sheet plan fits; the error of the last candidate otherwise.
+/// Paper mm kept free between the views and the frame / title block strip when possible.
+constexpr double kFrameClearance = 2.0;
+
+/// Largest candidate scale at which the sheet plan fits with kFrameClearance on every side of
+/// the drawing area; when no candidate does, the largest at which it fits at all (centred, it may
+/// then touch the frame); the error of the last candidate otherwise.
 core::Result<Placed> placeSheet(const std::vector<Piece>& pieces, const SheetPlan& plan, const SheetOptions& so,
                                 const std::vector<Scale>& candidates, bool explicitScale, const std::string& sheetId,
                                 const OverviewOptions& options) {
     std::optional<core::Error> last;
-    for (const Scale& scale : candidates) {
-        auto made = makeSheet(so, scale, sheetId);
-        if (!made) return made.error();
-        Sheet sheet = std::move(made).value();
-        std::vector<Rendered> rendered(pieces.size());
-        for (std::size_t pi : plan.order) rendered[pi] = renderPiece(pieces[pi], scale.factor(), options);
-        const Layout layout = layoutRows(pieces, rendered, plan.rows, plan.order, options.viewGap);
-        const Rect2& area = sheet.drawingArea;
-        if (layout.total.width() > area.width() + 1e-6 || layout.total.height() > area.height() + 1e-6) {
-            last = fitError(scale, sheet, layout.total, explicitScale,
-                            plan.order.size() == 1 ? "this view" : "these views");
-            continue;
+    for (const double clearance : {kFrameClearance, 0.0}) {
+        for (const Scale& scale : candidates) {
+            auto made = makeSheet(so, scale, sheetId);
+            if (!made) return made.error();
+            Sheet sheet = std::move(made).value();
+            std::vector<Rendered> rendered(pieces.size());
+            for (std::size_t pi : plan.order) rendered[pi] = renderPiece(pieces[pi], scale.factor(), options);
+            const Layout layout = layoutRows(pieces, rendered, plan.rows, plan.order, options.viewGap);
+            const Rect2& area = sheet.drawingArea;
+            if (layout.total.width() + 2 * clearance > area.width() + 1e-6 ||
+                layout.total.height() + 2 * clearance > area.height() + 1e-6) {
+                last = fitError(scale, sheet, layout.total, explicitScale,
+                                plan.order.size() == 1 ? "this view" : "these views");
+                continue;
+            }
+            Placed placed;
+            const Vec2 shift = area.center() - layout.total.center();
+            placed.origins = layout.origins;
+            for (Vec2& o : placed.origins) o = o + shift;
+            placed.sheet = std::move(sheet);
+            placed.scale = scale;
+            placed.rendered = std::move(rendered);
+            return placed;
         }
-        Placed placed;
-        const Vec2 shift = area.center() - layout.total.center();
-        placed.origins = layout.origins;
-        for (Vec2& o : placed.origins) o = o + shift;
-        placed.sheet = std::move(sheet);
-        placed.scale = scale;
-        placed.rendered = std::move(rendered);
-        return placed;
     }
     return *last;
 }

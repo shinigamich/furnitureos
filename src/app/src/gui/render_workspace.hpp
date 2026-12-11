@@ -67,6 +67,8 @@ private:
     void updateStatus();
     /// `force`: also when the samples did not change (exposure / denoise toggled).
     void requestSnapshot(bool force = true);
+    /// Waits for the pending picture, if any, and drops it (its renderer is being replaced).
+    void discardSnapshot();
     void applyOverride(int row);
     void chooseColor(int row);
     render::ToneSettings tone() const;
@@ -85,7 +87,9 @@ private:
     QLabel* status_;
     QTableWidget* materials_;
     QTimer* timer_;
-    std::unique_ptr<render::Renderer> renderer_;
+    /// Shared with the thread computing a picture (requestSnapshot()), so that replacing the
+    /// renderer never destroys it while that thread still reads its buffers.
+    std::shared_ptr<render::Renderer> renderer_;
     std::future<render::Image8> pending_;
     QElapsedTimer sinceSnapshot_;
     int snapshotSamples_ = -1;

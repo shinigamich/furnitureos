@@ -98,10 +98,18 @@ std::vector<IsoDimension> isoOverallDimensions(const geometry::Aabb& box, IsoDir
     }
     length.push_back({make("dim.iso.length", {lo.x, lo.y, lo.z}, {hi.x, lo.y, lo.z}, {0, -1, 0})});
     stack(std::move(length));
-    // Depth on the right (+X) at floor level; height at the left-most vertical edge shifted to the left (-X).
-    stack({{make("dim.iso.depth", {hi.x, lo.y, lo.z}, {hi.x, hi.y, lo.z}, {1, 0, 0})}});
-    const double edgeY = direction == IsoDirection::FrontLeft ? hi.y : lo.y;
-    stack({{make("dim.iso.height", {lo.x, edgeY, lo.z}, {lo.x, edgeY, hi.z}, {-1, 0, 0})}});
+    // Depth along the bottom edge of the end of the furniture that faces the viewer, shifted away
+    // from it, and height at the outer vertical edge on the other side: seen from the front right,
+    // depth on the right (+X) and height at the left (-X); seen from the front left the mirror
+    // image. (The bottom edge of the end facing away lies behind the furniture: a line shifted
+    // from it would cross the picture.)
+    if (direction == IsoDirection::FrontRight) {
+        stack({{make("dim.iso.depth", {hi.x, lo.y, lo.z}, {hi.x, hi.y, lo.z}, {1, 0, 0})}});
+        stack({{make("dim.iso.height", {lo.x, lo.y, lo.z}, {lo.x, lo.y, hi.z}, {-1, 0, 0})}});
+    } else {
+        stack({{make("dim.iso.depth", {lo.x, lo.y, lo.z}, {lo.x, hi.y, lo.z}, {-1, 0, 0})}});
+        stack({{make("dim.iso.height", {hi.x, lo.y, lo.z}, {hi.x, lo.y, hi.z}, {1, 0, 0})}});
+    }
     return out;
 }
 
@@ -149,13 +157,16 @@ void renderIsoDimension(const IsoDimension& d, IsoDirection direction, const Vie
     if (rotation <= -90.0 + 1e-9) rotation += 180.0;
     Vec2 up{-std::sin(core::degToRad(rotation)), std::cos(core::degToRad(rotation))};
     const Vec2 outward = (a - e1) + (b - e2); // from the measured edge to the dimension line
-    if (dot(up, outward) < 0) up = up * -1.0;
+    // Outer side below the reading direction: the text hangs from its top below the line (on the
+    // baseline it would stand across the line).
+    const bool below = dot(up, outward) < 0;
+    if (below) up = up * -1.0;
     const double distance = style.textGap + static_cast<double>(std::max(d.textRow, 0)) * (style.textHeight + style.textGap);
     Text t;
     t.position = (a + b) * 0.5 + up * distance;
     t.height = style.textHeight;
     t.hAlign = HAlign::Center;
-    t.vAlign = VAlign::Baseline;
+    t.vAlign = below ? VAlign::Top : VAlign::Baseline;
     t.rotationDeg = rotation;
     t.text = isoText(d, style);
     t.elementId = d.id;

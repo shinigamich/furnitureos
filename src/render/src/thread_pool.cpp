@@ -18,25 +18,31 @@ ThreadPool::~ThreadPool() {
     for (auto& t : workers_) t.join();
 }
 
-void ThreadPool::drain() {
+void ThreadPool::drain(const std::function<void(int)>& fn, int count) {
     for (;;) {
         const int i = next_.fetch_add(1);
-        if (i >= count_) return;
-        (*job_)(i);
+        if (i >= count) return;
+        fn(i);
     }
 }
 
 void ThreadPool::workerLoop() {
     std::uint64_t seen = 0;
     for (;;) {
+        const std::function<void(int)>* job = nullptr;
+        int count = 0;
         {
             std::unique_lock lock(mutex_);
-            wake_.wait(lock, [&] { return quit_ || generation_ != seen; });
+            // Only a posted job: once parallelFor() has returned (job_ reset) a late wake-up waits
+            // for the next generation instead of joining a finished one.
+            wake_.wait(lock, [&] { return quit_ || (job_ != nullptr && generation_ != seen); });
             if (quit_) return;
             seen = generation_;
+            job = job_;
+            count = count_;
             ++busy_;
         }
-        drain();
+        drain(*job, count);
         {
             std::lock_guard lock(mutex_);
             --busy_;
@@ -55,7 +61,7 @@ void ThreadPool::parallelFor(int count, const std::function<void(int)>& fn) {
         ++generation_;
     }
     wake_.notify_all();
-    drain();
+    drain(fn, count);
     std::unique_lock lock(mutex_);
     // Every index is taken once next_ >= count_; wait for the workers still finishing theirs.
     done_.wait(lock, [&] { return busy_ == 0 && next_.load() >= count_; });

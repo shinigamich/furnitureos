@@ -2,11 +2,16 @@
 #include "fos/domain/fixtures.hpp"
 #include "fos/render/renderer.hpp"
 
+#include "../src/thread_pool.hpp"
+
 #include <gtest/gtest.h>
 
+#include <atomic>
 #include <chrono>
 #include <cmath>
+#include <future>
 #include <thread>
+#include <vector>
 
 using namespace fos;
 using namespace fos::render;
@@ -215,6 +220,46 @@ TEST(RenderRenderer, CancellationIsPrompt) {
     EXPECT_FALSE(c.running());
     EXPECT_EQ(c.samples(), 3);
     EXPECT_GT(c.elapsedSeconds(), 0.0);
+}
+
+TEST(RenderThreadPool, EveryIndexOnceAcrossManyShortJobs) {
+    // More workers than cores and jobs far shorter than a wake-up: workers regularly wake after
+    // the job they were woken for has finished. Each job must still run every index exactly once
+    // and nothing may run after parallelFor() returned (the counters belong to that job only).
+    ThreadPool pool(16);
+    EXPECT_EQ(pool.size(), 16);
+    for (int job = 0; job < 3000; ++job) {
+        const int count = 1 + job % 7;
+        std::vector<std::atomic<int>> hits(static_cast<std::size_t>(count));
+        pool.parallelFor(count, [&](int i) { hits[static_cast<std::size_t>(i)].fetch_add(1); });
+        for (int i = 0; i < count; ++i) ASSERT_EQ(hits[static_cast<std::size_t>(i)].load(), 1) << job << " " << i;
+    }
+    pool.parallelFor(0, [](int) { FAIL(); }); // nothing to do: returns at once
+}
+
+TEST(RenderRenderer, SnapshotWhileRenderingAndAfterStop) {
+    // The Render workspace computes pictures on another thread while the passes run and right
+    // after stop(); the buffers are read under the renderer's lock.
+    auto scene = std::make_shared<const Scene>(buildScene(domain::fixtures::basicCabinet(), SceneOptions{}));
+    auto light = std::make_shared<const Lighting>(makeLighting(LightPreset::Studio, *scene));
+    RenderCamera cam;
+    cam.eye = {2400, -2600, 1800};
+    cam.target = {400, 280, 360};
+    RenderSettings s;
+    s.width = 96;
+    s.height = 64;
+    s.threads = 4;
+    for (int round = 0; round < 5; ++round) {
+        auto r = std::make_shared<Renderer>(scene, light, cam, s);
+        r->start();
+        while (r->samples() == 0) std::this_thread::yield();
+        auto shot = std::async(std::launch::async, [r] { return r->snapshot(ToneSettings{}); });
+        r->stop();
+        auto last = std::async(std::launch::async, [r] { return r->snapshot(ToneSettings{}); });
+        r.reset(); // the tasks keep the renderer alive until they are done
+        EXPECT_EQ(shot.get().rgba.size(), 96u * 64u * 4u);
+        EXPECT_EQ(last.get().rgba.size(), 96u * 64u * 4u);
+    }
 }
 
 TEST(RenderToneMap, AcesAndExposure) {

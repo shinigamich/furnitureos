@@ -454,6 +454,34 @@ TEST(GuiSmoke, RenderTabStartStopCancelOnEdit) {
     }
 }
 
+TEST(GuiSmoke, RenderRestartsOnRepeatedEdits) {
+    // Every edit replaces the running renderer. Regression: the restart first asked the old
+    // renderer for a final picture on a worker thread and then destroyed that renderer while
+    // the picture was still being computed (crash when no picture was pending at the edit).
+    MainWindow w;
+    w.show();
+    ASSERT_TRUE(w.newFromTemplate(TemplateKind::BaseCabinet, std::nullopt));
+    settle();
+    RenderWorkspace* r = w.renderWorkspace();
+    ASSERT_NE(r, nullptr);
+    w.workspaces()->setCurrentWidget(r);
+    r->start();
+    for (int i = 0; i < 100 && r->currentImage().isNull(); ++i) settle(50);
+    ASSERT_FALSE(r->currentImage().isNull());
+    for (int i = 0; i < 8; ++i) {
+        // Give the poll timer (400 ms) time to collect the pending picture, so that the edit
+        // arrives while none is pending.
+        settle(450);
+        ASSERT_TRUE(w.inspector()->submitParameter(QStringLiteral("width"), i % 2 == 0 ? QStringLiteral("700")
+                                                                                       : QStringLiteral("650")));
+        EXPECT_TRUE(r->isRendering()) << i;
+    }
+    settle();
+    r->stop();
+    EXPECT_FALSE(r->isRendering());
+    settle(200);
+}
+
 TEST(GuiSmoke, ScreenshotsEnglish) { screenshots(QStringLiteral("en")); }
 TEST(GuiSmoke, ScreenshotsUkrainian) { screenshots(QStringLiteral("uk")); }
 
