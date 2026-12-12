@@ -311,6 +311,11 @@ confirmation; no telemetry (one anonymous GET with `User-Agent: FurnitureOS-Upda
   (GitHub excludes drafts and pre-releases); pre-releases use `/releases?per_page=30` and pick the highest
   semantic version. A release is offered only if it is newer than `applicationVersion()` (FOS_VERSION_STRING,
   incl. suffixes such as `-beta.1`) and carries `update.json` and `SHA256SUMS.txt`.
+* **Rate limit fallback**: GitHub allows 60 anonymous API requests per hour per network. When the API
+  request fails (rate limit or any other error), the check reads
+  `https://github.com/shinigamich/furnitureos/releases/latest/download/update.json` instead
+  (`latestManifestUrl`, `releaseFromLatestManifest`), which that limit does not apply to, and builds the
+  release from it. Only the release GitHub marks as latest is seen this way.
 * **Verification**: update.json must match the tag version and the GitHub asset sizes; update.json and
   SHA256SUMS.txt must agree on the hash before downloading; the download (to
   `CacheLocation/updates/<name>.part`, cancellable, aborted when larger than declared) must match size and
