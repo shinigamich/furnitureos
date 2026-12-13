@@ -191,7 +191,7 @@ jobs:
           if (Test-Path (Join-Path $dir 'installed.txt')) { Write-Host 'uninstall left installed.txt behind'; exit 1 }
           if (Test-Path 'HKCU:\Software\Classes\FurnitureOS.Project') { Write-Host 'uninstall left the file association'; exit 1 }
           Write-Host 'Silent install, upgrade and uninstall OK.'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: release-windows
           path: packages/
@@ -229,7 +229,7 @@ jobs:
           "$stage/bin/fos" --version | grep -F "$FOS_VERSION"
           mkdir -p packages
           tar -C "$RUNNER_TEMP" --owner=0 --group=0 -czf "packages/$name.tar.gz" "$name"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: release-linux
           path: packages/
@@ -264,7 +264,7 @@ jobs:
             --tag-message "$RUNNER_TEMP/tag-message.txt" --notes-out "$RUNNER_TEMP/notes.md"
           (cd release && sha256sum -c SHA256SUMS.txt)
           ls -l release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: FurnitureOS-${{ needs.version.outputs.version }}-release
           path: release/

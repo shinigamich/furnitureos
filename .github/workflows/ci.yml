@@ -105,7 +105,7 @@ jobs:
           $hash = (Get-FileHash "packages/$name.zip" -Algorithm SHA256).Hash.ToLower()
           "$hash  $name.zip" | Set-Content -NoNewline "packages/$name.zip.sha256"
           Get-Content "packages/$name.zip.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: FurnitureOS-windows-x64-portable
           path: packages/
