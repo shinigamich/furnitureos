@@ -5,7 +5,7 @@ Open the **Drawings** tab. Drawings are regenerated after every change to the mo
 
 ## Choosing a drawing
 
-The **Drawing** list offers, for each item:
+The **Drawing** list starts with **Project overview** (the whole project, see below) and then offers, for each item:
 
 * **— assembly drawing**: front view, top view below and left view to the right (ISO first angle) with automatic
   dimensions;
@@ -14,6 +14,40 @@ The **Drawing** list offers, for each item:
 * **— exploded view**: like the isometric view, with **Explode** factor (1 = not exploded; 1.5 = moving parts travel
   half the assembly size along their axis);
 * for the selected item, one **part drawing** per part (indented).
+
+## Project overview
+
+**Project overview — dimensioned elevations, plan and isometric** is the first entry of the **Drawing** list (it
+appears as soon as the project has at least one item). It is the overall drawing of the whole project, for example a
+kitchen, that you hand to the customer or the fitter. Nothing is typed in: every number is measured from the model
+and follows it when it changes.
+
+The items are grouped into **runs**: straight lines of cabinets with the same direction and standing against the
+same wall (the same back line, within 25 mm). An island or the run on the opposite wall is a run of its own. Each run
+gets:
+
+* **Front elevation** with chain dimensions. Below the view: the width of every floor-standing cabinet (base and
+  tall) with the gaps between them, and under that the overall length of the run. Above it: the same chain for the
+  wall units. At the left: the height chain (plinth, carcass, worktop, gap, wall unit) and the overall height. At
+  the right: the heights from the floor to the worktop, to the lower edge of the wall units and to the top of the
+  tall units.
+* **Plan** (top view, front at the bottom) with the widths below and the **depths** at the left: the distinct front
+  and back lines of the base and wall units and the overall depth.
+
+After the runs comes one **isometric view** of the whole project with the **overall sizes** along the three axes
+(length, depth, height); with a single run the chain of cabinet widths is added to the length. **View from** chooses
+front left or front right. Items are classed automatically as base, tall or wall units by their height above the
+floor, and a continuous worktop or plinth strip is attached to the run it overlaps.
+
+**Sheets.** The program arranges the views itself. If all of them fit on the chosen paper at a readable scale, they
+share one sheet; if not, each row of views gets its own sheet, and as a last resort each view gets one. Use **Sheet**
+to page through the result. **A3** is enough for one or two short runs; a long run, an L- or U-shaped kitchen or a
+project with many items usually needs **A2** (or A1) to keep the dimensions readable at **Fit to sheet**. A fixed
+scale that does not fit is refused with the required and available size, as for other drawings.
+
+**Export and print** work as for every drawing (PDF, SVG, DXF and **Print…**, see below). The elevations and plans
+export to DXF at 1:1 mm; the isometric view exports as SVG or PDF. A project overview carries no manual dimension
+edits: to add or change dimensions, place the same views in the Drawing Studio (next sections).
 
 ## Sheet settings
 
@@ -44,6 +78,15 @@ In the **Drawing Studio** every sheet has its own **ESKD title block** group in 
 the designation, material, mass, letter, organisation and the surname and date of each person (Drawn, Checked,
 Tech. control, Std. control, Approved) and press **Apply sheet**. Empty fields keep the automatic values. New sheets
 take the ESKD setting from the preferences.
+
+## Drawing Studio: project elevation and project plan
+
+In the Drawing Studio, **View** in the view panel offers, besides Front, Back, Left, Right, Top, Bottom, Isometric
+and Exploded, two project kinds: **Project elevation** and **Project plan**. They draw the front elevation and the
+plan of a run exactly as in the project overview (item width chain with gaps, wall units, heights, depths, overall
+sizes), but as ordinary views on your sheet: you choose the scale, move them, add your own dimensions, notes and
+lines, and combine them with part views on one sheet. Tick the items to include (none ticked = the whole project),
+choose the kind and press **Place view…**. The dimensions are measured from the model and follow its changes.
 
 ## Drawing Studio: one view per run
 

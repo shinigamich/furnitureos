@@ -8,8 +8,8 @@ standard keys and therefore differ between Windows and Linux.
 
 | Command | Windows | Linux |
 |---|---|---|
-| File ▸ New | Ctrl+N | Ctrl+N |
-| File ▸ Open… | Ctrl+O | Ctrl+O |
+| File ▸ New (opens a new project tab) | Ctrl+N | Ctrl+N |
+| File ▸ Open… (opens in a new project tab) | Ctrl+O | Ctrl+O |
 | File ▸ Save | Ctrl+S | Ctrl+S |
 | File ▸ Save As… | none | Ctrl+Shift+S |
 | File ▸ Print drawing… | Ctrl+P | Ctrl+P |
@@ -20,6 +20,23 @@ standard keys and therefore differ between Windows and Linux.
 | Edit ▸ Duplicate item | Ctrl+D | Ctrl+D |
 | Edit ▸ Preferences… | none | depends on the desktop |
 | Help ▸ Keyboard shortcuts | F1 | F1 |
+| Search commands (command search) | Ctrl+K | Ctrl+K |
+| Close project tab | Ctrl+W | Ctrl+W |
+| Next project tab | Ctrl+Tab | Ctrl+Tab |
+| Previous project tab | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
+
+Project tabs can also be closed with a middle click and reordered by dragging ([chapter 1](01-first-steps.md#project-tabs)).
+
+## Editing items and parts
+
+| Key | Command |
+|---|---|
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste items |
+| Ctrl+A | Select all |
+| F2 | Rename the selected item |
+| Ctrl+G / Ctrl+Shift+G | Group / ungroup the selected items |
+| Tab (Select tool) | Next selection mode: Items, Parts, Edges ([chapter 16](16-editing-parts.md)) |
+| Ctrl+click | Add an item or part to the selection, or remove it |
 
 ## 3D view (View menu)
 
@@ -53,6 +70,24 @@ standard keys and therefore differ between Windows and Linux.
 | Shift+G | Move/rotate dialog |
 | Shift+R | Rotate 90° |
 
+## Projections workspace
+
+These keys work while the Projections workspace has the keyboard focus ([chapter 15](15-projections.md),
+[chapter 16](16-editing-parts.md)).
+
+| Key | Command |
+|---|---|
+| Ctrl+1 / 2 / 3 / 4 / 5 / 6 | Single view: front / top / left / right / back / bottom |
+| Ctrl+0 | Three views (front, top, right) |
+| S | Select tool |
+| R | Draw panel (type `600x400` and press Enter for an exact size) |
+| M | Mirror (Shift: about a horizontal line, Ctrl: move instead of copy) |
+| K | Scale the selected free panels |
+| Arrow keys | Move the selection (or the selected edge) by 1 mm; **Shift** = 10 mm |
+| Home | Fit the view to the window |
+| Del | Delete the selection |
+| Esc | Cancel the current step, then the selected edge, then back to Select, then clear the selection |
+
 ## Drawing Studio sheet
 
 These keys work while the sheet of the Drawing Studio has the keyboard focus.
@@ -78,7 +113,10 @@ These keys work while the sheet of the Drawing Studio has the keyboard focus.
 | Wheel | Zoom to the cursor | Zoom |
 | Click | Select a part (Ctrl / Shift + click adds) | Select an item |
 
+On the **Plan**, the arrow keys move the selected item by 1 mm (**Shift** = 10 mm); each move is one undo step.
+
 ## Other
 
 * **Enter** confirms a parameter, a section size and other text fields in the inspector.
+* The **Ctrl+W** of the main window closes the current project tab; in the library window the same key closes that window.
 * Library window: **Library ▸ Close** uses the system's close-window key (Ctrl+W, or Ctrl+F4 on Windows).

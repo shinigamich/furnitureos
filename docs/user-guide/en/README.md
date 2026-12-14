@@ -4,7 +4,7 @@
 A practical guide for furniture makers who use the FurnitureOS desktop application. It describes only what the
 program can do today. Parts marked **Experimental** or **Command line only** are clearly labelled.
 
-> FurnitureOS is in early development (preview build). Hardware data, appliance sizes and CNC output are
+> FurnitureOS is a beta (test version). Hardware data, appliance sizes and CNC output are
 > **generic and unverified**. Read [chapter 13](13-limitations-and-safety.md) before you cut or drill anything.
 
 Українська версія: [../uk/README.md](../uk/README.md)
@@ -16,7 +16,7 @@ program can do today. Parts marked **Experimental** or **Command line only** are
 3. [Editing cabinets](03-editing-cabinets.md): parameters, interior, doors, drawers, rails, sliding doors, flaps, frame fronts
 4. [Materials, edge bands, hardware and the library editor](04-materials-and-libraries.md): prices and density
 5. [Kitchen tools](05-kitchen-tools.md): worktops, plinths, the room plan
-6. [Drawings](06-drawings.md): views, dimensions, isometric and exploded views, PDF export, printing
+6. [Drawings](06-drawings.md): project overview, views, dimensions, isometric and exploded views, PDF export, printing
 7. [Production documents](07-production.md): part list, cut list, edge banding, labels, hardware, packing, assembly, job pack
 8. [Cutting and nesting](08-cutting-and-nesting.md): sheets, remnants, router nesting
 9. [Quotes](09-quotes.md)
@@ -25,6 +25,10 @@ program can do today. Parts marked **Experimental** or **Command line only** are
 12. [Keyboard shortcuts](12-keyboard-shortcuts.md)
 13. [Limitations and safety](13-limitations-and-safety.md)
 14. [Updates](14-updates.md)
+15. [Projections](15-projections.md): 2D editing in front, top and side views
+16. [Editing parts by hand](16-editing-parts.md): convert to panels, Items / Parts / Edges, push/pull, single parts in a group
+17. [Room](17-room.md): walls, L-shaped rooms, windows and doors, floor, ceiling and skirting
+18. [Render](18-render.md): photorealistic pictures, lighting, materials, saving PNG or JPEG
 
 ## Conventions
 
