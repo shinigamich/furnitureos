@@ -283,6 +283,8 @@ int cmdSet(const std::vector<std::string>& args, Io& io) {
     const auto* item = loaded->project.findItem(itemId);
     if (!item) return usageError(io, "set", "no item '" + itemId + "' in " + file + ".");
     const auto* g = graphOf(*item);
+    if (!g) // profiles (ADR-0010) and other items without a parameter graph
+        return usageError(io, "set", "item '" + itemId + "' has no parameters; edit it in the desktop app.");
     if (!g->contains(name)) return usageError(io, "set", "item '" + itemId + "' has no parameter '" + name + "'.");
     const std::string before = valueText(*g, name);
     const auto* def = g->find(name);

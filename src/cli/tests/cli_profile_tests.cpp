@@ -79,4 +79,13 @@ TEST(CliProfiles, ProjectWithoutProfilesHasNoPlan) {
     EXPECT_TRUE(contains(r.out, "no profile parts")) << r.out;
 }
 
+TEST(CliProfiles, SetOnAProfileIsRefusedNotACrash) {
+    TempDir dir;
+    const auto file = dir.file("frame.fosp");
+    writeFrame(file);
+    const auto r = fos({"set", file, "post", "width", "500"});
+    EXPECT_EQ(r.code, kExitUsageOrIo) << r.out << r.err;
+    EXPECT_TRUE(contains(r.err, "has no parameters")) << r.err;
+}
+
 } // namespace fos::cli::test
