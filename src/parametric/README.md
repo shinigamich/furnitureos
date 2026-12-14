@@ -4,6 +4,14 @@
 UI-independent core that furniture definitions are built on. Depends only on `fos::core`.
 All values are `double` (millimetres, degrees, plain numbers; booleans are `0` / `1`).
 
+## Public headers (`include/fos/parametric/`)
+
+| Header | Contents |
+|---|---|
+| `expression.hpp` | expression AST, `parseExpression`, `evaluate`, `toString`, `referencedIdentifiers`, `renameIdentifiers`, `structurallyEqual`, `isValidIdentifier`, `isFunctionName`, number formatting |
+| `parameter_graph.hpp` | `ParameterDef`, `ConstraintDef`, `Transaction`, `ChangeSet`, `RecalcStats`, `Snapshot`, `ParameterGraph` (queries `dependencies`, `dependents`, `transitiveDependents`, `evaluationOrder`, `evaluate(text)`, `checkConstraints`, observers) |
+| `scope.hpp` | `ParameterTemplate`, `qualify`, `instantiate`, `appendTo`, `merge` |
+
 ## Concepts
 
 | Concept | Meaning |

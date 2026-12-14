@@ -63,7 +63,13 @@ existing items' bounding boxes).
 | `job_pack_export.hpp`, `label_export.hpp` | File ▸ Export job pack (same composition as `fos jobpack`); part label export with barcode options |
 | `project_compare.hpp` | File ▸ Compare with… (`project::diffProjects` as a translated tree, export texts) |
 | `samples.hpp` | Bundled sample projects (kitchen run, wardrobe, desk), opened as untitled copies |
-| `theme.hpp` | Light, Dark and user colour themes (JSON), QSettings storage, derived QPalette |
+| `theme.hpp` | Light, Dark and user colour themes (JSON), QSettings storage, derived QPalette; `ThemeTokens` / `themeTokens` (design tokens: surfaces, fields, borders, text levels, accent, danger / warning / success, radii, spacing) and `themeStyleSheet` (flat application style sheet built from the tokens) with `themeIndicatorSvgs` |
+| `part_editing.hpp` | Selection modes `SelectMode` Items / Parts / Edges (`nextSelectMode`, `clickSelection`, `boxSelection`, `withWholeGroups`); `convertToPanels` / `convertibleSelection` / `convertReport` (Convert to panels of a generated item, `project/explode.hpp`, one undo step); Edges-mode face edits `faceEditTarget` / `faceEditCommand` (push / pull of a narrow edge face = resize, board face = move along its normal) |
+| `projection_edit.hpp` | Projections workspace core: `ProjectionView` (front, back, left, right, top, bottom), `projectParts` (every part as its view rectangle, true contour when seen face-on), `hitTest`, edge edits `moveEdgeCommand` / `moveEdgeByCommand` / `setEdgeSizeCommand`; move / copy / mirror / scale and drawn panels as commands |
+| `room_edit.hpp` | Room editing (Plan view and Project ▸ Room…): `planWallAt` / `planOpeningAt`, `planRoomShapes` (wall pieces, openings with door swing), `defaultOpening`, `clampOpeningOffset`, `applyAddOpening` / `applyReplaceOpening` / `applyMoveOpening` / `applyRemoveOpening`, `applySetWallHidden`, `applySetRoomOutline`, `applyRoomSettings`; each = one `commands::setRoom` validated by `project::checkRoomSettings` |
+| `render_setup.hpp` | Render workspace view-model: per-material appearance overrides stored in `Project::extra` key `renderMaterials` (`renderOverrides`, `renderOverridesToJson` / `FromJson`, `setRenderOverrideCommand`; written only when an override exists), `renderRoomSolids` / `renderRoomInterior` / `renderSceneOptions` (room → `render::SceneOptions`) |
+| `profile_tools.hpp` | Profile parts (ADR-0010): `profileSectionChoices`, section form (`ProfileShapeKind` parametric shapes, `importProfileSectionDxf`, `validateProfileSectionForm`, `applyProfileSection`), Edit ▸ Add profile… (`planAddProfile` / `applyAddProfile`, `ProfileRun`), `editProfileCommand`, `projectProfileCutting` / `profileCuttingRows` |
+| `context_actions.hpp`, `distribute_panels.hpp`, `tools3d_pick.hpp`, `gl_rendering.hpp` | Right-click menu planning of the 3D view and browser (`planContextMenu`, `contextSelection`, `pasteItemsAt`); "Shelves / partitions between…" (`planDistributePanels`, one undo step); Draw panel plane choice (`nextDrawAxis`, `drawPlaneThrough`) and edge-face pick tolerance; start-up OpenGL choice (`RenderingMode` automatic / hardware / software, `decideGlBackend`) |
 | `recovery_store.hpp` | Crash-recovery store (one recovery copy per open document plus sidecar) |
 | `relaunch.hpp` | Start-up arguments and restarting the application (e.g. after a language change) |
 | `recent_files.hpp`, `autosave.hpp`, `window_title.hpp`, `command_text.hpp`, `version.hpp` | MRU list in QSettings; `autosaveDue`, `recoveryOffer`, untitled autosave location; "name* — FurnitureOS"; translated undo labels with item names |
@@ -124,9 +130,10 @@ existing items' bounding boxes).
   **Bent panel** check box, radius + surface it is measured on, angle, face inside, straights before / after,
   layer of the flat blank; **Apply** = `project::commands::setPanelBend` (one undo step; with a lead-out the
   constant `length` becomes the developed length); refusals (`domain::checkBend`) inline; **Reset** reloads.
-* **Workspaces.** 3D (`viewport::ViewportWidget`, selection synchronised both ways, View menu presets /
-  projection / display mode / fit all); Drawings (assembly drawing of each item and part drawings of the selected
-  item; paper A4–A1, orientation, fit or fixed scale 1:1…1:50, sheet, zoom; PDF/SVG/DXF export; print at exact
+* **Workspaces** (tabs, in order): 3D, Drawings, Production, Cutting, Quote, Packing, Plan, Drawing Studio,
+  Projections, Render (each described below or in its section). 3D (`viewport::ViewportWidget`, selection synchronised both ways, View menu presets /
+  projection / display mode / fit all); Drawings (assembly drawing of each item, part drawings of the selected
+  item and the **Project overview** entry `O:project` = dimensioned elevations and plan of every straight run plus an isometric view, `drawings/overview.hpp`, no annotation edits; paper A4–A1, orientation, fit or fixed scale 1:1…1:50, sheet, zoom; PDF/SVG/DXF export; print at exact
   scale with fall-back to an explicitly confirmed fit-to-page, followed by the plan's calibration-mark note);
   Production (cut list, parts, materials, edge banding, hardware, machining tables; CSV export with UTF-8 BOM);
   Cutting (per material summary, sheet layouts from `cutting::renderSheetSvg`, labelled as heuristic; kerf,
@@ -227,7 +234,10 @@ existing items' bounding boxes).
   "FurnitureOS / <project> •" with the version in a small tag, the command search (Ctrl+K,
   `gui/command_palette.hpp`: every menu / toolbar action of the active tab, ranked by
   `fos::app::searchCommands`, Enter runs it) and the theme quick switch (click: light ⇄ dark; arrow: every
-  theme). Native window frame; title "<project>* — FurnitureOS <version>". Theme-aware (ThemeManager).
+  theme). On Windows the header row replaces the system title bar (`gui/window_frame.hpp`: custom caption, window buttons,
+  resize borders, Aero Snap and the DWM shadow kept; Preferences ▸ Appearance ▸ "Use the system title bar", `ui/systemTitleBar`,
+  turns it off); Linux keeps the native frame with the same header row below it. Title "<project>* — FurnitureOS <version>".
+  Colours, radii and spacing come from `ThemeTokens` through `ThemeManager` (theme-aware).
 * **Names** (`project_name.hpp`): new projects are "Project 1", "Project 2", … (uk "Проєкт 1"; the number
   is never reused in a process; an untouched new project keeps its name when a template replaces it). Save As
   proposes "<name>.fosp". Saved projects show the file's base name, or the project's metadata name when the
@@ -238,7 +248,11 @@ existing items' bounding boxes).
 * **Icons**: one monochrome line-icon set drawn for this project (`resources/icons/*.svg`, 24 × 24,
   1.5 px strokes in `currentColor`, AGPL-3.0-only). `gui/icons.hpp` `fosIcon(name)` tints them at paint time
   from the application palette (normal = button text, checked = accent, disabled = disabled text), so they
-  follow Light / Dark / custom themes live. Menus keep their texts.
+  follow Light / Dark / custom themes live. Menus keep their texts. The application icon (`resources/furnitureos.ico`, every
+  size as PNG in the window / taskbar icon via `applicationIcon()` in `main.cpp`, exe icon from `furnitureos.rc.in`;
+  `fosp-document.ico` for `.fosp` files) is also used by the Windows installer's Start menu and optional desktop
+  shortcut (`packaging/windows/furnitureos.iss`, AppUserModelID `Shinigamich.FurnitureOS`); Linux `.desktop` file and
+  icons are in `packaging/linux`.
 * **Toolbars**: *Quick access* (New, Open, Save, Undo, Redo) plus **one context toolbar per workspace**, shown
   only while its tab is current: 3D = tools, material / grid / snap of new panels, measure, section, zoom
   extents / selection, a display-mode menu, X-ray, hide / isolate / show all; Drawings = print and exports;
@@ -248,6 +262,51 @@ existing items' bounding boxes).
 * **Empty state**: while the project has no items and no tool runs, the 3D view shows a card with clickable
   hints — draw a panel (P), add a cabinet from a template, open a sample — and a tip about typed sizes;
   "Don't show again" is stored in QSettings (`view/emptyStateHidden`).
+
+### Selection modes and Convert to panels
+
+Select tool modes **Items | Parts | Edges** (`part_editing.hpp`; Tab cycles; actions `actionSelectItems` /
+`actionSelectParts` / `actionSelectEdges`): Items selects whole items (a click in a group selects the whole group),
+Parts a single part, Edges runs `gui/tool_face_edit.*` (hover shows the face or narrow edge and its size; drag, or
+click, type a value and Enter, edits ONE panel: edge face = push / pull, board face = move along its normal, one undo
+step each). **Convert to panels** (`actionConvertToPanels`, Edit and context menu; `gui/part_convert.*`) turns a
+generated cabinet into free panel items; editing a single part of a template cabinet offers the conversion first.
+
+### Projections workspace
+
+`gui/projection_workspace.*`, `projection_canvas.*`, `projection_controller.*`; core `projection_edit.hpp`. One large
+orthographic view (front / back / left / right / top / bottom, Ctrl+1..6) or the three-view layout (Ctrl+0: top above
+front, right view beside it, one shared scale). Parts are drawn as their view rectangles; hovering shows the part and
+edge, the selected part's four edges are grab handles: dragging an edge resizes (snapping to other parts' edges and the
+grid, live dimension; click the dimension to type a value), dragging a part moves it (Ctrl copies), arrow keys nudge.
+Tools: Select (S), Draw panel (R), Mirror (M), Scale (K), Delete. Every edit is one core command (one undo step); a
+refusal goes to the status bar and changes nothing. Middle / right drag pans, wheel zooms, Home fits.
+
+### Room
+
+Project ▸ **Room…** (`gui/room_dialog.*`) and the Plan workspace edit `ProjectSettings::room` (saved with the project;
+one `commands::setRoom` per edit): size, wall thickness, optional polygon outline (L-shape: one "x, y" corner per
+line), ceiling, skirting, floor and wall finishes, hidden walls, and the list of windows / doors (offset along the wall,
+width, height, sill). OK is enabled while `project::checkRoomSettings` accepts the values. The Plan canvas
+(`gui/plan_canvas.*`) draws walls with thickness, windows (double line), doors (leaf and swing arc) and dashed hidden
+walls; openings are selected by a click and dragged along their wall, "add opening" mode places one with a click on a
+wall; the plan can be exported as SVG. The 3D view shows the room solids (`ViewportWidget::setRoom`), walls facing the
+camera are hidden.
+
+### Render workspace
+
+`gui/render_workspace.*` drives the CPU path tracer of `src/render` from the current 3D camera: Start / Stop,
+resolution (preview 640 × 360 and presets), light preset, samples limit (64 / 256 / 1024 / until stopped), exposure,
+denoise check box, **Save image…** (PNG / JPEG). A table of the project's materials sets per-material **finish**,
+**texture**, **colour** and **roughness** (Auto = the renderer's heuristic) saved in the project under
+`renderMaterials` (`render_setup.hpp`, undoable). The picture is marked stale after a project change; nothing is
+rendered until Start.
+
+### Profile parts
+
+Edit ▸ Add profile… (`gui/add_profile_dialog.*`) places a profile part (a section extruded along X / Y / Z, ADR-0010);
+sections are managed on the profile page of the Libraries window (parametric shapes, DXF import) and the Properties
+panel edits a profile item (`profile_tools.hpp`). Profile cutting results appear next to the cutting summary.
 
 ### Connecting panels
 

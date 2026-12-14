@@ -16,6 +16,8 @@ authoritative geometry.
 | `manipulator.hpp` | Qt-free math of the resize handles |
 | `section.hpp` | axis-aligned section plane |
 | `shape_mesh.hpp` | display meshes of contoured parts (outline extruded, through cut-outs) |
+| `profile_mesh.hpp` | display meshes of profile parts (ADR-0010): `makeProfileGeometry` (section outline with holes extruded along X between the two end-cut surfaces, square or mitred), `profileChordTolerance` |
+| `room_display.hpp` | `RoomDisplaySolid` (mesh, colour, alpha, outward direction) for `ViewportWidget::setRoom`; drawn by the private `room_pass` |
 | `gl_support.hpp` | OpenGL 3.3 requirement, start-up probe (`probeOpenGl`), copyable `glInfoText`; `ViewportWidget::glInfo()/glError()` and a selectable "not available" message instead of an empty view |
 
 ## Tool extension point (`viewport_tool.hpp`) — for interactive 3D tools
@@ -75,7 +77,7 @@ Grid: minor spacing 1/10/100/1000/10000 mm, the smallest at least 8 px apart (`a
 major = 10 × minor, covering parts + 500 mm (≥ 2 m); over 400 lines per axis the grid is narrowed to a
 window around the target (`gridLines`); re-uploaded only when spacing/window/colours change.
 Colours: background follows the palette (dark `Base` → dark background, light palettes keep
-236/238/242), grid colours mix background and ink; `setBackgroundColor`/`setGridColors` override.
+236/238/242), grid colours mix background and ink; `setBackgroundColor`/`setGridColors` override; `setBackgroundGradient(top, bottom)` draws a vertical gradient.
 
 Presets (`setViewPreset`, each followed by `fitAll()`): Front = observer at −Y looking along +Y
 (the cabinet front, y = 0, faces you), Back, Left (observer at −X), Right, Top (front at the bottom
@@ -114,6 +116,19 @@ side walls, watertight. Edge lines follow the outline and cut-outs at both faces
 corners (tangent turn > 1°). Picking uses the part's mesh in the part frame, so a click into a sink cut-out or past
 a rounded corner misses the part. A contour that cannot be triangulated falls back to the box
 (`Scene::diagnostics()`, `viewport.shape.fallback_box`). Rectangular parts are unchanged (golden test).
+
+## Bent panels, profile parts and the room
+
+* **Bent panels** (ADR-0009): a part with `domain::isBent` (and no contour) is drawn as `domain::bentPartMesh` (flat section
+  swept along the bend, `shapeChordTolerance`); `ScenePart::bent`, `size` stays the flat blank. Picking uses the bent mesh,
+  the section/measure box is `domain::bentLocalBounds`, and Realistic-mode grain follows the developed station.
+* **Profile parts** (ADR-0010): `Model::Assembly::profiles` are added after the panels as `ScenePart::profile` and drawn with
+  `makeProfileGeometry` in the profile frame mapped to the project frame; they are pickable like other parts.
+* **Room** (`setRoom(solids, hideFacingWalls = true)`): floor, wall pieces, openings, ceiling and skirting as flat-shaded
+  `RoomDisplaySolid`s (opaque first, then blended ones without depth writes, two-sided lambert, `room_pass.cpp`). Walls whose
+  outward side faces the camera are skipped each frame so the furniture stays visible. Display only: room solids are never
+  picked, snapped to or measured, and they do not enter the model.
+* `setDimensionLines` / `dimensionAt` draw gap dimension lines with clickable labels beside the resize handles (no tool, not measuring).
 
 ## Picking
 
@@ -231,6 +246,8 @@ feeds attribute locations 3–7. `MeshVertex` and the golden geometry hash are u
   checks pixels (part vs background, highlight colour, hidden part). Each test `GTEST_SKIP`s with the
   reason when no windowing platform / OpenGL 3.3 core context is available. Set
   `FOS_VIEWPORT_SCREENSHOT=/path.png` to save the 1280×800 isometric screenshot.
+* `bend_tests.cpp` (bent-part meshes, picking, bounds), `profile_tests.cpp` (profile meshes, square / mitred ends, picking),
+  `gl_support_tests.cpp` (OpenGL requirement and probe text).
 
 ## Limitations
 

@@ -41,7 +41,7 @@ Created kitchen.fosp (project 'Kitchen', id 0b6f6a52-6a4e-4c8e-9a3b-6f1d2c3e4f50
 
 ### `fos info`
 
-Metadata, libraries, every item with its envelope, input parameters (`--all`: also every formula with its value), part counts and generator diagnostics. Exit 1 when the diagnostics contain errors.
+Metadata, libraries, every item with its envelope (a profile item is listed with its section and length and has no parameters), input parameters (`--all`: also every formula with its value), part counts and generator diagnostics. Exit 1 when the diagnostics contain errors.
 
 ```text
 $ fos info kitchen.fosp
@@ -102,7 +102,7 @@ Validation passed: 0 error(s), 0 warning(s), 6 info(s); 10 part(s) in 1 assembly
 
 ### `fos report`
 
-`--type parts|cutlist|boughtin|materials|edgebanding|hardware|machining|profiles|profilesections|summary` prints a text table followed by the report's diagnostics; `--csv out.csv [--separator ';']` writes RFC 4180 CSV instead; `--html out.html <item-id>` writes the printable production sheet of one item. Cut sizes are saw sizes (finished size minus edge banding, ADR-0004). Sheet counts in the materials report are *area lower bounds*. Bought-in items (glass panes of glass-panel fronts, ordered cut to size) are left out of the cut list, materials, edge banding and machining reports and listed by `--type boughtin` (grouped by size and material); `fos quote` prices them by area (`Bought-in` lines). Profile parts (ADR-0010) are not panels either: `--type profiles` lists the profile pieces grouped by section, length and end cuts (long-point length, short length, end cuts, quantity, total metres) and `--type profilesections` one row per section (pieces, total metres, stock length, bars as a length lower bound, price per metre, cost); a section without a price per metre is flagged `price unknown`, never given a price. `fos quote` prices profiles per metre (`Profile` lines).
+`--type parts|cutlist|boughtin|materials|edgebanding|hardware|machining|profiles|profilesections|summary` prints a text table followed by the report's diagnostics; `--csv out.csv [--separator ';']` writes RFC 4180 CSV instead; `--html out.html <item-id>` writes the printable production sheet of one item. Cut sizes are saw sizes (finished size minus edge banding, ADR-0004). Sheet counts in the materials report are *area lower bounds*. Bought-in items (glass panes of glass-panel fronts, ordered cut to size) are left out of the cut list, materials, edge banding and machining reports and listed by `--type boughtin` (grouped by size and material); `fos quote` prices them by area (`Bought-in` lines). Profile parts (ADR-0010) are not panels either: `--type profiles` lists the profile pieces grouped by section, length and end cuts (long-point length, short length, end cuts, quantity, total metres) and `--type profilesections` one row per section (pieces, total metres, stock length, bars as a length lower bound, price per metre, cost); a section without a price per metre is flagged `price unknown`, never given a price. `fos quote` prices profiles per metre (`Profile` lines). Bent free panels (ADR-0009): the parts and cut list reports add a `Bend` column with the bend (e.g. `bent R300 inner, 90°, inside face A, straights 100 / 50, developed on neutral`); the part length is the developed (flat blank) length. The `Bend` column appears only when a part is bent. The bend is edited in the desktop application, not on the command line.
 
 ```text
 $ fos report kitchen.fosp --type cutlist
@@ -143,7 +143,7 @@ Wrote production sheet of cab1 to cab1.html
 
 ### `fos cut`
 
-One cutting job per board material (`project::cuttingPlans`: saw sizes, project kerf/trim/remnants), the guillotine optimiser (a **heuristic**) and the independent `cutting::validateLayout`. Writes `<dir>/<material>-sheet-<n>.svg` (1 user unit = 1 mm) and `<dir>/cutting-summary.txt` (the text below). Exit 1 when the validator or optimiser reports an error; unplaced pieces are listed and reported as warnings.
+One cutting job per board material (`project::cuttingPlans`: saw sizes, project kerf/trim/remnants), the guillotine optimiser (a **heuristic**) and the independent `cutting::validateLayout`. Writes `<dir>/<material>-sheet-<n>.svg` (1 user unit = 1 mm) and `<dir>/cutting-summary.txt` (the text below). Bent panels are cut as flat blanks (Info `cutting.adapter.bent`, "N bent part(s) are cut as flat blanks"). Exit 1 when the validator or optimiser reports an error; unplaced pieces are listed and reported as warnings.
 
 ```text
 $ fos cut kitchen.fosp --out-dir cutting
@@ -391,7 +391,7 @@ produced and the exit code is 1. With `--csv` the batch header and diagnostics g
 
 ### `fos cam`
 
-UNVERIFIED 3-axis program for the operations on face A or B of one part, using the FICTIONAL **"FurnitureOS demo profile — not a real machine"** and a fictional tool library (`fos/cli/demo_cam.hpp`: drills 3 4 5 7 8 10 12 15 20 35 mm, end mills 4 6 8 mm; stock min corner at machine (20, 20, 0)). The program is simulated independently and the generic ISO postprocessor refuses output when the simulation reports any error (exit 1). Operations on the other face are listed as needing the other setup, edge operations and pockets the `cam` module cannot mill (sharp-cornered, through or non-rectangular; see src/cam/README.md) as UNSUPPORTED — never silently dropped. Rectangular face pockets with a corner radius (e.g. sliding-door grips) are milled. `verifiedForMachine` is always false. `--tools FILE.fostools` uses a tool table file instead of the demo tool library (see `fos tools`; output then shows `Tools: FILE (user tool table, ...)`).
+UNVERIFIED 3-axis program for the operations on face A or B of one part, using the FICTIONAL **"FurnitureOS demo profile — not a real machine"** and a fictional tool library (`fos/cli/demo_cam.hpp`: drills 3 4 5 7 8 10 12 15 20 35 mm, end mills 4 6 8 mm; stock min corner at machine (20, 20, 0)). The program is simulated independently and the generic ISO postprocessor refuses output when the simulation reports any error (exit 1). Operations on the other face are listed as needing the other setup, edge operations and pockets the `cam` module cannot mill (sharp-cornered, through or non-rectangular; see src/cam/README.md) as UNSUPPORTED — never silently dropped. Rectangular face pockets with a corner radius (e.g. sliding-door grips) are milled. `verifiedForMachine` is always false. `--peck DEPTH` (mm, ≥ 0; default 0 = no pecking) sets the peck depth of the drilling cycles (`cam::CamOptions::peckDepth`). A bent part is machined flat and reported with the Warning `cam.part.bent_manual` (bending is manual). `--tools FILE.fostools` uses a tool table file instead of the demo tool library (see `fos tools`; output then shows `Tools: FILE (user tool table, ...)`).
 
 ```text
 $ fos cam kitchen.fosp cab1/side.left --face B --out side-left-B.nc
@@ -554,7 +554,7 @@ G1 X26.000 Y56.000 Z14.000 F3000.0
 
 ### `fos export-obj`
 
-Wavefront OBJ of the resolved model (every part a box at its finished size, project frame, mm, Z up) and `<stem>.mtl` beside it.
+Wavefront OBJ of the resolved model (every part a box at its finished size; shaped parts as extruded outlines, bent parts as the swept bent body with a `# Bent parts` header comment; project frame, mm, Z up) and `<stem>.mtl` beside it. Profile parts are not exported (src/formats/README.md §5.1).
 
 ```text
 $ fos export-obj kitchen.fosp kitchen.obj
@@ -777,6 +777,7 @@ errors. Every added/removed board is printed; saves are atomic with 3 backups. E
   input untouched), a 4200 mm run split at 2100 mm, rule-of-thumb refusal, usage errors.
 * `src/cli/tests/cli_plinth_tests.cpp`: `fos plinth` with two equal pieces and both returns, refusal of a
   sides-to-floor cabinet, usage errors.
+* `src/cli/tests/cli_bend_tests.cpp`: a bent free panel (R 300, 90°, straights 100 / 50) in the cut list with its flat blank, `fos cut` flat-blank note, `cam.part.bent_manual`, bent body in the OBJ. `src/cli/tests/cli_profile_tests.cpp`: `fos report --type profiles|profilesections` and `fos profile-cut` (plan, SVG, project without profiles).
 * `src/cli/tests/cli_linear_tests.cpp`: `fos linear` (CSV parsing, plan, SVG, malformed CSV) and `fos edgeband-rolls`.
 * Further per-command tests: `cli_edgeband_tests.cpp`, `cli_packing_tests.cpp`, `cli_jobpack_tests.cpp`,
   `cli_quote_tests.cpp`, `cli_batch_tests.cpp`, `cli_merge_tests.cpp`, `cli_diff_tests.cpp`,

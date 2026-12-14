@@ -26,7 +26,7 @@ with up to 3 decimals.
 Every check is a registry entry (`availableChecks()`), switched by its `ValidationOptions` flag.
 `entityId` is the part id unless stated otherwise.
 
-### 1. parts (`checkParts`)
+### 1. parts (`checkParts`; bend rows in `check_bend.cpp`)
 | Code | Severity | Condition |
 |---|---|---|
 | `validation.part.invalid_size` | error | length, width or thickness not finite or <= 0 |
@@ -105,6 +105,11 @@ For contoured parts `missing_band` and `band_too_narrow` are also checked per ou
   slightly under-estimated. If the base erosion is not representable the box result stands.
   Stats: `shapedPairsRefined`, `shapedPairsCleared`. Groove engagement is evaluated after the
   refinement on the boxes as before.
+* Bent panels (ADR-0009, `domain::isBent`): a bent part is covered by one oriented box per tessellated span
+  (`bendStations`, chord tolerance 0.05 mm: exact on the convex side, at most the sagitta beyond it on the concave
+  side) and the pair is tested piece against piece, so a shelf standing inside the curve is not reported. The
+  deepest piece overlap gives the reported depth. Bent parts take no part in the groove-engagement rule and are not
+  refined with exact outlines (a part is never both bent and shaped). Same in check 4.
 * Broad phase: sweep and prune of the part AABBs along X. Stats: `possiblePartPairs`
   (n(n-1)/2 per assembly), `broadPhaseChecks` (pairs reaching the AABB comparison),
   `partPairsTested` (AABBs overlap -> exact SAT test).
@@ -123,15 +128,15 @@ For contoured parts `missing_band` and `band_too_narrow` are also checked per ou
 |---|---|---|
 | `validation.interference.assemblies` | `assemblyInterferenceSeverity` (warning) | parts of different assemblies share volume in the project frame (assembly placement applied); `relatedIds` = other part, other assembly |
 
-Same SAT/sweep and contoured-part refinement as check 3, no groove allowance. Stats: `possibleCrossAssemblyPartPairs`,
+Same SAT/sweep, contoured-part refinement and bent-piece test as check 3, no groove allowance. Stats: `possibleCrossAssemblyPartPairs`,
 `crossAssemblyBroadPhaseChecks`, `crossAssemblyPartPairsTested`.
 
 Profile parts (ADR-0010, `check_profiles.cpp`) run with this check:
 
 | Code | Severity | Condition |
 |---|---|---|
-| `validation.profile.invalid` | error | a profile part fails `domain::validateProfilePart` (outline, length, mitres) or has a non-rigid placement; excluded from the next row |
-| `validation.profile.interference` | warning | a profile's box and a panel's box, or two profiles' boxes, overlap by more than `interferenceTolerance` in the project frame (oriented boxes, SAT). **Bounding boxes only**: the section shape and the mitred ends are not considered, and the message says so |
+| `validation.profile.invalid` | error | a profile part fails `domain::validateProfilePart` (message appended); excluded from the next row. Profiles with a non-rigid placement (or in a non-rigid assembly) are skipped silently |
+| `validation.profile.interference` | warning | a profile's box and a panel's box (any assembly), or two profiles' boxes, overlap by more than `interferenceTolerance` in the project frame (oriented boxes, SAT). **Bounding boxes only**: the section shape and the mitred ends are not considered, and the message says so |
 
 ### 5. machining (`checkMachining`)
 * All `machining.*` codes of `machining::validateOperations` (options `machining`), per part

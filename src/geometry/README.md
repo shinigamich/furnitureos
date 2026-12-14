@@ -1,6 +1,6 @@
 # fos::geometry — geometry kernel
 
-Exact 2D/3D geometry for FurnitureOS (ADR-0002, extended by ADR-0008). Units: millimetres;
+Exact 2D/3D geometry for FurnitureOS (ADR-0002, extended by ADR-0008 and ADR-0009). Depends only on `fos::core`. Units: millimetres;
 angles at the API in degrees. Every tolerance `eps` is a **distance** in mm (default
 `core::kLengthEps` = 1e-6 mm). Expected failures are returned as `core::Result`; nothing throws
 for bad input.
@@ -12,8 +12,22 @@ for bad input.
 | `polygon.hpp` | polygons (area, winding, point location, simplicity, hull, relations) |
 | `offset.hpp` | polygon offset (`offsetPolygon`) |
 | `triangulate.hpp`, `mesh.hpp`, `ray.hpp`, `projection.hpp` | triangulation (`triangulate`, `triangulateWithHoles`), display meshes (boxes, prisms), picking, drawing projection |
+| `sweep.hpp` | `makeSweptBox`: a rectangular cross-section swept through rigid section frames (display body of a bent panel, ADR-0009; below) |
 | `contour.hpp` | **closed line/arc contours** (ADR-0008, below) |
 | `curve_intersect.hpp` | exact line/circle/arc intersections and distances |
+
+## Swept box (`sweep.hpp`)
+
+`makeSweptBox(stations, frames, width, height)` sweeps the rectangle [0,width] x [0,height] (section
+coordinates y, z) through `frames`: the section point (y, z) at station *i* is
+`frames[i].applyPoint({0, y, z})`. The result `SweptBox` holds a closed `TriangleMesh`
+(per span: top and bottom quads with smooth vertex normals, two flat side quads; plus a start and an end
+cap), per vertex the unswept point (`flatPositions`) and face normal (`flatNormals`), and feature `edges`
+(the four long edges per span and the two end rectangles; no lines across the faces at the stations).
+Returns an empty result for fewer than 2 frames, `stations.size() != frames.size()`, or non-finite or
+non-positive width/height. The frames must be rigid and consecutive frames must turn by less than 180
+degrees; the function does not check that the sweep avoids folding back on itself.
+The bend geometry that produces the frames is in `domain/bend.hpp` (`fos::domain`), not in this module.
 
 ## Contours (`contour.hpp`)
 

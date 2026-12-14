@@ -88,6 +88,22 @@ placement of every view so a UI can convert clicks back to view/model coordinate
   Edge-on contoured parts keep the exact box silhouette. Section planes cut contoured parts as their bounding box
   (`drawings.section.shape_approximated`).
 
+## Bent panels and profile parts (ADR-0009, ADR-0010)
+
+* **Part drawings of bent panels** (`domain::isBent`) show the flat blank (length = developed length) with Center
+  lines across the width at the start and end of the bend zone (sourceId `<part-id>/bend`, omitted at part ends)
+  and the note `<view>/note.bend` ("Bent: R 300 inner, 90°, inside face A, straights 100 / 50 mm, developed on
+  neutral; flat blank shown"; captions in `PartDrawingLabels::bent*`).
+* **Assembly views** draw a bent panel as its tessellated body (chord tolerance 0.1 mm: long edges, end rectangles,
+  face silhouette lines) at any placement (`view_bend.cpp`). APPROXIMATION: it hides nothing, is not cut by a
+  section plane (left out only when entirely on the viewer's side); Warning `drawings.hlr.bent_approximate`.
+* **Profile parts** (`Assembly::profiles`, `view_profile.cpp`) are drawn from their section outline on both cut
+  surfaces plus lengthwise lines at sharp section corners and arc silhouette points (arcs as chords within 0.1 mm);
+  they hide nothing; Info `drawings.profile.approximate`; an invalid profile is left out with a Warning.
+  Profiles are also taken into the Drawing Studio views and overview runs.
+* **Pictorial views** draw bent panels as a tessellated body with all own edges kept (Warning
+  `drawings.pictorial.bent_approximate`); profiles are not drawn there (Info `drawings.pictorial.profile_omitted`).
+
 ## Hidden-line removal
 
 Exact for panels whose placement is axis-aligned (every current furniture part). Each box contributes the four

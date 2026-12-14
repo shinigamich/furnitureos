@@ -74,6 +74,10 @@ Supported (3-axis, single vertical spindle, tool along −Z):
 * Contour routing of shaped parts (ADR-0008; `needsContourRouting(part)` = `!domain::isRectangularOutline`),
   see below.
 
+* Bent panels (ADR-0009, `domain::isBent`): the program machines the FLAT BLANK in its flat coordinates
+  (`Part::length` is the developed length); Warning `cam.part.bent_manual` states that bending is a manual step
+  after machining and not part of the program. Profile parts (ADR-0010) are bars and are not handled by this module.
+
 Unsupported — always reported explicitly in `SetupPlan::unsupported`, never silently skipped:
 * Every operation on an edge face (L1, L2, W1, W2): needs a horizontal spindle or aggregate.
 * Through pockets, non-rectangular pockets, sharp-cornered pockets (`Pocket::cornerRadius` 0) while

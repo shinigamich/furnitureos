@@ -17,6 +17,7 @@ This file is the public documentation of the FurnitureOS file formats handled he
 | Components | `component.hpp` | `.foscomp` container, metadata and embedded library (the definition is decoded by `project`) |
 | DXF | `dxf_import.hpp` | 2D outline import (ASCII DXF) for panels (read-only) |
 | SVG | `svg_import.hpp` | 2D outline import (SVG paths and shapes) for panels (read-only) |
+| Profile outline | `profile_import.hpp` | `importProfileOutline`: profile section outline from imported DXF / SVG loops (read-only, section 3.12) |
 | DXF export | `dxf_export.hpp` | Part outlines, cut-outs, holes and grooves as DXF R12 (write-only) |
 | CAM tools | `tool_table.hpp` | `.fostools` tool tables (target `fos::formats_cam`, section 4.1) |
 | Hash | `sha256.hpp` | SHA-256 (own implementation, FIPS 180-4) |
@@ -173,7 +174,7 @@ errors are `ParseError` with a JSON-pointer-like location:
 
 ```
 /assemblies/0/parts/3/length: expected a positive number, got -5
-/materials/0/kind: expected one of "particleboard", "mdf", "hdf", "plywood", "solid_wood", "other", got "MDF"
+/materials/0/kind: expected one of "particleboard", "mdf", "hdf", "plywood", "solid_wood", "other", "glass", got "MDF"
 ```
 
 Legend — **R**: required key. Other keys are optional on load and take the stated default. "positive" = finite
@@ -192,7 +193,7 @@ Stable lower-case strings; independent of the display names in `domain::toString
 
 | Enumeration | Tokens |
 |---|---|
-| `MaterialKind` | `particleboard`, `mdf`, `hdf`, `plywood`, `solid_wood`, `other` |
+| `MaterialKind` | `particleboard`, `mdf`, `hdf`, `plywood`, `solid_wood`, `other`, `glass` |
 | `EdgeBandKind` | `abs`, `pvc`, `melamine`, `veneer`, `solid_wood`, `other` |
 | `HardwareKind` | `hinge`, `mounting_plate`, `drawer_slide`, `handle`, `shelf_support`, `confirmat`, `dowel`, `cam_connector`, `screw`, `foot`, `leg`, `suspension`, `sliding_system`, `lift_mechanism`, `other` |
 | `PartRole` | `side`, `top`, `bottom`, `shelf`, `partition`, `back`, `door`, `drawer_front`, `drawer_side`, `drawer_back`, `drawer_bottom`, `plinth`, `worktop`, `rail`, `generic` |
@@ -426,6 +427,12 @@ holes strictly inside and disjoint).
 resolver's copy of the section geometry), `length` (> 0, R, long-point length), `startCut` / `endCut` (omitted
 when square), `placement` (identity default). Checked with `domain::validateProfilePart` (mitres fit the length).
 
+**Import** (`profile_import.hpp`): `importProfileOutline(loops)` applies the `importPanelShape` loop rules to loops
+read by `importDxf` / `importSvg`: the largest-area loop is the outer contour, loops strictly inside it are holes,
+the result is translated so the outer contour's bounding box starts at (0, 0) and checked with
+`domain::validateProfileOutline`; other loops are reported as `formats.dxf.loop_ignored`. Errors (InvalidArgument):
+no loop, or an outline the check refuses.
+
 ---
 
 ## 4. Library files (`.foslib`)
@@ -505,11 +512,12 @@ checksum as for every container. Payload:
 |---|---|
 | Exported | Every part of every assembly as a box of its **finished** size `length × width × thickness`, positioned in the **project frame** (`assembly.placement * part.placement`). One `o` and one `g` per part (named after the part id), 8 `v`, 6 `vn`, 6 quad faces `f v//vn` with outward counter-clockwise winding. |
 | Shaped parts | A part with `shape` (ADR-0008) is exported as its **finished outline with cut-outs** extruded over `[0, thickness]`: arcs tessellated with a chord tolerance of `kObjChordTolerance` = 0.05 mm (contour vertices kept exactly), n outline points → 2n `v`; `vn` −Z, +Z and one per outline edge; bottom and top caps as triangles (ear clipping with holes joined by bridge edges, inside `formats`), one quad per outline edge; all outward counter-clockwise, the mesh closed (every edge shared by exactly two faces in opposite directions). The volume is T·(area of the tessellated outer − areas of the tessellated cut-outs), i.e. within T · 0.05 mm · (arc length) of the exact value. A shape failing the codec checks (3.9.1), or with more than 20 000 tessellated points, fails the export naming the part. One extra header comment line about shaped parts is written only when the model has one, so exports of rectangular models are byte-identical to earlier versions. |
+| Bent parts | A part with `bend` (ADR-0009, and no `shape`) is exported as the swept body of `domain::bentPartMesh` at `kObjChordTolerance` (arcs as chords): one `v` and one `vn` per mesh vertex (smooth normals on the bent faces), one triangle per mesh triangle. The part comment names the bend. One extra header comment line about bent parts is written only when the model has one, so exports of flat models are unchanged. |
 | Units | Millimetres, stated in the file header comment. No scaling. Coordinates are written with full double precision. |
 | Axes | FurnitureOS project frame: right-handed, **Z up**. No conversion to the Y-up convention some viewers assume. |
 | Materials | `usemtl <material id>` per part; the MTL file has one `newmtl` per used material with the display colour as `Kd` (4 decimals), `d 1`, `illum 1`. A part with no or an unknown material gets a neutral grey material and a `formats.obj.material_missing` warning. |
 | Names | Whitespace, control characters and `#` in ids are replaced by `_`; clashes get `_2`, `_3`, … |
-| Not exported | Machining operations (holes, grooves, pockets, pocket cut-outs; shape cut-outs *are* exported), edge bands, hardware, textures / UVs, grain direction, assembly hierarchy, costs, custom properties. |
+| Not exported | Profile parts (`profiles` of an assembly), machining operations (holes, grooves, pockets, pocket cut-outs; shape cut-outs *are* exported), edge bands, hardware, textures / UVs, grain direction, assembly hierarchy, costs, custom properties. |
 | Errors | A part with a non-positive or non-finite size, or a non-rigid part/assembly placement, fails the export with a message naming the part. |
 | Import | Not supported. |
 

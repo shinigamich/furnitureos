@@ -12,6 +12,7 @@ Pure functions of a read-only `domain::Model`; see the doc comments of the publi
 | `tables.hpp`, `csv.hpp`, `html.hpp` | report → `Table`, RFC 4180 CSV (`toCsv`), `productionSheetHtml` for one assembly |
 | `labels.hpp`, `code128.hpp` | part labels, SVG label sheets, Code 128 barcodes (below) |
 | `edge_band_rolls.hpp` | `edgeBandStripJobs`: one 1D job per edge band for the `linear` optimiser |
+| `profiles.hpp`, `profile_cutting.hpp` | profile bill and profile bar cutting (below) |
 | `bought_in.hpp`, `quote.hpp`, `packing.hpp`, `assembly_sheet.hpp`, `edge_banding_jobs.hpp`, `job_pack.hpp` | sections below |
 
 ## Job pack (`fos/production/job_pack.hpp`)
@@ -19,7 +20,7 @@ Pure functions of a read-only `domain::Model`; see the doc comments of the publi
 `jobPackHtml(model, JobPackOptions)` composes one self-contained, printable UTF-8 HTML document
 for the workshop: cover (project, date, author, items with quantities from `itemQuantities`,
 default 1, totals, linked contents), part list, cut list per material, bought-in items,
-edge-banding jobs per band, hardware (total length of linear fittings), packing list with
+edge-banding jobs per band, hardware (total length of linear fittings), profiles (only when the model has profile parts: pieces and per-section totals), packing list with
 hardware bags, assembly sheets, cutting-plan drawings and warnings. Each section is a
 `<section id="<name>">` (names: `toString(JobPackSection)`), starts on a new printed page
 (A4 landscape `@page`) and the document has no external resources and no script. Every string
@@ -55,6 +56,31 @@ production applies it in one place, `detail::collect(model, scope, PartSet::Work
   (`costPerSheet` is never used for glass). `Quote::boughtInSubtotal`.
 * Glazing beads (`<slot>.bead.*`) are normal parts cut from the front material and carry no edge
   bands (the generator gives them none).
+
+## Profile parts (`profiles.hpp`, `profile_cutting.hpp`, ADR-0010)
+
+* `profileBill(model, scope)`: `ProfilePieceRow` groups identical pieces (section, long-point length, end cuts;
+  quantity, names, part ids, running metres) and `ProfileSectionRow` gives totals per section (pieces, running
+  metres of long-point lengths, `stockLength`, `barsLowerBound` = ceil(total / stock), a lower bound only,
+  `pricePerMetre`, `cost` only when `costKnown`). `profilePiecesTable` / `profileSectionsTable` render it
+  (`ProfileBillHeaders`, `endCutText`). Errors `production.profile.missing_section`, `production.profile.invalid`
+  (part left out); Info `production.profile.unpriced`. Prices are never invented.
+* `profileCuttingPlans(model, ProfileCuttingSettings, scope)` (only when the `linear` module is built): one
+  `linear::LinearJob` per section (pieces = long-point lengths, unlimited bars of the stock length, MinimizeBars),
+  optimised by `linear::optimizeLinear` (heuristic) and checked with `linear::validateLinearPlan`. Saw settings
+  per section id (`ProfileSawSettings`: kerf default 3 mm, trims, minimum reusable offcut). Mitred pieces are cut
+  at the long-point length with a full kerf (two mitres are not nested). A section without a stock length gets no
+  plan (Warning `production.profile.no_stock_length`); too long pieces: Warning `production.profile.unplaced`.
+* Quote: one `QuoteCategory::Profile` line per section, quantity = total long-point length in m, price =
+  `ProfileSection::pricePerMetre` (unpriced when 0 or the section is missing, no waste added);
+  `Quote::profilesSubtotal`.
+
+## Bent panels (ADR-0009)
+
+`PartRow` and the cut list carry `bend` and `bendStraightAfter`; `length` is the developed (flat blank) length.
+Parts with different bends never merge in the cut list, nor bent with flat ones. When a report contains a bent
+part, the part list and cut list tables get a trailing "Bend" column (`bendCell()`), and the label table and SVG
+label append the bend text (`LabelText::bent`, "R<radius> <angle>°"); reports without bent parts are unchanged.
 
 ## Customer quotes (`fos/production/quote.hpp`)
 

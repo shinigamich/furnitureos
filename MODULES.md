@@ -26,6 +26,7 @@ agreed before code that depends on them is written.
 | `src/project/` | Project file, documents with undo/redo, commands, outputs, batches, worktops, plinths, merge | all engineering modules |
 | `src/cli/` | The `fos` command-line tool | project |
 | `src/viewport/` (Qt) | OpenGL 3D view | geometry, domain, Qt |
+| `src/render/` | Photorealistic CPU path tracer (BVH, materials, lighting presets, tone mapping, denoiser) | core, geometry, domain |
 | `src/app/` (Qt) | Desktop application | everything |
 | `tests/` | Cross-module scenario tests | everything |
 | `docs/decisions/` | Architecture decision records | — |

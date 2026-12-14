@@ -6,13 +6,13 @@ This file is the **public documentation of the `.fosp` payload** and of the comm
 
 | Header | Contents |
 |---|---|
-| `project.hpp` | `Project`, `Metadata`, `Item` (cabinet or `PanelItem`), `CuttingSettings`, `Remnant`, `ProjectSettings`, `newProject`, generic default libraries, drawing ids |
+| `project.hpp` | `Project`, `Metadata`, `Item` (cabinet, `PanelItem` or `ProfileItem`), `CuttingSettings`, `Remnant`, `ProjectSettings`, `RoomSettings` / `RoomOpening` / `checkRoomSettings`, `newProject`, generic default libraries, drawing ids |
 | `resolve.hpp` | `resolve(project) -> Resolved` (domain::Model + per-item diagnostics), `validateStructure`, `generateItem` |
 | `codec.hpp` | JSON codecs of every project type (`projectToJson` / `projectFromJson`, …) |
 | `file.hpp` | `.fosp` spec + migrations, `serializeProject`, `saveProject`, `loadProject`, `parseProject`, autosave, recovery |
 | `commands.hpp` | `Command`, `CommandLabel`, `Affected`, factory functions in `fos::project::commands` |
 | `document.hpp` | `Document`: current project, undo/redo, dirty flag, change notification |
-| `outputs.hpp` | `productionReports`, `cuttingPlans`, `assemblyDrawing`, `partDrawing` (thin glue) |
+| `outputs.hpp` | `productionReports`, `cuttingPlans`, `quoteSheetUsage`, `assemblyDrawing`, `partDrawing` (thin glue) |
 | `merge.hpp` | `planMerge`, `mergeProjects`, `commands::mergeItems`: import items from another project (§4e) |
 | `limits.hpp` | hard project limits (§2.8) |
 | `components.hpp` | reusable components (`.foscomp`, §4a) |
@@ -24,6 +24,11 @@ This file is the **public documentation of the `.fosp` payload** and of the comm
 | `panel_operation.hpp`, `panel_ops.hpp` | per-panel properties and user machining (§4h) |
 | `joint.hpp`, `joints.hpp`, `joint_commands.hpp` | panel joints with connectors (§4i) |
 | `group_types.hpp`, `group.hpp`, `group_commands.hpp`, `assembly_model.hpp`, `assembly_component.hpp` | groups with parameters (§4j) |
+| `edge_banding.hpp` | open edges and "close with edge band" (§4i) |
+| `profile_item.hpp` | free profile parts and their commands (§2.4, ADR-0010) |
+| `bend.hpp` | bent free panels: `panelBend`, `commands::setPanelBend` (§4k, ADR-0009) |
+| `explode.hpp` | "Convert to panels": `explodeItem`, `commands::explodeToPanels` (§4l) |
+| `room_geometry.hpp` | display solids and plan footprints of the room (§4m) |
 
 ## Data flow
 
@@ -94,6 +99,13 @@ allowed keys — never silently dropped.
 | `cutting` | ProjectCutting | | |
 | `settings` | Settings | | |
 | `custom` | object | | user data, preserved verbatim |
+| `groups` | array of Group | | §4j; written only when not empty |
+| `joints` | array of Joint | | §4i; written only when not empty |
+
+Other root keys are kept as unknown keys (`extra`). The desktop application stores two of them there, both
+written only when used: `drawingSheets` (Drawing Studio sheets, including the `titleBlock` / `eskd` keys) and
+`renderMaterials` (per-material render appearance overrides). Their JSON is documented in src/app/README.md;
+the project codec preserves them verbatim.
 
 ### 2.2 Metadata (`project`) *(extensible)*
 
@@ -129,6 +141,9 @@ when not empty.
 | `constraints` | array of Constraint | | sorted by name (includes the `std.*` constraints) |
 | `pinnedParameters` | array of string | | `CabinetDefinition::pinnedParameters` (sorted) |
 | `interior` | Section | R | root of the section tree |
+| `corner` | `{kind: "None"\|"Blind"\|"LShape", blindSide?: "Left"\|"Right"}` | | written only for a corner cabinet (`blindSide` only for `Blind`) |
+| `applianceGap` | `{panels: "None"\|"Left"\|"Right"\|"Both"}` | | written only for an appliance gap |
+| `desk` | DeskSpec | | see "Desks and tables" below |
 
 **Panel** (`PanelItem` = `furniture::PanelDefinition` + placement): `id` (R, assembly id), `name` (R),
 `placement`, `partId` (R, non-empty; new panels use `<id>/panel`), `role` (PartRole token, formats §3.1, default
@@ -136,6 +151,9 @@ when not empty.
 `parameters` (R), `constraints`, `contour` (Contour, optional; absent = rectangle). Per-panel user data (§4h),
 written only when set so older files stay byte-identical: `grain` (GrainDirection token `none` | `along_length` |
 `along_width` per formats §3.1; absent = automatic) and `userOperations` (array of UserOperation, ≤ 2000).
+Also written only when set: `bend` (PartBend, ADR-0009, formats §3.9; absent = flat; §4k), `partCustom` (object
+of texts copied into the generated part's custom data, ≤ 2000 entries) and `hardware` (array of fittings carried by
+the panel, formats §3.7 HardwareInstance objects, ≤ 2000; both written by "Convert to panels", §4l).
 
 **Profile** (`ProfileItem`, ADR-0010; `fos/project/profile_item.hpp`): `id` (R, assembly id), `name` (R),
 `placement` (profile frame → project frame: X = length, Y = section u, Z = section v), `partId` (R, non-empty; new
@@ -164,7 +182,8 @@ Enumerations of the furniture module are written with their **stable `toString()
 | `topFastener`, `bottomFastener`, `dividerFastener` | `None`, `Confirmat`, `Dowel` |
 | `split` | `None`, `Vertical`, `Horizontal` |
 | size `kind` | `Fixed`, `Weight`, `Expression` |
-| front `kind` | `Door`, `DoorPair`, `DrawerStack` |
+| front `kind` | `Door`, `DoorPair`, `DrawerStack`, `Flap`, `SlidingDoors`, `ApplianceNiche`, `ApplianceFront` |
+| front `style` | `Slab`, `FramePanel` |
 | `overlay` | `Full`, `Half`, `Inset` |
 | `hingeSide` | `Left`, `Right` |
 | `handle` | `None`, `Center`, `Top`, `Bottom` |
@@ -205,7 +224,19 @@ non-empty `expression`), `split`, `shelfCount` (integer 0 … 100), `front` (Fro
 `children` (array of Section, at most 50). Front — closed: `kind` (R), `overlay`, `hingeSide`, `hinges` (bool),
 `handle`, `drawerHeights` (array of size objects, bottom to top, at most 30), `drawerBox` (closed object
 `{ "slide": hardware id (R, non-empty), "bottom": "Grooved" | "NailedUnder" }`; written only when set, absent =
-fronts only, so files without drawer boxes are unchanged byte for byte). Section-tree rules (child counts,
+fronts only, so files without drawer boxes are unchanged byte for byte; `"joint"` (`None` | `Confirmat` | `Dowel`) only
+when not `Dowel`). Further optional Front keys, each written only when used: `drawerBoxes` (array, one entry per
+drawer: a drawerBox object or `null` = no box), `sliding` (`{count, countExpression?}`, for `SlidingDoors`), `niche`
+(`{vent: "None"|"ShelfSlot"|"BackCutout", ventSize, ventEdgeDistance, ventEndMargin}`, for `ApplianceNiche`), `style`
+`FramePanel` with `frame` (`{stileWidth, railWidth, panelThickness, panelMaterial?, grooveDepth, panelClearance, joint:
+"StubTenon"|"Dowel", panelKind?: "Grooved"|"Glass", glass?: {glassThickness, rebateWidth, rebateDepth, beads:
+"None"|"Strip"}}`; `panelKind` / `glass` only for `Glass`). Optional Section keys, written only when set:
+`hangingRail` (`{heightFromTop (> 0), rail?, supports?}`: hardware ids, written only when not the generic defaults),
+`innerDrawers` (`{heights` (size objects), `slide` (R), `bottom`, `joint?`, `front`: `Box` | `Facia`, `handle?`:
+`None` | `CutOut` (only for `Facia`)`}`), `shelfRule` (leaf; `shelfCount` must be 0) and `dividerRule` (split section
+with exactly one child, the compartment template): SpacingRule `{mode: "Count"|"Step"|"MinGap"|"Positions"}` plus only
+the field of that mode (`count` 0 … 100, `step`, `minGap`, `positions`: numbers ≥ 0, ≤ 100 entries); semantics in the
+furniture README "Shelves and dividers by rule". Section-tree rules (child counts,
 sizes) are checked by the generator and reported as item diagnostics, except the hard limits of §2.8, which reject
 the file.
 
@@ -256,11 +287,18 @@ when set) — `production::PricingSettings` of customer quotes. The quote curren
 `project.currency`; it is not repeated in `pricing`.
 
 Optional `room` (closed; absent = no room and not written, so older files stay byte-identical) —
-`RoomSettings` of the plan view: `width` (R, > 0), `depth` (R, > 0), `height` (> 0, written only when
+`RoomSettings` of the plan and 3D views: `width` (R, > 0), `depth` (R, > 0), `height` (> 0, written only when
 set), `wallThickness` (≥ 0, default 0), `origin` (`[x, y]`, default `[0, 0]`: plan position of the
-interior corner at minimum x / y). All mm, each at most `kMaxRoomDimension` (100 000; origin
-|x|, |y| ≤ 100 000), checked by `checkRoomSettings` on load and by `commands::setRoom(optional<RoomSettings>)`
-(nullopt removes the room; undoable) and `commands::setSettings`.
+interior corner at minimum x / y). Optional keys, each written only when used: `outline` (array of `[x, y]`
+interior corners, 3 … 512, simple polygon; then `width` / `depth` / `origin` must be its bounding box, as
+`setRoomOutline` fills them), `hiddenWalls` (sorted wall indices; walls and their openings not shown), `ceiling`
+(bool, needs `height`), `floorColor` / `wallColor` (`"#rrggbb"`), `floorName` / `wallName` (finish names),
+`skirtingHeight` (≥ 0) and `openings` (≤ 1000 closed objects `{id (R, unique), kind (R: "window" | "door"), wall (R,
+index of the interior ring edge), offset (R, ≥ 0, mm along the wall), width (R, > 0), height (R, > 0), sill (≥ 0;
+doors 0)}`). Walls are the edges of the interior ring (rectangle: 0 = south, 1 = east, 2 = north, 3 = west) and
+lie outside it. All mm, each at most `kMaxRoomDimension` (100 000; origin |x|, |y| ≤ 100 000), checked by
+`checkRoomSettings` (also: openings inside the wall and the room height, no overlap on a wall) on load and by
+`commands::setRoom(optional<RoomSettings>)` (nullopt removes the room; undoable) and `commands::setSettings`.
 
 ### 2.8 Hard limits
 
@@ -312,6 +350,8 @@ rejected. `commands::addItem` appends missing generic fittings the item needs
   `setPanelContour(item, spec|nullopt)` (panels; the panel is generated first, an invalid contour fails the
   command and changes nothing).
   Nesting: `setNestingSettings(settings|nullopt)` (nullopt removes the key = defaults).
+  Interior rules: `setShelfRule(item, path, rule|nullopt)` and `setDividerRule(item, path, direction, rule|nullopt)`
+  (via `furniture::setShelfRule` / `setDividerRule`).
 * `Document::execute` runs the command on a **copy** of the project, checks the structure, and re-generates every
   affected item that generated before; any error leaves project, history and dirty flag untouched. A command that
   changes nothing records no step.
@@ -662,13 +702,54 @@ Build any furniture from free panels and treat it as one product.
   refuses the whole change.
 * **Commands:** `createGroup` (nests when members share a parent group), `ungroup`, `renameGroup`,
   `removeGroupWithMembers`, `setGroupParameter`, `setGroupParameterValue`, `removeGroupParameter`,
-  `setGroupBinding`, `removeGroupBinding`, `applyGroupParameters`, `copyGroups` (regroups complete copies
+  `setGroupBinding`, `removeGroupBinding`, `applyGroupParameters`, `addGroupMembers`, `copyGroups` (regroups complete copies
   made by copy tools). `removeItem` detaches the item; emptied groups disappear.
 * **Group components** (component library, no format change): a normal component whose `definition` is
   the first item, whose `library` embeds all items' entries and whose extensible object carries
   `"assembly": {"root", "items", "groups"}` (placements relative to the group origin).
   `makeGroupComponent`, `groupComponentContent` (strict, JSON-pointer errors), `insertGroupComponent`
   (items `<g>.<k>`, nested groups `<g>.g<k>`; parameters stay editable).
+
+## 4k. Bent panels (`fos/project/bend.hpp`, ADR-0009)
+
+A free panel item may carry a bend (`PanelDefinition::bend`, JSON key `bend`, §2.4; PartBend as in formats §3.9).
+The panel's `length` parameter is the developed (flat blank) length. `panelBend(project, itemId)` returns
+`optional<PanelBendInfo>` (bend, thickness, developed `length`, `straightAfter`, `arcLength`,
+`lengthIsExpression`); nullopt for a flat panel, NotFound / InvalidArgument for a missing item or a cabinet.
+`commands::setPanelBend(item, bend|nullopt, straightAfter?)` is one undo step: with `straightAfter` the constant
+`length` is first set to `domain::bendDevelopedLength` (refused when `length` is an expression); removing the bend
+keeps the length. The panel is generated first, so an invalid bend (`domain::checkBend`, a contour on the panel)
+fails the command and changes nothing.
+
+## 4l. Convert to panels (`fos/project/explode.hpp`, `explode.cpp`, `explode_part.cpp`)
+
+`explodeItem(project, itemId)` / undoable `commands::explodeToPanels(itemId)` replace a generated item (cabinet,
+desk, corner cabinet, ...) with a GROUP of free panel items, one per generated part. `canExplode` is true for
+cabinet-definition items. `panelFromPart(part, placement, libraries, itemId)` builds one panel item and re-generates
+it: name, role, size, thickness, material, edge bands, grain, position / rotation, contour (Custom `ContourSpec`;
+circle and rounded-rectangle cut-outs only), part custom data and every machining operation (as user operations,
+§4h) must match the original part, otherwise the whole conversion is refused naming the part and the field.
+
+* Item ids of the panels are `<cabinet id>.<n>`; their part ids are the original part ids, so labels, drawings and
+  joints keep referring to the same parts. The group takes the cabinet's id and name and has no parameters.
+* Hardware instances are carried by the first panel they name (`PanelItem::hardware`, §2.4); project joints on the
+  cabinet's parts are re-pointed to the new panel items.
+* Bindings of enclosing groups that drove a cabinet parameter are removed and returned in
+  `ExplodeResult::droppedBindings` (also `panelItemIds`, `itemOfPart`, `carriedHardware`, `convertedOperations`).
+* Free panels are refused ("already a free panel"); `explodeItem` may leave the project partly changed on error
+  (the command works on a copy).
+
+## 4m. Room geometry (`fos/project/room_geometry.hpp`)
+
+Display geometry derived from `ProjectSettings::room`; nothing here is saved or used for manufacturing.
+`roomSolids(project | room)` returns `RoomSolid`s (kind `Floor`, `Wall`, `Ceiling`, `Opening`, `Skirting`; id, wall
+index, flat-shaded world-frame `geometry::TriangleMesh`, finish colour and name) in a stable order: floor, then per
+wall its wall pieces (beside / below / above openings), openings and skirting pieces, then the ceiling. Hidden walls
+and their openings are left out; walls are left out when `wallThickness` is 0; empty without a valid room. A room
+without `height` uses `kDefaultRoomHeight` (2500 mm, a default, not a rule); slabs are `kRoomSlabThickness` (50 mm)
+and skirting `kRoomSkirtingThickness` (12 mm). `roomWallSegments(room)` gives the interior-face segment of every
+wall (start, end, direction, outward normal, length) and `roomWallFootprint(room, wall, u0, u1)` the mitred plan
+quad of a wall piece. The Plan and 3D views and the renderer use these; the JSON is in §2.7.
 
 ## 5. Limitations
 

@@ -174,6 +174,11 @@ grain `AlongWidth`, stock is one unlimited sheet type of the material's sheet si
 with a missing material, an invalid cut size or an invalid sheet size are reported in
 `diagnostics`, never dropped silently.
 
+Bent panels (ADR-0009) are normal rectangular pieces: they are cut as their flat blank (`Part::length` is the
+developed length); one Info `cutting.adapter.bent` per call counts them. Bending is not modelled by the optimiser.
+Profile parts (ADR-0010) are bars, not sheet pieces: they are in no job here (see `production` profile cutting,
+which uses `fos::linear`).
+
 ### Routing split (ADR-0008)
 
 Parts with `!domain::isRectangularOutline(part)` (arcs, non-rectangular corners or cut-outs) are not

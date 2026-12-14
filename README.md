@@ -1,13 +1,15 @@
 # FurnitureOS
 
-Free, open-source furniture CAD/CAM: parametric cabinet and panel design in 3D, technical drawings, production
-documents, sheet cutting optimisation and (experimental) CNC output — in one offline desktop application, with
-no account and no paid features. English and Ukrainian interface.
+Free, open-source furniture CAD/CAM: parametric cabinet and panel design in 3D and in 2D projections, technical
+drawings, photorealistic rendering, production documents, sheet cutting optimisation and (experimental) CNC
+output — in one offline desktop application, with no account and no paid features. English and Ukrainian
+interface.
 
 > **Status: 0.1.0 beta — a test version, not a production tool.** Test builds are published on
 > [GitHub Releases](https://github.com/shinigamich/furnitureos/releases): a per-user Windows installer and a
-> portable ZIP (not code-signed), and a Linux tarball. The code is covered by more than 1,600 automated test
-> cases, built in CI on Linux (GCC with Qt, Clang headless) and Windows (MSVC). Nothing has been used in real
+> portable ZIP (not code-signed); a Linux tarball when the release is built with Linux packages. The code is
+> covered by about 2,000 automated test cases, built in CI on Linux (GCC with Qt, Clang headless) and Windows
+> (MSVC). Nothing has been used in real
 > production yet: **hardware data is generic and unverified** and **no CAM output is verified for any machine**.
 > Check every dimension and drilling position before cutting. [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md)
 > lists the limits; [`PROJECT_STATUS.md`](PROJECT_STATUS.md) records what has been verified.
@@ -30,8 +32,22 @@ and a drill, and for a factory with CNC machines.
 * Connecting panels with connectors (confirmat, dowels, cam locks, shelf pins, screws); per-panel machining
   (holes, hole rows, grooves, pockets); shaped parts (corner radii, arched edges, custom outlines, cut-outs;
   DXF and SVG outline import); groups with their own parameters; reusable components (`.foscomp`).
+* Editing by hand down to single parts: **Convert to panels** turns a template cabinet into a group of free
+  panels (cut list unchanged); selection modes **Items / Parts / Edges** pick a whole item, one panel inside it,
+  or one edge or face to push, pull or move with typed values.
+* **Projections** workspace: front, top, side, back and bottom views or a three-view layout at one scale; drag
+  or type part edges, move, copy, mirror, scale, delete and draw panels as rectangles in 2D.
+* Bent panels (one arc with straight lead-in and lead-out, flat blank in the cut list) and profile parts
+  (cornices, plinth and frame profiles, rails; section library with DXF import, square or mitred ends).
+* Shelves and partitions by count, fixed step, as many as fit, or explicit positions, kept as a rule when the
+  cabinet is resized; joint patterns, replacing connectors, closing open edges with edge band.
 * 3D view: view cube, standard views, perspective / orthographic, shaded, wireframe, hidden-line, realistic
-  materials, X-ray, hide / isolate, section plane, measurement; top-down plan view with a room.
+  materials, X-ray, hide / isolate, section plane, measurement; top-down plan view.
+* **Room**: wall lengths and height, straight or L-shaped, windows and doors, floor, ceiling and skirting; shown
+  in the plan and in 3D, where walls facing the camera are hidden.
+* **Render** workspace: progressive CPU path tracer with wood, stone and other procedural textures, glass,
+  metal handles, sun and sky, Day / Evening / Studio lighting, denoising; PNG or JPEG output up to 4K.
+* Several projects open at once as tabs in one window; command search (Ctrl+K); dark and light themes.
 
 **Furniture types** — from templates, all parametric: base, wall and tall cabinets; drawer units with drawer
 boxes on generic slides and inner drawers; wardrobes with clothes rails and sliding doors; open shelving;
@@ -43,13 +59,18 @@ straight runs of cabinets.
 * Assembly, part, isometric and exploded views with automatic dimensions, sections and editable annotations;
   SVG, DXF and PDF export; exact-scale printing with a 100 mm calibration mark (not yet checked on physical
   printers by the project).
-* Drawing Studio: your own sheets with model views at any scale, 2D drafting, dimensions anchored to the model
-  (they follow later changes), layers, title block; PDF, SVG and DXF export.
+* **Project overview**: a front elevation of every run of cabinets with chain dimensions (widths, gaps, overall
+  length, plinth, carcass, worktop and wall-unit heights), a plan with depths and an isometric view with
+  overall sizes.
+* Drawing Studio: your own sheets with model views at any scale, 2D drafting with offset, trim, extend, fillet,
+  chamfer and explode, dimensions anchored to the model (they follow later changes), ordinate dimensions and
+  level marks, layers, title block; ESKD / DSTU frame and title block (GOST 2.301, GOST 2.104 form 1); part
+  drawing sheets grouped as in the cut list; PDF, SVG and DXF export.
 
 **Production** — part and cut lists, materials, edge-banding reports and job lists, hardware and bought-in
 lists, machining summary, part labels with Code 128 barcodes, packing lists, generic assembly sheets, a
 printable job pack (HTML), cost estimates and customer quotes (missing prices are reported, never invented);
-CSV / HTML / SVG output. Model validation (interference, mating holes, completeness, optional engineering
+CSV / HTML / SVG output. Profile bill and profile bar cutting from stock lengths, profiles priced per metre. Model validation (interference, mating holes, completeness, optional engineering
 rule-of-thumb checks).
 
 **Cutting and nesting** — guillotine sheet cutting optimiser (kerf, trim, grain, remnants, workshop offcut
@@ -67,7 +88,7 @@ autosave with crash recovery, undo/redo); libraries (`.foslib`); declarative dat
 bands, hardware; no code plugins); merging and comparing projects; OBJ export; the command-line tool `fos`
 for scripting every output ([`src/cli/README.md`](src/cli/README.md)); optional in-app updates from GitHub
 Releases (opt-in, nothing is installed without confirmation, downloads are checksum-verified; in-place
-installation on Windows).
+installation on Windows; still works when GitHub's anonymous API limit is reached).
 
 Not available: import from other furniture CAD products (research only, `docs/research/`), macOS builds.
 

@@ -118,6 +118,18 @@ all three; only the reference of the plate line changes for inset doors (below).
 
 The foot has no placement rule here: the furniture generator adds 4 feet (`hw.feet`, no drilling) to a cabinet with `PlinthKind::Feet` and checks the plinth height against `height_min`/`height_max`. Desk/table legs (`hw.leg_generic`) are defined by the furniture module, not in this catalogue. The cam connector is placed by `connectCam` (below).
 
+## Public headers (`include/fos/hardware/`)
+
+| Header | Contents |
+|---|---|
+| `catalog.hpp` | `builtinCatalog()`, `builtinDefinition(id)`, `keys::` and `ids::` constants, `requiredParams(kind)`, `requireParam()` |
+| `placement.hpp` | `Placement` (instances plus operations per part), `applyPlacement()` |
+| `compatibility.hpp` | `FitOptions`, `checkDefinition()`, `checkConfirmatFit`, `checkDowelFit`, `checkHingeFit`, `checkShelfPinFit` (codes `hardware.*`) |
+| `hardware_list.hpp` | `hardwareList(model)`, `totalHardwareCost(rows)` |
+| `corner_joint.hpp` | `detectButtJoint`, `fastenerPositions`, `connectCorner`, `CornerJointConfig` |
+| `cam_joint.hpp` | `connectCam`, `CamJointConfig` |
+| `shelf_supports.hpp`, `hinges.hpp`, `lift.hpp`, `handle.hpp`, `drawer_slides.hpp`, `sliding_doors.hpp`, `cabinet_hanger.hpp`, `clothes_rail.hpp` | one placement rule family each (table below) |
+
 ## Placement rules
 
 All rules are pure functions: they take parts by const reference plus a config struct and return
@@ -130,7 +142,7 @@ error that names the parts and the numbers involved.
 
 | Function | Header | What it does |
 |---|---|---|
-| `detectButtJoint`, `connectCorner` | `corner_joint.hpp` | Confirmats or dowels along a butt joint (edge of one panel on face A/B of another); coaxial face + edge holes, edge hole centred in the thickness. Optional `CornerJointConfig::zone` limits the fasteners to part of the contact (e.g. clear of a drawer-bottom groove); end offsets are measured from the ends of contact ∩ zone, an empty intersection is an error. |
+| `detectButtJoint`, `fastenerPositions`, `connectCorner` | `corner_joint.hpp` | Confirmats or dowels along a butt joint (edge of one panel on face A/B of another); coaxial face + edge holes, edge hole centred in the thickness. Pattern options in `CornerJointConfig`: `count` (0 = automatic: `max(2, ceil((L − 2·minEndOffset) / maxSpacing) + 1)` evenly spaced; 1 = centred; n ≥ 2 = exact count), `minEndOffset` (default 50), `maxSpacing` (default 250), `dowelFaceDepth` / `dowelEdgeDepth` overriding the definition, `contactTolerance`, `fit`. Optional `zone` limits the fasteners to part of the contact (e.g. clear of a drawer-bottom groove); end offsets are measured from the ends of contact ∩ zone, an empty intersection is an error. |
 | `connectCam` | `cam_joint.hpp` | Cam connectors (generic minifix-type model) along a butt joint at explicit edge positions: per connector a bolt-anchor hole in the contact face of the face part, a bolt hole (`bolt_hole_*`) in the butting edge at mid thickness and a cam housing (`cam_*`) `cam_center_from_edge` behind the edge in `camFace` (A/B) of the edge part. Errors: housing through the panel or not reaching the bolt axis, bolt hole too wide / too short / too deep, anchor too deep, holes off the panel, position outside the contact. |
 | `placeShelfSupports` | `shelf_supports.hpp` | 4 pins under a horizontal shelf, on the inner faces of the two sides; pin centre = shelf underside − pin radius. |
 | `placeHinges`, `hingeCount`, `hingePositions` | `hinges.hpp` | Cup hinges: cup holes in the door, mounting-plate hole pairs in the carrying panel. `HingeConfig::axis` Z = side-hung door, X = top-hinged flap (plates under the panel above; count table applied to the flap width). Overlay = side inner face − hinged edge, checked against `overlay_min/max` when the hinge has them, else 0 … side thickness + `maxSideOverhang`. **Inset rule:** when the door's inner face lies behind the side's front edge, its outer face must be 0 … `maxFrontGap` behind it (recess r) and the plate line is r + door thickness + `plate_line_from_front_edge` behind the front edge (flush 18 mm door: 55). |

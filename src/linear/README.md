@@ -35,9 +35,12 @@ stock availability, utilisation and totals without sharing code with the optimis
 ## Adapters
 * `production::edgeBandStripJobs()` (`fos/production/edge_band_rolls.hpp`): one job per edge band,
   strips + overhang as pieces, unlimited rolls (default 100 m) as stock.
+* `production::profileCuttingPlans()` (`fos/production/profile_cutting.hpp`, ADR-0010): one job per profile section,
+  pieces = long-point lengths of the profile parts, unlimited bars of the section's stock length, objective
+  MinimizeBars, then checked with `validateLinearPlan()`.
 * CLI: `fos linear <pieces.csv> --stock ...`, `fos edgeband-rolls <project.fosp>`.
 
 ## Limitations
 * No exact solver (no column generation / branch and bound); results are not optimal in general.
-* One kerf and one trim pair per job (not per stock type); no angled (mitre) cuts.
+* One kerf and one trim pair per job (not per stock type); no angled (mitre) cuts (mitred profile pieces are planned at their long-point length with a full kerf).
 * The lower bound ignores which pieces can share a bar, so it can be far below the optimum.

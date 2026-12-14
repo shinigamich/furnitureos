@@ -3,7 +3,7 @@
 
 Module `fos::render` (deps: `fos::core`, `fos::geometry`, `fos::domain`, `Threads`; **no Qt**). Presentation
 only: it never changes the model. The desktop app's **Render** tab (`app/src/gui/render_workspace.*`,
-view-model `app/render_setup.hpp`) drives it.
+view-model `app/render_setup.hpp`: room solids and the per-material overrides stored in the project under `renderMaterials`, applied through `AppearanceOverride`) drives it from the current 3D camera.
 
 | Header | Content |
 |---|---|
@@ -11,7 +11,7 @@ view-model `app/render_setup.hpp`) drives it.
 | `appearance.hpp` | `Finish`, `TextureKind`, `Appearance`, `AppearanceOverride`, `appearanceFor(Material)` (keyword **heuristic**), edge-band / raw-edge appearance, file keys |
 | `texture.hpp` | procedural textures (wood grain along u = part grain, stone, marble, concrete, brick, tiles), no assets |
 | `bvh.hpp` | binned-SAH BVH, closest-hit with accept filter, any-hit occlusion with visitor |
-| `scene.hpp` | `buildScene(Model, SceneOptions)`: boxes and contoured parts (outline + cut-outs extruded), per-face u/v in mm, edge bands, bar-handle stand-ins, room solids, ground slab |
+| `scene.hpp` | `buildScene(Model, SceneOptions)`: boxes, contoured parts (outline + cut-outs extruded) and bent panels (`domain::bentPartMesh`, texture along the developed length), per-face u/v in mm, edge bands, bar-handle stand-ins, room solids (`ExtraSolid`, `RoomFinish`; the app builds them from the project's room in `render_setup.hpp`), ground slab |
 | `camera.hpp` | perspective camera (pinhole; thin lens when `apertureMm > 0`, off by default) |
 | `lighting.hpp` | presets Day / Evening / Studio: analytic sky gradient + sun (0.5° cone → soft shadows), ceiling panel, LED strips under wall cabinets, studio soft boxes |
 | `image.hpp` | ACES (Narkowicz fit) + exposure + sRGB; edge-aware à-trous denoiser (heuristic, demodulated by albedo) |
@@ -26,4 +26,4 @@ walls / ceiling only from the room side, so an outside camera looks into the roo
 Limitations: no image textures (Material::texture names only select procedural ones), no bump/normal maps, sky is
 not importance-sampled (indoor daylight through windows converges slowly; the ceiling panel fills), no MIS (glossy
 highlights of small lights are noisy at low sample counts), operations (holes, grooves) are not modelled, only bar
-handles of the hardware are drawn.
+handles of the hardware are drawn, profile parts are not drawn.

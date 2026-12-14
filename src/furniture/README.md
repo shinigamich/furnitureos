@@ -15,6 +15,23 @@ on error the definition is unchanged). Templates (templates.hpp) are only pre-fi
 All lengths are millimetres; the assembly frame follows ARCHITECTURE.md 4.2 with the carcass front
 at y = 0, x to the right, z up.
 
+## Public headers (`include/fos/furniture/`)
+
+| Header | Contents |
+|---|---|
+| `definition.hpp` | `CabinetDefinition`, `Libraries` (materials, edge bands, hardware, profile sections), `Section` tree, `SectionSize`, `SpacingRule`, `FrontSpec`, `DrawerBoxSpec`, `HardwareSelection`, `MaterialAssignment`, option structs |
+| `enums.hpp` | construction, front, corner, niche, frame/glass, spacing enums with `toString` / `fromString` |
+| `generate.hpp` | `resolve()`, `generate()`, `GenerationResult`; stable diagnostic codes |
+| `edit.hpp` | atomic edits (`setParameter`, `setShelfRule`, `setDividerRule`, `setFront`, `splitSection`, ...) |
+| `parameters.hpp` | `standardParameters()`, parameter names, pinning rules |
+| `templates.hpp` | ready-made definitions (list above) |
+| `panel.hpp` | `PanelDefinition`, `makePanel()`, `generatePanel()` (free panel, optionally contoured or bent) |
+| `spacing.hpp` | `spacingOffsets()`, `describe(SpacingRule)` |
+| `contour_spec.hpp`, `contour.hpp` | parametric outlines (`ContourSpec`) and their evaluation into `domain::PartShape` |
+| `desk_spec.hpp` | `DeskSpec`, generic leg definition |
+| `checks.hpp` | `findInterpenetrations()` |
+| `limits.hpp` | hard limits, `checkDefinitionLimits()` |
+
 ## Parameters
 
 `standardParameters(options)` (parameters.hpp) is the executable list of every standard name with
@@ -61,7 +78,7 @@ the start of the span (inner bottom / left face) to the near face of each board:
 | Mode | Value | Boards | Offsets |
 | --- | --- | --- | --- |
 | `Count` | `count` n | n | equal clear gaps `c = (span - nT) / (n + 1)`: `k c + (k - 1) T` |
-| `Step` | `step` s (> T) | `floor(span / s)` (a remainder gap at the end) | far face at `k s`: `k s - T` |
+| `Step` | `step` s (> T) | largest n with `n s < span` (a remainder gap at the end) | far face at `k s`: `k s - T` |
 | `MinGap` | `minGap` g (> 0) | `floor((span - g) / (g + T))` | as `Count` with that n |
 | `Positions` | `positions` (ascending) | one per entry | as given; every gap, the last one included, > 0 |
 
@@ -399,6 +416,18 @@ cut-out or `None`).
 * Limitations: whether a drawer behind sliding doors can be pulled out depends on the door positions
   (not checked); the opened door's swing is modelled only by the hinge projection; a door with
   `hinges = false` gets no packers.
+
+## Bent panels and profile sections
+
+* **Bent free panels (ADR-0009).** `PanelDefinition::bend` (`domain::PartBend`, `domain/bend.hpp`) bends a
+  free panel along its length: straight lead-in, one arc, straight lead-out. `length` is the developed
+  (flat blank) length; cut size, edge bands and machining stay on the flat blank. `generatePanel()` runs
+  `domain::checkBend` (errors name the panel) and copies the bend to the part; the minimum corner of the
+  BENT body's box (`domain::bentLocalBounds`, rotated by the orientation) is placed at (`x`, `y`, `z`).
+  A bend together with a `contour` is refused. Only free panels can be bent; cabinet slots cannot.
+* **Profile sections (ADR-0010).** `Libraries::profileSections` (`domain::ProfileSection`) carries the section
+  library with `findProfileSection()`; `toModel()` copies it into the model. This module generates no
+  profile parts.
 
 ## Hinges and shelves
 
