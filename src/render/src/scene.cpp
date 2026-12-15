@@ -153,6 +153,26 @@ Appearance partAppearance(const domain::Part& part, const domain::Model& model,
     return a;
 }
 
+/// Profile parts (ADR-0010): the section's colour, with finish and texture guessed by the same
+/// keyword heuristic as boards from the section's name, material and finish text. Overrides are
+/// looked up by the section id.
+Appearance profileAppearance(const domain::ProfilePart& part, const domain::Model& model,
+                             const std::map<std::string, AppearanceOverride>& overrides) {
+    domain::Material m;
+    m.kind = domain::MaterialKind::Other;
+    m.hasGrain = false;
+    if (const domain::ProfileSection* sec = model.findProfileSection(part.section)) {
+        m.name = sec->name + " " + sec->material;
+        m.texture = sec->finish;
+        m.color = sec->color;
+    } else {
+        m.color = {160, 160, 160};
+    }
+    Appearance a = appearanceFor(m);
+    if (const auto it = overrides.find(part.section.str()); it != overrides.end()) a = applyOverride(a, it->second);
+    return a;
+}
+
 Scene buildScene(const domain::Model& model, const SceneOptions& options) {
     Scene scene;
     Builder b(scene);
@@ -216,6 +236,31 @@ Scene buildScene(const domain::Model& model, const SceneOptions& options) {
                       seed);
             }
             furniture.expand(part.localBounds().transformed(world));
+            ++scene.partCount;
+        }
+        for (const domain::ProfilePart& prof : asm_.profiles) {
+            const std::size_t index = partIndex++;
+            const geometry::Rect2 sb = domain::sectionBounds(prof.outline);
+            const double size = std::max(sb.max.x - sb.min.x, sb.max.y - sb.min.y);
+            auto tris = detail::profileTriangles(prof, std::clamp(size / 1000.0, 0.02, 0.5));
+            if (!tris) {
+                scene.diagnostics.push_back({core::Severity::Warning, "render.profile.skipped",
+                                             "Profile '" + prof.name + "' could not be meshed (" + tris.error().message +
+                                                 "); it is not rendered.",
+                                             prof.id.str()});
+                continue;
+            }
+            const Transform world = asm_.placement * prof.placement;
+            const std::uint32_t app = b.appearance(profileAppearance(prof, model, options.overrides));
+            const float seed = seedOf(index);
+            for (const detail::PartTriangle& t : tris.value()) {
+                // Texture u along the profile length on the walls; the section plane on the caps.
+                const Vec3 u = world.applyVector(t.cap ? Vec3{0, 1, 0} : Vec3{1, 0, 0});
+                const Vec3 v = world.applyVector(t.cap ? Vec3{0, 0, 1} : geometry::cross(t.normal, Vec3{1, 0, 0}));
+                b.add(world.applyPoint(t.a), world.applyPoint(t.b), world.applyPoint(t.c), world.applyVector(t.normal),
+                      u, v, world.origin, app, 0, seed);
+            }
+            furniture.expand(prof.localBounds().transformed(world));
             ++scene.partCount;
         }
         // Light strip candidates under wall cabinets (assembly bottom above 1200 mm).

@@ -346,3 +346,36 @@ TEST(RenderProfile, TubeKeepsItsHoleAndInvalidPartsAreRefused) {
     tube.length = -1;
     EXPECT_FALSE(detail::profileTriangles(tube, 0.1));
 }
+
+TEST(RenderScene, ProfilePartIsDrawnWithItsSectionAppearance) {
+    domain::Model m;
+    domain::ProfileSection sec;
+    sec.id = domain::ProfileSectionId("prof.bar");
+    sec.name = "Rail 40x20";
+    sec.material = "Aluminium";
+    sec.finish = "anodised silver";
+    sec.color = {190, 190, 195};
+    sec.outline = domain::rectangleBarOutline(40, 20).value();
+    m.profileSections.push_back(sec);
+    domain::Assembly a;
+    a.id = domain::AssemblyId("bar");
+    domain::ProfilePart p = mitredBar();
+    p.endCut.angle = 0;
+    p.placement = geometry::Transform::translation({100, 200, 300});
+    a.profiles.push_back(p);
+    m.assemblies.push_back(a);
+    SceneOptions o;
+    o.defaultFloor = false;
+    const Scene s = buildScene(m, o);
+    EXPECT_TRUE(s.diagnostics.empty());
+    EXPECT_EQ(s.partCount, 1u);
+    EXPECT_TRUE(s.hasFurniture);
+    EXPECT_NEAR(s.furnitureMax.x, 700.0f, 1e-3f);
+    EXPECT_NEAR(s.furnitureMax.z, 320.0f, 1e-3f);
+    // Straight down onto the bar's top (section v = 20 -> z = 320).
+    const auto h = s.bvh.intersect({{400, 220, 1000}, {0, 0, -1}});
+    ASSERT_TRUE(h);
+    EXPECT_NEAR(1000.0f - h->t, 320.0f, 1e-3f);
+    EXPECT_EQ(s.appearances[s.shading[h->triangle].appearance].finish, Finish::BrushedMetal);
+}
+
