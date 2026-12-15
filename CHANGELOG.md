@@ -8,6 +8,9 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
+### Added
+- The Render tab draws profile parts (cornices, plinth and frame profiles, rails, tubes), mitred ends included, in the section's colour; aluminium and steel sections look metallic.
+
 ### Fixed
 - Check for updates works when GitHub's limit for anonymous API requests (60 per hour per network) is reached: it then reads the latest release's update.json from github.com directly.
 

@@ -26,4 +26,5 @@ walls / ceiling only from the room side, so an outside camera looks into the roo
 Limitations: no image textures (Material::texture names only select procedural ones), no bump/normal maps, sky is
 not importance-sampled (indoor daylight through windows converges slowly; the ceiling panel fills), no MIS (glossy
 highlights of small lights are noisy at low sample counts), operations (holes, grooves) are not modelled, only bar
-handles of the hardware are drawn, profile parts are not drawn.
+handles of the hardware are drawn. Profile parts are drawn with their section's colour; finish and texture
+are guessed from the section's name, material and finish text (aluminium and steel look metallic).

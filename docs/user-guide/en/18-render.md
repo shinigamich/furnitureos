@@ -54,6 +54,7 @@ press Start to render it again."
 ## Limits
 
 * There are **no image textures**: wood, stone and so on are generated patterns, not photos or your own files.
-* **Profile parts** are not drawn.
+* **Profile parts** take their colour from the section; aluminium or steel sections look metallic, oak or pine
+  ones get a wood texture (guessed from the section's name, material and finish).
 * **Holes and grooves are not modelled** (drilling, cut-outs of operations are not visible).
 * Of the hardware only **bar handles** are drawn.
