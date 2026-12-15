@@ -2,6 +2,7 @@
 #pragma once
 #include "fos/core/result.hpp"
 #include "fos/domain/part.hpp"
+#include "fos/domain/profile.hpp"
 
 #include <optional>
 #include <vector>
@@ -33,5 +34,12 @@ core::Result<std::vector<PartTriangle>> shapedTriangles(const domain::Part& part
 /// the triangles whose flat normal is +-Z (with a local texture frame), the narrow faces carry
 /// the band of L1 / L2 (sides) and W1 / W2 (ends). Normals are the triangles' own (faceted).
 std::vector<PartTriangle> bentTriangles(const domain::Part& part, double chordTolerance);
+
+/// Profile parts (ADR-0010): the section (outer contour and holes) tessellated at `chordTolerance`
+/// and extruded along the profile X axis from the start to the end cut surface
+/// (domain::profileStartX / profileEndX), so mitred ends are the inclined planes. Profile frame
+/// (x along the length, y = section u, z = section v). The end caps are `cap` triangles, the
+/// walls are not (no edge band). Errors: an invalid part or a triangulation failure.
+core::Result<std::vector<PartTriangle>> profileTriangles(const domain::ProfilePart& part, double chordTolerance);
 
 } // namespace fos::render::detail

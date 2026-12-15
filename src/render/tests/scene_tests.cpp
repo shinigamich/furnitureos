@@ -4,7 +4,12 @@
 #include "fos/render/scene.hpp"
 #include "fos/render/texture.hpp"
 
+#include "../src/part_mesh.hpp"
+
 #include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cmath>
 
 using namespace fos;
 using namespace fos::render;
@@ -280,4 +285,64 @@ TEST(RenderScene, HandleFollowsABentFront) {
     const auto hit = s.bvh.intersect({{370, -100, zMid}, {0, 1, 0}});
     ASSERT_TRUE(hit);
     EXPECT_NEAR(hit->t, 394.0f, 1e-2f); // the bar's side y = 294
+}
+
+namespace {
+
+/// 40 x 20 bar, 600 mm, start square, end mitred 45 degrees in the width plane (ADR-0010).
+domain::ProfilePart mitredBar() {
+    domain::ProfilePart p;
+    p.id = domain::PartId("bar/profile");
+    p.name = "Rail";
+    p.section = domain::ProfileSectionId("prof.bar");
+    p.outline = domain::rectangleBarOutline(40, 20).value();
+    p.length = 600;
+    p.endCut.angle = 45;
+    return p;
+}
+
+/// Signed volume of a closed triangle set (divergence theorem); positive when outward-oriented.
+double signedVolume(const std::vector<detail::PartTriangle>& tris) {
+    double v = 0;
+    for (const auto& t : tris) v += geometry::dot(t.a, geometry::cross(t.b, t.c)) / 6.0;
+    return v;
+}
+
+} // namespace
+
+TEST(RenderProfile, ExtrudedSectionIsClosedOutwardAndMitred) {
+    const domain::ProfilePart bar = mitredBar();
+    auto tris = detail::profileTriangles(bar, 0.1);
+    ASSERT_TRUE(tris) << tris.error().message;
+    // Square bar 40 x 20 x 600 minus the 45 degree mitre triangle (40 x 40 / 2) over 20 mm height.
+    EXPECT_NEAR(signedVolume(tris.value()), 40.0 * 20 * 600 - 40.0 * 40 / 2 * 20, 1e-6);
+    // Every triangle's stored normal agrees with its winding, and the caps are flagged.
+    std::size_t caps = 0;
+    for (const auto& t : tris.value()) {
+        const geometry::Vec3 n = geometry::cross(t.b - t.a, t.c - t.a);
+        EXPECT_GT(geometry::dot(n, t.normal), 0.0);
+        if (t.cap) ++caps;
+        EXPECT_EQ(t.band, nullptr);
+    }
+    EXPECT_EQ(caps, 4u); // two triangles per rectangular end
+    // The long point (u = 0, angle > 0) is at x = 600, the short point (u = 40) at x = 560.
+    double maxXAtU40 = 0, maxXAtU0 = 0;
+    for (const auto& t : tris.value())
+        for (const geometry::Vec3& q : {t.a, t.b, t.c}) {
+            if (std::abs(q.y - 40) < 1e-9) maxXAtU40 = std::max(maxXAtU40, q.x);
+            if (std::abs(q.y) < 1e-9) maxXAtU0 = std::max(maxXAtU0, q.x);
+        }
+    EXPECT_NEAR(maxXAtU0, 600, 1e-9);
+    EXPECT_NEAR(maxXAtU40, 560, 1e-9);
+}
+
+TEST(RenderProfile, TubeKeepsItsHoleAndInvalidPartsAreRefused) {
+    domain::ProfilePart tube = mitredBar();
+    tube.outline = domain::rectangularTubeOutline(40, 20, 2).value();
+    tube.endCut.angle = 0;
+    auto tris = detail::profileTriangles(tube, 0.1);
+    ASSERT_TRUE(tris) << tris.error().message;
+    EXPECT_NEAR(signedVolume(tris.value()), (40.0 * 20 - 36.0 * 16) * 600, 1e-6);
+    tube.length = -1;
+    EXPECT_FALSE(detail::profileTriangles(tube, 0.1));
 }

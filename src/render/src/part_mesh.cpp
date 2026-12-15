@@ -127,4 +127,46 @@ std::vector<PartTriangle> bentTriangles(const domain::Part& part, double chordTo
     return out;
 }
 
+core::Result<std::vector<PartTriangle>> profileTriangles(const domain::ProfilePart& part, double chordTolerance) {
+    if (auto ok = domain::validateProfilePart(part); !ok) return ok.error();
+    const geometry::Polygon2 outer = geometry::tessellate(part.outline.outer, chordTolerance);
+    std::vector<geometry::Polygon2> holes;
+    for (const auto& c : part.outline.holes) holes.push_back(geometry::tessellate(c, chordTolerance));
+    auto tri = geometry::triangulateWithHoles(outer, holes);
+    if (!tri.ok()) return tri.error();
+    const std::vector<Vec2>& v = tri.value().points;
+    // Section point p at the start (w = 0) or end (w = 1) cut surface, in the profile frame.
+    const auto at = [&](Vec2 p, int w) {
+        return Vec3{w == 0 ? domain::profileStartX(part, p) : domain::profileEndX(part, p), p.x, p.y};
+    };
+    const auto withNormal = [](Vec3 a, Vec3 b, Vec3 c, bool cap) {
+        Vec3 n = geometry::cross(b - a, c - a);
+        const double l = geometry::length(n);
+        n = l > 1e-12 ? n * (1.0 / l) : Vec3{1, 0, 0};
+        return PartTriangle{a, b, c, n, cap, nullptr};
+    };
+    std::vector<PartTriangle> out;
+    // Caps: the section triangles are counter-clockwise in (u, v), i.e. their normal is +X in the
+    // profile frame; the end cap keeps that order, the start cap is reversed.
+    for (const auto& t : tri.value().triangles) {
+        const Vec2 p0 = v[t[0]], p1 = v[t[1]], p2 = v[t[2]];
+        out.push_back(withNormal(at(p0, 1), at(p1, 1), at(p2, 1), true));
+        out.push_back(withNormal(at(p0, 0), at(p2, 0), at(p1, 0), true));
+    }
+    // Walls: rings outer (CCW) then holes (CW); outward = right of the traversal in (u, v), which is
+    // the orientation (start a, start b, end b) in the profile frame.
+    const auto& rs = tri.value().ringStart;
+    for (std::size_t r = 0; r + 1 < rs.size(); ++r) {
+        const std::size_t s = rs[r], n = rs[r + 1] - rs[r];
+        for (std::size_t i = 0; i < n; ++i) {
+            const Vec2 a = v[s + i], b = v[s + (i + 1) % n];
+            if (geometry::length(b - a) <= 0) continue;
+            const Vec3 a0 = at(a, 0), b0 = at(b, 0), b1 = at(b, 1), a1 = at(a, 1);
+            out.push_back(withNormal(a0, b0, b1, false));
+            out.push_back(withNormal(a0, b1, a1, false));
+        }
+    }
+    return out;
+}
+
 } // namespace fos::render::detail
