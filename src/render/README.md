@@ -8,7 +8,7 @@ view-model `app/render_setup.hpp`: room solids and the per-material overrides st
 | Header | Content |
 |---|---|
 | `vec.hpp` | float vectors, sRGB transfer, ONB, PCG32 RNG |
-| `appearance.hpp` | `Finish`, `TextureKind`, `Appearance`, `AppearanceOverride`, `appearanceFor(Material)` (keyword **heuristic**), edge-band / raw-edge appearance, file keys |
+| `appearance.hpp` | `Finish`, `TextureKind`, `Appearance`, `AppearanceOverride`, `appearanceFor(Material)` (keyword **heuristic**, English and Ukrainian names, any letter case), edge-band / raw-edge appearance, file keys |
 | `texture.hpp` | procedural textures (wood grain along u = part grain, stone, marble, concrete, brick, tiles), no assets |
 | `bvh.hpp` | binned-SAH BVH, closest-hit with accept filter, any-hit occlusion with visitor |
 | `scene.hpp` | `buildScene(Model, SceneOptions)`: boxes, contoured parts (outline + cut-outs extruded) and bent panels (`domain::bentPartMesh`, texture along the developed length), per-face u/v in mm, edge bands, bar-handle stand-ins, room solids (`ExtraSolid`, `RoomFinish`; the app builds them from the project's room in `render_setup.hpp`), ground slab |
