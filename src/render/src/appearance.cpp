@@ -8,9 +8,31 @@
 namespace fos::render {
 namespace {
 
+/// ASCII and Cyrillic (Ukrainian and Russian letters, UTF-8) to lower case, so that keywords match
+/// names typed in either script; other bytes are kept as they are.
 std::string lower(std::string_view s) {
     std::string out(s);
-    for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    for (std::size_t i = 0; i < out.size(); ++i) {
+        const auto b = static_cast<unsigned char>(out[i]);
+        if (b < 0x80) {
+            out[i] = static_cast<char>(std::tolower(b));
+            continue;
+        }
+        if (i + 1 >= out.size()) break;
+        const auto n = static_cast<unsigned char>(out[i + 1]);
+        if (b == 0xD0 && n >= 0x90 && n <= 0x9F) { // А..П -> а..п
+            out[i + 1] = static_cast<char>(n + 0x20);
+        } else if (b == 0xD0 && n >= 0xA0 && n <= 0xAF) { // Р..Я -> р..я
+            out[i] = static_cast<char>(0xD1);
+            out[i + 1] = static_cast<char>(n - 0x20);
+        } else if (b == 0xD0 && n >= 0x80 && n <= 0x8F) { // Ѐ..Џ (Є, І, Ї) -> ѐ..џ
+            out[i] = static_cast<char>(0xD1);
+            out[i + 1] = static_cast<char>(n + 0x10);
+        } else if (b == 0xD2 && n == 0x90) { // Ґ -> ґ
+            out[i + 1] = static_cast<char>(0x91);
+        }
+        ++i;
+    }
     return out;
 }
 
