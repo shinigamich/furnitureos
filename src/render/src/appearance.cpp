@@ -44,17 +44,21 @@ bool containsAny(const std::string& s, std::initializer_list<const char*> words)
 
 std::optional<TextureKind> textureByKeyword(const std::string& s) {
     if (s.empty()) return std::nullopt;
-    if (containsAny(s, {"marble"})) return TextureKind::Marble;
-    if (containsAny(s, {"granite", "stone", "quartz", "terrazzo"})) return TextureKind::Stone;
-    if (containsAny(s, {"concrete", "cement", "beton"})) return TextureKind::Concrete;
-    if (containsAny(s, {"brick"})) return TextureKind::Brick;
-    if (containsAny(s, {"tile"})) return TextureKind::Tiles;
-    if (containsAny(s, {"oak", "walnut", "ash", "beech", "maple", "cherry", "pine", "wood", "veneer", "teak", "elm"}))
+    if (containsAny(s, {"marble", "мармур"})) return TextureKind::Marble;
+    if (containsAny(s, {"granite", "stone", "quartz", "terrazzo", "граніт", "камін", "камен", "кварц"}))
+        return TextureKind::Stone;
+    if (containsAny(s, {"concrete", "cement", "beton", "бетон", "цемент"})) return TextureKind::Concrete;
+    if (containsAny(s, {"brick", "цегл"})) return TextureKind::Brick;
+    if (containsAny(s, {"tile", "плитк"})) return TextureKind::Tiles;
+    if (containsAny(s, {"oak", "walnut", "ash", "beech", "maple", "cherry", "pine", "wood", "veneer", "teak", "elm", "дуб",
+                        "горіх", "ясен", "бук", "клен", "вишн", "черешн", "сосн", "дерев", "шпон", "вільх"}))
         return TextureKind::Wood;
     return std::nullopt;
 }
 
-bool metallic(const std::string& s) { return containsAny(s, {"steel", "alu", "metal", "inox", "chrome"}); }
+bool metallic(const std::string& s) {
+    return containsAny(s, {"steel", "alu", "metal", "inox", "chrome", "сталь", "сталев", "алюмін", "метал", "хром", "нерж"});
+}
 
 float defaultRoughness(Finish f, TextureKind t) {
     if (f == Finish::Melamine && (t == TextureKind::Stone || t == TextureKind::Marble)) return 0.25f;
@@ -123,8 +127,9 @@ Appearance appearanceFor(const domain::Material& m) {
         a.finish = Finish::Melamine;
     }
     if (!metal) {
-        if (containsAny(tex, {"gloss", "lacquer"}) || containsAny(name, {"gloss", "lacquer"})) a.finish = Finish::Lacquer;
-        else if (containsAny(tex, {"matt"}) || containsAny(name, {"matt"})) a.finish = Finish::Matte;
+        const auto either = [&](std::initializer_list<const char*> w) { return containsAny(tex, w) || containsAny(name, w); };
+        if (either({"gloss", "lacquer", "глян", "лакован"})) a.finish = Finish::Lacquer;
+        else if (either({"matt", "матов"})) a.finish = Finish::Matte;
     }
     a.roughness = defaultRoughness(a.finish, a.texture);
     return a;

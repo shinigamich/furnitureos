@@ -64,6 +64,21 @@ TEST(RenderAppearance, Heuristics) {
     EXPECT_EQ(appearanceFor(m).finish, Finish::Matte);
     m.name = "Brushed steel";
     EXPECT_EQ(appearanceFor(m).finish, Finish::BrushedMetal);
+    // Ukrainian names, any letter case (UTF-8 Cyrillic is lower-cased before matching).
+    m.name = "Алюміній анодований";
+    EXPECT_EQ(appearanceFor(m).finish, Finish::BrushedMetal);
+    m.name = "ДУБ СОНОМА";
+    EXPECT_EQ(appearanceFor(m).texture, TextureKind::Wood);
+    m.name = "Мармур Каррара";
+    EXPECT_EQ(appearanceFor(m).texture, TextureKind::Marble);
+    m.name = "Цегла";
+    EXPECT_EQ(appearanceFor(m).texture, TextureKind::Brick);
+    m.name = "Білий глянець";
+    EXPECT_EQ(appearanceFor(m).finish, Finish::Lacquer);
+    m.name = "Антрацит матовий";
+    EXPECT_EQ(appearanceFor(m).finish, Finish::Matte);
+    m.name = "Пластик білий"; // no wood keyword hidden inside other words
+    EXPECT_EQ(appearanceFor(m).texture, TextureKind::None);
 
     // Overrides: colour is sRGB -> linear (255 -> 1.0, 0 -> 0), roughness clamped.
     AppearanceOverride o;
