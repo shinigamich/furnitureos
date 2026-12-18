@@ -10,7 +10,7 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ### Added
 - The Render tab draws profile parts (cornices, plinth and frame profiles, rails, tubes), mitred ends included, in the section's colour; aluminium and steel sections look metallic.
-- The render recognises Ukrainian material names (дуб, горіх, мармур, граніт, бетон, цегла, плитка, алюміній, сталь, глянець, матовий…) as well as English ones when it picks textures and finishes.
+- The render recognises Ukrainian material names (дуб, горіх, паркет, ламінат, мармур, граніт, бетон, цегла, плитка, алюміній, сталь, глянець, матовий…) as well as English ones when it picks textures and finishes. A floor named "Parquet" or «Паркет» renders as wood instead of tiles.
 
 ### Fixed
 - Check for updates works when GitHub's limit for anonymous API requests (60 per hour per network) is reached: it then reads the latest release's update.json from github.com directly.
