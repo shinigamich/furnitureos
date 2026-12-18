@@ -77,6 +77,14 @@ TEST(RenderAppearance, Heuristics) {
     EXPECT_EQ(appearanceFor(m).finish, Finish::Lacquer);
     m.name = "Антрацит матовий";
     EXPECT_EQ(appearanceFor(m).finish, Finish::Matte);
+    m.name = "Паркет"; // floor coverings look like wood
+    EXPECT_EQ(appearanceFor(m).texture, TextureKind::Wood);
+    m.name = "Laminate floor";
+    EXPECT_EQ(appearanceFor(m).texture, TextureKind::Wood);
+    m.name = "Laminated chipboard white"; // board names are not floor coverings
+    EXPECT_EQ(appearanceFor(m).texture, TextureKind::None);
+    m.name = "ЛДСП ламінована біла";
+    EXPECT_EQ(appearanceFor(m).texture, TextureKind::None);
     m.name = "Пластик білий"; // no wood keyword hidden inside other words
     EXPECT_EQ(appearanceFor(m).texture, TextureKind::None);
 

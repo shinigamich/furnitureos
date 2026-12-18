@@ -51,7 +51,8 @@ std::optional<TextureKind> textureByKeyword(const std::string& s) {
     if (containsAny(s, {"brick", "цегл"})) return TextureKind::Brick;
     if (containsAny(s, {"tile", "плитк"})) return TextureKind::Tiles;
     if (containsAny(s, {"oak", "walnut", "ash", "beech", "maple", "cherry", "pine", "wood", "veneer", "teak", "elm", "дуб",
-                        "горіх", "ясен", "бук", "клен", "вишн", "черешн", "сосн", "дерев", "шпон", "вільх"}))
+                        "горіх", "ясен", "бук", "клен", "вишн", "черешн", "сосн", "дерев", "шпон", "вільх", "parquet",
+                        "laminate floor", "floorboard", "паркет", "ламінат"}))
         return TextureKind::Wood;
     return std::nullopt;
 }
