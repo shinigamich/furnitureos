@@ -109,3 +109,15 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 * The companion dowel and its 32 mm offset are generic. Cabinets have no cam-lock construction, so replacing with cam locks changes only free-panel joints. Mirror works only for edge-to-face joints of axis-aligned panels.
 * "Close with edge band" judges visible edges from geometry only (walls and appliances are not considered; the floor is z = 0); on cabinet parts it writes per-edge overrides.
 * The project overview's isometric overall dimensions measure the bounding box of all items, so for L-shaped layouts their extension lines may start in empty space.
+
+## Room
+
+* The room is for display and planning only (plan, 3D view and render): walls, windows and doors never appear in production documents, and furniture is not checked against walls or openings.
+* Walls cannot be dragged in the plan; sizes are typed in Project ▸ Room…. Only windows and doors can be dragged along their wall. Openings are rectangular and must fit inside one wall without overlapping another opening.
+
+## Render
+
+* A CPU path tracer: a clean Full HD or 4K picture can take minutes on an ordinary PC; light through windows converges slowly.
+* No image textures, bump or normal maps: wood, stone, marble, concrete, brick and tiles are generated patterns, chosen from keywords in the material name and texture text (English and Ukrainian); unknown names get a plain colour.
+* Holes, grooves and other machining are not modelled; of the hardware only bar handles are drawn (as generic bars). Bent panels show flat-shaded facets.
+* Profile parts take the section's colour; metal or wood is guessed from the section's name, material and finish text.
