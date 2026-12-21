@@ -8,6 +8,8 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
+## [0.1.0-beta.8] - 2026-12-21
+
 ### Added
 - **Projections: 2D modelling in the style of bCAD.**
   - **Box selection**: left to right selects what lies inside the box, right to left everything it touches.
