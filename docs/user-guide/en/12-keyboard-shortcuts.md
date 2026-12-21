@@ -83,6 +83,13 @@ These keys work while the Projections workspace has the keyboard focus ([chapter
 | R | Draw panel (type `600x400` and press Enter for an exact size) |
 | M | Mirror (Shift: about a horizontal line, Ctrl: move instead of copy) |
 | K | Scale the selected free panels |
+| E | Stretch (crossing box, then base and target point) |
+| I | Fill an opening with shelves, partitions or a frontal panel |
+| V / C | Move / copy the selection from a base point to a target point |
+| A / Shift+A | Array / array between two points |
+| Shift+R / Ctrl+Shift+R | Rotate the selection 90° counter-clockwise / clockwise |
+| F3 | Object snap on / off |
+| Digits, `@` | Type a point (`x,y`, `@dx,dy`, `@dist<angle`) while a tool waits for one |
 | Arrow keys | Move the selection (or the selected edge) by 1 mm; **Shift** = 10 mm |
 | Home | Fit the view to the window |
 | Del | Delete the selection |
