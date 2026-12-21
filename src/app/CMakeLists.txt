@@ -84,6 +84,7 @@ add_library(fos_app_core STATIC
     src/core/projection_edit.cpp
     src/core/projection_edit_ops.cpp
     src/core/projection_edit_snap.cpp
+    src/core/projection_osnap.cpp
     src/core/projection_transform.cpp
     src/core/projection_fill.cpp
     src/core/projection_select.cpp
@@ -156,6 +157,7 @@ if(FOS_BUILD_TESTS)
         tests/core/gl_rendering_tests.cpp
         tests/core/render_setup_tests.cpp
         tests/core/projection_edit_tests.cpp
+        tests/core/projection_osnap_tests.cpp
         tests/core/projection_transform_tests.cpp
         tests/core/projection_fill_tests.cpp
         tests/core/projection_select_tests.cpp
