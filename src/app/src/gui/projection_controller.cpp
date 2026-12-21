@@ -10,6 +10,34 @@
 #include <cmath>
 
 namespace fos::app::gui {
+namespace {
+
+/// Tool options remembered for the whole application session (every project tab).
+FillOptions& sessionFillOptions() {
+    static FillOptions options;
+    return options;
+}
+int& sessionArrayCount() {
+    static int count = 3;
+    return count;
+}
+
+} // namespace
+
+bool isPointTool(ProjectionTool tool) noexcept {
+    switch (tool) {
+    case ProjectionTool::Select:
+    case ProjectionTool::Fill: return false;
+    case ProjectionTool::DrawPanel:
+    case ProjectionTool::Mirror:
+    case ProjectionTool::Scale:
+    case ProjectionTool::Stretch:
+    case ProjectionTool::Move:
+    case ProjectionTool::Copy:
+    case ProjectionTool::ArrayBetween: return true;
+    }
+    return false;
+}
 
 void ProjectionCamera::set(double scale, geometry::Vec3 centre) {
     scale = std::clamp(std::isfinite(scale) ? scale : scale_, kMinScale, kMaxScale);
@@ -82,6 +110,105 @@ void ProjectionController::setShowHidden(bool on) {
 void ProjectionController::setColouring(ProjectionColouring colouring) {
     colouring_ = colouring;
     emit changed();
+}
+
+void ProjectionController::setOsnapEnabled(bool on) {
+    if (osnap_ == on) return;
+    osnap_ = on;
+    emit osnapChanged();
+    emit message(on ? tr("Object snap on (F3)") : tr("Object snap off (F3)"), false);
+    emit changed();
+}
+
+void ProjectionController::setOsnapModes(OsnapModes modes) {
+    if (osnapModes_.bits == modes.bits) return;
+    osnapModes_ = modes;
+    emit osnapChanged();
+    emit changed();
+}
+
+double ProjectionController::osnapTolerance(double pixelsPerMm) const {
+    return kOsnapPixels / std::max(pixelsPerMm, 1e-6);
+}
+
+FillOptions ProjectionController::fillOptions() const { return sessionFillOptions(); }
+
+void ProjectionController::setFillOptions(const FillOptions& options) {
+    sessionFillOptions() = options;
+    emit changed();
+}
+
+int ProjectionController::arrayCount() const { return sessionArrayCount(); }
+
+void ProjectionController::setArrayCount(int count) { sessionArrayCount() = std::clamp(count, 1, 500); }
+
+void ProjectionController::setHint(const QString& text, bool error) {
+    if (text == hint_ && error == hintError_) return;
+    hint_ = text;
+    hintError_ = error;
+    emit hintChanged(hint_, hintError_);
+}
+
+geometry::Rect2 ProjectionController::selectionRect(ProjectionView view) const {
+    geometry::Rect2 box;
+    if (!session_.resolved()) return box;
+    const auto items = selectedItems();
+    for (const auto& part : projectParts(session_, view).parts)
+        if (std::find(items.begin(), items.end(), part.itemId) != items.end()) box.expand(part.rect);
+    return box;
+}
+
+bool ProjectionController::rotateSelection(ProjectionView view, int quarterTurns) {
+    const auto items = selectedItems();
+    const auto* r = session_.resolved();
+    if (items.empty() || !r) {
+        emit message(tr("Select the items to rotate first."), false);
+        return false;
+    }
+    const geometry::Rect2 box = selectionRect(view);
+    if (box.empty()) return false;
+    return run(tr("Rotate"), rotateInViewCommand(session_.project(), *r, view, items, box.center(), quarterTurns));
+}
+
+bool ProjectionController::alignSelection(ProjectionView view, ViewAlign edge) {
+    const auto items = selectedItems();
+    const auto* r = session_.resolved();
+    if (items.size() < 2 || !r) {
+        emit message(tr("Select at least two items: the first selected one stays, the others are aligned to it."),
+                     false);
+        return false;
+    }
+    return run(tr("Align"), alignInViewCommand(session_.project(), *r, view, items, edge));
+}
+
+bool ProjectionController::distributeSelection(ProjectionView view, bool alongU) {
+    const auto items = selectedItems();
+    const auto* r = session_.resolved();
+    if (items.size() < 3 || !r) {
+        emit message(tr("Select at least three items to distribute (the outer ones stay)."), false);
+        return false;
+    }
+    return run(tr("Distribute"), distributeInViewCommand(session_.project(), *r, view, items, alongU));
+}
+
+bool ProjectionController::arraySelection(ProjectionView view, int count, geometry::Vec2 step) {
+    const auto items = selectedItems();
+    if (items.empty()) {
+        emit message(tr("Select the items to array first."), false);
+        return false;
+    }
+    setArrayCount(count);
+    return runCopy(tr("Array"), arrayInViewCommand(session_.project(), view, items, count, step), true);
+}
+
+bool ProjectionController::arraySelectionBetween(ProjectionView view, geometry::Vec2 total, int count) {
+    const auto items = selectedItems();
+    if (items.empty()) {
+        emit message(tr("Select the items to array first."), false);
+        return false;
+    }
+    setArrayCount(count);
+    return runCopy(tr("Array"), arrayBetweenCommand(session_.project(), view, items, total, count), true);
 }
 
 std::string ProjectionController::newPanelMaterial() const {

@@ -53,6 +53,15 @@
         <file alias="proj-material.svg">icons/proj-material.svg</file>
         <file alias="proj-snap.svg">icons/proj-snap.svg</file>
         <file alias="proj-three-views.svg">icons/proj-three-views.svg</file>
+        <file alias="proj-array.svg">icons/proj-array.svg</file>
+        <file alias="proj-array-between.svg">icons/proj-array-between.svg</file>
+        <file alias="proj-align.svg">icons/proj-align.svg</file>
+        <file alias="proj-copy.svg">icons/proj-copy.svg</file>
+        <file alias="proj-distribute.svg">icons/proj-distribute.svg</file>
+        <file alias="proj-fill.svg">icons/proj-fill.svg</file>
+        <file alias="proj-osnap.svg">icons/proj-osnap.svg</file>
+        <file alias="proj-rotate-cw.svg">icons/proj-rotate-cw.svg</file>
+        <file alias="proj-stretch.svg">icons/proj-stretch.svg</file>
         <file alias="projections.svg">icons/projections.svg</file>
         <file alias="tool-mirror.svg">icons/tool-mirror.svg</file>
         <file alias="tool-scale.svg">icons/tool-scale.svg</file>

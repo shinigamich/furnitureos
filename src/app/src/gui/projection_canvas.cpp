@@ -8,6 +8,7 @@
 #include "value_box.hpp"
 
 #include <QFontMetricsF>
+#include <QLineEdit>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPolygonF>
@@ -71,6 +72,9 @@ ProjectionCanvas::ProjectionCanvas(ProjectionController& controller, ProjectionV
     connect(&controller_, &ProjectionController::toolChanged, this, [this] {
         cancelInteraction();
         update();
+    });
+    connect(&controller_.session(), &Session::selectionChanged, this, [this] {
+        if (hasFocus() || (coordLine_ && coordLine_->hasFocus())) updateHint();
     });
     connect(&ThemeManager::instance(), &ThemeManager::changed, this, qOverload<>(&QWidget::update));
 }
@@ -182,6 +186,7 @@ void ProjectionCanvas::render(QPainter& p) {
     paintParts(p);
     paintSelection(p);
     paintDimensions(p);
+    paintToolsOverlay(p);
     paintToolOverlay(p);
 
     // View name and scale, top-left.
@@ -337,6 +342,7 @@ void ProjectionCanvas::addDimension(QPainter& p, ProjectionDimension dim, double
 void ProjectionCanvas::paintDimensions(QPainter& p) {
     dims_.clear();
     if (drag_ == Drag::Edge || drag_ == Drag::Move || drag_ == Drag::Draw) return; // the drag shows its own
+    if (!picks_.empty()) return; // a point tool at work shows its own (gaps of the moved items)
     const Projection& pr = projection();
     const Selection& sel = controller_.session().selection();
     if (sel.itemId.empty()) return;

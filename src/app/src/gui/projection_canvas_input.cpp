@@ -4,6 +4,7 @@
 
 #include "fos/app/session.hpp"
 
+#include <QGuiApplication>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QWheelEvent>
@@ -24,16 +25,25 @@ ProjectionEdgeKey keyOf(const ProjectionEdge& e) { return {e.view, e.itemId, e.p
 
 /// Keys the canvas uses itself while it has the focus (they must not trigger the window's
 /// single-key shortcuts such as Home = fit 3D view, S = section, R = rotate tool).
-bool canvasKey(const QKeyEvent* k, bool typing) {
-    if (k->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)) return false;
+/// `typing`: the value box is open; `coordinates`: a point is expected (typed coordinates).
+bool canvasKey(const QKeyEvent* k, bool typing, bool coordinates) {
     const int key = k->key();
+    // Ctrl+Shift+R: rotate the selection 90° clockwise in the view.
+    if (key == Qt::Key_R && (k->modifiers() & (Qt::ControlModifier | Qt::ShiftModifier)) ==
+                                (Qt::ControlModifier | Qt::ShiftModifier) &&
+        !(k->modifiers() & (Qt::AltModifier | Qt::MetaModifier)))
+        return true;
+    if (k->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)) return false;
     if (key >= Qt::Key_0 && key <= Qt::Key_9) return true;
     switch (key) {
-    case Qt::Key_Asterisk: case Qt::Key_Semicolon: case Qt::Key_X: return typing; // size separators
+    case Qt::Key_At: case Qt::Key_ParenLeft: case Qt::Key_ParenRight: case Qt::Key_Less: case Qt::Key_Slash:
+        return coordinates; // typed coordinates: @dx,dy  @dist<angle  (1200-36)/3
+    case Qt::Key_Asterisk: case Qt::Key_Semicolon: return typing || coordinates; // separators
+    case Qt::Key_X: return typing; // size separator
     case Qt::Key_Period: case Qt::Key_Comma: case Qt::Key_Minus: case Qt::Key_Plus: case Qt::Key_Backspace: case Qt::Key_Return: case Qt::Key_Enter:
     case Qt::Key_Tab: case Qt::Key_Backtab: case Qt::Key_Escape: case Qt::Key_Home: case Qt::Key_Delete:
     case Qt::Key_Left: case Qt::Key_Right: case Qt::Key_Up: case Qt::Key_Down: case Qt::Key_S: case Qt::Key_R:
-    case Qt::Key_M: case Qt::Key_K:
+    case Qt::Key_M: case Qt::Key_K: case Qt::Key_E: case Qt::Key_I: case Qt::Key_V: case Qt::Key_C: case Qt::Key_A:
         return true;
     default: return false;
     }
@@ -42,7 +52,14 @@ bool canvasKey(const QKeyEvent* k, bool typing) {
 } // namespace
 
 bool ProjectionCanvas::event(QEvent* event) {
-    if (event->type() == QEvent::ShortcutOverride && canvasKey(static_cast<QKeyEvent*>(event), entryOpen_)) {
+    // While a coordinate is typed every plain key goes into it.
+    if (event->type() == QEvent::ShortcutOverride && coordinateInputOpen() &&
+        !(static_cast<QKeyEvent*>(event)->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))) {
+        event->accept();
+        return true;
+    }
+    if (event->type() == QEvent::ShortcutOverride &&
+        canvasKey(static_cast<QKeyEvent*>(event), entryOpen_, coordinateInputOpen() || isPointTool(tool()))) {
         event->accept();
         return true;
     }
@@ -85,10 +102,21 @@ ProjectionHit ProjectionCanvas::hitAt(QPointF pixel) const {
 geometry::Vec2 ProjectionCanvas::snapPoint(geometry::Vec2 raw, bool noSnap, std::optional<double>* guideU,
                                            std::optional<double>* guideV) const {
     const auto* r = controller_.session().resolved();
+    osnap_.reset();
     if (noSnap || !r) {
         if (guideU) guideU->reset();
         if (guideV) guideV->reset();
         return raw;
+    }
+    // Object snaps (corners, midpoints, intersections, ...) first, then edge lines and the grid.
+    if (controller_.osnapEnabled() && isPointTool(tool())) {
+        if (auto os = objectSnap(projection(), raw, controller_.osnapTolerance(pixelsPerMm()), controller_.osnapModes(),
+                                 osnapExclude(), osnapAnchor())) {
+            if (guideU) guideU->reset();
+            if (guideV) guideV->reset();
+            osnap_ = std::move(os);
+            return osnap_->point;
+        }
     }
     const ViewSnap s = snapPointInView(*r, view_, raw, controller_.snapSettings(pixelsPerMm()));
     if (guideU) *guideU = s.guideU;
@@ -99,7 +127,9 @@ geometry::Vec2 ProjectionCanvas::snapPoint(geometry::Vec2 raw, bool noSnap, std:
 void ProjectionCanvas::updateHover(QPointF pixel) {
     const ProjectionHit before = hover_;
     hover_ = (tool() == ProjectionTool::Select) ? hitAt(pixel) : ProjectionHit{};
-    toolPoint_ = snapPoint(toView(pixel), false);
+    toolPoint_ = snapPoint(toView(pixel), (QGuiApplication::keyboardModifiers() & Qt::AltModifier) != 0);
+    if (tool() == ProjectionTool::Fill) updateFillHover(toView(pixel));
+    updateHint();
     Qt::CursorShape cursor = Qt::ArrowCursor;
     if (tool() != ProjectionTool::Select) {
         cursor = Qt::CrossCursor;
@@ -234,7 +264,14 @@ void ProjectionCanvas::cancelInteraction() {
     guideV_.reset();
     scaleBase_.reset();
     if (entryOpen_) closeEntry();
+    resetPicks();
+    closeCoordinateInput();
+    opening_.reset();
+    openingError_.clear();
+    osnap_.reset();
+    inputError_.clear();
     unsetCursor();
+    updateHint();
     update();
 }
 
@@ -376,10 +413,22 @@ void ProjectionCanvas::finishDraw(std::optional<std::pair<double, double>> typed
 
 // --- mirror / scale ---------------------------------------------------------------------------
 
-void ProjectionCanvas::clickTool(QPointF pixel, Qt::KeyboardModifiers mods) {
+void ProjectionCanvas::startDraw(geometry::Vec2 point) {
+    drawStart_ = drawEnd_ = point;
+    lastPoint_ = point;
+    drag_ = Drag::Draw;
+    openEntry(tr("Panel"), {{tr("W"), ValueKind::Length, 0.0, {}}, {tr("H"), ValueKind::Length, 0.0, {}}},
+              [this](const std::vector<std::optional<double>>& typed) {
+                  if (typed.size() == 2 && typed[0] && typed[1]) finishDraw(std::make_pair(*typed[0], *typed[1]));
+                  else finishDraw(std::nullopt);
+              });
+    updateHint();
+}
+
+void ProjectionCanvas::clickTool(geometry::Vec2 point, Qt::KeyboardModifiers mods) {
     const auto items = controller_.selectedItems();
     const auto* r = controller_.session().resolved();
-    const geometry::Vec2 point = snapPoint(toView(pixel), (mods & Qt::AltModifier) != 0);
+    lastPoint_ = point;
     if (items.empty() || !r) {
         controller_.report(tr("Select the parts first (Select tool), then pick the point."));
         return;
@@ -446,17 +495,19 @@ void ProjectionCanvas::mousePressEvent(QMouseEvent* event) {
             finishDraw(std::nullopt);
             return;
         }
-        drawStart_ = drawEnd_ = snapPoint(toView(event->position()), (event->modifiers() & Qt::AltModifier) != 0,
-                                          &guideU_, &guideV_);
-        drag_ = Drag::Draw;
-        openEntry(tr("Panel"), {{tr("W"), ValueKind::Length, 0.0, {}}, {tr("H"), ValueKind::Length, 0.0, {}}},
-                  [this](const std::vector<std::optional<double>>& typed) {
-                      if (typed.size() == 2 && typed[0] && typed[1]) finishDraw(std::make_pair(*typed[0], *typed[1]));
-                      else finishDraw(std::nullopt);
-                  });
+        closeCoordinateInput();
+        startDraw(snapPoint(toView(event->position()), (event->modifiers() & Qt::AltModifier) != 0, &guideU_, &guideV_));
         break;
     case ProjectionTool::Mirror:
-    case ProjectionTool::Scale: clickTool(event->position(), event->modifiers()); break;
+    case ProjectionTool::Scale:
+        closeCoordinateInput();
+        clickTool(snapPoint(toView(event->position()), (event->modifiers() & Qt::AltModifier) != 0), event->modifiers());
+        break;
+    case ProjectionTool::Stretch:
+    case ProjectionTool::Fill:
+    case ProjectionTool::Move:
+    case ProjectionTool::Copy:
+    case ProjectionTool::ArrayBetween: toolPress(event->position(), event->modifiers()); break;
     }
 }
 
@@ -508,8 +559,19 @@ void ProjectionCanvas::mouseMoveEvent(QMouseEvent* event) {
                       });
             updateMoveDrag(pos, noSnap);
         } else {
-            drag_ = Drag::None;
+            // Empty space: box selection (left to right = window, right to left = crossing).
+            drag_ = Drag::Box;
+            boxStart_ = pressPos_;
+            boxEnd_ = pos;
+            updateHint();
+            update();
         }
+        break;
+    case Drag::Box:
+        boxEnd_ = pos;
+        if (tool() == ProjectionTool::Stretch) toolPoint_ = snapPoint(toView(pos), noSnap);
+        updateHint();
+        update();
         break;
     case Drag::Edge: updateEdgeDrag(pos, noSnap); break;
     case Drag::Move:
@@ -540,6 +602,10 @@ void ProjectionCanvas::mouseReleaseEvent(QMouseEvent* event) {
         break;
     }
     case Drag::Pan: drag_ = Drag::None; break;
+    case Drag::Box:
+        if (tool() == ProjectionTool::Select) finishBoxSelection(event->modifiers());
+        else toolRelease(event->position(), event->modifiers());
+        break;
     case Drag::Edge: {
         std::optional<double> typed;
         if (const auto t = fields_.typedValues(); t && !t.value().empty()) typed = t.value()[0];
@@ -589,14 +655,21 @@ void ProjectionCanvas::leaveEvent(QEvent* event) {
     QWidget::leaveEvent(event);
     if (drag_ == Drag::None) {
         hover_ = {};
+        opening_.reset();
+        if (picks_.empty()) osnap_.reset();
         update();
     }
 }
 
 void ProjectionCanvas::keyPressEvent(QKeyEvent* event) {
     const int key = event->key();
+    if (coordinateInputOpen() && feedCoordinateInput(event)) {
+        event->accept();
+        return;
+    }
     if (key == Qt::Key_Escape) {
-        if (drag_ != Drag::None || entryOpen_ || scaleBase_) cancelInteraction();
+        if (drag_ != Drag::None || entryOpen_ || scaleBase_ || !picks_.empty() || !inputError_.isEmpty())
+            cancelInteraction();
         else if (controller_.selectedEdge()) controller_.setSelectedEdge(std::nullopt);
         else if (tool() != ProjectionTool::Select) controller_.setTool(ProjectionTool::Select);
         else controller_.session().setSelection({});
@@ -604,6 +677,10 @@ void ProjectionCanvas::keyPressEvent(QKeyEvent* event) {
         return;
     }
     if (entryOpen_ && feedEntry(event)) {
+        event->accept();
+        return;
+    }
+    if (toolKey(event)) {
         event->accept();
         return;
     }

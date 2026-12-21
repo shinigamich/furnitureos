@@ -336,6 +336,10 @@ set(FOS_APP_GUI_SOURCES
     src/gui/projection_canvas.hpp
     src/gui/projection_canvas.cpp
     src/gui/projection_canvas_input.cpp
+    src/gui/projection_canvas_tools.cpp
+    src/gui/projection_canvas_overlay.cpp
+    src/gui/projection_tool_options.hpp
+    src/gui/projection_tool_options.cpp
     src/gui/projection_workspace.hpp
     src/gui/projection_workspace.cpp
     src/gui/render_workspace.hpp
@@ -409,6 +413,7 @@ if(FOS_BUILD_TESTS)
         tests/gui/drawer_gui_tests.cpp tests/gui/edit_tools_gui_tests.cpp tests/gui/walkthrough_gui_tests.cpp
         tests/gui/toolbar_gui_tests.cpp tests/gui/context_menu_gui_tests.cpp tests/gui/workflow_gui_tests.cpp
         tests/gui/projection_gui_tests.cpp tests/gui/shell_gui_tests.cpp tests/gui/style_gui_tests.cpp
+        tests/gui/projection_tools_gui_tests.cpp
         tests/gui/chrome_gui_tests.cpp tests/gui/room_gui_tests.cpp tests/gui/drawing_studio_gui_tests.cpp
         tests/gui/drawing_sheets_gui_tests.cpp tests/gui/profile_gui_tests.cpp
         tests/gui/interior_hardware_gui_tests.cpp)

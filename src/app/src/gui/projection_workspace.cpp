@@ -5,9 +5,12 @@
 #include "icons.hpp"
 #include "projection_canvas.hpp"
 #include "projection_controller.hpp"
+#include "projection_tool_options.hpp"
+#include "theme_manager.hpp"
 
 #include <QAction>
 #include <QActionGroup>
+#include <QEvent>
 #include <QGridLayout>
 #include <QLabel>
 #include <QMenu>
@@ -54,19 +57,36 @@ ProjectionWorkspace::ProjectionWorkspace(Session& session, QWidget* parent) : QW
     grid_->setColumnStretch(0, 1);
     grid_->setColumnStretch(1, 1);
 
-    auto* hint = new QLabel(tr("S select · R draw panel · M mirror (Shift: horizontal line, Ctrl: move instead of "
-                               "copy) · K scale · Del delete · Ctrl+1..6 views · Ctrl+0 three views · Esc cancels"),
+    auto* hint = new QLabel(tr("S select · R draw panel · M mirror · K scale · E stretch · I fill opening · V move · "
+                               "C copy · A array (Shift+A: between points) · Shift+R / Ctrl+Shift+R rotate 90° · F3 "
+                               "object snap · Del delete · Ctrl+1..6 views · Ctrl+0 three views · Esc cancels"),
                             this);
     hint->setObjectName(QStringLiteral("projectionHint"));
     hint->setWordWrap(true);
+    stepHint_ = new QLabel(this);
+    stepHint_->setObjectName(QStringLiteral("projectionStepHint"));
+    stepHint_->setWordWrap(true);
+    QFont stepFont = stepHint_->font();
+    stepFont.setBold(true);
+    stepHint_->setFont(stepFont);
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(2);
     layout->addLayout(grid_, 1);
+    layout->addWidget(stepHint_);
     layout->addWidget(hint);
 
-    for (ProjectionCanvas* c : {main_, front_, top_, side_})
+    for (ProjectionCanvas* c : {main_, front_, top_, side_}) {
         connect(c, &ProjectionCanvas::fitRequested, this, &ProjectionWorkspace::fit);
+        c->installEventFilter(this);
+    }
+    connect(controller_, &ProjectionController::hintChanged, this, [this](const QString& text, bool error) {
+        stepHint_->setText(text);
+        QPalette pal = stepHint_->palette();
+        pal.setColor(QPalette::WindowText,
+                     error ? ThemeManager::instance().warningText() : palette().color(QPalette::WindowText));
+        stepHint_->setPalette(pal);
+    });
     connect(controller_, &ProjectionController::message, this, &ProjectionWorkspace::statusMessage);
     connect(controller_, &ProjectionController::toolChanged, this, &ProjectionWorkspace::syncActions);
     connect(&session_, &Session::documentReplaced, this, [this] {
@@ -82,6 +102,8 @@ ProjectionWorkspace::ProjectionWorkspace(Session& session, QWidget* parent) : QW
 
     buildToolBar();
     setThreeViews(false);
+    controller_->setHint(main_->stepHint());
+    stepHint_->setText(controller_->hint());
 }
 
 void ProjectionWorkspace::buildToolBar() {
@@ -114,11 +136,24 @@ void ProjectionWorkspace::buildToolBar() {
             "line, Ctrl: mirror without keeping the originals)")},
         {ProjectionTool::Scale, tr("Scale"), "actionProjScale", "tool-scale", Qt::Key_K,
          tr("Scale the selected free panels: click the base point, type the new width and / or height")},
+        {ProjectionTool::Stretch, tr("Stretch"), "actionProjStretch", "proj-stretch", Qt::Key_E,
+         tr("Stretch: cross the edges to move with a box, then pick the base and target points (or type @dx,dy); "
+            "parts crossing the box get longer or shorter, parts inside it move")},
+        {ProjectionTool::Fill, tr("Fill opening"), "actionProjFill", "proj-fill", Qt::Key_I,
+         tr("Fill an opening between panels: point into the gap (its size shows), click to add shelves, partitions "
+            "or a frontal panel sized to it (options in the toolbar)")},
+        {ProjectionTool::Move, tr("Move by points"), "actionProjMove", "tool-move", Qt::Key_V,
+         tr("Move the selection from a base point to a target point (object snaps, or type @dx,dy)")},
+        {ProjectionTool::Copy, tr("Copy by points"), "actionProjCopy", "proj-copy", Qt::Key_C,
+         tr("Copy the selection from a base point to target points; copies repeat until Esc")},
+        {ProjectionTool::ArrayBetween, tr("Array between points"), "actionProjArrayBetween", "proj-array-between",
+         Qt::Key_unknown,
+         tr("Array between points: pick the base point and where the last copy goes, type the number of copies")},
     };
     for (const auto& d : toolDefs) {
         QAction* a = make(d.text, d.name, d.icon, d.tip);
         a->setCheckable(true);
-        a->setShortcut(QKeySequence(d.key));
+        a->setShortcut(d.key == Qt::Key_unknown ? QKeySequence(Qt::SHIFT | Qt::Key_A) : QKeySequence(d.key));
         a->setShortcutContext(Qt::WidgetShortcut); // never fires: the focused view handles the key
         tools->addAction(a);
         toolBar_->addAction(a);
@@ -128,6 +163,71 @@ void ProjectionWorkspace::buildToolBar() {
     QAction* del = make(tr("Delete"), "actionProjDelete", "delete", tr("Delete the selected items (one undo step)"));
     connect(del, &QAction::triggered, this, [this] { controller_->deleteSelection(); });
     toolBar_->addAction(del);
+
+    // Fill opening options (shown while the tool is active).
+    fillBar_ = new ProjectionFillOptionsBar(*controller_, toolBar_);
+    fillBarAction_ = toolBar_->addWidget(fillBar_);
+    fillBarAction_->setVisible(false);
+    toolBar_->addSeparator();
+
+    // Actions on the selection, in the view that has (or last had) the focus. The keys are
+    // handled by the views (display only here, like the tools).
+    auto viewKey = [](QAction* a, const QKeySequence& key) {
+        a->setShortcut(key);
+        a->setShortcutContext(Qt::WidgetShortcut);
+    };
+    QAction* array = make(tr("Array…"), "actionProjArray", "proj-array",
+                          tr("Linear array of the selection: number of copies and the step to the right / up"));
+    viewKey(array, QKeySequence(Qt::Key_A));
+    connect(array, &QAction::triggered, this, [this] {
+        ProjectionCanvas* c = activeCanvas();
+        c->setFocus();
+        c->openArrayEntry();
+    });
+    toolBar_->addAction(array);
+    QAction* rotL = make(tr("Rotate 90° left"), "actionProjRotateCcw", "tool-rotate",
+                         tr("Rotate the selection 90° counter-clockwise as seen in the view, about its centre"));
+    viewKey(rotL, QKeySequence(Qt::SHIFT | Qt::Key_R));
+    connect(rotL, &QAction::triggered, this, [this] { controller_->rotateSelection(activeCanvas()->view(), 1); });
+    toolBar_->addAction(rotL);
+    QAction* rotR = make(tr("Rotate 90° right"), "actionProjRotateCw", "proj-rotate-cw",
+                         tr("Rotate the selection 90° clockwise as seen in the view, about its centre"));
+    viewKey(rotR, QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
+    connect(rotR, &QAction::triggered, this, [this] { controller_->rotateSelection(activeCanvas()->view(), -1); });
+    toolBar_->addAction(rotR);
+
+    auto* alignButton = new QToolButton(toolBar_);
+    alignButton->setObjectName(QStringLiteral("projectionAlignButton"));
+    alignButton->setIcon(fosIcon(QStringLiteral("proj-align")));
+    alignButton->setPopupMode(QToolButton::InstantPopup);
+    alignButton->setToolTip(tr("Align the selection to the first selected item, or distribute it evenly"));
+    auto* alignMenu = new QMenu(alignButton);
+    const struct {
+        ViewAlign edge;
+        const char* name;
+        QString text;
+    } aligns[] = {
+        {ViewAlign::Left, "actionProjAlignLeft", tr("Align left")},
+        {ViewAlign::Right, "actionProjAlignRight", tr("Align right")},
+        {ViewAlign::Top, "actionProjAlignTop", tr("Align top")},
+        {ViewAlign::Bottom, "actionProjAlignBottom", tr("Align bottom")},
+        {ViewAlign::CentreH, "actionProjAlignCentreH", tr("Centre horizontally")},
+        {ViewAlign::CentreV, "actionProjAlignCentreV", tr("Centre vertically")},
+    };
+    for (const auto& d : aligns) {
+        QAction* a = alignMenu->addAction(d.text);
+        a->setObjectName(QString::fromLatin1(d.name));
+        connect(a, &QAction::triggered, this, [this, e = d.edge] { controller_->alignSelection(activeCanvas()->view(), e); });
+    }
+    alignMenu->addSeparator();
+    QAction* distH = alignMenu->addAction(fosIcon(QStringLiteral("proj-distribute")), tr("Distribute horizontally"));
+    distH->setObjectName(QStringLiteral("actionProjDistributeH"));
+    connect(distH, &QAction::triggered, this, [this] { controller_->distributeSelection(activeCanvas()->view(), true); });
+    QAction* distV = alignMenu->addAction(tr("Distribute vertically"));
+    distV->setObjectName(QStringLiteral("actionProjDistributeV"));
+    connect(distV, &QAction::triggered, this, [this] { controller_->distributeSelection(activeCanvas()->view(), false); });
+    alignButton->setMenu(alignMenu);
+    toolBar_->addWidget(alignButton);
     toolBar_->addSeparator();
 
     // View switcher (Ctrl+1..6 while the workspace has the focus).
@@ -183,6 +283,21 @@ void ProjectionWorkspace::buildToolBar() {
     snap->setChecked(true);
     connect(snap, &QAction::toggled, controller_, &ProjectionController::setSnapping);
     toolBar_->addAction(snap);
+    // Object snaps (F3 anywhere in the workspace); the arrow opens the menu of snap kinds.
+    QAction* osnap = make(tr("Object snap"), "actionProjOsnap", "proj-osnap",
+                          tr("Snap picked points to corners, intersections, midpoints and centres of the parts (F3)"));
+    osnap->setCheckable(true);
+    osnap->setChecked(controller_->osnapEnabled());
+    osnap->setShortcut(QKeySequence(Qt::Key_F3));
+    osnap->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    addAction(osnap);
+    connect(osnap, &QAction::toggled, controller_, &ProjectionController::setOsnapEnabled);
+    auto* osnapButton = new QToolButton(toolBar_);
+    osnapButton->setObjectName(QStringLiteral("projectionOsnapButton"));
+    osnapButton->setDefaultAction(osnap);
+    osnapButton->setPopupMode(QToolButton::MenuButtonPopup);
+    osnapButton->setMenu(makeOsnapMenu(*controller_, osnap, osnapButton));
+    toolBar_->addWidget(osnapButton);
     QAction* colours = make(tr("Material colours"), "actionProjMaterialColours", "proj-material",
                             tr("Fill parts with their material colour instead of the colour of their role"));
     colours->setCheckable(true);
@@ -200,6 +315,10 @@ void ProjectionWorkspace::buildToolBar() {
 void ProjectionWorkspace::syncActions() {
     const auto t = static_cast<std::size_t>(controller_->tool());
     if (t < toolActions_.size()) toolActions_[t]->setChecked(true);
+    if (fillBarAction_) {
+        fillBarAction_->setVisible(controller_->tool() == ProjectionTool::Fill);
+        fillBar_->reload();
+    }
     const ProjectionView v = currentView();
     for (QAction* a : viewActions_) a->setChecked(!threeViews_ && a->data().toInt() == static_cast<int>(v));
     if (threeAction_ && threeAction_->isChecked() != threeViews_) threeAction_->setChecked(threeViews_);
@@ -208,6 +327,20 @@ void ProjectionWorkspace::syncActions() {
 std::vector<ProjectionCanvas*> ProjectionWorkspace::visibleCanvases() const {
     if (threeViews_) return {top_, front_, side_};
     return {main_};
+}
+
+ProjectionCanvas* ProjectionWorkspace::activeCanvas() const {
+    if (!threeViews_) return main_;
+    for (ProjectionCanvas* c : {front_, top_, side_})
+        if (c->hasFocus()) return c;
+    return lastActive_ && lastActive_ != main_ ? lastActive_ : front_;
+}
+
+bool ProjectionWorkspace::eventFilter(QObject* watched, QEvent* event) {
+    if (event->type() == QEvent::FocusIn)
+        for (ProjectionCanvas* c : {main_, front_, top_, side_})
+            if (watched == c) lastActive_ = c;
+    return QWidget::eventFilter(watched, event);
 }
 
 ProjectionView ProjectionWorkspace::currentView() const { return main_->view(); }

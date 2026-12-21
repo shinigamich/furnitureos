@@ -5,7 +5,10 @@
 /// switcher (Front / Back / Left / Right / Top / Bottom, Ctrl+1..6) or a 3-view layout laid out
 /// like a technical drawing (top above front, right side view to the right of the front, one
 /// shared scale and aligned axes; Ctrl+0 toggles). Tools: Select (S), Draw panel (R), Mirror
-/// (M), Scale (K), Delete. Every edit is a core command of fos/app/projection_edit.hpp (one
+/// (M), Scale (K), Stretch (E), Fill opening (I), Move (V), Copy (C), Array between points
+/// (Shift+A); actions on the selection: Array (A), Rotate 90° (Shift+R / Ctrl+Shift+R), Align,
+/// Distribute, Delete; object snaps (F3) and their menu. A hint line under the views says what
+/// the active tool expects next. Every edit is a core command of fos/app/projection_edit.hpp (one
 /// undo step); the selection is the session's, shared with every other view of the application.
 #include "fos/app/projection_edit.hpp"
 
@@ -18,6 +21,7 @@
 #include <vector>
 
 class QAction;
+class QEvent;
 class QActionGroup;
 class QGridLayout;
 class QLabel;
@@ -31,6 +35,7 @@ namespace fos::app::gui {
 
 class ProjectionCanvas;
 class ProjectionController;
+class ProjectionFillOptionsBar;
 
 class ProjectionWorkspace : public QWidget {
     Q_OBJECT
@@ -49,6 +54,11 @@ public:
     ProjectionCanvas* sideCanvas() const noexcept { return side_; }
     /// The canvases now shown.
     std::vector<ProjectionCanvas*> visibleCanvases() const;
+    /// The view the selection actions (array, rotate, align, distribute) work in: the single
+    /// view, or the last focused view of the 3-view layout.
+    ProjectionCanvas* activeCanvas() const;
+    /// Options bar of the Fill opening tool (shown in the toolbar while that tool is active).
+    ProjectionFillOptionsBar* fillOptionsBar() const noexcept { return fillBar_; }
 
     ProjectionView currentView() const;
     /// Shows `view` in the single large view (leaves the 3-view layout).
@@ -68,6 +78,7 @@ signals:
 
 protected:
     void showEvent(QShowEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     void buildToolBar();
@@ -88,6 +99,10 @@ private:
     std::vector<QAction*> viewActions_;
     std::vector<QAction*> toolActions_;
     QAction* threeAction_ = nullptr;
+    QAction* fillBarAction_ = nullptr;
+    ProjectionFillOptionsBar* fillBar_ = nullptr;
+    QLabel* stepHint_ = nullptr;
+    ProjectionCanvas* lastActive_ = nullptr;
 };
 
 } // namespace fos::app::gui

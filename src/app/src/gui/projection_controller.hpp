@@ -8,6 +8,9 @@
 /// command = one undo step; a refused command leaves the project unchanged and its message is
 /// reported through message() (the main window shows it in the status bar).
 #include "fos/app/projection_edit.hpp"
+#include "fos/app/projection_fill.hpp"
+#include "fos/app/projection_osnap.hpp"
+#include "fos/app/projection_transform.hpp"
 
 #include <QObject>
 #include <QPoint>
@@ -51,8 +54,15 @@ private:
     geometry::Vec3 centre_{0, 0, 0};
 };
 
-/// The interactive tools of the projection views.
-enum class ProjectionTool { Select, DrawPanel, Mirror, Scale };
+/// The interactive tools of the projection views (the order is the toolbar's).
+/// Select: click / box selection, edge and part drags. DrawPanel: rectangle panel. Mirror /
+/// Scale: about a picked point. Stretch: crossing box, base point, target point. Fill: click an
+/// opening between panels to fill it. Move / Copy: base point -> target point (Copy repeats
+/// until Esc). ArrayBetween: base point, position of the last copy, number of copies.
+enum class ProjectionTool { Select, DrawPanel, Mirror, Scale, Stretch, Fill, Move, Copy, ArrayBetween };
+
+/// True for the tools that ask for points (object snaps and typed coordinates apply).
+bool isPointTool(ProjectionTool tool) noexcept;
 
 /// Fill colours of the parts.
 enum class ProjectionColouring { Role, Material };
@@ -95,6 +105,43 @@ public:
     ProjectionColouring colouring() const noexcept { return colouring_; }
     void setColouring(ProjectionColouring colouring);
 
+    /// Object snaps (F3 toggles them) and the enabled snap kinds; used by every point-picking tool.
+    bool osnapEnabled() const noexcept { return osnap_; }
+    void setOsnapEnabled(bool on);
+    OsnapModes osnapModes() const noexcept { return osnapModes_; }
+    void setOsnapModes(OsnapModes modes);
+    /// Object snap distance in mm for a canvas at `pixelsPerMm` (kOsnapPixels on screen).
+    double osnapTolerance(double pixelsPerMm) const;
+    static constexpr double kOsnapPixels = 10.0;
+
+    /// Options of the Fill opening tool (remembered for the whole application session).
+    FillOptions fillOptions() const;
+    void setFillOptions(const FillOptions& options);
+    /// Last number of array copies typed (remembered for the whole application session).
+    int arrayCount() const;
+    void setArrayCount(int count);
+
+    /// What the active tool expects next (shown under the views); `error` = a refused input.
+    const QString& hint() const noexcept { return hint_; }
+    bool hintError() const noexcept { return hintError_; }
+    void setHint(const QString& text, bool error = false);
+
+    /// Union of the view rectangles of the selected items in `view` (empty: nothing selected).
+    geometry::Rect2 selectionRect(ProjectionView view) const;
+    /// Rotates the selection by `quarterTurns` x 90 degrees (positive = counter-clockwise as seen
+    /// in `view`) about the centre of its view rectangle.
+    bool rotateSelection(ProjectionView view, int quarterTurns);
+    /// Aligns the selection to its first item (>= 2 items).
+    bool alignSelection(ProjectionView view, ViewAlign edge);
+    /// Equal gaps between >= 3 selected items along u (horizontal) or v (vertical).
+    bool distributeSelection(ProjectionView view, bool alongU);
+    /// `count` copies of the selection, copy k shifted by k * step (view mm); copies selected.
+    bool arraySelection(ProjectionView view, int count, geometry::Vec2 step);
+    /// `count` copies spread over `total` (the last copy lies `total` away); copies selected.
+    bool arraySelectionBetween(ProjectionView view, geometry::Vec2 total, int count);
+
+    /// Material chosen for the 3D tools' new panels (empty: none chosen).
+    std::string chosenMaterial() const { return materialProvider_ ? materialProvider_() : std::string{}; }
     /// Material of new drawn panels: the provider's (the 3D tools' "new panel" material) or the
     /// first material of the generated model. Empty when the project has none.
     std::string newPanelMaterial() const;
@@ -127,6 +174,10 @@ signals:
     /// Tool, edge, options or anything painted changed: repaint every view.
     void changed();
     void toolChanged();
+    /// Object snap switched on / off or its modes changed.
+    void osnapChanged();
+    /// hint() changed.
+    void hintChanged(const QString& text, bool error);
     /// Status-bar text (error = a refused command).
     void message(const QString& text, bool error);
 
@@ -139,6 +190,10 @@ private:
     double grid_ = 10;
     bool showHidden_ = false;
     ProjectionColouring colouring_ = ProjectionColouring::Role;
+    bool osnap_ = true;
+    OsnapModes osnapModes_;
+    QString hint_;
+    bool hintError_ = false;
     std::function<std::string()> materialProvider_;
     std::function<void(QWidget*, const QPoint&, const std::string&)> contextMenu_;
 };
