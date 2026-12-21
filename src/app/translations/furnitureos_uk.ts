@@ -3619,6 +3619,22 @@
         <source>Remove bend of panel {0}</source>
         <translation>Прибрати гнуття панелі {0}</translation>
     </message>
+    <message>
+        <source>Stretch {0}</source>
+        <translation>Розтягнути «{0}»</translation>
+    </message>
+    <message>
+        <source>Stretch {0} items</source>
+        <translation>Розтягнути об’єкти: {0}</translation>
+    </message>
+    <message>
+        <source>Fill opening with {0}</source>
+        <translation>Заповнити проріз: «{0}»</translation>
+    </message>
+    <message>
+        <source>Fill opening with {0} panels</source>
+        <translation>Заповнити проріз панелями: {0}</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::GroupActions</name>
@@ -11718,6 +11734,234 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source>Copy</source>
         <translation>Копіювати</translation>
     </message>
+    <message>
+        <source>1 shelf</source>
+        <translation>1 полицю</translation>
+    </message>
+    <message>
+        <source>%1 shelves</source>
+        <translation>полиць: %1</translation>
+    </message>
+    <message>
+        <source>1 partition</source>
+        <translation>1 перегородку</translation>
+    </message>
+    <message>
+        <source>%1 partitions</source>
+        <translation>перегородок: %1</translation>
+    </message>
+    <message>
+        <source>1 frontal panel</source>
+        <translation>1 фронтальну панель</translation>
+    </message>
+    <message>
+        <source>%1 frontal panels</source>
+        <translation>фронтальних панелей: %1</translation>
+    </message>
+    <message>
+        <source>Stretch: the box has no area; pick two opposite corners.</source>
+        <translation>Розтягнення: рамка не має площі; вкажіть два протилежні кути.</translation>
+    </message>
+    <message>
+        <source>Select the items first: click a part, or box-select with the Select tool.</source>
+        <translation>Спершу виділіть об’єкти: клацніть деталь або виділіть рамкою інструментом «Вибір».</translation>
+    </message>
+    <message>
+        <source>Array</source>
+        <translation>Масив</translation>
+    </message>
+    <message>
+        <source>Copies</source>
+        <translation>Копій</translation>
+    </message>
+    <message>
+        <source>Array refused: the number of copies must be a whole number of at least 1.</source>
+        <translation>Масив відхилено: кількість копій має бути цілим числом, не меншим за 1.</translation>
+    </message>
+    <message>
+        <source>Stretch refused: %1</source>
+        <translation>Розтягнення відхилено: %1</translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation>Розтягнути</translation>
+    </message>
+    <message>
+        <source>Stretched %1 item(s), moved %2 item(s).</source>
+        <translation>Розтягнуто об’єктів: %1, переміщено: %2.</translation>
+    </message>
+    <message>
+        <source>Fill opening refused: %1</source>
+        <translation>Заповнення прорізу відхилено: %1</translation>
+    </message>
+    <message>
+        <source>Fill opening</source>
+        <translation>Заповнити проріз</translation>
+    </message>
+    <message>
+        <source>Select the items to array first.</source>
+        <translation>Спершу виділіть об’єкти для масиву.</translation>
+    </message>
+    <message>
+        <source>Array: number of copies, Tab, step to the right, Tab, step up; Enter makes the copies.</source>
+        <translation>Масив: кількість копій, Tab, крок праворуч, Tab, крок угору; Enter створює копії.</translation>
+    </message>
+    <message>
+        <source>x,y   @dx,dy   @dist&lt;angle</source>
+        <translation>x,y   @dx,dy   @відстань&lt;кут</translation>
+    </message>
+    <message>
+        <source>Point: x,y absolute · @dx,dy relative to the last point · @dist&lt;angle polar · a single distance along the cursor direction. Enter applies, Esc cancels.</source>
+        <translation>Точка: x,y абсолютно · @dx,dy відносно останньої точки · @відстань&lt;кут полярно · одне число — відстань у напрямку курсора. Enter застосовує, Esc скасовує.</translation>
+    </message>
+    <message>
+        <source>Cannot use “%1”: %2</source>
+        <translation>Не вдається використати «%1»: %2</translation>
+    </message>
+    <message>
+        <source>Esc cancels</source>
+        <translation>Esc скасовує</translation>
+    </message>
+    <message>
+        <source>Type the point: x,y · @dx,dy from the last point · @dist&lt;angle · a distance along the cursor; Enter applies</source>
+        <translation>Введіть точку: x,y · @dx,dy від останньої точки · @відстань&lt;кут · відстань у напрямку курсора; Enter застосовує</translation>
+    </message>
+    <message>
+        <source>Crossing: selects everything the box touches (Shift adds, Ctrl toggles)</source>
+        <translation>Перетин: виділяє все, чого торкається рамка (Shift додає, Ctrl перемикає)</translation>
+    </message>
+    <message>
+        <source>Window: selects what lies completely inside the box (Shift adds, Ctrl toggles)</source>
+        <translation>Вікно: виділяє те, що повністю всередині рамки (Shift додає, Ctrl перемикає)</translation>
+    </message>
+    <message>
+        <source>Select: click a part (Ctrl adds), drag on empty space to box-select (left to right: inside only, right to left: touching too); drag edges to resize, parts to move</source>
+        <translation>Вибір: клацніть деталь (Ctrl додає), тягніть по порожньому місцю для виділення рамкою (зліва направо — лише всередині, справа наліво — і дотичні); тягніть краї для зміни розміру, деталі — для переміщення</translation>
+    </message>
+    <message>
+        <source>Draw panel: click the opposite corner, type the size (600x400 Enter) or @dx,dy</source>
+        <translation>Накреслити панель: клацніть протилежний кут, введіть розмір (600x400 Enter) або @dx,dy</translation>
+    </message>
+    <message>
+        <source>Draw panel: click the first corner or type x,y</source>
+        <translation>Накреслити панель: клацніть перший кут або введіть x,y</translation>
+    </message>
+    <message>
+        <source>Mirror: click a point of the mirror line (Shift: horizontal line, Ctrl: no copy)</source>
+        <translation>Дзеркало: клацніть точку лінії дзеркала (Shift — горизонтальна лінія, Ctrl — без копії)</translation>
+    </message>
+    <message>
+        <source>Mirror: select the items first</source>
+        <translation>Дзеркало: спершу виділіть об’єкти</translation>
+    </message>
+    <message>
+        <source>Scale: type the new width and / or height, Enter</source>
+        <translation>Масштаб: введіть нову ширину та / або висоту, Enter</translation>
+    </message>
+    <message>
+        <source>Scale: click the base point</source>
+        <translation>Масштаб: клацніть базову точку</translation>
+    </message>
+    <message>
+        <source>Scale: select the items first</source>
+        <translation>Масштаб: спершу виділіть об’єкти</translation>
+    </message>
+    <message>
+        <source>Stretch: drag a crossing box (or click its first corner) over the edges to move</source>
+        <translation>Розтягнути: протягніть рамку перетину (або клацніть її перший кут) через краї, які треба зсунути</translation>
+    </message>
+    <message>
+        <source>Stretch: click the opposite corner of the crossing box</source>
+        <translation>Розтягнути: клацніть протилежний кут рамки перетину</translation>
+    </message>
+    <message>
+        <source>Stretch: click the base point or type x,y</source>
+        <translation>Розтягнути: клацніть базову точку або введіть x,y</translation>
+    </message>
+    <message>
+        <source>Stretch: click the target point or type @dx,dy · parts crossing the box stretch, parts inside move</source>
+        <translation>Розтягнути: клацніть цільову точку або введіть @dx,dy · деталі, що перетинають рамку, розтягуються, деталі всередині переміщуються</translation>
+    </message>
+    <message>
+        <source>Fill opening %1 × %2 mm (depth %3): click to add %4</source>
+        <translation>Проріз %1 × %2 мм (глибина %3): клацніть, щоб додати %4</translation>
+    </message>
+    <message>
+        <source>Fill opening: point into a gap between panels, click to add %1 (options in the toolbar)</source>
+        <translation>Заповнити проріз: наведіть на проміжок між панелями, клацніть, щоб додати %1 (параметри на панелі інструментів)</translation>
+    </message>
+    <message>
+        <source>Array: type the number of copies, Enter</source>
+        <translation>Масив: введіть кількість копій, Enter</translation>
+    </message>
+    <message>
+        <source>Array between points: click the items to copy first</source>
+        <translation>Масив між точками: спершу клацніть об’єкти для копіювання</translation>
+    </message>
+    <message>
+        <source>Copy: click the items to copy first</source>
+        <translation>Копіювати: спершу клацніть об’єкти для копіювання</translation>
+    </message>
+    <message>
+        <source>Move: click the items to move first</source>
+        <translation>Перемістити: спершу клацніть об’єкти для переміщення</translation>
+    </message>
+    <message>
+        <source>Array between points: click the base point</source>
+        <translation>Масив між точками: клацніть базову точку</translation>
+    </message>
+    <message>
+        <source>Copy: click the base point</source>
+        <translation>Копіювати: клацніть базову точку</translation>
+    </message>
+    <message>
+        <source>Move: click the base point</source>
+        <translation>Перемістити: клацніть базову точку</translation>
+    </message>
+    <message>
+        <source>Array between points: click where the last copy goes, or type @dx,dy</source>
+        <translation>Масив між точками: клацніть місце останньої копії або введіть @dx,dy</translation>
+    </message>
+    <message>
+        <source>Copy: click the target point or type @dx,dy; copies repeat until Esc</source>
+        <translation>Копіювати: клацніть цільову точку або введіть @dx,dy; копії повторюються до Esc</translation>
+    </message>
+    <message>
+        <source>Move: click the target point or type @dx,dy</source>
+        <translation>Перемістити: клацніть цільову точку або введіть @dx,dy</translation>
+    </message>
+    <message>
+        <source>Corner</source>
+        <translation>Кут</translation>
+    </message>
+    <message>
+        <source>Intersection</source>
+        <translation>Перетин</translation>
+    </message>
+    <message>
+        <source>Midpoint</source>
+        <translation>Середина</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Центр</translation>
+    </message>
+    <message>
+        <source>Perpendicular</source>
+        <translation>Перпендикуляр</translation>
+    </message>
+    <message>
+        <source>Nearest</source>
+        <translation>Найближча</translation>
+    </message>
+    <message>
+        <source>Tracking</source>
+        <translation>Відстеження</translation>
+    </message>
+    <message>
+        <source>Point (from %1, %2):</source>
+        <translation>Точка (від %1, %2):</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::ProjectionController</name>
@@ -11744,6 +11988,133 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Delete refused: %1</source>
         <translation>Видалення відхилено: %1</translation>
+    </message>
+    <message>
+        <source>Object snap on (F3)</source>
+        <translation>Об’єктна прив’язка увімкнена (F3)</translation>
+    </message>
+    <message>
+        <source>Object snap off (F3)</source>
+        <translation>Об’єктна прив’язка вимкнена (F3)</translation>
+    </message>
+    <message>
+        <source>Select the items to rotate first.</source>
+        <translation>Спершу виділіть об’єкти для повороту.</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Поворот</translation>
+    </message>
+    <message>
+        <source>Select at least two items: the first selected one stays, the others are aligned to it.</source>
+        <translation>Виділіть щонайменше два об’єкти: перший виділений лишається на місці, інші вирівнюються за ним.</translation>
+    </message>
+    <message>
+        <source>Align</source>
+        <translation>Вирівняти</translation>
+    </message>
+    <message>
+        <source>Select at least three items to distribute (the outer ones stay).</source>
+        <translation>Виділіть щонайменше три об’єкти для розподілу (крайні лишаються на місці).</translation>
+    </message>
+    <message>
+        <source>Distribute</source>
+        <translation>Розподілити</translation>
+    </message>
+    <message>
+        <source>Select the items to array first.</source>
+        <translation>Спершу виділіть об’єкти для масиву.</translation>
+    </message>
+    <message>
+        <source>Array</source>
+        <translation>Масив</translation>
+    </message>
+    <message>
+        <source>Corner (endpoint)</source>
+        <translation>Кут (кінцева точка)</translation>
+    </message>
+    <message>
+        <source>Intersection</source>
+        <translation>Перетин</translation>
+    </message>
+    <message>
+        <source>Midpoint</source>
+        <translation>Середина</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Центр</translation>
+    </message>
+    <message>
+        <source>Perpendicular</source>
+        <translation>Перпендикуляр</translation>
+    </message>
+    <message>
+        <source>Nearest</source>
+        <translation>Найближча</translation>
+    </message>
+    <message>
+        <source>Tracking (horizontal / vertical from the last point)</source>
+        <translation>Відстеження (горизонталь / вертикаль від останньої точки)</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProjectionFillOptionsBar</name>
+    <message>
+        <source> mm</source>
+        <translation> мм</translation>
+    </message>
+    <message>
+        <source>Fill:</source>
+        <translation>Заповнення:</translation>
+    </message>
+    <message>
+        <source>Shelves</source>
+        <translation>Полиці</translation>
+    </message>
+    <message>
+        <source>Partitions</source>
+        <translation>Перегородки</translation>
+    </message>
+    <message>
+        <source>Frontal (back / front)</source>
+        <translation>Фронтальні (задня стінка / фасад)</translation>
+    </message>
+    <message>
+        <source>Orientation of the new panels: horizontal shelves, vertical partitions or frontal panels (backs, fronts)</source>
+        <translation>Орієнтація нових панелей: горизонтальні полиці, вертикальні перегородки або фронтальні панелі (задні стінки, фасади)</translation>
+    </message>
+    <message>
+        <source>×</source>
+        <translation>×</translation>
+    </message>
+    <message>
+        <source>Number of panels: n panels split the opening into n + 1 equal gaps</source>
+        <translation>Кількість панелей: n панелей ділять проріз на n + 1 рівних проміжків</translation>
+    </message>
+    <message>
+        <source>front</source>
+        <translation>спереду</translation>
+    </message>
+    <message>
+        <source>Front setback: the panel starts this far behind the front of the opening</source>
+        <translation>Відступ спереду: панель починається на цій відстані позаду переднього краю прорізу</translation>
+    </message>
+    <message>
+        <source>back</source>
+        <translation>ззаду</translation>
+    </message>
+    <message>
+        <source>Back setback: the panel ends this far before the back of the opening</source>
+        <translation>Відступ ззаду: панель закінчується на цій відстані перед заднім краєм прорізу</translation>
+    </message>
+    <message>
+        <source>sides</source>
+        <translation>з боків</translation>
+    </message>
+    <message>
+        <source>Side clearance: shortens both ends of the panel</source>
+        <translation>Зазор з боків: укорочує панель з обох кінців</translation>
     </message>
 </context>
 <context>
@@ -11867,6 +12238,118 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Fit the model into the views (Home)</source>
         <translation>Вмістити модель у види (Home)</translation>
+    </message>
+    <message>
+        <source>S select · R draw panel · M mirror · K scale · E stretch · I fill opening · V move · C copy · A array (Shift+A: between points) · Shift+R / Ctrl+Shift+R rotate 90° · F3 object snap · Del delete · Ctrl+1..6 views · Ctrl+0 three views · Esc cancels</source>
+        <translation>S вибір · R накреслити панель · M дзеркало · K масштаб · E розтягнути · I заповнити проріз · V перемістити · C копіювати · A масив (Shift+A — між точками) · Shift+R / Ctrl+Shift+R поворот на 90° · F3 об’єктна прив’язка · Del видалити · Ctrl+1..6 види · Ctrl+0 три види · Esc скасовує</translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation>Розтягнути</translation>
+    </message>
+    <message>
+        <source>Stretch: cross the edges to move with a box, then pick the base and target points (or type @dx,dy); parts crossing the box get longer or shorter, parts inside it move</source>
+        <translation>Розтягнути: перетніть рамкою краї, які треба зсунути, потім вкажіть базову й цільову точки (або введіть @dx,dy); деталі, що перетинають рамку, подовжуються чи вкорочуються, деталі всередині переміщуються</translation>
+    </message>
+    <message>
+        <source>Fill opening</source>
+        <translation>Заповнити проріз</translation>
+    </message>
+    <message>
+        <source>Fill an opening between panels: point into the gap (its size shows), click to add shelves, partitions or a frontal panel sized to it (options in the toolbar)</source>
+        <translation>Заповнити проріз між панелями: наведіть на проміжок (показується його розмір), клацніть, щоб додати полиці, перегородки чи фронтальну панель за його розміром (параметри на панелі інструментів)</translation>
+    </message>
+    <message>
+        <source>Move by points</source>
+        <translation>Перемістити за точками</translation>
+    </message>
+    <message>
+        <source>Move the selection from a base point to a target point (object snaps, or type @dx,dy)</source>
+        <translation>Перемістити виділене від базової точки до цільової (об’єктні прив’язки або введіть @dx,dy)</translation>
+    </message>
+    <message>
+        <source>Copy by points</source>
+        <translation>Копіювати за точками</translation>
+    </message>
+    <message>
+        <source>Copy the selection from a base point to target points; copies repeat until Esc</source>
+        <translation>Копіювати виділене від базової точки до цільових точок; копії повторюються до Esc</translation>
+    </message>
+    <message>
+        <source>Array between points</source>
+        <translation>Масив між точками</translation>
+    </message>
+    <message>
+        <source>Array between points: pick the base point and where the last copy goes, type the number of copies</source>
+        <translation>Масив між точками: вкажіть базову точку й місце останньої копії, введіть кількість копій</translation>
+    </message>
+    <message>
+        <source>Array…</source>
+        <translation>Масив…</translation>
+    </message>
+    <message>
+        <source>Linear array of the selection: number of copies and the step to the right / up</source>
+        <translation>Лінійний масив виділеного: кількість копій і крок праворуч / угору</translation>
+    </message>
+    <message>
+        <source>Rotate 90° left</source>
+        <translation>Повернути на 90° ліворуч</translation>
+    </message>
+    <message>
+        <source>Rotate the selection 90° counter-clockwise as seen in the view, about its centre</source>
+        <translation>Повернути виділене на 90° проти годинникової стрілки (як видно у виді) навколо його центру</translation>
+    </message>
+    <message>
+        <source>Rotate 90° right</source>
+        <translation>Повернути на 90° праворуч</translation>
+    </message>
+    <message>
+        <source>Rotate the selection 90° clockwise as seen in the view, about its centre</source>
+        <translation>Повернути виділене на 90° за годинниковою стрілкою (як видно у виді) навколо його центру</translation>
+    </message>
+    <message>
+        <source>Align the selection to the first selected item, or distribute it evenly</source>
+        <translation>Вирівняти виділене за першим виділеним об’єктом або розподілити рівномірно</translation>
+    </message>
+    <message>
+        <source>Align left</source>
+        <translation>Вирівняти ліворуч</translation>
+    </message>
+    <message>
+        <source>Align right</source>
+        <translation>Вирівняти праворуч</translation>
+    </message>
+    <message>
+        <source>Align top</source>
+        <translation>Вирівняти вгорі</translation>
+    </message>
+    <message>
+        <source>Align bottom</source>
+        <translation>Вирівняти внизу</translation>
+    </message>
+    <message>
+        <source>Centre horizontally</source>
+        <translation>Центрувати по горизонталі</translation>
+    </message>
+    <message>
+        <source>Centre vertically</source>
+        <translation>Центрувати по вертикалі</translation>
+    </message>
+    <message>
+        <source>Distribute horizontally</source>
+        <translation>Розподілити по горизонталі</translation>
+    </message>
+    <message>
+        <source>Distribute vertically</source>
+        <translation>Розподілити по вертикалі</translation>
+    </message>
+    <message>
+        <source>Object snap</source>
+        <translation>Об’єктна прив’язка</translation>
+    </message>
+    <message>
+        <source>Snap picked points to corners, intersections, midpoints and centres of the parts (F3)</source>
+        <translation>Прив’язувати вказані точки до кутів, перетинів, середин і центрів деталей (F3)</translation>
     </message>
 </context>
 <context>
