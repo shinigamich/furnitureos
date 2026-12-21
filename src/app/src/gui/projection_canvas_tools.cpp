@@ -21,12 +21,15 @@ namespace {
 constexpr double kToolDragPixels = 4.0;
 
 // Labels of the commands built by the projection core (projection_select.cpp,
-// projection_fill.cpp), listed so that lupdate extracts them (context "fos::app::CommandText").
+// projection_fill.cpp, projection_edit_ops.cpp), listed so that lupdate extracts them (context "fos::app::CommandText").
 [[maybe_unused]] const char* const kProjectionCommandLabels[] = {
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Stretch {0}"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Stretch {0} items"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Fill opening with {0}"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Fill opening with {0} panels"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Convert {0} to panels and resize {1}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Resize {0}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Set thickness of {0} to {1}"),
 };
 
 bool contains(const std::vector<std::string>& ids, const std::string& id) {

@@ -7,6 +7,9 @@
 #include "fos/app/panel_tools.hpp"
 #include "fos/app/session.hpp"
 #include "fos/project/commands.hpp"
+#include "fos/project/explode.hpp"
+#include "fos/app/projection_edit.hpp"
+#include "fos/app/templates.hpp"
 #include "main_window.hpp"
 #include "projection_canvas.hpp"
 #include "projection_controller.hpp"
@@ -530,6 +533,52 @@ TEST(ProjectionTools, Screenshots) {
     settle(150);
     shot(&ui.w, dir, QStringLiteral("tools-window-selection"));
     QTest::mouseRelease(c, Qt::LeftButton, Qt::NoModifier, to);
+}
+
+
+// Dragging the inner face of a cabinet side: the cabinet is converted to panels after one
+// question per session; No changes nothing, Yes converts and resizes in one undo step.
+TEST(ProjectionTools, CabinetPartEdgeAsksOnceThenConverts) {
+    Ui ui;
+    ASSERT_TRUE(ui.s().newFromTemplate(TemplateKind::BaseCabinet, TemplateSize{800, 820, 560}).ok());
+    ui.frame();
+    const std::string cabinet = ui.s().project().items.front().id();
+    auto innerEdge = [&]() -> std::optional<ProjectionEdge> {
+        const auto pr = projectParts(ui.s(), ProjectionView::Front);
+        for (const auto& p : pr.parts)
+            if (p.role == domain::PartRole::Side && std::abs(p.rect.min.x) < 1e-9) return p.edge(ViewSide::Right);
+        return std::nullopt;
+    };
+    auto edge = innerEdge();
+    ASSERT_TRUE(edge.has_value());
+    ASSERT_EQ(edge->mapping.kind, EdgeEditKind::ConvertCabinet);
+    int asked = 0;
+    bool answer = false;
+    ui.ctl().setConvertConfirmation([&](const QString& text) {
+        ++asked;
+        EXPECT_TRUE(text.contains(QString::fromStdString(ui.s().project().items.front().name()))) << text.toStdString();
+        return answer;
+    });
+    const auto rev = ui.s().revision();
+    // No: nothing changes.
+    EXPECT_FALSE(ui.ctl().run(QStringLiteral("Resize"), moveEdgeByCommand(ui.s().project(), *edge, 7)));
+    EXPECT_EQ(asked, 1);
+    EXPECT_EQ(ui.s().revision(), rev);
+    EXPECT_TRUE(project::canExplode(ui.s().project(), cabinet));
+    // Yes: converted and resized, one undo step.
+    answer = true;
+    EXPECT_TRUE(ui.ctl().run(QStringLiteral("Resize"), moveEdgeByCommand(ui.s().project(), *edge, 7)));
+    EXPECT_EQ(asked, 2);
+    EXPECT_FALSE(project::canExplode(ui.s().project(), cabinet));
+    EXPECT_TRUE(ui.status().contains(QStringLiteral("converted"))) << ui.status().toStdString();
+    ASSERT_TRUE(ui.s().undo().ok());
+    EXPECT_TRUE(project::canExplode(ui.s().project(), cabinet));
+    // Asked once per session: the next conversion goes ahead without a question.
+    edge = innerEdge();
+    ASSERT_TRUE(edge.has_value());
+    EXPECT_TRUE(ui.ctl().run(QStringLiteral("Resize"), moveEdgeByCommand(ui.s().project(), *edge, 7)));
+    EXPECT_EQ(asked, 2);
+    EXPECT_FALSE(project::canExplode(ui.s().project(), cabinet));
 }
 
 } // namespace

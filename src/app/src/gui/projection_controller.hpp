@@ -157,7 +157,12 @@ public:
     std::vector<std::string> selectedItems() const;
 
     /// Executes a command (one undo step). On error: message(<what>: <core message>, true).
+    /// A command that converts a cabinet to panels to resize one of its parts
+    /// (kConvertAndResizeLabel) is confirmed first, once per program session.
     bool run(const QString& what, const core::Result<project::Command>& command);
+    /// Replaces the conversion question (default: a message box); returns true to go ahead.
+    /// Tests use it; `text` is the question shown.
+    void setConvertConfirmation(std::function<bool(const QString& text)> confirm) { confirmConvert_ = std::move(confirm); }
     /// Executes a copy plan; with `selectCopies` the copies become the selection.
     bool runCopy(const QString& what, const core::Result<CopyPlan>& plan, bool selectCopies);
     /// Moves (or copies) the selected items by a view delta.
@@ -195,6 +200,8 @@ private:
     QString hint_;
     bool hintError_ = false;
     std::function<std::string()> materialProvider_;
+    std::function<bool(const QString&)> confirmConvert_;
+    bool convertConfirmed_ = false; ///< The user agreed to convert cabinets while editing edges.
     std::function<void(QWidget*, const QPoint&, const std::string&)> contextMenu_;
 };
 

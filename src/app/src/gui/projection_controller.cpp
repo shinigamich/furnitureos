@@ -4,7 +4,9 @@
 #include "fos/app/session.hpp"
 #include "projection_canvas.hpp"
 
+#include <QApplication>
 #include <QCoreApplication>
+#include <QMessageBox>
 
 #include <algorithm>
 #include <cmath>
@@ -227,12 +229,44 @@ void ProjectionController::showContextMenu(QWidget* parent, const QPoint& global
 std::vector<std::string> ProjectionController::selectedItems() const { return session_.selection().allItems(); }
 
 bool ProjectionController::run(const QString& what, const core::Result<project::Command>& command) {
+    const bool converts = command && command.value().label.key == kConvertAndResizeLabel;
+    if (converts && !convertConfirmed_) {
+        const auto& args = command.value().label.args;
+        const QString text =
+            tr("“%1” is made by cabinet “%2”. To change it on its own, the cabinet is converted to free panels "
+               "with the same sizes, edge bands and machining; its template parameters are no longer available "
+               "(Undo brings them back). Convert and change the part?")
+                .arg(QString::fromStdString(args.size() > 1 ? args[1] : std::string{}),
+                     QString::fromStdString(args.empty() ? std::string{} : args[0]));
+        bool ok = false;
+        if (confirmConvert_) {
+            ok = confirmConvert_(text);
+        } else {
+            QMessageBox box(QMessageBox::Question, tr("Convert to panels"), text, QMessageBox::Yes | QMessageBox::No,
+                            QApplication::activeWindow());
+            box.setObjectName(QStringLiteral("projectionConvertOffer"));
+            box.setInformativeText(tr("You are asked once; later edits of cabinet parts convert without asking."));
+            box.setDefaultButton(QMessageBox::Yes);
+            ok = box.exec() == QMessageBox::Yes;
+        }
+        if (!ok) {
+            emit message(tr("%1 cancelled: the cabinet was not converted.").arg(what), false);
+            return false;
+        }
+        convertConfirmed_ = true;
+    }
     const auto r = applyItemsCommand(session_, command);
     if (!r) {
         emit message(tr("%1 refused: %2").arg(what, QString::fromStdString(r.error().message)), true);
         return false;
     }
-    emit message(QString(), false);
+    if (converts)
+        emit message(tr("Cabinet “%1” converted to panels.")
+                         .arg(QString::fromStdString(command.value().label.args.empty() ? std::string{}
+                                                                                       : command.value().label.args[0])),
+                     false);
+    else
+        emit message(QString(), false);
     return true;
 }
 

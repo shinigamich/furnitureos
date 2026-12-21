@@ -3100,6 +3100,18 @@
 <context>
     <name>fos::app::CommandText</name>
     <message>
+        <source>Convert {0} to panels and resize {1}</source>
+        <translation>Перетворити «{0}» на панелі й змінити розмір «{1}»</translation>
+    </message>
+    <message>
+        <source>Resize {0}</source>
+        <translation>Змінити розмір «{0}»</translation>
+    </message>
+    <message>
+        <source>Set thickness of {0} to {1}</source>
+        <translation>Товщина «{0}»: {1} мм</translation>
+    </message>
+    <message>
         <source>Set {1} of {0} to {2}</source>
         <translation>Встановити {1} для «{0}»: {2}</translation>
     </message>
@@ -11965,6 +11977,26 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
 </context>
 <context>
     <name>fos::app::gui::ProjectionController</name>
+    <message>
+        <source>“%1” is made by cabinet “%2”. To change it on its own, the cabinet is converted to free panels with the same sizes, edge bands and machining; its template parameters are no longer available (Undo brings them back). Convert and change the part?</source>
+        <translation>«%1» — деталь корпусу «%2». Щоб змінити її окремо, корпус перетворюється на вільні панелі з тими самими розмірами, кромками й обробкою; параметри шаблону стають недоступні (Скасувати повертає їх). Перетворити й змінити деталь?</translation>
+    </message>
+    <message>
+        <source>Convert to panels</source>
+        <translation>Перетворити на панелі</translation>
+    </message>
+    <message>
+        <source>You are asked once; later edits of cabinet parts convert without asking.</source>
+        <translation>Питання ставиться один раз; далі деталі корпусів перетворюються без запитання.</translation>
+    </message>
+    <message>
+        <source>%1 cancelled: the cabinet was not converted.</source>
+        <translation>%1 скасовано: корпус не перетворено.</translation>
+    </message>
+    <message>
+        <source>Cabinet “%1” converted to panels.</source>
+        <translation>Корпус «%1» перетворено на панелі.</translation>
+    </message>
     <message>
         <source>%1 refused: %2</source>
         <translation>%1 відхилено: %2</translation>

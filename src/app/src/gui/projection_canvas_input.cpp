@@ -138,7 +138,8 @@ void ProjectionCanvas::updateHover(QPointF pixel) {
         if (!e.mapping.editable()) cursor = Qt::ForbiddenCursor;
         else if (hover_.kind == HitKind::Corner) cursor = Qt::SizeAllCursor;
         else cursor = isVertical(e.side) ? Qt::SizeHorCursor : Qt::SizeVerCursor;
-        if (!e.mapping.editable() && (!before.edge || before.edge->side != e.side || before.edge->partId != e.partId))
+        const bool explain = !e.mapping.editable() || e.mapping.kind == EdgeEditKind::ConvertCabinet;
+        if (explain && (!before.edge || before.edge->side != e.side || before.edge->partId != e.partId))
             controller_.report(QString::fromStdString(e.mapping.reason));
     } else if (hover_.kind == HitKind::Part || hover_.kind == HitKind::Outline) {
         cursor = Qt::OpenHandCursor;
