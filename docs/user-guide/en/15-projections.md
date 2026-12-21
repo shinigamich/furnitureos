@@ -48,8 +48,8 @@ parts.
 
 | Item | Edges you can change | Edges that refuse |
 |------|----------------------|-------------------|
-| Free panel | Its length and width edges; the board-face edge changes the thickness by switching to a library material of that thickness | Thickness when the library has no material of that thickness: the move is refused and the available thicknesses are listed |
-| Cabinet or desk | The outline edges: width, height, depth; the top edge of the plinth sets the plinth height | Every other edge of a cabinet part (shelves, sides, back): it comes from the cabinet construction. Change the cabinet's parameters or interior, or use **Edit ▸ Convert to panels** first |
+| Free panel | All four edges. Length and width edges change the size; a board-face edge changes the thickness: the panel switches to a library material of that thickness, or, when the library has none, to a copy of its material with the new thickness (named e.g. "Particleboard 16 mm (generic)", price left empty for you to fill in) | — |
+| Cabinet or desk | The outline edges change width, height and depth; the top edge of the plinth sets the plinth height. Every other edge of a part (shelf, side, top, back) can be moved too: the cabinet is first converted to free panels with exactly the same parts (**Edit ▸ Convert to panels**), then the part changes. You are asked once per session; one **Undo** brings the cabinet and its parameters back | — |
 | Any part placed at a non-right angle | None (read-only; the view shows its enclosing box) | All |
 
 A refused edit changes nothing; the reason is shown in the status bar, for example "Resize refused: …".
