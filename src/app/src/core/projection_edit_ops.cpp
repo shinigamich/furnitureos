@@ -7,8 +7,11 @@
 
 #include "fos/app/panel_tools.hpp"
 #include "fos/app/templates.hpp"
+#include "fos/project/explode.hpp"
+#include "fos/project/resolve.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 namespace fos::app {
@@ -49,6 +52,22 @@ std::string libraryThicknesses(const project::Project& project) {
     return out.empty() ? "none" : out;
 }
 
+/// "Particleboard 18 mm (generic)" -> "Particleboard 28 mm (generic)": the old thickness written
+/// with "mm" / "мм" in the name is replaced; a name without it gets " (28 mm)" appended.
+std::string renamedForThickness(const std::string& name, double oldThickness, double newThickness) {
+    const std::string from = mmText(oldThickness);
+    const std::string to = mmText(newThickness);
+    for (const char* unit : {" mm", "mm", " мм", "мм"}) {
+        const std::string token = from + unit;
+        for (std::size_t at = name.find(token); at != std::string::npos; at = name.find(token, at + 1)) {
+            const bool digitBefore = at > 0 && (std::isdigit(static_cast<unsigned char>(name[at - 1])) != 0 ||
+                                                name[at - 1] == '.' || name[at - 1] == ',');
+            if (!digitBefore) return name.substr(0, at) + to + name.substr(at + from.size());
+        }
+    }
+    return name + " (" + to + " mm)";
+}
+
 std::string edgeOwnerName(const project::Item& item, const ProjectionEdge& edge) {
     return "the " + std::string(sideName(edge.side)) + " edge of '" + item.name() + "'";
 }
@@ -58,23 +77,78 @@ core::Result<project::Command> thicknessCommand(const project::Project& project,
     const project::PanelItem* panel = item.panel();
     if (!panel) return invalid("'" + item.name() + "' is not a free panel.", item.id());
     const double newThickness = edge.mapping.value + growth;
-    auto material = materialForThickness(project, panel->panel.material.str(), newThickness);
-    if (!material)
-        return core::makeError(core::ErrorCode::NotFound,
-                               "Moving " + edgeOwnerName(item, edge) + " makes the board " + mmText(newThickness) +
-                                   " mm thick, but the project library has no material of that thickness "
-                                   "(library thicknesses: " +
-                                   libraryThicknesses(project) +
-                                   " mm). Add such a material, or move the panel instead of its edge.",
-                               item.id());
-    furniture::PanelDefinition def = panel->panel;
-    def.material = domain::MaterialId(material.value());
     std::vector<project::Command> list;
+    std::string materialId;
+    if (auto found = materialForThickness(project, panel->panel.material.str(), newThickness)) {
+        materialId = found.value();
+    } else {
+        // No board of that thickness: a copy of the current material with the new thickness.
+        const domain::Material* base = project.libraries.findMaterial(panel->panel.material);
+        if (!base)
+            return core::makeError(core::ErrorCode::NotFound,
+                                   "The material of '" + item.name() + "' is not in the project library (library "
+                                   "thicknesses: " + libraryThicknesses(project) + " mm).",
+                                   item.id());
+        domain::Material copy = *base;
+        copy.id = domain::MaterialId(base->id.str() + "-" + mmText(newThickness) + "mm");
+        copy.name = renamedForThickness(base->name, base->thickness, newThickness);
+        copy.thickness = newThickness;
+        copy.costPerSheet = 0.0;       // the price of a board of another thickness is not known
+        copy.costPerSquareMeter = 0.0;
+        if (const auto* existing = project.libraries.findMaterial(copy.id);
+            existing && std::abs(existing->thickness - newThickness) > 1e-6)
+            return invalid("Moving " + edgeOwnerName(item, edge) + " needs a " + mmText(newThickness) +
+                               " mm board, but material '" + copy.id.str() + "' already exists with another "
+                               "thickness. Rename it in the library and try again.",
+                           item.id());
+        materialId = copy.id.str();
+        list.push_back(project::commands::upsertMaterial(std::move(copy)));
+    }
+    furniture::PanelDefinition def = panel->panel;
+    def.material = domain::MaterialId(materialId);
     list.push_back(project::commands::setPanel(item.id(), std::move(def)));
     if (edge.mapping.assemblyNegative)
         list.push_back(project::commands::setPlacement(
             item.id(), item.placement() * geometry::Transform::translation(resizeUnit(edge.mapping.assemblyAxis) * -growth)));
     return groupCommands({"Set thickness of {0} to {1}", {item.name(), mmText(newThickness)}}, std::move(list));
+}
+
+/// The edge of the panel that replaced `edge`'s part once the cabinet is converted, in `exploded`.
+core::Result<ProjectionEdge> convertedEdge(const project::Project& exploded, const ProjectionEdge& edge) {
+    auto resolved = project::resolve(exploded);
+    if (!resolved) return resolved.error();
+    const Projection pr = projectParts(exploded, resolved.value(), edge.view);
+    const ProjectedPart* part = pr.findPart(edge.partId);
+    if (!part) return invalid("Part '" + edge.partId + "' is missing after converting the cabinet to panels.", edge.itemId);
+    const ProjectionEdge& e = part->edge(edge.side);
+    if (std::abs(e.position - edge.position) > 1e-6 || std::abs(e.opposite - edge.opposite) > 1e-6)
+        return invalid("Part '" + part->name + "' moved while converting the cabinet to panels; try again.", edge.itemId);
+    return e;
+}
+
+core::Result<project::Command> convertAndMoveEdge(const project::Project& project, const project::Item& item,
+                                                  const ProjectionEdge& edge, double newPosition) {
+    if (!project::canExplode(project, item.id()))
+        return invalid("'" + item.name() + "' cannot be converted to panels.", item.id());
+    // Validate the whole edit on a copy, so a refusal changes nothing and names the reason.
+    project::Project copy = project;
+    project::Command explode = project::commands::explodeToPanels(item.id());
+    if (auto r = explode.apply(copy); !r) return r.error();
+    auto converted = convertedEdge(copy, edge);
+    if (!converted) return converted.error();
+    if (!converted.value().mapping.editable()) return invalid(converted.value().mapping.reason, item.id());
+    std::string partName = edge.partId;
+    if (const auto* p = copy.findItem(converted.value().itemId)) partName = p->name();
+    if (auto check = moveEdgeCommand(copy, converted.value(), newPosition); !check) return check.error();
+
+    std::vector<project::Command> list;
+    list.push_back(std::move(explode));
+    list.push_back(lazyCommand({"Resize {0}", {partName}}, [edge, newPosition](const project::Project& p) {
+        auto e = convertedEdge(p, edge);
+        if (!e) return core::Result<project::Command>(e.error());
+        return moveEdgeCommand(p, e.value(), newPosition);
+    }));
+    return groupCommands({kConvertAndResizeLabel, {item.name(), partName}}, std::move(list));
 }
 
 } // namespace
@@ -99,6 +173,8 @@ core::Result<project::Command> moveEdgeCommand(const project::Project& project, 
         return invalid("Moving " + edgeOwnerName(*item, edge) + " to " + mmText(newPosition) + " mm would make its " +
                            edge.mapping.parameter + " " + mmText(newValue) + " mm; it must be at least 1 mm.",
                        edge.itemId);
+
+    if (edge.mapping.kind == EdgeEditKind::ConvertCabinet) return convertAndMoveEdge(project, *item, edge, newPosition);
 
     if (edge.mapping.kind == EdgeEditKind::PanelThickness) {
         const auto* panel = item->panel();

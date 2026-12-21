@@ -123,7 +123,16 @@ enum class EdgeEditKind {
     PanelSize,         ///< Free panel: sets its length or width (`parameter`).
     PanelThickness,    ///< Free panel: the board-face edge; changes the material to one of the new thickness.
     CabinetParameter,  ///< Cabinet: sets `parameter` (width / height / depth / plinth_height).
+    /// Part of a cabinet with no parameter of its own (shelf end, side face, back, ...): moving it
+    /// first converts the cabinet to free panels (explode.hpp), then moves the same edge of the
+    /// panel that replaced the part, in ONE command (label kConvertAndResizeLabel). `reason`
+    /// explains this; `value` is the part's size across the edge.
+    ConvertCabinet,
 };
+
+/// Label template of the command that converts a cabinet to panels to move one of its parts'
+/// edges ({0} = cabinet name, {1} = part name). The GUI recognises it to confirm the conversion.
+inline constexpr const char* kConvertAndResizeLabel = "Convert {0} to panels and resize {1}";
 
 /// How one edge maps to the model. Moving the edge outward by g mm (g = outwardSign(side) *
 /// (newPosition - position)) sets the size to `value + g`. When the edge is on the minimum
@@ -207,8 +216,8 @@ struct Projection {
 /// * cabinet outline: X -> "width", Y -> "depth", Z -> "height" (CabinetParameter);
 /// * cabinet part: an edge lying on the cabinet outline edge of the same side (within 0.01 mm)
 ///   maps like that outline edge; the top edge of a Plinth part at z = plinth_height (assembly
-///   frame) -> "plinth_height"; every other edge is ReadOnly ("generated from the cabinet
-///   construction"; edit it in the cabinet's parameters / interior);
+///   frame) -> "plinth_height"; every other edge -> ConvertCabinet (moving it converts the
+///   cabinet to panels first);
 /// * any part not placed square to the project axes: ReadOnly.
 Projection projectParts(const project::Project& project, const project::Resolved& resolved, ProjectionView view);
 /// Same for the session; empty projection (view set) when the session has no resolved model.
@@ -256,9 +265,13 @@ ProjectionHit hitTest(const Projection& projection, geometry::Vec2 point, double
 ///   switches the panel to a library material of the new thickness (tools3d_gaps.hpp
 ///   materialForThickness: the current material if it matches, else the first of that
 ///   thickness) with commands::setPanel, plus the placement shift on an assembly-minimum side.
-///   When the library has no such material the move is REFUSED (NotFound naming the thickness
-///   and listing the library thicknesses); to move a board without resizing it, use
-///   moveInViewCommand.
+///   When the library has no such material, a copy of the panel's material with the new
+///   thickness is added to the project library in the same command (id "<id>-<t>mm", name
+///   "<name> (<t> mm)", price cleared because the board's price is not known; an existing
+///   entry with that id and thickness is reused). To move a board without resizing it, use
+///   moveInViewCommand;
+/// * ConvertCabinet: commands::explodeToPanels of the cabinet, then this move on the matching
+///   edge of the new panel (same part id, same side). Conversion errors refuse the move.
 /// Errors (project unchanged): ReadOnly edge -> InvalidArgument carrying mapping.reason; unknown
 /// item -> NotFound; non-finite position, or a resulting size < 1 mm -> InvalidArgument naming
 /// the part and the numbers; a mapping whose `value` no longer matches the project (stale

@@ -173,8 +173,13 @@ EdgeMapping cabinetPartMapping(const project::Item& item, const domain::Part& pa
             return m;
         }
     }
-    return readOnly("This edge of '" + part.name + "' is generated from the construction of cabinet '" + item.name() +
-                    "' and has no parameter of its own; change the cabinet's parameters or interior instead.");
+    EdgeMapping m;
+    m.kind = EdgeEditKind::ConvertCabinet;
+    m.parameter = "size";
+    m.value = std::abs(edge.position - edge.opposite);
+    m.reason = "This edge of '" + part.name + "' comes from the construction of cabinet '" + item.name() +
+               "'; moving it converts the cabinet to panels first (Undo brings the cabinet back).";
+    return m;
 }
 
 drawings::PanelAspect aspectOf(ProjectionView view, const geometry::Transform& world) {

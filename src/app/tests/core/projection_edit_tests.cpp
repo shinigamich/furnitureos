@@ -4,6 +4,7 @@
 #include "fos/app/panel_tools.hpp"
 #include "fos/app/parameter_rows.hpp"
 #include "fos/app/projection_edit.hpp"
+#include "fos/project/explode.hpp"
 #include "test_support.hpp"
 
 #include "fos/furniture/panel.hpp"
@@ -280,7 +281,7 @@ TEST(ProjectionEdit, RotatedPanelEdgeShiftsPlacementAlongItsOwnAxis) {
     EXPECT_NEAR(s.project().findItem(id)->placement().origin.x, 1100, 1e-9);
 }
 
-TEST(ProjectionEdit, ThicknessEdgeSwitchesMaterialOrRefuses) {
+TEST(ProjectionEdit, ThicknessEdgeSwitchesMaterialOrAddsOne) {
     OnePanel f;
     // Front view top edge 318 -> 303: thickness 3 mm = the library's HDF 3 -> material switched,
     // bottom face stays at 300.
@@ -293,14 +294,35 @@ TEST(ProjectionEdit, ThicknessEdgeSwitchesMaterialOrRefuses) {
     ASSERT_TRUE(run(f.s, moveEdgeCommand(f.s.project(), edgeOf(f.s, PV::Front, f.id, ViewSide::Bottom), 315)).ok());
     expectBox(box(f.s, f.id), {100, 50, 315}, {900, 450, 318});
     ASSERT_TRUE(f.s.undo().ok());
-    // Bottom edge 300 -> 290: 28 mm; no such material -> refused, project unchanged.
-    const auto rev = f.s.revision();
-    const auto r = moveEdgeCommand(f.s.project(), edgeOf(f.s, PV::Front, f.id, ViewSide::Bottom), 290);
-    ASSERT_FALSE(r.ok());
-    EXPECT_EQ(r.error().code, core::ErrorCode::NotFound);
-    EXPECT_NE(r.error().message.find("28 mm"), std::string::npos) << r.error().message;
-    EXPECT_NE(r.error().message.find("18"), std::string::npos); // lists the library thicknesses
-    EXPECT_EQ(f.s.revision(), rev);
+    // Bottom edge 300 -> 290: 28 mm, no such board in the library -> a 28 mm copy of the panel's
+    // material is added (price unknown), in ONE undo step.
+    const std::string before = f.s.project().findItem(f.id)->panel()->panel.material.str();
+    const auto* basePtr = f.s.project().libraries.findMaterial(domain::MaterialId(before));
+    ASSERT_NE(basePtr, nullptr);
+    const domain::Material base = *basePtr; // a copy: the library changes below
+    const std::size_t count = f.s.project().libraries.materials.size();
+    ASSERT_TRUE(run(f.s, moveEdgeCommand(f.s.project(), edgeOf(f.s, PV::Front, f.id, ViewSide::Bottom), 290)).ok());
+    expectBox(box(f.s, f.id), {100, 50, 290}, {900, 450, 318});
+    const std::string id = f.s.project().findItem(f.id)->panel()->panel.material.str();
+    EXPECT_EQ(id, before + "-28mm");
+    const auto* added = f.s.project().libraries.findMaterial(domain::MaterialId(id));
+    ASSERT_NE(added, nullptr);
+    EXPECT_DOUBLE_EQ(added->thickness, 28);
+    EXPECT_EQ(base.name, "Particleboard 18 mm (generic)");
+    EXPECT_EQ(added->name, "Particleboard 28 mm (generic)"); // the thickness in the name follows
+    EXPECT_EQ(added->color, base.color);
+    EXPECT_DOUBLE_EQ(added->costPerSheet, 0);
+    EXPECT_EQ(f.s.project().libraries.materials.size(), count + 1);
+    // Back to 18, then 28 again: the added material is reused, not duplicated.
+    ASSERT_TRUE(run(f.s, moveEdgeCommand(f.s.project(), edgeOf(f.s, PV::Front, f.id, ViewSide::Bottom), 300)).ok());
+    ASSERT_TRUE(run(f.s, moveEdgeCommand(f.s.project(), edgeOf(f.s, PV::Front, f.id, ViewSide::Bottom), 290)).ok());
+    EXPECT_EQ(f.s.project().libraries.materials.size(), count + 1);
+    // One undo step each: three undos restore the original board and library.
+    ASSERT_TRUE(f.s.undo().ok());
+    ASSERT_TRUE(f.s.undo().ok());
+    ASSERT_TRUE(f.s.undo().ok());
+    EXPECT_EQ(f.s.project().findItem(f.id)->panel()->panel.material.str(), before);
+    EXPECT_EQ(f.s.project().libraries.materials.size(), count);
 }
 
 TEST(ProjectionEdit, EdgeMoveRefusals) {
@@ -384,7 +406,7 @@ TEST(ProjectionEdit, CabinetOutlineMapsToWidthHeightDepth) {
     EXPECT_EQ(c.s.revision(), rev);
 }
 
-TEST(ProjectionEdit, CabinetPartsMapToOutlineOrPlinthOrAreReadOnly) {
+TEST(ProjectionEdit, CabinetPartsMapToOutlineOrPlinthOrConvert) {
     Cabinet c;
     const auto front = projectParts(c.s, PV::Front);
     const ProjectedPart* side = nullptr;
@@ -402,13 +424,11 @@ TEST(ProjectionEdit, CabinetPartsMapToOutlineOrPlinthOrAreReadOnly) {
     EXPECT_EQ(side->edge(ViewSide::Left).mapping.kind, EdgeEditKind::CabinetParameter);
     EXPECT_EQ(side->edge(ViewSide::Left).mapping.parameter, "width");
     EXPECT_TRUE(side->edge(ViewSide::Left).mapping.assemblyNegative);
-    // Its inner edge (x = 18) has no parameter of its own.
-    EXPECT_EQ(side->edge(ViewSide::Right).mapping.kind, EdgeEditKind::ReadOnly);
-    EXPECT_NE(side->edge(ViewSide::Right).mapping.reason.find("generated from the construction"), std::string::npos);
-    ASSERT_NE(readOnly, nullptr);
-    const auto r = moveEdgeCommand(c.s.project(), *readOnly, readOnly->position + 5);
-    ASSERT_FALSE(r.ok());
-    EXPECT_EQ(r.error().code, core::ErrorCode::InvalidArgument);
+    // Its inner edge (x = 18) has no parameter of its own: moving it converts the cabinet first.
+    EXPECT_EQ(side->edge(ViewSide::Right).mapping.kind, EdgeEditKind::ConvertCabinet);
+    EXPECT_TRUE(side->edge(ViewSide::Right).mapping.editable());
+    EXPECT_NE(side->edge(ViewSide::Right).mapping.reason.find("converts the cabinet to panels"), std::string::npos);
+    EXPECT_EQ(readOnly, nullptr); // a square cabinet has no read-only edge any more
     // Moving the side's outer edge 0 -> -50 widens the cabinet to 850 to the left.
     ASSERT_TRUE(run(c.s, moveEdgeCommand(c.s.project(), side->edge(ViewSide::Left), -50)).ok());
     EXPECT_DOUBLE_EQ(param(c.s, c.id, "width"), 850);
@@ -766,6 +786,64 @@ TEST(ProjectionEdit, ViewGapsKeepOnlyInPlaneAxes) {
     ASSERT_EQ(back.size(), 1u);
     EXPECT_NEAR(back[0].from.x, -400, 1e-9);
     EXPECT_NEAR(back[0].to.x, -500, 1e-9);
+}
+
+
+TEST(ProjectionEdit, CabinetPartEdgeConvertsTheCabinetAndResizesThePart) {
+    Cabinet c;
+    const auto front = projectParts(c.s, PV::Front);
+    const ProjectedPart* side = nullptr;
+    for (const auto& p : front.parts)
+        if (p.role == domain::PartRole::Side && std::abs(p.rect.min.x) < 1e-9) side = &p;
+    ASSERT_NE(side, nullptr);
+    const std::string partId = side->partId;
+    const ProjectionEdge inner = side->edge(ViewSide::Right); // x = thickness
+    const double t = inner.position - inner.opposite;
+    const std::size_t items = c.s.project().items.size();
+    // Inner face of the left side 18 -> 25: the side becomes a 25 mm board (a material is added
+    // when the library has none), the outer face stays at x = 0.
+    auto command = moveEdgeCommand(c.s.project(), inner, inner.position + 7);
+    ASSERT_TRUE(command.ok()) << command.error().message;
+    EXPECT_EQ(command.value().label.key, kConvertAndResizeLabel);
+    ASSERT_TRUE(run(c.s, std::move(command)).ok());
+    const project::Item* left = c.s.project().findItem(c.id);
+    EXPECT_TRUE(left == nullptr || left->panel() == nullptr); // the cabinet item is gone (its id names the group)
+    EXPECT_FALSE(project::canExplode(c.s.project(), c.id));
+    const auto after = projectParts(c.s, PV::Front);
+    const ProjectedPart* converted = after.findPart(partId);
+    ASSERT_NE(converted, nullptr);
+    EXPECT_FALSE(converted->cabinetPart);
+    EXPECT_NEAR(converted->rect.min.x, 0, 1e-9);
+    EXPECT_NEAR(converted->rect.max.x, t + 7, 1e-9);
+    // ONE undo step brings the cabinet back with all its parameters.
+    ASSERT_TRUE(c.s.undo().ok());
+    EXPECT_TRUE(project::canExplode(c.s.project(), c.id));
+    EXPECT_EQ(c.s.project().items.size(), items);
+    EXPECT_DOUBLE_EQ(param(c.s, c.id, "width"), 800);
+}
+
+TEST(ProjectionEdit, CabinetPartEdgeConversionRefusalsChangeNothing) {
+    Cabinet c;
+    const auto front = projectParts(c.s, PV::Front);
+    const ProjectionEdge* convertible = nullptr;
+    for (const auto& p : front.parts)
+        for (const auto& e : p.edges)
+            if (e.mapping.kind == EdgeEditKind::ConvertCabinet && !convertible) convertible = &e;
+    ASSERT_NE(convertible, nullptr);
+    const auto rev = c.s.revision();
+    // Shrinking the part below 1 mm is refused before anything is converted.
+    const double towards = convertible->opposite - outwardSign(convertible->side) * 0.5;
+    auto r = moveEdgeCommand(c.s.project(), *convertible, towards);
+    ASSERT_FALSE(r.ok());
+    EXPECT_NE(r.error().message.find("at least 1 mm"), std::string::npos) << r.error().message;
+    // A stale edge (the part is no longer where the view says) is refused too.
+    auto stale = *convertible;
+    stale.position += 3;
+    stale.opposite += 3;
+    r = moveEdgeCommand(c.s.project(), stale, stale.position + 5);
+    ASSERT_FALSE(r.ok());
+    EXPECT_EQ(c.s.revision(), rev);
+    EXPECT_TRUE(project::canExplode(c.s.project(), c.id));
 }
 
 } // namespace
