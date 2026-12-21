@@ -9,6 +9,12 @@ The release workflow publishes the section whose heading matches the tag as the 
 ## [Unreleased]
 
 ### Added
+- **Projections: 2D modelling in the style of bCAD.**
+  - **Box selection**: left to right selects what lies inside the box, right to left everything it touches.
+  - **Stretch (E)**: a crossing box, then base and target points; crossed parts get longer or shorter, parts inside move.
+  - **Fill opening (I)**: point into the gap between panels to see its size, click to add shelves, partitions or a back / front sized to it, with count, setbacks and side clearance.
+  - **Move (V) and Copy (C) by base point and target point**, with repeated copies and live gaps to the neighbours; **Array (A)** by count and step or between two points (Shift+A); **Rotate 90°** (Shift+R, Ctrl+Shift+R); **Align** and **Distribute** to the first selected item.
+  - **Object snaps** to corners, intersections, midpoints, centres, perpendicular and nearest points, with tracking (F3 on / off), and **typed points**: `x,y`, `@dx,dy`, `@distance<angle`.
 - The Render tab draws profile parts (cornices, plinth and frame profiles, rails, tubes), mitred ends included, in the section's colour; aluminium and steel sections look metallic.
 - The render recognises Ukrainian material names (дуб, горіх, паркет, ламінат, мармур, граніт, бетон, цегла, плитка, алюміній, сталь, глянець, матовий…) as well as English ones when it picks textures and finishes. A floor named "Parquet" or «Паркет» renders as wood instead of tiles.
 
