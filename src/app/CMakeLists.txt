@@ -88,6 +88,7 @@ add_library(fos_app_core STATIC
     src/core/projection_transform.cpp
     src/core/projection_fill.cpp
     src/core/projection_select.cpp
+    src/core/projection_machining.cpp
     src/core/part_editing.cpp
     src/core/render_setup.cpp
     src/core/profile_tools.cpp
@@ -161,6 +162,7 @@ if(FOS_BUILD_TESTS)
         tests/core/projection_transform_tests.cpp
         tests/core/projection_fill_tests.cpp
         tests/core/projection_select_tests.cpp
+        tests/core/projection_machining_tests.cpp
         tests/core/project_tabs_tests.cpp
         tests/core/part_editing_tests.cpp
         tests/core/profile_tools_tests.cpp)
