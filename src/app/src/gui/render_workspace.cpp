@@ -3,6 +3,8 @@
 
 #include "fos/app/session.hpp"
 
+#include <algorithm>
+
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QComboBox>
@@ -139,7 +141,8 @@ RenderWorkspace::RenderWorkspace(Session& session, std::function<render::RenderC
     materials_->setHorizontalHeaderLabels({tr("Material"), tr("Finish"), tr("Texture"), tr("Colour"), tr("Roughness"),
                                            tr("Picture"), QString()});
     materials_->verticalHeader()->hide();
-    materials_->horizontalHeader()->setSectionResizeMode(kName, QHeaderView::Stretch);
+    // The panel is narrow: the picture stands next to the name, in sight without scrolling.
+    materials_->horizontalHeader()->moveSection(kPicture, kFinish);
     materials_->setSelectionMode(QAbstractItemView::NoSelection);
 
     auto* pl = new QVBoxLayout(panel);
@@ -326,6 +329,7 @@ void RenderWorkspace::refreshMaterials() {
         auto* name = new QTableWidgetItem(QString::fromStdString(m.name.empty() ? m.id.str() : m.name));
         name->setData(Qt::UserRole, QString::fromStdString(m.id.str()));
         name->setFlags(Qt::ItemIsEnabled);
+        name->setToolTip(name->text());
         materials_->setItem(row, kName, name);
         auto* finish = new QComboBox(materials_);
         finish->addItem(tr("Auto (%1)").arg(RenderText::finish(render::appearanceFor(m).finish)), -1);
@@ -378,7 +382,9 @@ void RenderWorkspace::refreshMaterials() {
         });
     }
     materials_->resizeColumnsToContents();
-    materials_->horizontalHeader()->setSectionResizeMode(kName, QHeaderView::Stretch);
+    // Long names are shortened with "…" (full name in the tooltip) to leave room for the picture.
+    constexpr int kNameWidth = 150;
+    materials_->setColumnWidth(kName, std::min(materials_->columnWidth(kName), kNameWidth));
     refreshing_ = false;
 }
 

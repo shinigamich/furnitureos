@@ -8,6 +8,7 @@
 #include <QDialog>
 #include <QDoubleSpinBox>
 #include <QFile>
+#include <QHeaderView>
 #include <QImage>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -58,6 +59,8 @@ TEST(GuiRenderPicture, ChooseClearUndoAndMissingFile) {
     const auto material = [&] { return s.project().libraries.materials.at(0); };
     const std::string before = material().texture;
     ASSERT_NE(pictureButton(r), nullptr);
+    // In sight without scrolling: right after the material name.
+    EXPECT_EQ(r.materialTable()->horizontalHeader()->visualIndex(5), 1);
 
     onDialog([&](QDialog& d) {
         d.findChild<QLineEdit*>(QStringLiteral("pictureFile"))->setText(file);
