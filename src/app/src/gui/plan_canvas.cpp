@@ -596,8 +596,19 @@ void PlanCanvas::render(QPainter& p, double scale, QPointF origin, double textPi
         const QPointF c = map(f.bounds.center().x, f.bounds.center().y);
         const QString name = QString::fromStdString(f.name);
         const QString size = planSizeText(f.bounds.width(), f.bounds.height());
-        p.drawText(QPointF(c.x() - fm.horizontalAdvance(name) / 2, c.y() - 2), name);
-        p.drawText(QPointF(c.x() - fm.horizontalAdvance(size) / 2, c.y() + fm.ascent()), size);
+        // Kept inside the footprint, so neighbours stay readable: down to 60 % of the text size,
+        // then the name is shortened in the middle (its number stays) and the size left out.
+        const double room = f.bounds.width() * scale * 0.94;
+        const double widest = std::max(fm.horizontalAdvance(name), fm.horizontalAdvance(size));
+        const double k = widest > 0 ? std::clamp(room / widest, 0.6, 1.0) : 1.0;
+        const QString shownName = fm.elidedText(name, Qt::ElideMiddle, room / k);
+        p.save();
+        p.translate(c);
+        p.scale(k, k);
+        p.drawText(QPointF(-fm.horizontalAdvance(shownName) / 2, -2), shownName);
+        if (fm.horizontalAdvance(size) * k <= room + 0.5)
+            p.drawText(QPointF(-fm.horizontalAdvance(size) / 2, fm.ascent()), size);
+        p.restore();
     }
 
     // Gaps along X.
