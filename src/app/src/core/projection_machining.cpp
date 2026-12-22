@@ -8,6 +8,7 @@
 #include "fos/geometry/contour.hpp"
 #include "fos/geometry/polygon.hpp"
 #include "fos/machining/face.hpp"
+#include "fos/project/explode.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -391,7 +392,7 @@ std::vector<PartMachining> projectedMachining(const project::Project& project, c
     return out;
 }
 
-std::optional<ProjectedMachining> machiningAt(const std::vector<PartMachining>& parts, Vec2 point, double tolerance) {
+const ProjectedMachining* machiningAt(const PartMachining& part, Vec2 point, double tolerance) {
     const auto hits = [&](const ProjectedMachining& m) {
         if (m.side) return m.rect.inflated(tolerance).contains(point);
         if (m.kind == MachiningKind::Hole) return geometry::length(point - m.centre) <= m.diameter / 2 + tolerance;
@@ -406,16 +407,19 @@ std::optional<ProjectedMachining> machiningAt(const std::vector<PartMachining>& 
         }
         return false;
     };
-    for (auto part = parts.rbegin(); part != parts.rend(); ++part) {
-        const ProjectedMachining* best = nullptr;
-        for (const auto& m : part->features) {
-            if (!hits(m)) continue;
-            if (best == nullptr || (best->hidden && !m.hidden) ||
-                (best->hidden == m.hidden && m.rect.area() < best->rect.area()))
-                best = &m;
-        }
-        if (best != nullptr) return *best;
+    const ProjectedMachining* best = nullptr;
+    for (const auto& m : part.features) {
+        if (!hits(m)) continue;
+        if (best == nullptr || (best->hidden && !m.hidden) ||
+            (best->hidden == m.hidden && m.rect.area() < best->rect.area()))
+            best = &m;
     }
+    return best;
+}
+
+std::optional<ProjectedMachining> machiningAt(const std::vector<PartMachining>& parts, Vec2 point, double tolerance) {
+    for (auto part = parts.rbegin(); part != parts.rend(); ++part)
+        if (const auto* m = machiningAt(*part, point, tolerance)) return *m;
     return std::nullopt;
 }
 
@@ -572,6 +576,13 @@ core::Result<project::Command> setMachiningCommand(const project::Project& proje
                 lacks(values.width.has_value(), "width");
                 set(s.through, values.through);
             }
+            if constexpr (std::is_same_v<S, HoleRow>) {
+                set(s.pitch, values.pitch);
+                set(s.count, values.count);
+            } else {
+                lacks(values.pitch.has_value(), "pitch");
+                lacks(values.count.has_value(), "number of holes");
+            }
             if constexpr (!hole && !groove) set(s.cornerRadius, values.cornerRadius);
             else lacks(values.cornerRadius.has_value(), "corner radius");
         },
@@ -650,6 +661,66 @@ core::Result<project::Command> setMachiningDistanceCommand(const project::Projec
     // Growing the distance from an edge moves away from it, against its outward direction.
     const double shift = (*current - distance) * outwardSign(side);
     return moveMachiningCommand(project, resolved, view, feature, isVertical(side) ? Vec2{shift, 0} : Vec2{0, shift});
+}
+
+namespace {
+
+/// The panel item that carries `partId` in the converted project, with its resolved model.
+core::Result<project::Command> editConverted(const project::Project& converted, const std::string& partId,
+                                             const PanelEdit& edit) {
+    auto resolved = project::resolve(converted);
+    if (!resolved) return resolved.error();
+    for (const auto& a : resolved.value().model.assemblies)
+        if (a.findPart(domain::PartId(partId)) != nullptr) return edit(converted, resolved.value(), a.id.str());
+    return invalid("Part '" + partId + "' is missing after converting the cabinet to panels.", partId);
+}
+
+} // namespace
+
+core::Result<project::Command> convertAndEditCommand(const project::Project& project, const std::string& itemId,
+                                                     const std::string& partId, PanelEdit edit) {
+    const project::Item* item = project.findItem(itemId);
+    if (item == nullptr)
+        return core::makeError(core::ErrorCode::NotFound, "The project has no furniture item \"" + itemId + "\".", itemId);
+    if (!project::canExplode(project, itemId))
+        return invalid("'" + item->name() + "' cannot be converted to panels.", itemId);
+    project::Project copy = project;
+    project::Command explode = project::commands::explodeToPanels(itemId);
+    if (auto r = explode.apply(copy); !r) return r.error();
+    auto check = editConverted(copy, partId, edit);
+    if (!check) return check.error();
+    if (auto r = check.value().apply(copy); !r) return r.error();
+    std::string partName = partId;
+    for (const auto& i : copy.items)
+        if (const auto* panel = i.panel(); panel != nullptr && panel->panel.id.str() == partId) partName = i.name();
+
+    project::Command change;
+    change.label = check.value().label;
+    change.apply = [partId, edit = std::move(edit)](project::Project& p) -> core::Result<project::Affected> {
+        auto inner = editConverted(p, partId, edit);
+        if (!inner) return inner.error();
+        return inner.value().apply(p);
+    };
+    std::vector<project::Command> list;
+    list.push_back(std::move(explode));
+    list.push_back(std::move(change));
+    return groupCommands({kConvertAndEditLabel, {item->name(), partName}}, std::move(list));
+}
+
+std::optional<ProjectedMachining> sameMachining(const std::vector<PartMachining>& parts,
+                                                const ProjectedMachining& feature) {
+    const auto same = [](double a, double b) { return std::abs(a - b) <= 1e-4; };
+    for (const PartMachining& part : parts) {
+        if (part.partId != feature.partId) continue;
+        for (const ProjectedMachining& m : part.features)
+            if (m.kind == feature.kind && m.face == feature.face && m.through == feature.through &&
+                same(m.diameter, feature.diameter) && same(m.width, feature.width) && same(m.depth, feature.depth) &&
+                geometry::length(m.centre - feature.centre) <= 1e-4 &&
+                geometry::length(m.rect.min - feature.rect.min) <= 1e-4 &&
+                geometry::length(m.rect.max - feature.rect.max) <= 1e-4)
+                return m;
+    }
+    return std::nullopt;
 }
 
 } // namespace fos::app

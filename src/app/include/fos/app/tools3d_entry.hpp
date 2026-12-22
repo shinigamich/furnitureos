@@ -47,8 +47,9 @@ private:
     QString text_;
 };
 
-/// What a ValueFields field holds (chooses the parser of its typed text).
-enum class ValueKind { Length, Angle };
+/// What a ValueFields field holds (chooses the parser of its typed text and
+/// the unit shown). Count: a number of pieces, no unit; the tool checks that it is whole.
+enum class ValueKind { Length, Angle, Count };
 
 /// One field of the on-canvas value box: caption, kind, the live value the tool shows while
 /// the user drags (mm or degrees) and the text typed into it (empty = use the live value).

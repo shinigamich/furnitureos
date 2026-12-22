@@ -14,6 +14,7 @@
 #include "interior_hardware_dialogs.hpp"
 #include "fos/viewport/viewport_widget.hpp"
 #include "view_navigation.hpp"
+#include "fos/app/view_visibility.hpp"
 #include "main_window.hpp"
 #include "part_convert.hpp"
 #include "project_host.hpp"
@@ -310,7 +311,8 @@ void MainWindow::buildMenus() {
     view->addSeparator();
     view->addAction(a_.measure);
     view->addAction(a_.section);
-    installViewNavigation(*this, *viewport_, session_, *view, a_.shaded->actionGroup(), allActions_);
+    installViewNavigation(*this, *viewport_, session_, *view, a_.shaded->actionGroup(), allActions_,
+                          [this](const ViewVisibility& vis) { projections_->setVisibility(vis.hidden(), vis.isolated()); });
     view->addSeparator();
     QAction* labels = view->addAction(tr("Toolbar &labels"));
     labels->setObjectName(QStringLiteral("actionToolbarLabels"));
@@ -331,7 +333,7 @@ void MainWindow::buildMenus() {
     projectMenu->addAction(a_.showQuote);
     projectMenu->addAction(a_.showPacking);
 
-    QMenu* help = menuBar()->addMenu(tr("&Help"));
+    QMenu* help = menuBar()->addMenu(tr("He&lp")); // not Alt+H: that is Show all
     help->addAction(tr("&Welcome…"), this, &MainWindow::showWelcome);
     help->addAction(a_.shortcuts);
     help->addAction(a_.checkUpdates);
@@ -443,6 +445,7 @@ void MainWindow::buildWorkspaceToolBars() {
         {projections_, projections_->toolBar()},
     };
     std::vector<std::pair<QWidget*, QToolBar*>> list(std::begin(bars), std::end(bars));
+    projections_->setVisibilityActions({named("actionHideSelected"), named("actionIsolateSelected"), named("actionShowAll")});
     addToolBar(projections_->toolBar());
 
     // Workspace tab icons (the same set).

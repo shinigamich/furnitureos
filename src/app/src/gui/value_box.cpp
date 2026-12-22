@@ -13,6 +13,7 @@ namespace fos::app::gui {
 namespace {
 
 QString unitOf(const ValueField& f) {
+    if (f.kind == ValueKind::Count) return {};
     return f.kind == ValueKind::Angle ? QStringLiteral("°")
                                       : QCoreApplication::translate("fos::app::gui::ValueBox", "mm");
 }
@@ -21,14 +22,14 @@ QString unitOf(const ValueField& f) {
 
 QString valueFieldText(const ValueField& field) {
     if (!field.typed.isEmpty()) return field.typed;
-    return QString::number(field.live, 'f', 1);
+    return QString::number(field.live, 'f', field.kind == ValueKind::Count ? 0 : 1);
 }
 
 QString valueBoxSummary(const QString& caption, const ValueFields& fields) {
     QStringList parts;
     for (const auto& f : fields.fields())
-        parts << (f.label.isEmpty() ? QString() : f.label + QLatin1Char(' ')) + valueFieldText(f) + QLatin1Char(' ') +
-                     unitOf(f);
+        parts << (f.label.isEmpty() ? QString() : f.label + QLatin1Char(' ')) + valueFieldText(f) +
+                     (unitOf(f).isEmpty() ? QString() : QLatin1Char(' ') + unitOf(f));
     return caption + QStringLiteral(": ") + parts.join(QStringLiteral(", "));
 }
 

@@ -7,7 +7,11 @@
 /// shared scale and aligned axes; Ctrl+0 toggles). Tools: Select (S), Draw panel (R), Mirror
 /// (M), Scale (K), Stretch (E), Fill opening (I), Move (V), Copy (C), Array between points
 /// (Shift+A); actions on the selection: Array (A), Rotate 90° (Shift+R / Ctrl+Shift+R), Align,
-/// Distribute, Delete; object snaps (F3) and their menu. A hint line under the views says what
+/// Distribute, Delete; object snaps (F3) and their menu. Shape tools (Round corner W, Chamfer
+/// Shift+W, Notch N, Opening rectangle Shift+N, Opening circle), machining tools (Hole D, Hole row
+/// Shift+D, Groove J, Pocket Shift+J) and Measure (L). Related tools share a drop-down button that
+/// remembers the last one used. Hide / Isolate / Show all (H, Shift+H, Alt+H) are the 3D view's
+/// actions and act on both. A hint line under the views says what
 /// the active tool expects next. Every edit is a core command of fos/app/projection_edit.hpp (one
 /// undo step); the selection is the session's, shared with every other view of the application.
 #include "fos/app/projection_edit.hpp"
@@ -26,6 +30,7 @@ class QActionGroup;
 class QGridLayout;
 class QLabel;
 class QToolBar;
+class QToolButton;
 
 namespace fos::app {
 class Session;
@@ -36,6 +41,8 @@ namespace fos::app::gui {
 class ProjectionCanvas;
 class ProjectionController;
 class ProjectionFillOptionsBar;
+class ProjectionMachiningOptionsBar;
+enum class ProjectionTool;
 
 class ProjectionWorkspace : public QWidget {
     Q_OBJECT
@@ -59,6 +66,14 @@ public:
     ProjectionCanvas* activeCanvas() const;
     /// Options bar of the Fill opening tool (shown in the toolbar while that tool is active).
     ProjectionFillOptionsBar* fillOptionsBar() const noexcept { return fillBar_; }
+    /// Options bar of the machining tools and Opening rectangle.
+    ProjectionMachiningOptionsBar* machiningOptionsBar() const noexcept { return machiningBar_; }
+
+    /// Hide / isolate state of the 3D view (part ids, view_visibility.hpp): the same parts are
+    /// hidden here.
+    void setVisibility(const std::vector<std::string>& hidden, const std::vector<std::string>& isolated);
+    /// The application's Hide / Isolate / Show all actions, offered in the toolbar too.
+    void setVisibilityActions(const std::vector<QAction*>& actions);
 
     ProjectionView currentView() const;
     /// Shows `view` in the single large view (leaves the 3-view layout).
@@ -83,6 +98,8 @@ protected:
 private:
     void buildToolBar();
     void syncActions();
+    /// A drop-down button of related tools; its face is the last one used (kept in the settings).
+    QToolButton* addToolGroup(const char* name, const QString& title, const std::vector<ProjectionTool>& tools);
 
     Session& session_;
     ProjectionController* controller_ = nullptr;
@@ -101,6 +118,17 @@ private:
     QAction* threeAction_ = nullptr;
     QAction* fillBarAction_ = nullptr;
     ProjectionFillOptionsBar* fillBar_ = nullptr;
+    QAction* machiningBarAction_ = nullptr;
+    ProjectionMachiningOptionsBar* machiningBar_ = nullptr;
+    QAction* showMachining_ = nullptr;
+    QToolButton* viewButton_ = nullptr;
+    QToolButton* visibilityButton_ = nullptr;
+    QAction* visibilityAction_ = nullptr;
+    struct ToolGroup {
+        QToolButton* button = nullptr;
+        std::vector<ProjectionTool> tools;
+    };
+    std::vector<ToolGroup> groups_;
     QLabel* stepHint_ = nullptr;
     ProjectionCanvas* lastActive_ = nullptr;
 };

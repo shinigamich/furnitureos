@@ -17,12 +17,20 @@
 /// point, a typed coordinate line (x,y / @dx,dy / @dist<angle / distance, opened by typing while
 /// a point is expected) and live gaps to the neighbours while moving.
 ///
+/// Machining and shape (projection_canvas_features.cpp, painted by projection_canvas_details.cpp):
+/// the holes, grooves, pockets and openings of every part are drawn in its rectangle and can be
+/// selected, dragged, edited and deleted; live distances to the panel edges; the shape tools
+/// (Round corner, Chamfer, Notch, openings), the machining tools (Hole, Hole row, Groove, Pocket)
+/// and Measure. Their geometry is computed once per model revision (never on a mouse move).
+///
 /// Coordinates: view (u, v) in mm as fos/app/projection_edit.hpp (+v up on screen); the shared
 /// ProjectionCamera maps them to pixels. The canvas never changes the project itself: every
 /// edit is a core command run by the controller (one undo step).
 #include "fos/app/projection_edit.hpp"
 #include "fos/app/projection_fill.hpp"
+#include "fos/app/projection_machining.hpp"
 #include "fos/app/projection_osnap.hpp"
+#include "fos/app/projection_shape.hpp"
 #include "fos/app/tools3d_entry.hpp"
 #include "projection_controller.hpp"
 
@@ -34,6 +42,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 class QLineEdit;
@@ -49,6 +58,25 @@ struct ProjectionDimension {
     QRectF label;           ///< Clickable label rectangle, pixels.
     bool editable = true;
     std::function<core::Result<project::Command>(const project::Project&, double)> command;
+    /// Used instead of `command` when set: applies the typed value itself.
+    std::function<void(double)> apply;
+};
+
+/// A through opening of a shaped part in view coordinates.
+struct ProjectedOpening {
+    std::string itemId, partId;
+    int index = 0;               ///< In the part's list of openings.
+    geometry::Polygon2 polygon;
+    geometry::Rect2 rect;
+};
+
+/// What the Measure tool measured (view mm).
+struct ProjectionMeasure {
+    geometry::Vec2 from, to;
+    double du() const noexcept { return to.x - from.x; }
+    double dv() const noexcept { return to.y - from.y; }
+    double distance() const noexcept;
+    double angle() const noexcept;  ///< Degrees counter-clockwise from the right, [0, 360).
 };
 
 /// The rectangle of `edge`'s part with that edge moved to `position` (drag preview), view mm.
@@ -114,6 +142,19 @@ public:
     /// Opens the value box "Array": number of copies and step (→, ↑) for the selection.
     void openArrayEntry();
 
+    /// Machining of the visible parts, far to near (empty while machining is switched off).
+    const std::vector<PartMachining>& machining() const;
+    /// Openings of the visible parts seen face-on.
+    const std::vector<ProjectedOpening>& openings() const;
+    /// How often machining() was computed (tests: once per model revision).
+    int machiningComputations() const noexcept { return detailComputations_; }
+    /// The selected machining feature as found in the current projection.
+    std::optional<ProjectedMachining> selectedMachining() const;
+    /// The corner highlighted by Round corner / Chamfer (view mm).
+    std::optional<geometry::Vec2> hoveredCorner() const;
+    /// The measurement shown by the Measure tool (complete, or live after the first point).
+    std::optional<ProjectionMeasure> measurement() const;
+
 signals:
     /// Home: fit the model into the views (the workspace fits every visible view).
     void fitRequested();
@@ -130,7 +171,7 @@ protected:
     void leaveEvent(QEvent* event) override;
 
 private:
-    enum class Drag { None, Pending, Pan, RightPending, Edge, Move, Draw, Box };
+    enum class Drag { None, Pending, Pan, RightPending, Edge, Move, Draw, Box, Feature };
     using Commit = std::function<void(const std::vector<std::optional<double>>& typed)>;
 
     // projection_canvas.cpp: painting
@@ -193,6 +234,60 @@ private:
     void paintOpening(QPainter& p) const;
     void paintGaps(QPainter& p, const std::vector<std::string>& items, geometry::Vec2 delta);
 
+    // projection_canvas_features.cpp: machining, shape and measure tools
+    /// A part the shape and machining tools work on.
+    struct Target {
+        std::string itemId, partId;
+        geometry::Rect2 rect;
+        drawings::PanelAspect aspect = drawings::PanelAspect::FaceOn;
+    };
+    /// A corner of a face-on panel under the cursor.
+    struct CornerTarget {
+        std::string itemId, partId;
+        geometry::Vec2 point;
+    };
+    void updateDetails() const;
+    const std::vector<geometry::Vec2>& detailPoints(bool centres) const;
+    std::optional<ProjectionFeatureKey> featureAt(QPointF pixel, const ProjectionHit& hit) const;
+    std::optional<ProjectedMachining> findMachining(const ProjectionFeatureKey& key) const;
+    const ProjectedOpening* findOpening(const ProjectionFeatureKey& key) const;
+    std::optional<Target> targetAt(geometry::Vec2 point) const;
+    std::optional<Target> targetOf(const geometry::Rect2& rect) const;
+    std::optional<CornerTarget> cornerTargetAt(geometry::Vec2 point) const;
+    /// The hole centre the core will use: mid-thickness when drilling into an edge.
+    geometry::Vec2 holePoint(const Target& target, geometry::Vec2 point) const;
+    /// `point` moved onto the horizontal or vertical line through the first picked point.
+    geometry::Vec2 straightened(geometry::Vec2 point) const;
+    void updateToolHover(QPointF pixel);
+    void selectFeature(const ProjectionHit& hit, const ProjectionFeatureKey& key);
+    void beginFeatureDrag(const ProjectedMachining& feature);
+    void updateFeatureDrag(QPointF pixel, bool noSnap);
+    void finishFeatureDrag(geometry::Vec2 delta);
+    geometry::Vec2 allowedDelta(const ProjectedMachining& feature, geometry::Vec2 delta) const;
+    void openFeatureEntry(const ProjectedMachining& feature);
+    void nudgeFeature(geometry::Vec2 delta);
+    void pickCorner(geometry::Vec2 point);
+    void pickShapePoint(geometry::Vec2 point);
+    void finishOpeningCircle(double diameter);
+    void finishRectangle(const geometry::Rect2& rect);
+    void placeMachining(const QString& what, const Target& target,
+                        const std::function<core::Result<MachiningPlan>(const project::Project&, const project::Resolved&,
+                                                                        const std::string&)>& plan);
+    QString featureText(const ProjectionFeatureKey& key) const;
+    QString featureStepHint() const;
+
+    // projection_canvas_details.cpp: painting of parts' machining and of the tools above
+    void paintPartDetails(QPainter& p, const ProjectedPart& part) const;
+    void paintFeature(QPainter& p, const ProjectedMachining& m, const QPen& pen, const QBrush& brush, bool marks) const;
+    void paintFeatureSelection(QPainter& p);
+    void paintFeatureTools(QPainter& p);
+    void paintMeasure(QPainter& p, const ProjectionMeasure& m) const;
+    void paintHiddenIndicator(QPainter& p) const;
+    /// Distances from `at` to the sides of `rect`; `sides` lists the ones shown.
+    void paintEdgeDistances(QPainter& p, geometry::Vec2 at, const geometry::Rect2& rect,
+                            const std::vector<ViewSide>& sides,
+                            const std::function<std::function<void(double)>(ViewSide)>& apply);
+
     ProjectionController& controller_;
     ProjectionView view_;
     mutable Projection projection_;
@@ -240,6 +335,21 @@ private:
     QString openingError_;
     QString inputError_;                  ///< Refused typed coordinate (shown as the hint).
     QLineEdit* coordLine_ = nullptr;
+
+    // Machining, shape and measure tools
+    mutable bool detailsStale_ = true;
+    mutable int detailComputations_ = 0;
+    mutable std::vector<PartMachining> machining_;
+    mutable std::unordered_map<std::string, std::size_t> machiningOfPart_;
+    mutable std::vector<ProjectedOpening> openings_;
+    mutable std::vector<geometry::Vec2> centres_, corners_;  ///< Extra object snap points.
+    std::optional<ProjectionFeatureKey> featureHover_, pressFeature_;
+    std::optional<ProjectedMachining> dragFeature_;
+    geometry::Vec2 featureDelta_;
+    std::optional<Target> target_;        ///< Panel under the cursor (machining tools).
+    std::optional<CornerTarget> corner_;  ///< Corner under the cursor, or being edited.
+    std::optional<ProjectionMeasure> measure_;
+    double circleDiameter_ = 0;           ///< Opening circle: the size shown.
 };
 
 } // namespace fos::app::gui

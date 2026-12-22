@@ -28,6 +28,7 @@ constexpr double kToolDragPixels = 4.0;
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Fill opening with {0}"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Fill opening with {0} panels"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Convert {0} to panels and resize {1}"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Convert {0} to panels and change {1}"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Resize {0}"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Set thickness of {0} to {1}"),
 };
@@ -93,7 +94,17 @@ void ProjectionCanvas::pickPoint(geometry::Vec2 uv, Qt::KeyboardModifiers mods) 
     switch (tool()) {
     case ProjectionTool::Select: break;
     case ProjectionTool::Fill: fillAt(uv); break;
+    case ProjectionTool::RoundCorner:
+    case ProjectionTool::Chamfer: pickCorner(uv); break;
+    case ProjectionTool::OpeningCircle:
+    case ProjectionTool::Hole:
+    case ProjectionTool::HoleRow:
+    case ProjectionTool::Groove:
+    case ProjectionTool::Measure: pickShapePoint(uv); break;
     case ProjectionTool::DrawPanel:
+    case ProjectionTool::Notch:
+    case ProjectionTool::OpeningRect:
+    case ProjectionTool::Pocket:
         if (drag_ != Drag::Draw) {
             startDraw(uv);
         } else {
@@ -134,7 +145,7 @@ void ProjectionCanvas::pickPoint(geometry::Vec2 uv, Qt::KeyboardModifiers mods) 
         if (tool() == ProjectionTool::ArrayBetween) {
             picks_.clear();
             const geometry::Vec2 total = target - base;
-            openEntry(tr("Array"), {{tr("Copies"), ValueKind::Length, double(controller_.arrayCount()), {}}},
+            openEntry(tr("Array"), {{tr("Copies"), ValueKind::Count, double(controller_.arrayCount()), {}}},
                       [this, total](const std::vector<std::optional<double>>& typed) {
                           const double n = typed.empty() || !typed[0] ? controller_.arrayCount() : *typed[0];
                           if (!std::isfinite(n) || std::round(n) < 1 || std::fabs(n - std::round(n)) > 1e-9) {
@@ -160,7 +171,7 @@ void ProjectionCanvas::pickPoint(geometry::Vec2 uv, Qt::KeyboardModifiers mods) 
 }
 
 void ProjectionCanvas::runStretch(geometry::Rect2 box, geometry::Vec2 delta) {
-    const auto* r = controller_.session().resolved();
+    const auto* r = controller_.visibleResolved(); // hidden parts are not crossed by the box
     if (!r) return;
     const auto plan = stretchInViewCommand(controller_.session().project(), *r, view_, box, delta);
     if (!plan) {
@@ -219,6 +230,14 @@ void ProjectionCanvas::toolPress(QPointF pixel, Qt::KeyboardModifiers mods) {
         }
         pickPoint(snapPoint(toView(pixel), noSnap), mods);
         return;
+    case ProjectionTool::Hole:
+    case ProjectionTool::HoleRow:
+    case ProjectionTool::Groove:
+        // The panel under the cursor, not one that only shares the snapped point.
+        if (picks_.empty()) target_ = targetAt(toView(pixel));
+        [[fallthrough]];
+    case ProjectionTool::OpeningCircle:
+    case ProjectionTool::Measure: pickPoint(snapPoint(toView(pixel), noSnap), mods); return;
     default: return;
     }
 }
@@ -284,7 +303,7 @@ void ProjectionCanvas::updateFillHover(geometry::Vec2 point) {
 }
 
 void ProjectionCanvas::fillAt(geometry::Vec2 point) {
-    const auto* r = controller_.session().resolved();
+    const auto* r = controller_.visibleResolved(); // the opening between the parts that are seen
     if (!r) return;
     lastPoint_ = point;
     FillOptions options = controller_.fillOptions();
@@ -311,7 +330,7 @@ void ProjectionCanvas::openArrayEntry() {
     const geometry::Rect2 box = controller_.selectionRect(view_);
     const double stepU = box.empty() ? 100.0 : box.width();
     openEntry(tr("Array"),
-              {{tr("Copies"), ValueKind::Length, double(controller_.arrayCount()), {}},
+              {{tr("Copies"), ValueKind::Count, double(controller_.arrayCount()), {}},
                {tr("→"), ValueKind::Length, stepU, {}},
                {tr("↑"), ValueKind::Length, 0.0, {}}},
               [this, stepU](const std::vector<std::optional<double>>& typed) {
@@ -378,6 +397,7 @@ bool ProjectionCanvas::applyCoordinateInput() {
         return false;
     }
     closeCoordinateInput();
+    if (picks_.empty()) target_.reset(); // the panel at the typed point, not under the cursor
     pickPoint(parsed.value().point);
     return true;
 }
@@ -431,6 +451,11 @@ bool ProjectionCanvas::toolKey(QKeyEvent* event) {
     case Qt::Key_I: controller_.setTool(ProjectionTool::Fill); return true;
     case Qt::Key_V: controller_.setTool(ProjectionTool::Move); return true;
     case Qt::Key_C: controller_.setTool(ProjectionTool::Copy); return true;
+    case Qt::Key_D: controller_.setTool(shift ? ProjectionTool::HoleRow : ProjectionTool::Hole); return true;
+    case Qt::Key_J: controller_.setTool(shift ? ProjectionTool::Pocket : ProjectionTool::Groove); return true;
+    case Qt::Key_W: controller_.setTool(shift ? ProjectionTool::Chamfer : ProjectionTool::RoundCorner); return true;
+    case Qt::Key_N: controller_.setTool(shift ? ProjectionTool::OpeningRect : ProjectionTool::Notch); return true;
+    case Qt::Key_L: controller_.setTool(ProjectionTool::Measure); return true;
     case Qt::Key_A:
         if (shift) controller_.setTool(ProjectionTool::ArrayBetween);
         else openArrayEntry();
@@ -452,12 +477,37 @@ QString ProjectionCanvas::stepHint() const {
                        "cursor; Enter applies"));
     switch (tool()) {
     case ProjectionTool::Select:
+        if (entryOpen_ && controller_.selectedFeature())
+            return tr("Type the value (Tab: next field), Enter applies · Esc cancels");
+        if (const auto key = drag_ == Drag::Box ? std::nullopt
+                              : featureHover_    ? featureHover_
+                                                 : controller_.selectedFeature()) {
+            const QString text = featureText(*key);
+            if (!text.isEmpty() && key->cutout >= 0)
+                return key == controller_.selectedFeature() ? text + tr(" · Del deletes it")
+                                                            : text + tr(" · click selects it");
+            if (!text.isEmpty())
+                return key == controller_.selectedFeature()
+                           ? text + tr(" · drag moves it, click a distance to type it, double-click edits the values, "
+                                       "Del deletes it")
+                           : text + tr(" · click selects it, double-click edits the values");
+        }
         if (drag_ == Drag::Box)
             return boxEnd_.x() < boxStart_.x()
                        ? tr("Crossing: selects everything the box touches (Shift adds, Ctrl toggles)")
                        : tr("Window: selects what lies completely inside the box (Shift adds, Ctrl toggles)");
         return tr("Select: click a part (Ctrl adds), drag on empty space to box-select (left to right: inside only, "
                   "right to left: touching too); drag edges to resize, parts to move");
+    case ProjectionTool::RoundCorner:
+    case ProjectionTool::Chamfer:
+    case ProjectionTool::Notch:
+    case ProjectionTool::OpeningRect:
+    case ProjectionTool::OpeningCircle:
+    case ProjectionTool::Hole:
+    case ProjectionTool::HoleRow:
+    case ProjectionTool::Groove:
+    case ProjectionTool::Pocket:
+    case ProjectionTool::Measure: return featureStepHint();
     case ProjectionTool::DrawPanel:
         if (drag_ == Drag::Draw)
             return join(tr("Draw panel: click the opposite corner, type the size (600x400 Enter) or @dx,dy"));

@@ -14,7 +14,11 @@
 #include <QMenu>
 #include <QSettings>
 
+#include <algorithm>
 #include <functional>
+#include <iterator>
+#include <string>
+#include <vector>
 
 namespace fos::app::gui {
 
@@ -22,10 +26,26 @@ namespace {
 const char* const kProjectionKey = "view/orthographicDefault";
 const char* const kPivotKey = "view/orbitPivot";
 
-/// Pushes the hide/isolate state to the viewport.
-void push(viewport::ViewportWidget& vp, const ViewVisibility& vis) {
-    vp.setIsolatedParts(vis.isolated());
-    vp.setHiddenParts(vis.hidden());
+std::vector<std::string> modelPartIds(const Session& session) {
+    std::vector<std::string> ids;
+    if (session.resolved())
+        for (const auto& a : session.resolved()->model.assemblies)
+            for (const auto& p : a.parts) ids.push_back(p.id.str());
+    std::sort(ids.begin(), ids.end());
+    return ids;
+}
+
+/// Parts added while something is isolated (drawn, copied, ...) are shown too: they were just made.
+bool isolateNewParts(ViewVisibility& vis, const std::vector<std::string>& before, const std::vector<std::string>& now) {
+    if (vis.isolated().empty()) return false;
+    std::vector<std::string> shown = vis.isolated();
+    const auto old = shown.size();
+    std::set_difference(now.begin(), now.end(), before.begin(), before.end(), std::back_inserter(shown));
+    if (shown.size() == old) return false;
+    const std::vector<std::string> hidden = vis.hidden();
+    vis.isolate(shown); // clears the hidden set
+    vis.hide(hidden);
+    return true;
 }
 
 struct Toggle {
@@ -55,10 +75,17 @@ void applyStoredViewSettings(viewport::ViewportWidget& vp) {
 }
 
 void installViewNavigation(QMainWindow& window, viewport::ViewportWidget& vp, Session& session, QMenu& view,
-                           QActionGroup* displayModes, QList<QAction*>& allActions) {
+                           QActionGroup* displayModes, QList<QAction*>& allActions,
+                           const std::function<void(const ViewVisibility&)>& visibilityChanged) {
     auto* vis = new ViewVisibility; // owned by the guard object below
     auto* owner = new QObject(&window);
     QObject::connect(owner, &QObject::destroyed, [vis] { delete vis; });
+    // Pushes the hide / isolate state to the viewport and the other views.
+    auto push = [&vp, vis, visibilityChanged] {
+        vp.setIsolatedParts(vis->isolated());
+        vp.setHiddenParts(vis->hidden());
+        if (visibilityChanged) visibilityChanged(*vis);
+    };
     // Background gradient from the theme (ThemeColors::viewTop / viewBottom), live on changes.
     auto applyTheme = [&vp] {
         const auto& c = ThemeManager::instance().colors();
@@ -87,21 +114,26 @@ void installViewNavigation(QMainWindow& window, viewport::ViewportWidget& vp, Se
                             [&vp] { vp.zoomToSelection(); });
     zoomSel->setToolTip(QObject::tr("Frame the selected parts (everything when nothing is selected)"));
     QAction* hide = make(QObject::tr("&Hide selected"), QKeySequence(Qt::Key_H), "actionHideSelected",
-                         [&vp, vis, selected] { if (vis->hide(selected())) push(vp, *vis); });
-    hide->setToolTip(QObject::tr("Hide the selection in the 3D view (the project is not changed)"));
+                         [vis, push, selected] { if (vis->hide(selected())) push(); });
+    hide->setToolTip(QObject::tr("Hide the selection in the 3D view and in Projections (the project is not changed)"));
     QAction* isolate = make(QObject::tr("&Isolate selected"), QKeySequence(Qt::SHIFT | Qt::Key_H), "actionIsolateSelected",
-                            [&vp, vis, selected] { if (vis->isolate(selected())) push(vp, *vis); });
-    isolate->setToolTip(QObject::tr("Show only the selection in the 3D view"));
-    QAction* showAll = make(QObject::tr("Show &all"), QKeySequence(Qt::ALT | Qt::Key_H), "actionShowAll", [&vp, vis] {
+                            [vis, push, selected] { if (vis->isolate(selected())) push(); });
+    isolate->setToolTip(QObject::tr("Show only the selection in the 3D view and in Projections"));
+    QAction* showAll = make(QObject::tr("Show &all"), QKeySequence(Qt::ALT | Qt::Key_H), "actionShowAll", [vis, push] {
         vis->showAll();
-        push(vp, *vis);
+        push();
     });
-    QObject::connect(&session, &Session::projectChanged, owner, [&vp, &session, vis] {
-        if (session.resolved() && vis->prune(session.resolved()->model)) push(vp, *vis);
-    });
-    QObject::connect(&session, &Session::documentReplaced, owner, [&vp, vis] {
+    QObject::connect(&session, &Session::projectChanged, owner,
+                     [&session, vis, push, known = modelPartIds(session)]() mutable {
+                         if (!session.resolved()) return;
+                         std::vector<std::string> now = modelPartIds(session);
+                         const bool added = isolateNewParts(*vis, known, now);
+                         known = std::move(now);
+                         if (vis->prune(session.resolved()->model) || added) push();
+                     });
+    QObject::connect(&session, &Session::documentReplaced, owner, [vis, push] {
         vis->showAll();
-        push(vp, *vis);
+        push();
     });
 
     QAction* hiddenLine = make(QObject::tr("&Hidden line"), QKeySequence(Qt::Key_5), "actionHiddenLine",

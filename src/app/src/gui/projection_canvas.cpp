@@ -65,9 +65,18 @@ ProjectionCanvas::ProjectionCanvas(ProjectionController& controller, ProjectionV
     connect(&controller_, &ProjectionController::changed, this, qOverload<>(&QWidget::update));
     connect(&controller_.session(), &Session::projectChanged, this, [this] {
         stale_ = true;
-        if (drag_ == Drag::Edge || drag_ == Drag::Move || drag_ == Drag::Draw) cancelInteraction();
+        if (drag_ == Drag::Edge || drag_ == Drag::Move || drag_ == Drag::Draw || drag_ == Drag::Feature)
+            cancelInteraction();
         hover_ = {};
+        featureHover_.reset();
+        target_.reset();
+        measure_.reset();
         update();
+    });
+    connect(&controller_, &ProjectionController::visibilityChanged, this, [this] {
+        stale_ = true;
+        hover_ = {};
+        cancelInteraction(); // a target or a picked item may be hidden now
     });
     connect(&controller_, &ProjectionController::toolChanged, this, [this] {
         cancelInteraction();
@@ -91,8 +100,9 @@ void ProjectionCanvas::setView(ProjectionView view) {
 
 const Projection& ProjectionCanvas::projection() const {
     if (stale_ || projection_.view != view_) {
-        projection_ = projectParts(controller_.session(), view_);
+        projection_ = controller_.visibleProjection(view_);
         stale_ = false;
+        detailsStale_ = true;
     }
     return projection_;
 }
@@ -187,7 +197,10 @@ void ProjectionCanvas::render(QPainter& p) {
     paintSelection(p);
     paintDimensions(p);
     paintToolsOverlay(p);
+    paintFeatureSelection(p);
+    paintFeatureTools(p);
     paintToolOverlay(p);
+    paintHiddenIndicator(p);
 
     // View name and scale, top-left.
     QFont bold = font();
@@ -202,7 +215,8 @@ void ProjectionCanvas::render(QPainter& p) {
                tr("grid %1 mm").arg(step, 0, 'g', 6));
     if (projection().parts.empty()) {
         p.drawText(rect(), Qt::AlignCenter,
-                   controller_.session().resolved() ? tr("Nothing to show: add a cabinet or draw a panel (R).")
+                   controller_.hiddenPartCount() > 0  ? tr("Every part is hidden: Alt+H shows all.")
+                   : controller_.session().resolved() ? tr("Nothing to show: add a cabinet or draw a panel (R).")
                                                     : tr("The project could not be resolved."));
     }
     if (hasFocus()) {
@@ -224,12 +238,22 @@ void ProjectionCanvas::paintParts(QPainter& p) const {
         p.setBrush(fill);
         p.setPen(QPen(sel ? t.highlight : line, sel ? 1.6 : 1.0));
         if (!part.contour.empty()) {
-            QPolygonF poly;
-            for (const auto& v : part.contour.vertices) poly << toScreen(v);
-            p.drawPolygon(poly);
+            // Openings are holes in the fill: what lies behind the panel shows through them.
+            const auto add = [this](QPainterPath& path, const geometry::Polygon2& polygon) {
+                QPolygonF poly;
+                for (const auto& v : polygon.vertices) poly << toScreen(v);
+                path.addPolygon(poly);
+                path.closeSubpath();
+            };
+            QPainterPath path; // odd-even fill
+            add(path, part.contour);
+            for (const ProjectedOpening& o : openings())
+                if (o.partId == part.partId) add(path, o.polygon);
+            p.drawPath(path);
         } else {
             p.drawRect(pixelRect(*this, part.rect));
         }
+        paintPartDetails(p, part);
     }
     if (controller_.showHidden()) {
         // Edges behind other parts: dashed on top (a solid visible edge stays solid underneath).
@@ -266,7 +290,7 @@ void ProjectionCanvas::paintSelection(QPainter& p) {
     };
 
     // Hovered part: outline + corner markers; the edge under the cursor thick.
-    if (hover_.kind != HitKind::None && drag_ != Drag::Pan) {
+    if (hover_.kind != HitKind::None && drag_ != Drag::Pan && !featureHover_ && drag_ != Drag::Feature) {
         geometry::Rect2 r;
         if (const auto* part = pr.findPart(hover_.partId); part && !hover_.onOutline) r = part->rect;
         else if (const auto* o = pr.findOutline(hover_.itemId)) r = o->rect;
@@ -286,7 +310,9 @@ void ProjectionCanvas::paintSelection(QPainter& p) {
             drawEdge(*hover_.edge2, 4.5, hover_.edge2->mapping.editable() ? t.highlight : muted);
     }
 
-    // A single selected part (or cabinet outline): its four edges as grab handles.
+    // A single selected part (or cabinet outline): its four edges as grab handles. A selected hole
+    // or opening is what the next drag and Del act on, so the handles step back.
+    if (controller_.selectedFeature()) return;
     const Selection& sel = controller_.session().selection();
     const ProjectedPart* one = sel.partIds.size() == 1 ? pr.findPart(sel.partIds.front()) : nullptr;
     const ProjectedOutline* outline =
@@ -342,6 +368,11 @@ void ProjectionCanvas::addDimension(QPainter& p, ProjectionDimension dim, double
 void ProjectionCanvas::paintDimensions(QPainter& p) {
     dims_.clear();
     if (drag_ == Drag::Edge || drag_ == Drag::Move || drag_ == Drag::Draw) return; // the drag shows its own
+    if (controller_.selectedFeature() || drag_ == Drag::Feature) return; // the feature shows its own
+    const ProjectionTool tl = tool();
+    if (isMachiningTool(tl) || tl == ProjectionTool::Measure || tl == ProjectionTool::OpeningCircle ||
+        tl == ProjectionTool::OpeningRect || tl == ProjectionTool::Notch || isCornerTool(tl))
+        return;
     if (!picks_.empty()) return; // a point tool at work shows its own (gaps of the moved items)
     const Projection& pr = projection();
     const Selection& sel = controller_.session().selection();
@@ -430,7 +461,7 @@ void ProjectionCanvas::paintDimensions(QPainter& p) {
     }
 
     // 3. Clear gaps of the primary item to its neighbours (in this view's plane).
-    if (const auto* r = ctl.session().resolved(); r && sel.extraItemIds.empty()) {
+    if (const auto* r = ctl.visibleResolved(); r && sel.extraItemIds.empty()) {
         for (const ViewGap& g : viewGaps(*r, view_, sel.itemId)) {
             ProjectionDimension d;
             d.caption = tr("Gap");

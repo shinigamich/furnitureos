@@ -62,6 +62,17 @@
         <file alias="proj-osnap.svg">icons/proj-osnap.svg</file>
         <file alias="proj-rotate-cw.svg">icons/proj-rotate-cw.svg</file>
         <file alias="proj-stretch.svg">icons/proj-stretch.svg</file>
+        <file alias="proj-round-corner.svg">icons/proj-round-corner.svg</file>
+        <file alias="proj-chamfer.svg">icons/proj-chamfer.svg</file>
+        <file alias="proj-notch.svg">icons/proj-notch.svg</file>
+        <file alias="proj-opening-rect.svg">icons/proj-opening-rect.svg</file>
+        <file alias="proj-opening-circle.svg">icons/proj-opening-circle.svg</file>
+        <file alias="proj-hole.svg">icons/proj-hole.svg</file>
+        <file alias="proj-hole-row.svg">icons/proj-hole-row.svg</file>
+        <file alias="proj-groove.svg">icons/proj-groove.svg</file>
+        <file alias="proj-pocket.svg">icons/proj-pocket.svg</file>
+        <file alias="proj-machining.svg">icons/proj-machining.svg</file>
+        <file alias="proj-reset-shape.svg">icons/proj-reset-shape.svg</file>
         <file alias="projections.svg">icons/projections.svg</file>
         <file alias="tool-mirror.svg">icons/tool-mirror.svg</file>
         <file alias="tool-scale.svg">icons/tool-scale.svg</file>

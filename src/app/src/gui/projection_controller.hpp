@@ -9,6 +9,7 @@
 /// reported through message() (the main window shows it in the status bar).
 #include "fos/app/projection_edit.hpp"
 #include "fos/app/projection_fill.hpp"
+#include "fos/app/projection_machining.hpp"
 #include "fos/app/projection_osnap.hpp"
 #include "fos/app/projection_transform.hpp"
 
@@ -59,10 +60,37 @@ private:
 /// Scale: about a picked point. Stretch: crossing box, base point, target point. Fill: click an
 /// opening between panels to fill it. Move / Copy: base point -> target point (Copy repeats
 /// until Esc). ArrayBetween: base point, position of the last copy, number of copies.
-enum class ProjectionTool { Select, DrawPanel, Mirror, Scale, Stretch, Fill, Move, Copy, ArrayBetween };
+/// Shape tools (projection_shape.hpp): RoundCorner / Chamfer: click a corner, type the size;
+/// Notch / OpeningRect: a rectangle; OpeningCircle: centre and diameter. Machining tools
+/// (projection_machining.hpp): Hole: click; HoleRow / Groove: two points along a panel edge;
+/// Pocket: a rectangle. Measure: two points, changes nothing.
+enum class ProjectionTool {
+    Select, DrawPanel, Mirror, Scale, Stretch, Fill, Move, Copy, ArrayBetween,
+    RoundCorner, Chamfer, Notch, OpeningRect, OpeningCircle, Hole, HoleRow, Groove, Pocket, Measure
+};
+inline constexpr std::size_t kProjectionToolCount = static_cast<std::size_t>(ProjectionTool::Measure) + 1;
 
 /// True for the tools that ask for points (object snaps and typed coordinates apply).
 bool isPointTool(ProjectionTool tool) noexcept;
+/// Tools that draw a rectangle (drag, two clicks or a typed size).
+bool isRectangleTool(ProjectionTool tool) noexcept;
+/// Round corner and Chamfer.
+bool isCornerTool(ProjectionTool tool) noexcept;
+/// Hole, Hole row, Groove and Pocket.
+bool isMachiningTool(ProjectionTool tool) noexcept;
+
+/// Values of the shape and machining tools, remembered for the whole application session.
+struct ProjectionToolValues {
+    HoleOptions hole{5.0, 13.0, false, true};  ///< Hole and Hole row; centred in the thickness by default.
+    double pitch = 32.0;
+    int count = 5;
+    GrooveOptions groove;
+    PocketOptions pocket;
+    double openingRadius = 0.0;                ///< Corner radius of Opening rectangle.
+    double cornerRadius = 50.0;                ///< Round corner.
+    double chamferA = 20.0, chamferB = 20.0;   ///< Chamfer along the horizontal / vertical side.
+    double openingDiameter = 60.0;             ///< Opening circle.
+};
 
 /// Fill colours of the parts.
 enum class ProjectionColouring { Role, Material };
@@ -76,6 +104,15 @@ struct ProjectionEdgeKey {
     bool matches(const ProjectionEdge& edge) const {
         return edge.view == view && edge.itemId == itemId && edge.partId == partId && edge.side == side;
     }
+};
+
+/// Identity of the selected machining feature or opening of a part.
+struct ProjectionFeatureKey {
+    std::string itemId;
+    std::string partId;
+    std::string operationId;  ///< domain::Operation id; empty for an opening.
+    int cutout = -1;          ///< Index of the opening in the part's contour; -1 for machining.
+    bool operator==(const ProjectionFeatureKey&) const = default;
 };
 
 class ProjectionController : public QObject {
@@ -93,6 +130,21 @@ public:
     /// The selected edge (cleared when the selection no longer contains its item).
     const std::optional<ProjectionEdgeKey>& selectedEdge() const noexcept { return edge_; }
     void setSelectedEdge(std::optional<ProjectionEdgeKey> edge);
+    /// The selected hole, groove, pocket or opening (an edge and a feature exclude each other).
+    const std::optional<ProjectionFeatureKey>& selectedFeature() const noexcept { return feature_; }
+    void setSelectedFeature(std::optional<ProjectionFeatureKey> feature);
+
+    /// Hide / isolate state shared with the 3D view (view_visibility.hpp): sorted part ids. Parts
+    /// it hides are not drawn, picked, snapped to or box-selected; while the workspace is shown they
+    /// also leave the selection.
+    void setVisibility(std::vector<std::string> hidden, std::vector<std::string> isolated, bool deselect);
+    bool partVisible(const std::string& partId) const;
+    /// Number of parts of the model that are not shown.
+    int hiddenPartCount() const;
+    /// projectParts() without the hidden parts (a cabinet without visible parts has no outline).
+    Projection visibleProjection(ProjectionView view) const;
+    /// The session's resolved model without the hidden parts (cached; null when unresolved).
+    const project::Resolved* visibleResolved() const;
 
     /// Snap tolerance in mm for a canvas at `pixelsPerMm` (kSnapPixels on screen), grid in mm.
     SnapSettings snapSettings(double pixelsPerMm) const;
@@ -104,6 +156,9 @@ public:
     void setShowHidden(bool on);
     ProjectionColouring colouring() const noexcept { return colouring_; }
     void setColouring(ProjectionColouring colouring);
+    /// Holes, grooves and pockets are drawn (and can be picked).
+    bool showMachining() const noexcept { return showMachining_; }
+    void setShowMachining(bool on);
 
     /// Object snaps (F3 toggles them) and the enabled snap kinds; used by every point-picking tool.
     bool osnapEnabled() const noexcept { return osnap_; }
@@ -120,6 +175,9 @@ public:
     /// Last number of array copies typed (remembered for the whole application session).
     int arrayCount() const;
     void setArrayCount(int count);
+    /// Values of the shape and machining tools (remembered for the whole application session).
+    const ProjectionToolValues& toolValues() const;
+    void setToolValues(const ProjectionToolValues& values);
 
     /// What the active tool expects next (shown under the views); `error` = a refused input.
     const QString& hint() const noexcept { return hint_; }
@@ -158,15 +216,29 @@ public:
 
     /// Executes a command (one undo step). On error: message(<what>: <core message>, true).
     /// A command that converts a cabinet to panels to resize one of its parts
-    /// (kConvertAndResizeLabel) is confirmed first, once per program session.
+    /// or change it (kConvertAndResizeLabel, kConvertAndEditLabel) is confirmed first, once per
+    /// program session.
     bool run(const QString& what, const core::Result<project::Command>& command);
     /// Replaces the conversion question (default: a message box); returns true to go ahead.
     /// Tests use it; `text` is the question shown.
     void setConvertConfirmation(std::function<bool(const QString& text)> confirm) { confirmConvert_ = std::move(confirm); }
     /// Executes a copy plan; with `selectCopies` the copies become the selection.
     bool runCopy(const QString& what, const core::Result<CopyPlan>& plan, bool selectCopies);
+    /// Edits the panel of `partId`: a free panel directly, a cabinet part by converting the cabinet
+    /// first (convertAndEditCommand). One undo step; the part becomes the selection.
+    bool editPart(const QString& what, const std::string& itemId, const std::string& partId, const PanelEdit& edit);
+    using FeatureEdit = std::function<core::Result<project::Command>(
+        const project::Project&, const project::Resolved&, const ProjectedMachining&)>;
+    /// Edits `feature` (seen in `view`) in the same way and keeps it selected.
+    bool editFeature(const QString& what, ProjectionView view, const ProjectedMachining& feature,
+                     const FeatureEdit& edit);
+    /// Deletes the selected machining feature or opening.
+    bool deleteSelectedFeature();
+    /// Removes the corners, notches and openings of the selected panel.
+    bool resetShape();
     /// Moves (or copies) the selected items by a view delta.
     bool moveSelection(ProjectionView view, geometry::Vec2 delta, bool copy);
+    /// Deletes the selected feature, or else the selected items.
     bool deleteSelection();
     /// Reports a refused operation / hint.
     void report(const QString& text, bool error = false) { emit message(text, error); }
@@ -179,6 +251,8 @@ signals:
     /// Tool, edge, options or anything painted changed: repaint every view.
     void changed();
     void toolChanged();
+    /// Hidden or isolated parts changed: projections are out of date.
+    void visibilityChanged();
     /// Object snap switched on / off or its modes changed.
     void osnapChanged();
     /// hint() changed.
@@ -191,9 +265,13 @@ private:
     ProjectionCamera camera_;
     ProjectionTool tool_ = ProjectionTool::Select;
     std::optional<ProjectionEdgeKey> edge_;
+    std::optional<ProjectionFeatureKey> feature_;
+    std::vector<std::string> hidden_, isolated_;
+    mutable std::optional<project::Resolved> visible_; ///< Cache of visibleResolved().
     bool snapping_ = true;
     double grid_ = 10;
     bool showHidden_ = false;
+    bool showMachining_ = true;
     ProjectionColouring colouring_ = ProjectionColouring::Role;
     bool osnap_ = true;
     OsnapModes osnapModes_;

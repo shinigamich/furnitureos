@@ -7,6 +7,8 @@
 /// changes the project. Preferences are stored in QSettings under "view/".
 #include <QList>
 
+#include <functional>
+
 class QAction;
 class QActionGroup;
 class QMainWindow;
@@ -18,6 +20,7 @@ class ViewportWidget;
 
 namespace fos::app {
 class Session;
+class ViewVisibility;
 }
 
 namespace fos::app::gui {
@@ -30,7 +33,10 @@ void applyStoredViewSettings(viewport::ViewportWidget& viewport);
 /// context toolbar by object name) to `viewMenu`;
 /// `displayModes` is the exclusive group of the existing display-mode actions (the hidden-line
 /// action joins it). New actions are appended to `allActions` (shortcuts dialog).
+/// `visibilityChanged` is told every change of the hide / isolate state, so other views of the
+/// model (the Projections tab) can show the same parts.
 void installViewNavigation(QMainWindow& window, viewport::ViewportWidget& viewport, Session& session, QMenu& viewMenu,
-                           QActionGroup* displayModes, QList<QAction*>& allActions);
+                           QActionGroup* displayModes, QList<QAction*>& allActions,
+                           const std::function<void(const ViewVisibility&)>& visibilityChanged = {});
 
 } // namespace fos::app::gui

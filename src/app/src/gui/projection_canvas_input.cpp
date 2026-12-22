@@ -44,6 +44,7 @@ bool canvasKey(const QKeyEvent* k, bool typing, bool coordinates) {
     case Qt::Key_Tab: case Qt::Key_Backtab: case Qt::Key_Escape: case Qt::Key_Home: case Qt::Key_Delete:
     case Qt::Key_Left: case Qt::Key_Right: case Qt::Key_Up: case Qt::Key_Down: case Qt::Key_S: case Qt::Key_R:
     case Qt::Key_M: case Qt::Key_K: case Qt::Key_E: case Qt::Key_I: case Qt::Key_V: case Qt::Key_C: case Qt::Key_A:
+    case Qt::Key_D: case Qt::Key_J: case Qt::Key_L: case Qt::Key_N: case Qt::Key_W:
         return true;
     default: return false;
     }
@@ -101,7 +102,7 @@ ProjectionHit ProjectionCanvas::hitAt(QPointF pixel) const {
 
 geometry::Vec2 ProjectionCanvas::snapPoint(geometry::Vec2 raw, bool noSnap, std::optional<double>* guideU,
                                            std::optional<double>* guideV) const {
-    const auto* r = controller_.session().resolved();
+    const auto* r = controller_.visibleResolved();
     osnap_.reset();
     if (noSnap || !r) {
         if (guideU) guideU->reset();
@@ -110,8 +111,23 @@ geometry::Vec2 ProjectionCanvas::snapPoint(geometry::Vec2 raw, bool noSnap, std:
     }
     // Object snaps (corners, midpoints, intersections, ...) first, then edge lines and the grid.
     if (controller_.osnapEnabled() && isPointTool(tool())) {
-        if (auto os = objectSnap(projection(), raw, controller_.osnapTolerance(pixelsPerMm()), controller_.osnapModes(),
-                                 osnapExclude(), osnapAnchor())) {
+        const double tolerance = controller_.osnapTolerance(pixelsPerMm());
+        auto os = objectSnap(projection(), raw, tolerance, controller_.osnapModes(), osnapExclude(), osnapAnchor());
+        // Hole and opening centres and the corners of outlines, when nearer than what was found.
+        if (osnapExclude().empty()) {
+            const bool point = os && os->kind != OsnapKind::Nearest && os->kind != OsnapKind::Tracking &&
+                               os->kind != OsnapKind::Perpendicular;
+            double best = point ? os->distance : tolerance;
+            for (const bool centres : {false, true}) {
+                if (!controller_.osnapModes().has(centres ? OsnapMode::Centre : OsnapMode::Corner)) continue;
+                for (const geometry::Vec2& q : detailPoints(centres))
+                    if (const double d = geometry::length(q - raw); d < best - 1e-9) {
+                        best = d;
+                        os = ObjectSnap{q, centres ? OsnapKind::Centre : OsnapKind::Corner, d, {}, {}};
+                    }
+            }
+        }
+        if (os) {
             if (guideU) guideU->reset();
             if (guideV) guideV->reset();
             osnap_ = std::move(os);
@@ -128,11 +144,16 @@ void ProjectionCanvas::updateHover(QPointF pixel) {
     const ProjectionHit before = hover_;
     hover_ = (tool() == ProjectionTool::Select) ? hitAt(pixel) : ProjectionHit{};
     toolPoint_ = snapPoint(toView(pixel), (QGuiApplication::keyboardModifiers() & Qt::AltModifier) != 0);
+    featureHover_ = tool() == ProjectionTool::Select ? featureAt(pixel, hover_) : std::nullopt;
     if (tool() == ProjectionTool::Fill) updateFillHover(toView(pixel));
+    updateToolHover(pixel);
     updateHint();
     Qt::CursorShape cursor = Qt::ArrowCursor;
     if (tool() != ProjectionTool::Select) {
         cursor = Qt::CrossCursor;
+    } else if (featureHover_) {
+        const bool movable = featureHover_ == controller_.selectedFeature() && featureHover_->cutout < 0;
+        cursor = movable ? Qt::SizeAllCursor : Qt::PointingHandCursor;
     } else if (isEdgeHit(hover_)) {
         const ProjectionEdge& e = *hover_.edge;
         if (!e.mapping.editable()) cursor = Qt::ForbiddenCursor;
@@ -244,12 +265,13 @@ void ProjectionCanvas::openEdgeEntry(const ProjectionEdge& edge) {
 }
 
 bool ProjectionCanvas::editDimension(std::size_t index) {
-    if (index >= dims_.size() || !dims_[index].editable || !dims_[index].command) return false;
+    if (index >= dims_.size() || !dims_[index].editable || (!dims_[index].command && !dims_[index].apply)) return false;
     const ProjectionDimension dim = dims_[index];
     mouse_ = dim.label.center();
     openEntry(dim.caption, {{dim.caption, ValueKind::Length, dim.value, {}}},
               [this, dim](const std::vector<std::optional<double>>& typed) {
                   if (typed.empty() || !typed[0]) return;
+                  if (dim.apply) return dim.apply(*typed[0]);
                   controller_.run(dim.caption, dim.command(controller_.session().project(), *typed[0]));
               });
     return true;
@@ -264,6 +286,12 @@ void ProjectionCanvas::cancelInteraction() {
     guideU_.reset();
     guideV_.reset();
     scaleBase_.reset();
+    dragFeature_.reset();
+    pressFeature_.reset();
+    featureHover_.reset();
+    target_.reset();
+    corner_.reset();
+    measure_.reset();
     if (entryOpen_) closeEntry();
     resetPicks();
     closeCoordinateInput();
@@ -333,7 +361,7 @@ void ProjectionCanvas::finishEdgeDrag(std::optional<double> typedSize) {
 
 void ProjectionCanvas::updateMoveDrag(QPointF pixel, bool noSnap) {
     const geometry::Vec2 raw = toView(pixel) - moveStart_;
-    const auto* r = controller_.session().resolved();
+    const auto* r = controller_.visibleResolved();
     if (noSnap || !r) {
         moveSnap_ = {};
         moveSnap_.value = raw;
@@ -380,7 +408,14 @@ void ProjectionCanvas::finishDraw(std::optional<std::pair<double, double>> typed
     update();
     const geometry::Rect2 rect = geometry::Rect2::fromCorners(drawStart_, end);
     if (rect.width() < 1 || rect.height() < 1) {
-        controller_.report(tr("Drag a rectangle (or type its size, e.g. 600x400 Enter) to draw a panel."));
+        controller_.report(tool() == ProjectionTool::DrawPanel
+                               ? tr("Drag a rectangle (or type its size, e.g. 600x400 Enter) to draw a panel.")
+                               : tr("Drag a rectangle or type its size, e.g. 100x50 Enter."));
+        return;
+    }
+    if (tool() != ProjectionTool::DrawPanel) {
+        finishRectangle(rect);
+        updateHint();
         return;
     }
     DrawPanelRequest req;
@@ -418,7 +453,11 @@ void ProjectionCanvas::startDraw(geometry::Vec2 point) {
     drawStart_ = drawEnd_ = point;
     lastPoint_ = point;
     drag_ = Drag::Draw;
-    openEntry(tr("Panel"), {{tr("W"), ValueKind::Length, 0.0, {}}, {tr("H"), ValueKind::Length, 0.0, {}}},
+    const QString caption = tool() == ProjectionTool::Notch         ? tr("Notch")
+                            : tool() == ProjectionTool::OpeningRect ? tr("Opening")
+                            : tool() == ProjectionTool::Pocket      ? tr("Pocket")
+                                                                    : tr("Panel");
+    openEntry(caption, {{tr("W"), ValueKind::Length, 0.0, {}}, {tr("H"), ValueKind::Length, 0.0, {}}},
               [this](const std::vector<std::optional<double>>& typed) {
                   if (typed.size() == 2 && typed[0] && typed[1]) finishDraw(std::make_pair(*typed[0], *typed[1]));
                   else finishDraw(std::nullopt);
@@ -482,15 +521,22 @@ void ProjectionCanvas::mousePressEvent(QMouseEvent* event) {
         return;
     }
     if (event->button() != Qt::LeftButton) return;
-    if (entryOpen_ && drag_ == Drag::None && tool() != ProjectionTool::Scale) closeEntry();
+    if (entryOpen_ && drag_ == Drag::None && tool() != ProjectionTool::Scale && tool() != ProjectionTool::OpeningCircle)
+        closeEntry();
     switch (tool()) {
     case ProjectionTool::Select:
         for (std::size_t i = 0; i < dims_.size(); ++i)
             if (dims_[i].label.contains(event->position()) && editDimension(i)) return;
         pressHit_ = hitAt(event->position());
+        pressFeature_ = featureAt(event->position(), pressHit_);
         drag_ = Drag::Pending;
         break;
+    case ProjectionTool::RoundCorner:
+    case ProjectionTool::Chamfer: pickCorner(toView(event->position())); break;
     case ProjectionTool::DrawPanel:
+    case ProjectionTool::Notch:
+    case ProjectionTool::OpeningRect:
+    case ProjectionTool::Pocket:
         if (drag_ == Drag::Draw) { // second click of click-click drawing
             updateDraw(event->position(), (event->modifiers() & Qt::AltModifier) != 0);
             finishDraw(std::nullopt);
@@ -508,6 +554,11 @@ void ProjectionCanvas::mousePressEvent(QMouseEvent* event) {
     case ProjectionTool::Fill:
     case ProjectionTool::Move:
     case ProjectionTool::Copy:
+    case ProjectionTool::OpeningCircle:
+    case ProjectionTool::Hole:
+    case ProjectionTool::HoleRow:
+    case ProjectionTool::Groove:
+    case ProjectionTool::Measure:
     case ProjectionTool::ArrayBetween: toolPress(event->position(), event->modifiers()); break;
     }
 }
@@ -533,7 +584,15 @@ void ProjectionCanvas::mouseMoveEvent(QMouseEvent* event) {
     }
     case Drag::Pending:
         if (!past) break;
-        if (isEdgeHit(pressHit_) && pressHit_.edge->mapping.editable()) {
+        if (pressFeature_ && pressFeature_ == controller_.selectedFeature() && pressFeature_->cutout < 0) {
+            // Only a selected hole moves: dragging a board full of holes must not move one by accident.
+            if (const auto m = findMachining(*pressFeature_)) {
+                beginFeatureDrag(*m);
+                updateFeatureDrag(pos, noSnap);
+                break;
+            }
+        }
+        if (isEdgeHit(pressHit_) && !pressFeature_ && pressHit_.edge->mapping.editable()) {
             beginEdgeDrag(*pressHit_.edge);
             if (drag_ == Drag::Edge) updateEdgeDrag(pos, noSnap);
         } else if (pressHit_.kind != HitKind::None) {
@@ -575,6 +634,7 @@ void ProjectionCanvas::mouseMoveEvent(QMouseEvent* event) {
         update();
         break;
     case Drag::Edge: updateEdgeDrag(pos, noSnap); break;
+    case Drag::Feature: updateFeatureDrag(pos, noSnap); break;
     case Drag::Move:
         moveCopy_ = (event->modifiers() & Qt::ControlModifier) != 0;
         caption_ = moveCopy_ ? tr("Copy") : tr("Move");
@@ -594,7 +654,8 @@ void ProjectionCanvas::mouseReleaseEvent(QMouseEvent* event) {
     switch (drag_) {
     case Drag::Pending:
         drag_ = Drag::None;
-        selectFromHit(pressHit_, ctrl);
+        if (pressFeature_ && !ctrl) selectFeature(pressHit_, *pressFeature_);
+        else selectFromHit(pressHit_, ctrl);
         break;
     case Drag::RightPending: {
         drag_ = Drag::None;
@@ -611,6 +672,13 @@ void ProjectionCanvas::mouseReleaseEvent(QMouseEvent* event) {
         std::optional<double> typed;
         if (const auto t = fields_.typedValues(); t && !t.value().empty()) typed = t.value()[0];
         finishEdgeDrag(typed);
+        break;
+    }
+    case Drag::Feature: {
+        geometry::Vec2 delta = featureDelta_;
+        if (const auto t = fields_.typedValues(); t && t.value().size() == 2)
+            delta = {t.value()[0].value_or(delta.x), t.value()[1].value_or(delta.y)};
+        finishFeatureDrag(delta);
         break;
     }
     case Drag::Move: {
@@ -640,6 +708,13 @@ void ProjectionCanvas::mouseReleaseEvent(QMouseEvent* event) {
 void ProjectionCanvas::mouseDoubleClickEvent(QMouseEvent* event) {
     if (event->button() != Qt::LeftButton || tool() != ProjectionTool::Select) return;
     const ProjectionHit hit = hitAt(event->position());
+    if (const auto feature = featureAt(event->position(), hit)) {
+        drag_ = Drag::None;
+        selectFeature(hit, *feature);
+        if (const auto m = findMachining(*feature)) openFeatureEntry(*m);
+        updateHint();
+        return;
+    }
     if (!isEdgeHit(hit)) return;
     drag_ = Drag::None;
     selectFromHit(hit, false);
@@ -657,6 +732,9 @@ void ProjectionCanvas::leaveEvent(QEvent* event) {
     if (drag_ == Drag::None) {
         hover_ = {};
         opening_.reset();
+        featureHover_.reset();
+        if (picks_.empty()) target_.reset();
+        if (!entryOpen_) corner_.reset();
         if (picks_.empty()) osnap_.reset();
         update();
     }
@@ -669,10 +747,12 @@ void ProjectionCanvas::keyPressEvent(QKeyEvent* event) {
         return;
     }
     if (key == Qt::Key_Escape) {
-        if (drag_ != Drag::None || entryOpen_ || scaleBase_ || !picks_.empty() || !inputError_.isEmpty())
+        if (drag_ != Drag::None || entryOpen_ || scaleBase_ || !picks_.empty() || !inputError_.isEmpty() ||
+            measure_)
             cancelInteraction();
         else if (controller_.selectedEdge()) controller_.setSelectedEdge(std::nullopt);
         else if (tool() != ProjectionTool::Select) controller_.setTool(ProjectionTool::Select);
+        else if (controller_.selectedFeature()) controller_.setSelectedFeature(std::nullopt);
         else controller_.session().setSelection({});
         event->accept();
         return;
@@ -711,7 +791,9 @@ void ProjectionCanvas::keyPressEvent(QKeyEvent* event) {
     }
     if (nudge.x != 0 || nudge.y != 0) {
         // With a selected editable edge, arrows across it move that edge; otherwise they move the selection.
-        if (edge && edge->mapping.editable() && (isVertical(edge->side) ? nudge.x != 0 : nudge.y != 0)) {
+        if (controller_.selectedFeature()) {
+            nudgeFeature(nudge);
+        } else if (edge && edge->mapping.editable() && (isVertical(edge->side) ? nudge.x != 0 : nudge.y != 0)) {
             const double d = isVertical(edge->side) ? nudge.x : nudge.y;
             controller_.run(tr("Resize"), moveEdgeByCommand(controller_.session().project(), *edge, d));
         } else if (!controller_.selectedItems().empty()) {

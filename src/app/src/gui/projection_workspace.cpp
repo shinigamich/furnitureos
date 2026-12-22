@@ -12,12 +12,17 @@
 #include <QActionGroup>
 #include <QEvent>
 #include <QGridLayout>
+#include <QFontMetrics>
 #include <QLabel>
 #include <QMenu>
+#include <QSettings>
+#include <QSignalBlocker>
 #include <QTimer>
 #include <QToolBar>
 #include <QToolButton>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace fos::app::gui {
 
@@ -57,9 +62,9 @@ ProjectionWorkspace::ProjectionWorkspace(Session& session, QWidget* parent) : QW
     grid_->setColumnStretch(0, 1);
     grid_->setColumnStretch(1, 1);
 
-    auto* hint = new QLabel(tr("S select · R draw panel · M mirror · K scale · E stretch · I fill opening · V move · "
-                               "C copy · A array (Shift+A: between points) · Shift+R / Ctrl+Shift+R rotate 90° · F3 "
-                               "object snap · Del delete · Ctrl+1..6 views · Ctrl+0 three views · Esc cancels"),
+    auto* hint = new QLabel(tr("S select · R draw · I fill · V move · C copy · E stretch · W round corner · N notch · D hole · "
+                               "J groove · L measure · H hide · F3 object snap · Del delete · Ctrl+1..6 views · Ctrl+0 "
+                               "three views · more keys in the toolbar menus"),
                             this);
     hint->setObjectName(QStringLiteral("projectionHint"));
     hint->setWordWrap(true);
@@ -69,6 +74,9 @@ ProjectionWorkspace::ProjectionWorkspace(Session& session, QWidget* parent) : QW
     QFont stepFont = stepHint_->font();
     stepFont.setBold(true);
     stepHint_->setFont(stepFont);
+    // Always two lines: the drawing must not jump when a longer hint comes while the mouse moves.
+    stepHint_->setMinimumHeight(2 * QFontMetrics(stepFont).lineSpacing());
+    stepHint_->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(2);
@@ -124,43 +132,82 @@ void ProjectionWorkspace::buildToolBar() {
         QString text;
         const char* name;
         const char* icon;
-        Qt::Key key;
+        QKeySequence key;
         QString tip;
     } toolDefs[] = {
-        {ProjectionTool::Select, tr("Select"), "actionProjSelect", "tool-select", Qt::Key_S,
+        {ProjectionTool::Select, tr("Select"), "actionProjSelect", "tool-select", QKeySequence(Qt::Key_S),
          tr("Select parts and edges; drag edges to resize, parts to move (Ctrl: copy)")},
-        {ProjectionTool::DrawPanel, tr("Draw panel"), "actionProjDrawPanel", "proj-draw-rect", Qt::Key_R,
+        {ProjectionTool::DrawPanel, tr("Draw panel"), "actionProjDrawPanel", "proj-draw-rect", QKeySequence(Qt::Key_R),
          tr("Draw a new panel as a rectangle in the view (type 600x400 Enter for an exact size)")},
-        {ProjectionTool::Mirror, tr("Mirror"), "actionProjMirror", "tool-mirror", Qt::Key_M,
+        {ProjectionTool::Mirror, tr("Mirror"), "actionProjMirror", "tool-mirror", QKeySequence(Qt::Key_M),
          tr("Mirror copies of the selection about a vertical line through the clicked point (Shift: horizontal "
             "line, Ctrl: mirror without keeping the originals)")},
-        {ProjectionTool::Scale, tr("Scale"), "actionProjScale", "tool-scale", Qt::Key_K,
+        {ProjectionTool::Scale, tr("Scale"), "actionProjScale", "tool-scale", QKeySequence(Qt::Key_K),
          tr("Scale the selected free panels: click the base point, type the new width and / or height")},
-        {ProjectionTool::Stretch, tr("Stretch"), "actionProjStretch", "proj-stretch", Qt::Key_E,
+        {ProjectionTool::Stretch, tr("Stretch"), "actionProjStretch", "proj-stretch", QKeySequence(Qt::Key_E),
          tr("Stretch: cross the edges to move with a box, then pick the base and target points (or type @dx,dy); "
             "parts crossing the box get longer or shorter, parts inside it move")},
-        {ProjectionTool::Fill, tr("Fill opening"), "actionProjFill", "proj-fill", Qt::Key_I,
+        {ProjectionTool::Fill, tr("Fill opening"), "actionProjFill", "proj-fill", QKeySequence(Qt::Key_I),
          tr("Fill an opening between panels: point into the gap (its size shows), click to add shelves, partitions "
             "or a frontal panel sized to it (options in the toolbar)")},
-        {ProjectionTool::Move, tr("Move by points"), "actionProjMove", "tool-move", Qt::Key_V,
+        {ProjectionTool::Move, tr("Move by points"), "actionProjMove", "tool-move", QKeySequence(Qt::Key_V),
          tr("Move the selection from a base point to a target point (object snaps, or type @dx,dy)")},
-        {ProjectionTool::Copy, tr("Copy by points"), "actionProjCopy", "proj-copy", Qt::Key_C,
+        {ProjectionTool::Copy, tr("Copy by points"), "actionProjCopy", "proj-copy", QKeySequence(Qt::Key_C),
          tr("Copy the selection from a base point to target points; copies repeat until Esc")},
         {ProjectionTool::ArrayBetween, tr("Array between points"), "actionProjArrayBetween", "proj-array-between",
-         Qt::Key_unknown,
+         QKeySequence(Qt::SHIFT | Qt::Key_A),
          tr("Array between points: pick the base point and where the last copy goes, type the number of copies")},
+        {ProjectionTool::RoundCorner, tr("Round corner"), "actionProjRoundCorner", "proj-round-corner",
+         QKeySequence(Qt::Key_W),
+         tr("Round a corner of a panel seen face-on: click the corner, type the radius (the last one is remembered)")},
+        {ProjectionTool::Chamfer, tr("Chamfer"), "actionProjChamfer", "proj-chamfer",
+         QKeySequence(Qt::SHIFT | Qt::Key_W),
+         tr("Cut a corner of a panel seen face-on: click the corner, type one size or both")},
+        {ProjectionTool::Notch, tr("Notch"), "actionProjNotch", "proj-notch", QKeySequence(Qt::Key_N),
+         tr("Cut a rectangle out of a side or corner of a panel: drag it, click two corners or type its size")},
+        {ProjectionTool::OpeningRect, tr("Opening rectangle"), "actionProjOpeningRect", "proj-opening-rect",
+         QKeySequence(Qt::SHIFT | Qt::Key_N),
+         tr("Cut a rectangular opening through a panel (sink, hob, cable outlet)")},
+        {ProjectionTool::OpeningCircle, tr("Opening circle"), "actionProjOpeningCircle", "proj-opening-circle",
+         QKeySequence(), tr("Cut a round opening through a panel: click the centre, type the diameter")},
+        {ProjectionTool::Hole, tr("Hole"), "actionProjHole", "proj-hole", QKeySequence(Qt::Key_D),
+         tr("Drill a hole into the face or edge you look at; the distances to the panel edges show")},
+        {ProjectionTool::HoleRow, tr("Hole row"), "actionProjHoleRow", "proj-hole-row",
+         QKeySequence(Qt::SHIFT | Qt::Key_D),
+         tr("Drill a row of holes at a constant pitch (32 mm system): click the first hole and the direction")},
+        {ProjectionTool::Groove, tr("Groove"), "actionProjGroove", "proj-groove", QKeySequence(Qt::Key_J),
+         tr("Mill a groove along a panel edge: click where its centre line starts and ends")},
+        {ProjectionTool::Pocket, tr("Pocket"), "actionProjPocket", "proj-pocket", QKeySequence(Qt::SHIFT | Qt::Key_J),
+         tr("Mill a rectangular pocket into the face you look at")},
+        {ProjectionTool::Measure, tr("Measure"), "actionProjMeasure", "measure", QKeySequence(Qt::Key_L),
+         tr("Measure between two points: distance, ΔX, ΔY and angle (changes nothing)")},
     };
     for (const auto& d : toolDefs) {
         QAction* a = make(d.text, d.name, d.icon, d.tip);
         a->setCheckable(true);
-        a->setShortcut(d.key == Qt::Key_unknown ? QKeySequence(Qt::SHIFT | Qt::Key_A) : QKeySequence(d.key));
+        a->setShortcut(d.key);
         a->setShortcutContext(Qt::WidgetShortcut); // never fires: the focused view handles the key
         tools->addAction(a);
-        toolBar_->addAction(a);
         toolActions_.push_back(a);
         connect(a, &QAction::triggered, this, [this, t = d.tool] { controller_->setTool(t); });
     }
-    QAction* del = make(tr("Delete"), "actionProjDelete", "delete", tr("Delete the selected items (one undo step)"));
+    using T = ProjectionTool;
+    const auto toolAction = [this](T t) { return toolActions_[static_cast<std::size_t>(t)]; };
+    toolBar_->addAction(toolAction(T::Select));
+    addToolGroup("projectionDrawGroup", tr("Draw"), {T::DrawPanel, T::Fill});
+    QToolButton* moveGroup = addToolGroup("projectionMoveGroup", tr("Move and copy"), {T::Move, T::Copy, T::ArrayBetween});
+    QToolButton* changeGroup = addToolGroup("projectionChangeGroup", tr("Change"), {T::Stretch, T::Mirror, T::Scale});
+    QToolButton* shapeGroup = addToolGroup("projectionShapeGroup", tr("Shape"),
+                                           {T::RoundCorner, T::Chamfer, T::Notch, T::OpeningRect, T::OpeningCircle});
+    addToolGroup("projectionMachiningGroup", tr("Machining"), {T::Hole, T::HoleRow, T::Groove, T::Pocket});
+    toolBar_->addAction(toolAction(T::Measure));
+    QAction* resetShape = make(tr("Reset shape"), "actionProjResetShape", "proj-reset-shape",
+                               tr("Back to a plain rectangle: removes the corners, notches and openings of the "
+                                  "selected panel"));
+    connect(resetShape, &QAction::triggered, this, [this] { controller_->resetShape(); });
+    shapeGroup->menu()->addSeparator();
+    shapeGroup->menu()->addAction(resetShape);
+    QAction* del = make(tr("Delete"), "actionProjDelete", "delete", tr("Delete the selected items, or the selected hole, groove, pocket or opening (one undo step)"));
     connect(del, &QAction::triggered, this, [this] { controller_->deleteSelection(); });
     toolBar_->addAction(del);
 
@@ -168,6 +215,9 @@ void ProjectionWorkspace::buildToolBar() {
     fillBar_ = new ProjectionFillOptionsBar(*controller_, toolBar_);
     fillBarAction_ = toolBar_->addWidget(fillBar_);
     fillBarAction_->setVisible(false);
+    machiningBar_ = new ProjectionMachiningOptionsBar(*controller_, toolBar_);
+    machiningBarAction_ = toolBar_->addWidget(machiningBar_);
+    machiningBarAction_->setVisible(false);
     toolBar_->addSeparator();
 
     // Actions on the selection, in the view that has (or last had) the focus. The keys are
@@ -184,17 +234,19 @@ void ProjectionWorkspace::buildToolBar() {
         c->setFocus();
         c->openArrayEntry();
     });
-    toolBar_->addAction(array);
+    moveGroup->menu()->addSeparator();
+    moveGroup->menu()->addAction(array);
     QAction* rotL = make(tr("Rotate 90° left"), "actionProjRotateCcw", "tool-rotate",
                          tr("Rotate the selection 90° counter-clockwise as seen in the view, about its centre"));
     viewKey(rotL, QKeySequence(Qt::SHIFT | Qt::Key_R));
     connect(rotL, &QAction::triggered, this, [this] { controller_->rotateSelection(activeCanvas()->view(), 1); });
-    toolBar_->addAction(rotL);
+    changeGroup->menu()->addSeparator();
+    changeGroup->menu()->addAction(rotL);
     QAction* rotR = make(tr("Rotate 90° right"), "actionProjRotateCw", "proj-rotate-cw",
                          tr("Rotate the selection 90° clockwise as seen in the view, about its centre"));
     viewKey(rotR, QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
     connect(rotR, &QAction::triggered, this, [this] { controller_->rotateSelection(activeCanvas()->view(), -1); });
-    toolBar_->addAction(rotR);
+    changeGroup->menu()->addAction(rotR);
 
     auto* alignButton = new QToolButton(toolBar_);
     alignButton->setObjectName(QStringLiteral("projectionAlignButton"));
@@ -232,6 +284,7 @@ void ProjectionWorkspace::buildToolBar() {
 
     // View switcher (Ctrl+1..6 while the workspace has the focus).
     auto* viewButton = new QToolButton(toolBar_);
+    viewButton_ = viewButton;
     viewButton->setObjectName(QStringLiteral("projectionViewButton"));
     viewButton->setIcon(fosIcon(QStringLiteral("proj-single-view")));
     viewButton->setPopupMode(QToolButton::InstantPopup);
@@ -272,11 +325,35 @@ void ProjectionWorkspace::buildToolBar() {
     toolBar_->addAction(threeAction_);
     toolBar_->addSeparator();
 
+    showMachining_ = make(tr("Show machining"), "actionProjShowMachining", "proj-machining",
+                          tr("Draw the holes, grooves and pockets (dashed: on the far side or seen from the side)"));
+    showMachining_->setCheckable(true);
+    showMachining_->setChecked(controller_->showMachining());
+    connect(showMachining_, &QAction::toggled, controller_, &ProjectionController::setShowMachining);
+    toolBar_->addAction(showMachining_);
+    visibilityButton_ = new QToolButton(toolBar_);
+    visibilityButton_->setObjectName(QStringLiteral("projectionVisibilityButton"));
+    visibilityButton_->setIcon(fosIcon(QStringLiteral("hide")));
+    visibilityButton_->setText(tr("Hide"));
+    visibilityButton_->setPopupMode(QToolButton::InstantPopup);
+    visibilityButton_->setToolTip(tr("Hide or isolate the selected parts, here and in the 3D view"));
+    visibilityButton_->setMenu(new QMenu(visibilityButton_));
+    visibilityAction_ = toolBar_->addWidget(visibilityButton_);
+    visibilityAction_->setVisible(false); // until the application gives its actions
+    auto* displayButton = new QToolButton(toolBar_);
+    displayButton->setObjectName(QStringLiteral("projectionDisplayButton"));
+    displayButton->setIcon(fosIcon(QStringLiteral("display-mode")));
+    displayButton->setText(tr("Display"));
+    displayButton->setPopupMode(QToolButton::InstantPopup);
+    displayButton->setToolTip(tr("Hidden edges and material colours"));
+    auto* displayMenu = new QMenu(displayButton);
+    displayButton->setMenu(displayMenu);
+    toolBar_->addWidget(displayButton);
     QAction* hidden = make(tr("Hidden edges"), "actionProjHidden", "proj-hidden",
                            tr("Show the edges of parts behind other parts as dashed lines"));
     hidden->setCheckable(true);
     connect(hidden, &QAction::toggled, controller_, &ProjectionController::setShowHidden);
-    toolBar_->addAction(hidden);
+    displayMenu->addAction(hidden);
     QAction* snap = make(tr("Snap"), "actionProjSnap", "proj-snap",
                          tr("Snap to the other parts' edges and the 10 mm grid (hold Alt while dragging to turn it off)"));
     snap->setCheckable(true);
@@ -304,12 +381,50 @@ void ProjectionWorkspace::buildToolBar() {
     connect(colours, &QAction::toggled, this, [this](bool on) {
         controller_->setColouring(on ? ProjectionColouring::Material : ProjectionColouring::Role);
     });
-    toolBar_->addAction(colours);
+    displayMenu->addAction(colours);
     QAction* fitAction = make(tr("Fit"), "actionProjFit", "zoom-extents", tr("Fit the model into the views (Home)"));
     connect(fitAction, &QAction::triggered, this, &ProjectionWorkspace::fit);
     toolBar_->addAction(fitAction);
+    alignButton->setText(tr("Align"));
+    // The buttons added as widgets follow the toolbar's style (names under the icons) themselves.
+    for (QToolButton* b : toolBar_->findChildren<QToolButton*>()) {
+        if (b == viewButton) continue;
+        connect(toolBar_, &QToolBar::toolButtonStyleChanged, b, &QToolButton::setToolButtonStyle);
+        connect(toolBar_, &QToolBar::iconSizeChanged, b, &QToolButton::setIconSize);
+    }
     showShortcutsInToolTips(toolBar_);
     syncActions();
+}
+
+QToolButton* ProjectionWorkspace::addToolGroup(const char* name, const QString& title,
+                                               const std::vector<ProjectionTool>& tools) {
+    auto* button = new QToolButton(toolBar_);
+    button->setObjectName(QString::fromLatin1(name));
+    button->setPopupMode(QToolButton::MenuButtonPopup);
+    auto* menu = new QMenu(title, button);
+    std::size_t last = 0;
+    const QString remembered = QSettings().value(QStringLiteral("projections/%1").arg(button->objectName())).toString();
+    for (std::size_t i = 0; i < tools.size(); ++i) {
+        QAction* a = toolActions_[static_cast<std::size_t>(tools[i])];
+        menu->addAction(a);
+        if (a->objectName() == remembered) last = i;
+    }
+    button->setMenu(menu);
+    button->setDefaultAction(toolActions_[static_cast<std::size_t>(tools[last])]);
+    toolBar_->addWidget(button);
+    groups_.push_back({button, tools});
+    return button;
+}
+
+void ProjectionWorkspace::setVisibility(const std::vector<std::string>& hidden, const std::vector<std::string>& isolated) {
+    // While this tab is shown, what was just hidden also leaves the selection (it could not be seen).
+    controller_->setVisibility(hidden, isolated, isVisible());
+}
+
+void ProjectionWorkspace::setVisibilityActions(const std::vector<QAction*>& actions) {
+    for (QAction* a : actions)
+        if (a) visibilityButton_->menu()->addAction(a);
+    visibilityAction_->setVisible(!visibilityButton_->menu()->isEmpty());
 }
 
 void ProjectionWorkspace::syncActions() {
@@ -318,6 +433,22 @@ void ProjectionWorkspace::syncActions() {
     if (fillBarAction_) {
         fillBarAction_->setVisible(controller_->tool() == ProjectionTool::Fill);
         fillBar_->reload();
+        machiningBarAction_->setVisible(ProjectionMachiningOptionsBar::hasOptions(controller_->tool()));
+        machiningBar_->reload();
+        // The name of the view stands on the drawing too: its place is needed by the options.
+        if (viewButton_)
+            viewButton_->setToolButtonStyle(fillBarAction_->isVisible() || machiningBarAction_->isVisible()
+                                                ? Qt::ToolButtonIconOnly
+                                                : Qt::ToolButtonTextBesideIcon);
+        const QSignalBlocker block(showMachining_);
+        showMachining_->setChecked(controller_->showMachining());
+    }
+    for (const ToolGroup& g : groups_) {
+        if (std::find(g.tools.begin(), g.tools.end(), controller_->tool()) == g.tools.end()) continue;
+        QAction* a = toolActions_[t];
+        if (g.button->defaultAction() == a) continue;
+        g.button->setDefaultAction(a);
+        QSettings().setValue(QStringLiteral("projections/%1").arg(g.button->objectName()), a->objectName());
     }
     const ProjectionView v = currentView();
     for (QAction* a : viewActions_) a->setChecked(!threeViews_ && a->data().toInt() == static_cast<int>(v));

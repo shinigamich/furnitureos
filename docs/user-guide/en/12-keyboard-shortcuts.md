@@ -88,12 +88,18 @@ These keys work while the Projections workspace has the keyboard focus ([chapter
 | V / C | Move / copy the selection from a base point to a target point |
 | A / Shift+A | Array / array between two points |
 | Shift+R / Ctrl+Shift+R | Rotate the selection 90° counter-clockwise / clockwise |
+| W / Shift+W | Round corner / chamfer |
+| N / Shift+N | Notch / opening rectangle |
+| D / Shift+D | Hole / hole row |
+| J / Shift+J | Groove / pocket |
+| L | Measure between two points |
+| H / Shift+H / Alt+H | Hide selected / isolate selected / show all (shared with the 3D view) |
 | F3 | Object snap on / off |
 | Digits, `@` | Type a point (`x,y`, `@dx,dy`, `@dist<angle`) while a tool waits for one |
-| Arrow keys | Move the selection (or the selected edge) by 1 mm; **Shift** = 10 mm |
+| Arrow keys | Move the selection (or the selected edge, hole, groove or pocket) by 1 mm; **Shift** = 10 mm |
 | Home | Fit the view to the window |
-| Del | Delete the selection |
-| Esc | Cancel the current step, then the selected edge, then back to Select, then clear the selection |
+| Del | Delete the selected hole, groove, pocket or opening, otherwise the selection |
+| Esc | Cancel the current step, then the selected edge, then back to Select, then the selected hole or opening, then clear the selection |
 
 ## Drawing Studio sheet
 

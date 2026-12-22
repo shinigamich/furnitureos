@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "projection_controller.hpp"
 
+#include "fos/app/projection_shape.hpp"
 #include "fos/app/session.hpp"
 #include "projection_canvas.hpp"
 
@@ -10,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 
 namespace fos::app::gui {
 namespace {
@@ -23,12 +25,23 @@ int& sessionArrayCount() {
     static int count = 3;
     return count;
 }
+ProjectionToolValues& sessionToolValues() {
+    static ProjectionToolValues values;
+    return values;
+}
+
+bool isCabinet(const Session& session, const std::string& itemId) {
+    const project::Item* item = session.project().findItem(itemId);
+    return item && item->isCabinet();
+}
 
 } // namespace
 
 bool isPointTool(ProjectionTool tool) noexcept {
     switch (tool) {
     case ProjectionTool::Select:
+    case ProjectionTool::RoundCorner:
+    case ProjectionTool::Chamfer:
     case ProjectionTool::Fill: return false;
     case ProjectionTool::DrawPanel:
     case ProjectionTool::Mirror:
@@ -36,9 +49,31 @@ bool isPointTool(ProjectionTool tool) noexcept {
     case ProjectionTool::Stretch:
     case ProjectionTool::Move:
     case ProjectionTool::Copy:
-    case ProjectionTool::ArrayBetween: return true;
+    case ProjectionTool::ArrayBetween:
+    case ProjectionTool::Notch:
+    case ProjectionTool::OpeningRect:
+    case ProjectionTool::OpeningCircle:
+    case ProjectionTool::Hole:
+    case ProjectionTool::HoleRow:
+    case ProjectionTool::Groove:
+    case ProjectionTool::Pocket:
+    case ProjectionTool::Measure: return true;
     }
     return false;
+}
+
+bool isRectangleTool(ProjectionTool tool) noexcept {
+    return tool == ProjectionTool::DrawPanel || tool == ProjectionTool::Notch || tool == ProjectionTool::OpeningRect ||
+           tool == ProjectionTool::Pocket;
+}
+
+bool isCornerTool(ProjectionTool tool) noexcept {
+    return tool == ProjectionTool::RoundCorner || tool == ProjectionTool::Chamfer;
+}
+
+bool isMachiningTool(ProjectionTool tool) noexcept {
+    return tool == ProjectionTool::Hole || tool == ProjectionTool::HoleRow || tool == ProjectionTool::Groove ||
+           tool == ProjectionTool::Pocket;
 }
 
 void ProjectionCamera::set(double scale, geometry::Vec3 centre) {
@@ -66,25 +101,121 @@ ProjectionController::ProjectionController(Session& session, QObject* parent)
     : QObject(parent), session_(session), camera_(this) {
     connect(&camera_, &ProjectionCamera::changed, this, &ProjectionController::changed);
     connect(&session_, &Session::selectionChanged, this, [this] {
-        if (edge_) {
-            const auto items = session_.selection().allItems();
-            if (std::find(items.begin(), items.end(), edge_->itemId) == items.end()) edge_.reset();
-        }
+        const auto items = session_.selection().allItems();
+        const auto selected = [&items](const std::string& id) {
+            return std::find(items.begin(), items.end(), id) != items.end();
+        };
+        if (edge_ && !selected(edge_->itemId)) edge_.reset();
+        if (feature_ && !selected(feature_->itemId)) feature_.reset();
         emit changed();
     });
-    connect(&session_, &Session::documentReplaced, this, [this] { edge_.reset(); });
+    connect(&session_, &Session::projectChanged, this, [this] {
+        visible_.reset();
+        if (!feature_) return;
+        // An undone or edited part may have lost the selected hole or opening.
+        const domain::Part* part = session_.findPart(feature_->partId);
+        const auto& id = feature_->operationId;
+        const bool there =
+            part && (feature_->cutout >= 0
+                         ? part->shape && static_cast<std::size_t>(feature_->cutout) < part->shape->cutouts.size()
+                         : std::any_of(part->operations.begin(), part->operations.end(),
+                                       [&id](const domain::Operation& op) { return op.id.str() == id; }));
+        if (!there) feature_.reset();
+    });
+    connect(&session_, &Session::documentReplaced, this, [this] {
+        edge_.reset();
+        feature_.reset();
+    });
 }
 
 void ProjectionController::setTool(ProjectionTool tool) {
     if (tool_ == tool) return;
     tool_ = tool;
+    if (tool != ProjectionTool::Select) feature_.reset();
+    if (isMachiningTool(tool)) showMachining_ = true; // what is placed must be seen
     emit toolChanged();
     emit changed();
 }
 
 void ProjectionController::setSelectedEdge(std::optional<ProjectionEdgeKey> edge) {
     edge_ = std::move(edge);
+    feature_.reset();
     emit changed();
+}
+
+void ProjectionController::setSelectedFeature(std::optional<ProjectionFeatureKey> feature) {
+    feature_ = std::move(feature);
+    if (feature_) edge_.reset();
+    emit changed();
+}
+
+// --- hide / isolate ------------------------------------------------------------------------------
+
+bool ProjectionController::partVisible(const std::string& partId) const {
+    if (std::binary_search(hidden_.begin(), hidden_.end(), partId)) return false;
+    return isolated_.empty() || std::binary_search(isolated_.begin(), isolated_.end(), partId);
+}
+
+int ProjectionController::hiddenPartCount() const {
+    if ((hidden_.empty() && isolated_.empty()) || !session_.resolved()) return 0;
+    int n = 0;
+    for (const auto& a : session_.resolved()->model.assemblies)
+        for (const auto& p : a.parts) n += partVisible(p.id.str()) ? 0 : 1;
+    return n;
+}
+
+void ProjectionController::setVisibility(std::vector<std::string> hidden, std::vector<std::string> isolated,
+                                         bool deselect) {
+    if (hidden == hidden_ && isolated == isolated_) return;
+    hidden_ = std::move(hidden);
+    isolated_ = std::move(isolated);
+    visible_.reset();
+    if (deselect && session_.resolved() && !session_.selection().itemId.empty()) {
+        // What cannot be seen must not be moved or deleted by the next key.
+        const Selection& sel = session_.selection();
+        const auto itemVisible = [this](const std::string& id) {
+            const auto* a = session_.resolved()->model.findAssembly(domain::AssemblyId(id));
+            return !a || a->parts.empty() ||
+                   std::any_of(a->parts.begin(), a->parts.end(), [this](const auto& p) { return partVisible(p.id.str()); });
+        };
+        Selection next = sel;
+        std::erase_if(next.partIds, [this](const std::string& id) { return !partVisible(id); });
+        std::erase_if(next.extraItemIds, [&](const std::string& id) { return !itemVisible(id); });
+        const bool primaryGone = sel.partIds.empty() ? !itemVisible(sel.itemId) : next.partIds.empty();
+        if (primaryGone) {
+            session_.selectItems(next.extraItemIds);
+        } else if (!(next == sel)) {
+            session_.setSelection(next);
+        }
+        if (feature_ && !partVisible(feature_->partId)) feature_.reset();
+        if (edge_ && !edge_->partId.empty() && !partVisible(edge_->partId)) edge_.reset();
+    }
+    emit visibilityChanged();
+    emit changed();
+}
+
+Projection ProjectionController::visibleProjection(ProjectionView view) const {
+    Projection pr = projectParts(session_, view);
+    if (hidden_.empty() && isolated_.empty()) return pr;
+    std::erase_if(pr.parts, [this](const ProjectedPart& p) { return !partVisible(p.partId); });
+    std::erase_if(pr.outlines, [&pr](const ProjectedOutline& o) {
+        return std::none_of(pr.parts.begin(), pr.parts.end(), [&o](const ProjectedPart& p) { return p.itemId == o.itemId; });
+    });
+    pr.bounds = {};
+    for (const ProjectedPart& p : pr.parts) pr.bounds.expand(p.rect);
+    return pr;
+}
+
+const project::Resolved* ProjectionController::visibleResolved() const {
+    const project::Resolved* all = session_.resolved();
+    if (!all || (hidden_.empty() && isolated_.empty())) return all;
+    if (!visible_) {
+        visible_ = *all;
+        auto& assemblies = visible_->model.assemblies;
+        for (auto& a : assemblies) std::erase_if(a.parts, [this](const auto& p) { return !partVisible(p.id.str()); });
+        std::erase_if(assemblies, [](const auto& a) { return a.parts.empty(); });
+    }
+    return &*visible_;
 }
 
 SnapSettings ProjectionController::snapSettings(double pixelsPerMm) const {
@@ -106,6 +237,13 @@ void ProjectionController::setGrid(double mm) {
 
 void ProjectionController::setShowHidden(bool on) {
     showHidden_ = on;
+    emit changed();
+}
+
+void ProjectionController::setShowMachining(bool on) {
+    if (showMachining_ == on) return;
+    showMachining_ = on;
+    if (!on && feature_ && feature_->cutout < 0) feature_.reset();
     emit changed();
 }
 
@@ -143,6 +281,13 @@ void ProjectionController::setFillOptions(const FillOptions& options) {
 int ProjectionController::arrayCount() const { return sessionArrayCount(); }
 
 void ProjectionController::setArrayCount(int count) { sessionArrayCount() = std::clamp(count, 1, 500); }
+
+const ProjectionToolValues& ProjectionController::toolValues() const { return sessionToolValues(); }
+
+void ProjectionController::setToolValues(const ProjectionToolValues& values) {
+    sessionToolValues() = values;
+    emit changed();
+}
 
 void ProjectionController::setHint(const QString& text, bool error) {
     if (text == hint_ && error == hintError_) return;
@@ -229,7 +374,8 @@ void ProjectionController::showContextMenu(QWidget* parent, const QPoint& global
 std::vector<std::string> ProjectionController::selectedItems() const { return session_.selection().allItems(); }
 
 bool ProjectionController::run(const QString& what, const core::Result<project::Command>& command) {
-    const bool converts = command && command.value().label.key == kConvertAndResizeLabel;
+    const bool converts = command && (command.value().label.key == kConvertAndResizeLabel ||
+                                      command.value().label.key == kConvertAndEditLabel);
     if (converts && !convertConfirmed_) {
         const auto& args = command.value().label.args;
         const QString text =
@@ -292,6 +438,84 @@ bool ProjectionController::runCopy(const QString& what, const core::Result<CopyP
     return true;
 }
 
+bool ProjectionController::editPart(const QString& what, const std::string& itemId, const std::string& partId,
+                                    const PanelEdit& edit) {
+    const auto* r = session_.resolved();
+    if (!r) return false;
+    const bool ok = run(what, isCabinet(session_, itemId)
+                                  ? convertAndEditCommand(session_.project(), itemId, partId, edit)
+                                  : edit(session_.project(), *r, itemId));
+    if (!ok) return false;
+    Selection sel;
+    sel.itemId = session_.itemOfPart(partId);
+    if (!sel.itemId.empty()) {
+        sel.partIds = {partId};
+        if (!(sel == session_.selection())) session_.setSelection(sel);
+    }
+    return true;
+}
+
+bool ProjectionController::editFeature(const QString& what, ProjectionView view, const ProjectedMachining& feature,
+                                       const FeatureEdit& edit) {
+    // The conversion turns a generated operation into a user operation with an id of its own.
+    auto edited = std::make_shared<ProjectedMachining>(feature);
+    const bool convert = isCabinet(session_, feature.itemId);
+    const auto change = [feature, view, edit, edited, convert](
+                            const project::Project& prj, const project::Resolved& r,
+                            const std::string&) -> core::Result<project::Command> {
+        if (!convert) return edit(prj, r, feature);
+        const auto same = sameMachining(projectedMachining(prj, r, view), feature);
+        if (!same)
+            return core::Error{core::ErrorCode::NotFound, "The machining was not found after converting the cabinet.", {}};
+        *edited = *same;
+        return edit(prj, r, *same);
+    };
+    if (!editPart(what, feature.itemId, feature.partId, change)) return false;
+    ProjectionFeatureKey key{session_.itemOfPart(feature.partId), feature.partId, edited->operationId, -1};
+    setSelectedFeature(std::move(key));
+    return true;
+}
+
+bool ProjectionController::deleteSelectedFeature() {
+    if (!feature_ || !session_.resolved()) return false;
+    const ProjectionFeatureKey key = *feature_;
+    if (key.cutout >= 0) {
+        const auto index = static_cast<std::size_t>(key.cutout);
+        const bool ok = editPart(tr("Delete opening"), key.itemId, key.partId,
+                                 [index](const project::Project& prj, const project::Resolved&, const std::string& id) {
+                                     return removeCutoutCommand(prj, ShapeCutout{id, index});
+                                 });
+        if (ok) setSelectedFeature(std::nullopt);
+        return ok;
+    }
+    for (const PartMachining& part : projectedMachining(session_.project(), *session_.resolved(), ProjectionView::Front)) {
+        if (part.partId != key.partId) continue;
+        for (const ProjectedMachining& m : part.features) {
+            if (m.operationId != key.operationId) continue;
+            if (!editFeature(tr("Delete machining"), ProjectionView::Front, m,
+                             [](const project::Project& prj, const project::Resolved& r, const ProjectedMachining& f) {
+                                 return removeMachiningCommand(prj, r, f);
+                             }))
+                return false;
+            setSelectedFeature(std::nullopt);
+            return true;
+        }
+    }
+    setSelectedFeature(std::nullopt);
+    return false;
+}
+
+bool ProjectionController::resetShape() {
+    const auto items = selectedItems();
+    if (items.size() != 1) {
+        emit message(tr("Select one panel to reset its shape."), false);
+        return false;
+    }
+    if (!run(tr("Reset shape"), resetShapeCommand(session_.project(), items.front()))) return false;
+    if (feature_ && feature_->cutout >= 0) setSelectedFeature(std::nullopt);
+    return true;
+}
+
 bool ProjectionController::moveSelection(ProjectionView view, geometry::Vec2 delta, bool copy) {
     const auto items = selectedItems();
     if (items.empty()) return false;
@@ -299,6 +523,7 @@ bool ProjectionController::moveSelection(ProjectionView view, geometry::Vec2 del
 }
 
 bool ProjectionController::deleteSelection() {
+    if (feature_) return deleteSelectedFeature();
     const auto items = selectedItems();
     if (items.empty()) {
         emit message(tr("Select the parts to delete first."), false);
@@ -317,8 +542,8 @@ bool ProjectionController::deleteSelection() {
 bool ProjectionController::fit(const std::vector<ProjectionCanvas*>& canvases) {
     if (!session_.resolved()) return false;
     // Model box from two views: Front gives X and Z, Top gives X and Y.
-    const Projection front = projectParts(session_, ProjectionView::Front);
-    const Projection top = projectParts(session_, ProjectionView::Top);
+    const Projection front = visibleProjection(ProjectionView::Front);
+    const Projection top = visibleProjection(ProjectionView::Top);
     if (front.bounds.empty() || top.bounds.empty()) return false;
     geometry::Aabb box;
     box.expand(geometry::Vec3{front.bounds.min.x, top.bounds.min.y, front.bounds.min.y});

@@ -4,6 +4,7 @@
 #include "fos/app/panel_tools.hpp"
 #include "fos/app/projection_machining.hpp"
 #include "fos/project/bend.hpp"
+#include "fos/project/explode.hpp"
 #include "fos/project/joint_commands.hpp"
 #include "test_support.hpp"
 
@@ -383,6 +384,74 @@ TEST(ProjectionMachining, CabinetAndJointMachiningIsNotEditable) {
     EXPECT_EQ(made.front().source, p.s.project().joints.front().id);
     EXPECT_FALSE(made.front().editable());
     expectRefused(moveMachiningCommand(p.s.project(), p.r(), PV::Left, made.front(), {1, 0}), "joint");
+}
+
+TEST(ProjectionMachining, HoleRowPitchAndCount) {
+    Panels p;
+    // Top view of the flat panel: u = X - 100, v = Y - 50. First hole at (50, 40), 5 x 32.
+    run(p.s, addHoleRowCommand(p.s.project(), p.r(), PV::Top, p.flat, {150, 90}, {200, 90}, 32, 5, {}));
+    MachiningValues v;
+    v.pitch = 64.0;
+    v.count = 3;
+    run(p.s, setMachiningCommand(p.s.project(), p.r(), p.features(p.flat, PV::Top).front(), v));
+    const auto f = p.features(p.flat, PV::Top);
+    ASSERT_EQ(f.size(), 3u);
+    EXPECT_NEAR(f[2].centre.x, 150 + 2 * 64, 1e-6);
+    // 600 mm panel: from 50 the 10th hole at pitch 64 would be at 626.
+    v.count = 10;
+    expectRefused(setMachiningCommand(p.s.project(), p.r(), f.front(), v), "does not fit");
+    // One hole has no pitch.
+    run(p.s, addHoleCommand(p.s.project(), p.r(), PV::Front, p.front, {1100, 130}, {}));
+    MachiningValues pitch;
+    pitch.pitch = 32.0;
+    expectRefused(setMachiningCommand(p.s.project(), p.r(), p.one(p.front, PV::Front), pitch), "has no pitch");
+}
+
+TEST(ProjectionMachining, ConvertAndEditIsOneStep) {
+    Session s;
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
+    const std::string cab = s.project().items.front().id();
+    const auto before = projectedMachining(s.project(), *s.resolved(), PV::Left);
+    ASSERT_FALSE(before.empty());
+    // The left side is the nearest part in the left view.
+    const PartMachining side = before.back();
+    ASSERT_FALSE(side.features.empty());
+    const ProjectedMachining f = side.features.front();
+    std::size_t total = side.features.size();
+    const auto remove = convertAndEditCommand(
+        s.project(), cab, side.partId,
+        [f](const project::Project& prj, const project::Resolved& r, const std::string&) -> core::Result<project::Command> {
+            const auto m = sameMachining(projectedMachining(prj, r, PV::Left), f);
+            if (!m) return core::makeError(core::ErrorCode::NotFound, "lost", "");
+            EXPECT_TRUE(m->editable());
+            return removeMachiningCommand(prj, r, *m);
+        });
+    ASSERT_TRUE(remove.ok()) << remove.error().message;
+    EXPECT_EQ(remove.value().label.key, kConvertAndEditLabel);
+    EXPECT_FALSE(sameMachining(before, ProjectedMachining{}).has_value());
+    run(s, remove);
+    EXPECT_FALSE(project::canExplode(s.project(), cab));
+    for (const auto& part : projectedMachining(s.project(), *s.resolved(), PV::Left))
+        if (part.partId == side.partId) {
+            EXPECT_EQ(part.features.size(), total - 1);
+        }
+    ASSERT_TRUE(s.undo().ok()); // both the conversion and the change
+    EXPECT_TRUE(project::canExplode(s.project(), cab));
+    ASSERT_TRUE(s.redo().ok());
+    EXPECT_FALSE(project::canExplode(s.project(), cab));
+    ASSERT_TRUE(s.undo().ok());
+
+    // A refused edit refuses the whole command; a free panel is not converted.
+    const auto refused = convertAndEditCommand(
+        s.project(), cab, side.partId,
+        [](const project::Project& prj, const project::Resolved& r, const std::string& id) -> core::Result<project::Command> {
+            const auto plan = addHoleCommand(prj, r, PV::Left, id, {9999, 9999}, {});
+            if (!plan) return plan.error();
+            return plan.value().command;
+        });
+    expectRefused(refused, "does not fit");
+    Panels p;
+    expectRefused(convertAndEditCommand(p.s.project(), p.flat, "x", {}), "cannot be converted");
 }
 
 } // namespace
