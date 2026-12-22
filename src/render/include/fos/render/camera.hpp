@@ -25,6 +25,8 @@ public:
     /// covers [i, i+1) x [j, j+1)). `lensU`, `lensV` in [0, 1) pick the point on the lens.
     /// The direction is unit length.
     Ray ray(float px, float py, float lensU = 0.5f, float lensV = 0.5f) const noexcept;
+    /// Angle covered by one pixel, radians (small-angle approximation at the image centre).
+    float pixelAngle() const noexcept { return 2.0f * tanHalf_ / height_; }
 
 private:
     V3 eye_, forward_, right_, up_;

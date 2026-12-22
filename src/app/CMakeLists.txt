@@ -423,6 +423,7 @@ if(FOS_BUILD_TESTS)
         tests/gui/interior_hardware_gui_tests.cpp)
     target_link_libraries(fos_app_gui_tests PRIVATE fos_app_gui Qt6::Test GTest::gtest)
     fos_set_warnings(fos_app_gui_tests PRIVATE)
+    target_sources(fos_app_gui_tests PRIVATE tests/gui/render_picture_gui_tests.cpp)
     # The test loads the compiled Ukrainian catalogue from the build tree.
     target_compile_definitions(fos_app_gui_tests PRIVATE
         FOS_APP_QM_DIR="${CMAKE_CURRENT_BINARY_DIR}")

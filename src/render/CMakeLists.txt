@@ -7,6 +7,7 @@ fos_add_module(render
         src/vec.cpp
         src/appearance.cpp
         src/texture.cpp
+        src/surface_image.cpp
         src/bvh.cpp
         src/camera.cpp
         src/part_mesh.cpp
@@ -22,4 +23,5 @@ fos_add_tests(render
     SOURCES
         tests/bvh_tests.cpp
         tests/scene_tests.cpp
-        tests/render_tests.cpp)
+        tests/render_tests.cpp
+        tests/surface_image_tests.cpp)

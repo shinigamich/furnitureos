@@ -6,12 +6,15 @@
 #include <QCheckBox>
 #include <QColorDialog>
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
@@ -26,7 +29,7 @@
 namespace fos::app::gui {
 namespace {
 
-enum Column { kName, kFinish, kTexture, kColour, kRoughness, kReset, kColumns };
+enum Column { kName, kFinish, kTexture, kColour, kRoughness, kPicture, kReset, kColumns };
 
 constexpr render::Finish kFinishes[] = {render::Finish::Matte,   render::Finish::Melamine, render::Finish::Lacquer,
                                         render::Finish::Wood,    render::Finish::Glass,    render::Finish::BrushedMetal,
@@ -125,9 +128,16 @@ RenderWorkspace::RenderWorkspace(Session& session, std::function<render::RenderC
     form->addRow(tr("Exposure:"), exp);
     form->addRow(denoise_);
     form->addRow(status_);
+    pictureProblems_ = new QLabel(panel);
+    pictureProblems_->setObjectName(QStringLiteral("renderPictureProblems"));
+    pictureProblems_->setWordWrap(true);
+    pictureProblems_->setTextFormat(Qt::PlainText);
+    pictureProblems_->hide();
+    form->addRow(pictureProblems_);
 
     materials_ = new QTableWidget(0, kColumns, panel);
-    materials_->setHorizontalHeaderLabels({tr("Material"), tr("Finish"), tr("Texture"), tr("Colour"), tr("Roughness"), QString()});
+    materials_->setHorizontalHeaderLabels({tr("Material"), tr("Finish"), tr("Texture"), tr("Colour"), tr("Roughness"),
+                                           tr("Picture"), QString()});
     materials_->verticalHeader()->hide();
     materials_->horizontalHeader()->setSectionResizeMode(kName, QHeaderView::Stretch);
     materials_->setSelectionMode(QAbstractItemView::NoSelection);
@@ -198,8 +208,13 @@ void RenderWorkspace::start() {
     // (stop() would compute that picture on a worker thread while the renderer goes away).
     discardSnapshot();
     if (renderer_) renderer_->stop();
-    auto scene = std::make_shared<const render::Scene>(
-        render::buildScene(resolved->model, renderSceneOptions(session_.project())));
+    render::SceneOptions options = renderSceneOptions(session_.project());
+    QStringList problems;
+    options.images = renderMaterialImages(session_.project(), projectFolder(), textures_, &problems);
+    textures_.prune();
+    pictureProblems_->setText(problems.join(QLatin1Char('\n')));
+    pictureProblems_->setVisible(!problems.isEmpty());
+    auto scene = std::make_shared<const render::Scene>(render::buildScene(resolved->model, options));
     const auto preset = static_cast<render::LightPreset>(preset_->currentData().toInt());
     auto lighting = std::make_shared<const render::Lighting>(render::makeLighting(preset, *scene));
     render::RenderSettings s;
@@ -318,7 +333,9 @@ void RenderWorkspace::refreshMaterials() {
         if (o.finish) finish->setCurrentIndex(finish->findData(static_cast<int>(*o.finish)));
         materials_->setCellWidget(row, kFinish, finish);
         auto* texture = new QComboBox(materials_);
-        texture->addItem(tr("Auto (%1)").arg(RenderText::texture(render::appearanceFor(m).texture)), -1);
+        const auto picture = materialTexture(m);
+        texture->addItem(tr("Auto (%1)").arg(picture ? tr("Picture") : RenderText::texture(render::appearanceFor(m).texture)),
+                         -1);
         for (const auto t : kTextures) texture->addItem(RenderText::texture(t), static_cast<int>(t));
         if (o.texture) texture->setCurrentIndex(texture->findData(static_cast<int>(*o.texture)));
         materials_->setCellWidget(row, kTexture, texture);
@@ -327,7 +344,18 @@ void RenderWorkspace::refreshMaterials() {
         colour->setText(o.color ? c.name() : tr("Auto"));
         colour->setStyleSheet(QStringLiteral("background-color: %1; color: %2;")
                                   .arg(c.name(), c.lightnessF() > 0.55 ? QStringLiteral("black") : QStringLiteral("white")));
+        if (picture && !o.texture) {
+            colour->setEnabled(false);
+            colour->setToolTip(tr("The colour comes from the picture."));
+        }
         materials_->setCellWidget(row, kColour, colour);
+        auto* image = new QPushButton(materials_);
+        image->setObjectName(QStringLiteral("renderPicture"));
+        image->setText(picture ? QString::fromStdString(picture->file).section(QLatin1Char('/'), -1) : tr("Texture image…"));
+        image->setToolTip(picture ? QString::fromStdString(picture->file)
+                                  : tr("Show a photo of the decor on this material"));
+        materials_->setCellWidget(row, kPicture, image);
+        connect(image, &QPushButton::clicked, this, [this, row] { editPicture(row); });
         auto* rough = new QDoubleSpinBox(materials_);
         rough->setRange(-0.05, 1.0);
         rough->setSingleStep(0.05);
@@ -378,6 +406,106 @@ void RenderWorkspace::chooseColor(int row) {
                             static_cast<std::uint8_t>(c.blue())};
     if (auto res = session_.execute(setRenderOverrideCommand(id, o)); !res)
         QMessageBox::warning(this, tr("Render"), QString::fromStdString(res.error().message));
+}
+
+std::filesystem::path RenderWorkspace::projectFolder() const { return session_.filePath().parent_path(); }
+
+QString RenderWorkspace::pictureProblems() const { return pictureProblems_->text(); }
+
+bool RenderWorkspace::setMaterialPicture(const std::string& materialId, const std::optional<MaterialTexture>& texture) {
+    const auto refuse = [this](const std::string& message) {
+        QMessageBox::warning(this, tr("Render"), QString::fromStdString(message));
+        return false;
+    };
+    auto command = setMaterialTextureCommand(session_.project(), materialId, texture);
+    if (!command.ok()) return refuse(command.error().message);
+    if (texture) {
+        // Check the file before anything is stored.
+        std::filesystem::path file(QString::fromStdString(texture->file).toStdU16String());
+        if (file.is_relative() && !QString::fromStdString(texture->file).contains(QStringLiteral("://"))) {
+            if (projectFolder().empty())
+                return refuse(tr("Save the project first, or give the full path of the picture.").toStdString());
+            file = projectFolder() / file;
+        }
+        if (auto image = textures_.get(file); !image.ok()) return refuse(image.error().message);
+    }
+    if (auto r = session_.execute(command.value()); !r) return refuse(r.error().message);
+    return true;
+}
+
+void RenderWorkspace::editPicture(int row) {
+    const std::string id = materials_->item(row, kName)->data(Qt::UserRole).toString().toStdString();
+    const auto& mats = session_.project().libraries.materials;
+    const auto m = std::find_if(mats.begin(), mats.end(), [&](const auto& x) { return x.id.str() == id; });
+    if (m == mats.end()) return;
+    const std::optional<MaterialTexture> current = materialTexture(*m);
+
+    QDialog dialog(this);
+    dialog.setObjectName(QStringLiteral("renderPictureDialog"));
+    dialog.setWindowTitle(tr("Texture image: %1").arg(QString::fromStdString(m->name)));
+    auto* form = new QFormLayout(&dialog);
+    auto* file = new QLineEdit(&dialog);
+    file->setObjectName(QStringLiteral("pictureFile"));
+    file->setMinimumWidth(320);
+    if (current) file->setText(QString::fromStdString(current->file));
+    auto* browse = new QPushButton(tr("Browse…"), &dialog);
+    auto* fileRow = new QHBoxLayout;
+    fileRow->addWidget(file, 1);
+    fileRow->addWidget(browse);
+    form->addRow(tr("Picture file:"), fileRow);
+    auto* width = new QDoubleSpinBox(&dialog);
+    width->setObjectName(QStringLiteral("pictureWidth"));
+    width->setRange(0, kMaxTextureMm);
+    width->setDecimals(1);
+    width->setSuffix(tr(" mm"));
+    width->setSpecialValueText(tr("Auto (shorter side = sheet width)"));
+    width->setValue(current ? current->widthMm : 0);
+    form->addRow(tr("Real width of the picture:"), width);
+    auto* mirrored = new QCheckBox(tr("Mirror every other repeat (hides the seams)"), &dialog);
+    mirrored->setObjectName(QStringLiteral("pictureMirrored"));
+    mirrored->setChecked(current && current->mirrored);
+    form->addRow(mirrored);
+    auto* rotated = new QCheckBox(tr("Turn the picture by 90°"), &dialog);
+    rotated->setObjectName(QStringLiteral("pictureRotated"));
+    rotated->setChecked(current && current->rotated);
+    form->addRow(rotated);
+    auto* hint = new QLabel(tr("The longer side of the picture is laid along the grain of each part."), &dialog);
+    hint->setWordWrap(true);
+    form->addRow(hint);
+    auto* box = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    auto* clear = box->addButton(tr("Remove picture"), QDialogButtonBox::DestructiveRole);
+    clear->setObjectName(QStringLiteral("pictureClear"));
+    clear->setEnabled(current.has_value());
+    form->addRow(box);
+    constexpr int kClear = 2;
+    connect(box, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(box, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    connect(clear, &QPushButton::clicked, &dialog, [&dialog] { dialog.done(kClear); });
+    connect(browse, &QPushButton::clicked, &dialog, [this, &dialog, file] {
+        const QString start = QString::fromStdU16String(projectFolder().u16string());
+        const QString path = QFileDialog::getOpenFileName(&dialog, tr("Choose a texture image"), start,
+                                                          tr("Pictures (*.jpg *.jpeg *.png *.bmp)"));
+        if (path.isEmpty()) return;
+        file->setText(QString::fromStdString(
+            storedTexturePath(std::filesystem::path(path.toStdU16String()), projectFolder())));
+    });
+
+    // Reopen the dialog after a refusal so that nothing typed is lost.
+    for (;;) {
+        const int result = dialog.exec();
+        if (result == kClear) {
+            setMaterialPicture(id, std::nullopt);
+            return;
+        }
+        if (result != QDialog::Accepted) return;
+        const QString name = file->text().trimmed();
+        if (name.isEmpty()) return;
+        const MaterialTexture chosen{
+            storedTexturePath(std::filesystem::path(name.toStdU16String()), projectFolder()), width->value(),
+            mirrored->isChecked(), rotated->isChecked()};
+        if (current && chosen == *current) return;
+        if (setMaterialPicture(id, chosen)) return;
+    }
 }
 
 } // namespace fos::app::gui

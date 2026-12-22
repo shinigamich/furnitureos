@@ -140,15 +140,18 @@ void addHandle(Builder& b, const domain::Assembly& asm_, const domain::HardwareI
 } // namespace
 
 Appearance partAppearance(const domain::Part& part, const domain::Model& model,
-                          const std::map<std::string, AppearanceOverride>& overrides) {
+                          const std::map<std::string, AppearanceOverride>& overrides,
+                          const std::map<std::string, std::shared_ptr<const SurfaceImage>>& images) {
     const domain::Material* m = model.findMaterial(part.material);
     Appearance a = m ? appearanceFor(*m) : Appearance{Finish::Melamine, linearFromSrgb8(160, 160, 160), 0.5f, TextureKind::None};
+    if (const auto it = images.find(part.material.str()); m != nullptr && it != images.end()) a.image = it->second;
     if (const auto it = overrides.find(part.material.str()); it != overrides.end()) a = applyOverride(a, it->second);
     if (domain::isGlassPane(part) && a.finish != Finish::Glass) {
         a.finish = Finish::Glass;
         a.albedo = V3{0.92f, 0.96f, 0.94f};
         a.roughness = 0;
         a.texture = TextureKind::None;
+        a.image = nullptr;
     }
     return a;
 }
@@ -184,7 +187,7 @@ Scene buildScene(const domain::Model& model, const SceneOptions& options) {
             if (!(part.length > 0 && part.width > 0 && part.thickness > 0)) continue;
             const Transform world = asm_.placement * part.placement;
             const domain::Material* mat = model.findMaterial(part.material);
-            const Appearance board = partAppearance(part, model, options.overrides);
+            const Appearance board = partAppearance(part, model, options.overrides, options.images);
             const std::uint32_t boardApp = b.appearance(board);
             const bool glass = board.finish == Finish::Glass;
             const std::uint32_t rawApp = glass ? boardApp : b.appearance(rawEdgeAppearance(mat));
@@ -232,6 +235,8 @@ Scene buildScene(const domain::Model& model, const SceneOptions& options) {
                         app = band ? b.appearance(edgeBandAppearance(*band, board, boardColor)) : rawApp;
                     }
                 }
+                // A picture seen from face B must not read mirrored: turn it half a turn there.
+                if (t.cap && !t.localFrame && t.normal.z < 0 && board.image != nullptr) v = v * -1.0;
                 b.add(world.applyPoint(t.a), world.applyPoint(t.b), world.applyPoint(t.c), n, u, v, frameOrigin, app, 0,
                       seed);
             }

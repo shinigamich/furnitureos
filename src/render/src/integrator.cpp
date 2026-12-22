@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/render/renderer.hpp"
+#include "fos/render/surface_image.hpp"
 #include "fos/render/texture.hpp"
 
 #include <cmath>
@@ -155,8 +156,9 @@ V3 directLight(const Scene& scene, const Lighting& l, V3 p, V3 n, V3 w, Rng& rng
 } // namespace
 
 PathSample tracePath(const Scene& scene, const Lighting& l, const Ray& cameraRay, Rng& rng, int maxBounces,
-                     float clampIndirect) {
+                     float clampIndirect, float pixelSpread) {
     PathSample out;
+    float travelled = 0; // path length so far, mm (ray directions are unit)
     V3 radiance{0, 0, 0}, beta{1, 1, 1};
     Ray ray = cameraRay;
     bool specular = true; // the last bounce could see light sources directly
@@ -192,9 +194,17 @@ PathSample tracePath(const Scene& scene, const Lighting& l, const Ray& cameraRay
         const float u = dot(p, sh.uAxis) + sh.uOffset, v = dot(p, sh.vAxis) + sh.vOffset;
         // Procedural detail only where it can be seen (camera ray and first bounce); deeper bounces
         // use the pattern's mean (about 0.9 x base), which costs far less and looks the same.
-        const TextureSample tex = depth <= 1 ? evalTexture(app.texture, app.albedo, app.roughness, u, v, sh.seed)
-                                             : TextureSample{app.texture == TextureKind::None ? app.albedo : app.albedo * 0.9f,
-                                                             app.roughness};
+        travelled += hit->t;
+        TextureSample tex;
+        if (app.image != nullptr && app.finish != Finish::Glass) {
+            // Area seen by one pixel here (mean of the two axes of the slanted footprint).
+            const float footprint = travelled * pixelSpread / std::sqrt(std::max(cosI, 0.1f));
+            tex = {depth <= 1 ? app.image->color(u, v, footprint) : app.image->texture->mean(), app.roughness};
+        } else {
+            tex = depth <= 1 ? evalTexture(app.texture, app.albedo, app.roughness, u, v, sh.seed)
+                             : TextureSample{app.texture == TextureKind::None ? app.albedo : app.albedo * 0.9f,
+                                             app.roughness};
+        }
         if (primary) {
             out.depth = hit->t;
             out.normal = n;

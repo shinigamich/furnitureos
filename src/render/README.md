@@ -10,6 +10,7 @@ view-model `app/render_setup.hpp`: room solids and the per-material overrides st
 | `vec.hpp` | float vectors, sRGB transfer, ONB, PCG32 RNG |
 | `appearance.hpp` | `Finish`, `TextureKind`, `Appearance`, `AppearanceOverride`, `appearanceFor(Material)` (keyword **heuristic**, English and Ukrainian names, any letter case), edge-band / raw-edge appearance, file keys |
 | `texture.hpp` | procedural textures (wood grain along u = part grain, stone, marble, concrete, brick, tiles), no assets |
+| `surface_image.hpp` | image textures from decoded pixels: real size in mm, grain = the picture's longer side along u, repeat / mirrored repeat, bilinear + area-averaged mips (trilinear) |
 | `bvh.hpp` | binned-SAH BVH, closest-hit with accept filter, any-hit occlusion with visitor |
 | `scene.hpp` | `buildScene(Model, SceneOptions)`: boxes, contoured parts (outline + cut-outs extruded) and bent panels (`domain::bentPartMesh`, texture along the developed length), per-face u/v in mm, edge bands, bar-handle stand-ins, room solids (`ExtraSolid`, `RoomFinish`; the app builds them from the project's room in `render_setup.hpp`), ground slab |
 | `camera.hpp` | perspective camera (pinhole; thin lens when `apertureMm > 0`, off by default) |
@@ -23,7 +24,7 @@ anisotropic along u), smooth dielectric glass (exact Fresnel, refraction, tint);
 (thin-pane approximation). Russian roulette from bounce 3, indirect luminance clamp (fireflies). Camera rays see room
 walls / ceiling only from the room side, so an outside camera looks into the room ("dollhouse" view).
 
-Limitations: no image textures (Material::texture names only select procedural ones), no bump/normal maps, sky is
+Limitations: image textures are flat colour (no bump/normal/roughness maps), board materials only, sky is
 not importance-sampled (indoor daylight through windows converges slowly; the ceiling panel fills), no MIS (glossy
 highlights of small lights are noisy at low sample counts), operations (holes, grooves) are not modelled, only bar
 handles of the hardware are drawn. Profile parts are drawn with their section's colour; finish and texture

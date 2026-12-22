@@ -59,6 +59,10 @@ public:
     int samples() const;
     const QImage& currentImage() const;
     QTableWidget* materialTable() const noexcept { return materials_; }
+    QString pictureProblems() const;
+    /// Stores (nullopt: removes) the picture of a material as one undo step. A file that cannot
+    /// be read is refused with a message box and nothing changes.
+    bool setMaterialPicture(const std::string& materialId, const std::optional<MaterialTexture>& texture);
 
 private:
     void projectChanged();
@@ -71,6 +75,8 @@ private:
     void discardSnapshot();
     void applyOverride(int row);
     void chooseColor(int row);
+    void editPicture(int row);
+    std::filesystem::path projectFolder() const;
     render::ToneSettings tone() const;
 
     Session& session_;
@@ -85,6 +91,8 @@ private:
     QLabel* exposureLabel_;
     QCheckBox* denoise_;
     QLabel* status_;
+    QLabel* pictureProblems_;
+    TextureCache textures_;
     QTableWidget* materials_;
     QTimer* timer_;
     /// Shared with the thread computing a picture (requestSnapshot()), so that replacing the

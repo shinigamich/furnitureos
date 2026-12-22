@@ -103,6 +103,7 @@ struct PathSample {
     float depth = 1.0e9f;
 };
 PathSample tracePath(const Scene& scene, const Lighting& lighting, const Ray& ray, Rng& rng, int maxBounces,
-                     float clampIndirect);
+                     float clampIndirect, float pixelSpread = 0.0f); ///< pixelSpread: CameraRays::pixelAngle(),
+                                                              ///< used to filter pictures (0 = no filtering).
 
 } // namespace fos::render

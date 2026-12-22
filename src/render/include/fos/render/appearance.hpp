@@ -3,6 +3,7 @@
 #include "fos/domain/material.hpp"
 #include "fos/render/vec.hpp"
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -10,6 +11,8 @@
 /// How a surface LOOKS in the photorealistic renderer. Presentation data only: it never changes
 /// a material's engineering properties.
 namespace fos::render {
+
+struct SurfaceImage; // surface_image.hpp
 
 /// Reflection model of a surface.
 enum class Finish {
@@ -22,7 +25,7 @@ enum class Finish {
     Metal,        ///< Polished conductor (chrome-like).
 };
 
-/// Built-in procedural textures (no image files). Coordinates are surface (u, v) in mm.
+/// Built-in procedural textures (image textures: SurfaceImage). Coordinates are surface (u, v) in mm.
 enum class TextureKind {
     None,     ///< Plain colour.
     Wood,     ///< Wood grain; the grain runs along u (= the part's grain direction).
@@ -39,6 +42,8 @@ struct Appearance {
     V3 albedo{0.7f, 0.7f, 0.7f};  ///< Linear base colour (glass: transmission tint per pass).
     float roughness = 0.4f;       ///< 0 = mirror-like coat, 1 = fully rough (GGX alpha = roughness^2).
     TextureKind texture = TextureKind::None;
+    /// Picture laid on the surface; when set it replaces the colour and the procedural texture.
+    std::shared_ptr<const SurfaceImage> image{};
     bool operator==(const Appearance&) const = default;
 };
 
@@ -67,14 +72,14 @@ struct AppearanceOverride {
 Appearance appearanceFor(const domain::Material& material);
 
 /// Appearance of an edge band: band colour; Melamine finish; same texture as the board when the
-/// band colour equals the board colour (matching decor), else plain.
+/// band colour equals the board colour (matching decor, including a picture), else plain.
 Appearance edgeBandAppearance(const domain::EdgeBand& band, const Appearance& board, const domain::Color& boardColor);
 
 /// Appearance of a raw (unbanded) board edge: particleboard / MDF core colour, matte.
 Appearance rawEdgeAppearance(const domain::Material* material);
 
 /// `base` with the set fields of `o` applied (colour converted from sRGB to linear; roughness
-/// clamped to [0, 1]).
+/// clamped to [0, 1]). A chosen procedural texture replaces the picture.
 Appearance applyOverride(Appearance base, const AppearanceOverride& o);
 
 /// Stable lower-case keys ("none", "wood", "stone", "marble", "concrete", "brick", "tiles";

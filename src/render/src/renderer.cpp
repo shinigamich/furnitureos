@@ -66,7 +66,8 @@ void Renderer::renderTile(int tile, int sampleIndex) {
             // Jittered pixel position; the first sample goes through the pixel centre.
             const float jx = sampleIndex == 0 ? 0.5f : rng.next(), jy = sampleIndex == 0 ? 0.5f : rng.next();
             const Ray ray = cam.ray(static_cast<float>(x) + jx, static_cast<float>(y) + jy, rng.next(), rng.next());
-            const PathSample s = tracePath(*scene_, *lighting_, ray, rng, settings_.maxBounces, settings_.clampIndirect);
+            const PathSample s = tracePath(*scene_, *lighting_, ray, rng, settings_.maxBounces, settings_.clampIndirect,
+                                         cam.pixelAngle());
             local[k] = {s.radiance, s.albedo, s.normal, s.depth};
         }
     }

@@ -36,6 +36,36 @@ The table lists every material of the project library. It sets only the look in 
 
 These settings are **saved in the project** and each change is an undo step.
 
+## Your own decor pictures
+
+A material can be shown with a photo or scan of its decor (JPG, PNG or BMP), for example an oak board.
+
+1. In the material table press **Texture image…** in the row of the material.
+2. **Picture file**: type the path or press **Browse…**.
+3. **Real width of the picture**: how many millimetres the picture covers from its left to its right edge. This sets
+   the scale. **Auto** takes the shorter side of the picture as the sheet width of the material (for example 2070 mm)
+   and works out the other side from the picture's proportions. The height always follows the proportions.
+4. **Mirror every other repeat** hides the seams of a picture that does not tile. **Turn the picture by 90°** turns
+   it when the grain ends up across the part.
+
+The **longer side of the picture is laid along the grain** of each part (a square picture: left to right), on both
+faces. Parts without a grain direction lay it along their length. The picture repeats over larger parts, and every
+part starts at the same corner of the picture. Edge bands of the same colour as the material show the picture too;
+other bands and raw edges keep their own colour.
+
+The button then shows the file name; press it to change the settings or to **Remove picture**. Choosing and removing
+are undo steps. The picture is stored with the material in the project: a file inside the project file's folder is
+remembered **relative** to it (move the folder as a whole), a file elsewhere by its full path. Only the path is
+stored, not the picture itself, so send the picture files along with the project.
+
+If a file is missing or cannot be read, the material is rendered as before and a note under the settings names the
+file. A project that was never saved cannot find relative names: save it first. Network addresses are not read;
+copy the picture next to the project. Pictures over 100 MB or 64 megapixels are refused; pictures larger than
+4096 pixels on a side are scaled down.
+
+While a picture is used, **Colour** is inactive. Choosing another **Texture** overrides the picture; **Auto
+(Picture)** brings it back.
+
 ## When you edit the model
 
 Any change to the project (cabinet, room, material look) stops the picture, because it no longer matches. If the
@@ -53,7 +83,8 @@ press Start to render it again."
 
 ## Limits
 
-* There are **no image textures**: wood, stone and so on are generated patterns, not photos or your own files.
+* The built-in textures (wood, stone and so on) are generated patterns. Your own pictures are used for **board
+  materials only** (not for room surfaces or profiles), as flat colour: no relief or gloss maps.
 * **Profile parts** take their colour from the section; aluminium or steel sections look metallic, oak or pine
   ones get a wood texture (guessed from the section's name, material and finish).
 * **Holes and grooves are not modelled** (drilling, cut-outs of operations are not visible).

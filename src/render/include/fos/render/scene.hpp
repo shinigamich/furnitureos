@@ -7,6 +7,7 @@
 #include "fos/render/bvh.hpp"
 
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -43,6 +44,9 @@ struct RoomFinish {
 struct SceneOptions {
     /// Appearance overrides by material id (domain::Material::id).
     std::map<std::string, AppearanceOverride> overrides;
+    /// Pictures of board materials by material id (see SurfaceImage). Applied before the
+    /// overrides; board faces and matching edge bands show them.
+    std::map<std::string, std::shared_ptr<const SurfaceImage>> images;
     /// Room geometry (floor, walls with openings, ceiling), project frame.
     std::vector<ExtraSolid> roomSolids;
     /// Interior of the room (inner wall faces, floor to ceiling), when known: used to decide which
@@ -106,6 +110,7 @@ Scene buildScene(const domain::Model& model, const SceneOptions& options);
 
 /// Appearance used for a part (material lookup + overrides; glass panes are always Glass).
 Appearance partAppearance(const domain::Part& part, const domain::Model& model,
-                          const std::map<std::string, AppearanceOverride>& overrides);
+                          const std::map<std::string, AppearanceOverride>& overrides,
+                          const std::map<std::string, std::shared_ptr<const SurfaceImage>>& images = {});
 
 } // namespace fos::render

@@ -6,7 +6,9 @@
 #include "fos/project/resolve.hpp"
 
 #include <QDir>
+#include <QFile>
 #include <QImage>
+#include <QTemporaryDir>
 
 #include <gtest/gtest.h>
 
@@ -174,4 +176,142 @@ TEST(RenderSetup, RoomSolidsAndKitchenRender) {
         r.stop();
         save("-final");
     }
+}
+
+namespace {
+
+std::filesystem::path fsPath(const QString& s) { return std::filesystem::path(s.toStdU16String()); }
+
+/// A picture file of `w` x `h` pixels: left half red, right half blue.
+void writePicture(const QString& path, int w = 2, int h = 1) {
+    QImage img(w, h, QImage::Format_RGB32);
+    img.fill(qRgb(0, 0, 255));
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w / 2; ++x) img.setPixel(x, y, qRgb(255, 0, 0));
+    ASSERT_TRUE(img.save(path));
+}
+
+} // namespace
+
+TEST(RenderTextures, ImageNamesAndStoredPaths) {
+    EXPECT_TRUE(isImageFileName("decors/Oak.JPG"));
+    EXPECT_TRUE(isImageFileName("a.png"));
+    EXPECT_FALSE(isImageFileName("marble"));
+    EXPECT_FALSE(isImageFileName(""));
+    const std::filesystem::path folder = fsPath(QDir::tempPath()) / "job";
+    EXPECT_EQ(storedTexturePath(folder / "decors" / "oak.png", folder), "decors/oak.png");
+    const std::filesystem::path outside = fsPath(QDir::tempPath()) / "other" / "oak.png";
+    EXPECT_EQ(storedTexturePath(outside, folder), QString::fromStdU16String(outside.generic_u16string()).toStdString());
+    EXPECT_EQ(storedTexturePath("oak.png", {}), "oak.png");
+}
+
+TEST(RenderTextures, StoredOnTheMaterialAndKeptThroughSaveAndLoad) {
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    ASSERT_TRUE(QDir(dir.path()).mkdir(QStringLiteral("decors")));
+    writePicture(dir.filePath(QStringLiteral("decors/oak.png")));
+    project::Document doc(kitchenSample());
+    const domain::Material before = doc.project().libraries.materials.at(0);
+    const std::string id = before.id.str();
+    const MaterialTexture t{"decors/oak.png", 1200.5, true, false};
+    auto cmd = setMaterialTextureCommand(doc.project(), id, t);
+    ASSERT_TRUE(cmd.ok());
+    ASSERT_TRUE(doc.execute(cmd.value()));
+    auto text = project::serializeProject(doc.project(), "2026-01-01T00:00:00Z");
+    ASSERT_TRUE(text.ok());
+    auto loaded = project::parseProject(text.value());
+    ASSERT_TRUE(loaded.ok());
+    const domain::Material& m = loaded.value().project.libraries.materials.at(0);
+    EXPECT_EQ(m.texture, "decors/oak.png");
+    EXPECT_EQ(materialTexture(m), t);
+    // The relative name is found next to the project; 2 x 1 pixels at 1200.5 mm wide.
+    TextureCache cache;
+    QStringList problems;
+    const auto images = renderMaterialImages(loaded.value().project, fsPath(dir.path()), cache, &problems);
+    EXPECT_TRUE(problems.isEmpty()) << problems.join(' ').toStdString();
+    ASSERT_EQ(images.size(), 1u);
+    EXPECT_FLOAT_EQ(images.at(id)->widthMm, 1200.5f);
+    EXPECT_FLOAT_EQ(images.at(id)->heightMm, 600.25f);
+    EXPECT_TRUE(images.at(id)->mirrored);
+    // One undo step removes all of it.
+    ASSERT_TRUE(doc.undo());
+    EXPECT_EQ(doc.project().libraries.materials.at(0).texture, before.texture);
+    EXPECT_EQ(doc.project().libraries.materials.at(0).custom, before.custom);
+    // Clearing removes the name and the settings.
+    ASSERT_TRUE(doc.redo());
+    cmd = setMaterialTextureCommand(doc.project(), id, std::nullopt);
+    ASSERT_TRUE(cmd.ok());
+    ASSERT_TRUE(doc.execute(cmd.value()));
+    EXPECT_EQ(doc.project().libraries.materials.at(0).texture, "");
+    EXPECT_EQ(doc.project().libraries.materials.at(0).custom.count(kTextureWidthKey), 0u);
+    // Refusals.
+    EXPECT_FALSE(setMaterialTextureCommand(doc.project(), "mat.missing", t).ok());
+    EXPECT_FALSE(setMaterialTextureCommand(doc.project(), id, MaterialTexture{"oak", 100}).ok());
+    EXPECT_FALSE(setMaterialTextureCommand(doc.project(), id, MaterialTexture{"oak.png", 0.5}).ok());
+}
+
+TEST(RenderTextures, DefaultSizeAndMissingFileFallback) {
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    writePicture(dir.filePath(QStringLiteral("wide.png")));
+    project::Project p = kitchenSample();
+    domain::Material& m = p.libraries.materials.at(0);
+    const std::string id = m.id.str();
+    m.sheetWidth = 2070;
+    m.texture = "wide.png";
+    TextureCache cache;
+    QStringList problems;
+    // Default: the shorter side (the height) is the sheet width, the other follows: 4140 x 2070.
+    auto images = renderMaterialImages(p, fsPath(dir.path()), cache, &problems);
+    ASSERT_EQ(images.size(), 1u);
+    EXPECT_FLOAT_EQ(images.at(id)->widthMm, 4140.0f);
+    EXPECT_FLOAT_EQ(images.at(id)->heightMm, 2070.0f);
+    // A missing file: no picture, the message names it, the scene is still built.
+    m.texture = "gone.png";
+    images = renderMaterialImages(p, fsPath(dir.path()), cache, &problems);
+    EXPECT_TRUE(images.empty());
+    ASSERT_EQ(problems.size(), 1);
+    EXPECT_TRUE(problems[0].contains(QStringLiteral("gone.png"))) << problems[0].toStdString();
+    EXPECT_TRUE(problems[0].contains(QString::fromStdString(m.name)));
+    // A project never saved cannot resolve a relative name.
+    problems.clear();
+    EXPECT_TRUE(renderMaterialImages(p, {}, cache, &problems).empty());
+    ASSERT_EQ(problems.size(), 1);
+    EXPECT_TRUE(problems[0].contains(QStringLiteral("gone.png")));
+}
+
+TEST(RenderTextures, LoadingLimitsAndOneCopyPerFile) {
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    const QString big = dir.filePath(QStringLiteral("big.png"));
+    writePicture(big, 8192, 4);
+    const auto scaled = loadTextureImage(fsPath(big));
+    ASSERT_TRUE(scaled.ok());
+    EXPECT_EQ(scaled.value()->width(), 4096);
+    EXPECT_EQ(scaled.value()->height(), 2);
+    const QString huge = dir.filePath(QStringLiteral("huge.png"));
+    QImage mono(8100, 8000, QImage::Format_Mono); // 64.8 megapixels
+    mono.fill(0);
+    ASSERT_TRUE(mono.save(huge));
+    const auto refused = loadTextureImage(fsPath(huge));
+    ASSERT_FALSE(refused.ok());
+    EXPECT_NE(refused.error().message.find("huge.png"), std::string::npos);
+    QFile junk(dir.filePath(QStringLiteral("junk.jpg")));
+    ASSERT_TRUE(junk.open(QIODevice::WriteOnly));
+    junk.write("not a picture");
+    junk.close();
+    EXPECT_FALSE(loadTextureImage(fsPath(junk.fileName())).ok());
+    const auto net = loadTextureImage("https://example.com/oak.png");
+    ASSERT_FALSE(net.ok());
+    EXPECT_NE(net.error().message.find("network"), std::string::npos);
+    TextureCache cache;
+    EXPECT_FALSE(cache.get("//server/share/oak.png").ok());
+    const auto a = cache.get(fsPath(big));
+    const auto b = cache.get(fsPath(big));
+    ASSERT_TRUE(a.ok() && b.ok());
+    EXPECT_EQ(a.value(), b.value()); // the same copy
+    cache.prune();
+    EXPECT_EQ(cache.size(), 1u);
+    cache.prune(); // not asked for since the last prune
+    EXPECT_EQ(cache.size(), 0u);
 }

@@ -3,7 +3,14 @@
 
 #include "fos/project/room_geometry.hpp"
 
+#include <QFileInfo>
+#include <QImage>
+#include <QImageReader>
+
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
+#include <cstring>
 
 namespace fos::app {
 namespace {
@@ -13,6 +20,35 @@ namespace {
 };
 
 core::Error invalid(const std::string& msg) { return core::makeError(core::ErrorCode::InvalidArgument, msg); }
+
+/// Qt-translated sentence as an error message.
+core::Error refused(const QString& msg) { return invalid(msg.toStdString()); }
+
+std::filesystem::path pathOf(const std::string& utf8) {
+    return std::filesystem::path(std::u8string(utf8.begin(), utf8.end()));
+}
+
+std::string utf8Of(const std::filesystem::path& p) {
+    // Not generic_u8string(): libstdc++ merges double slashes there ("https://", "//server").
+    const std::u8string s = p.u8string();
+    std::string out(s.begin(), s.end());
+    if constexpr (std::filesystem::path::preferred_separator != '/') std::replace(out.begin(), out.end(), '\\', '/');
+    return out;
+}
+
+/// URLs and UNC names: the renderer reads local files only.
+bool isNetworkName(const std::string& s) {
+    return s.find("://") != std::string::npos || s.starts_with("//") || s.starts_with("\\\\");
+}
+
+/// Custom number written with '.' as the decimal separator; 0 when absent or not a sane size.
+double customMm(const domain::Material& m, const char* key) {
+    const auto it = m.custom.find(key);
+    if (it == m.custom.end()) return 0;
+    bool ok = false;
+    const double v = QString::fromStdString(it->second).toDouble(&ok);
+    return ok && v >= kMinTextureMm && v <= kMaxTextureMm ? v : 0;
+}
 
 std::string hexColor(const domain::Color& c) {
     char buf[8];
@@ -222,6 +258,177 @@ std::vector<render::ExtraSolid> renderRoomSolids(const project::Project& project
         out.push_back(std::move(e));
     }
     return out;
+}
+
+bool isImageFileName(const std::string& value) {
+    const QString v = QString::fromStdString(value).toLower();
+    for (const char* ext : {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"})
+        if (v.endsWith(QLatin1String(ext))) return true;
+    return false;
+}
+
+std::optional<MaterialTexture> materialTexture(const domain::Material& material) {
+    if (!isImageFileName(material.texture)) return std::nullopt;
+    const auto flag = [&](const char* key) {
+        const auto it = material.custom.find(key);
+        return it != material.custom.end() && it->second == "true";
+    };
+    return MaterialTexture{material.texture, customMm(material, kTextureWidthKey), flag(kTextureMirroredKey),
+                           flag(kTextureRotatedKey)};
+}
+
+std::string storedTexturePath(const std::filesystem::path& file, const std::filesystem::path& projectFolder) {
+    if (!projectFolder.empty() && file.is_absolute()) {
+        const std::filesystem::path rel = file.lexically_normal().lexically_relative(projectFolder.lexically_normal());
+        if (!rel.empty() && *rel.begin() != "..") return utf8Of(rel);
+    }
+    return utf8Of(file);
+}
+
+core::Result<std::shared_ptr<const render::ImageTexture>> loadTextureImage(const std::filesystem::path& file) {
+    const QString name = QString::fromStdString(utf8Of(file));
+    if (isNetworkName(utf8Of(file)))
+        return refused(RenderText::tr("%1 is a network address; copy the picture next to the project.").arg(name));
+    const QFileInfo info(name);
+    if (!info.isFile()) return refused(RenderText::tr("The picture file %1 was not found.").arg(name));
+    if (info.size() > kMaxTextureFileBytes)
+        return refused(RenderText::tr("The picture file %1 is larger than 100 MB.").arg(name));
+    QImageReader reader(name);
+    reader.setAutoTransform(true); // photos taken with a turned camera
+    const QSize size = reader.size();
+    if (!reader.canRead() || !size.isValid())
+        return refused(RenderText::tr("The file %1 cannot be read as a picture.").arg(name));
+    if (static_cast<double>(size.width()) * size.height() > kMaxTextureMegapixels * 1e6)
+        return refused(RenderText::tr("The picture %1 has %2 × %3 pixels; at most 64 megapixels are read.")
+                           .arg(name)
+                           .arg(size.width())
+                           .arg(size.height()));
+    if (std::max(size.width(), size.height()) > kMaxTextureSide)
+        reader.setScaledSize(size.scaled(kMaxTextureSide, kMaxTextureSide, Qt::KeepAspectRatio));
+    QImage img = reader.read();
+    if (img.isNull()) return refused(RenderText::tr("The file %1 cannot be read as a picture.").arg(name));
+    // Transparent areas show white.
+    if (img.hasAlphaChannel()) {
+        img = img.convertToFormat(QImage::Format_ARGB32);
+        for (int y = 0; y < img.height(); ++y) {
+            auto* line = reinterpret_cast<QRgb*>(img.scanLine(y));
+            for (int x = 0; x < img.width(); ++x) {
+                const int a = qAlpha(line[x]);
+                const auto over = [a](int c) { return (c * a + 255 * (255 - a) + 127) / 255; };
+                line[x] = qRgb(over(qRed(line[x])), over(qGreen(line[x])), over(qBlue(line[x])));
+            }
+        }
+    }
+    img = img.convertToFormat(QImage::Format_RGB888);
+    render::RgbImage rgb;
+    rgb.width = img.width();
+    rgb.height = img.height();
+    const auto row = static_cast<std::size_t>(rgb.width) * 3;
+    rgb.rgb.resize(row * static_cast<std::size_t>(rgb.height));
+    for (int y = 0; y < rgb.height; ++y)
+        std::memcpy(rgb.rgb.data() + row * static_cast<std::size_t>(y), img.constScanLine(y), row);
+    auto texture = render::ImageTexture::make(std::move(rgb));
+    if (!texture) return refused(RenderText::tr("The file %1 cannot be read as a picture.").arg(name));
+    return texture;
+}
+
+core::Result<std::shared_ptr<const render::ImageTexture>> TextureCache::get(const std::filesystem::path& file) {
+    std::error_code ec;
+    // A network name must not even be asked for its size.
+    const bool local = !isNetworkName(utf8Of(file));
+    const auto time = local ? std::filesystem::last_write_time(file, ec) : std::filesystem::file_time_type{};
+    const auto bytes = local && !ec ? std::filesystem::file_size(file, ec) : std::uintmax_t{0};
+    const auto it = entries_.find(file);
+    if (local && !ec && it != entries_.end() && it->second.time == time && it->second.bytes == bytes) {
+        it->second.used = true;
+        return it->second.texture;
+    }
+    if (it != entries_.end()) entries_.erase(it);
+    auto loaded = loadTextureImage(file);
+    if (loaded.ok() && !ec) entries_[file] = {loaded.value(), time, bytes, true};
+    return loaded;
+}
+
+void TextureCache::prune() {
+    std::erase_if(entries_, [](const auto& e) { return !e.second.used; });
+    for (auto& [file, entry] : entries_) entry.used = false;
+}
+
+core::Result<project::Command> setMaterialTextureCommand(const project::Project& project, const std::string& materialId,
+                                                         const std::optional<MaterialTexture>& texture) {
+    const auto& mats = project.libraries.materials;
+    const auto it = std::find_if(mats.begin(), mats.end(), [&](const auto& m) { return m.id.str() == materialId; });
+    if (it == mats.end())
+        return core::makeError(core::ErrorCode::NotFound, "Material '" + materialId + "' is not in the project library.");
+    domain::Material m = *it;
+    for (const char* key : {kTextureWidthKey, kTextureHeightKey, kTextureMirroredKey, kTextureRotatedKey}) m.custom.erase(key);
+    if (!texture) {
+        if (isImageFileName(m.texture)) m.texture.clear();
+    } else {
+        if (!isImageFileName(texture->file))
+            return invalid("The picture of material '" + m.name + "' must be a .jpg, .png or .bmp file, got '" +
+                           texture->file + "'.");
+        if (texture->widthMm != 0 && !(texture->widthMm >= kMinTextureMm && texture->widthMm <= kMaxTextureMm))
+            return invalid("The picture width of material '" + m.name + "' must be 1 to 100000 mm, got " +
+                           QString::number(texture->widthMm).toStdString() + " mm.");
+        // A kept height belongs to the same file and width only.
+        const auto old = materialTexture(*it);
+        if (old && old->file == texture->file && old->widthMm == texture->widthMm)
+            if (const auto h = it->custom.find(kTextureHeightKey); h != it->custom.end()) m.custom.insert(*h);
+        m.texture = texture->file;
+        if (texture->widthMm != 0)
+            m.custom[kTextureWidthKey] = QString::number(texture->widthMm, 'g', 10).toStdString();
+        if (texture->mirrored) m.custom[kTextureMirroredKey] = "true";
+        if (texture->rotated) m.custom[kTextureRotatedKey] = "true";
+    }
+    return project::commands::upsertMaterial(std::move(m));
+}
+
+std::map<std::string, std::shared_ptr<const render::SurfaceImage>>
+renderMaterialImages(const project::Project& project, const std::filesystem::path& projectFolder, TextureCache& cache,
+                     QStringList* problems) {
+    std::map<std::string, std::shared_ptr<const render::SurfaceImage>> out;
+    for (const domain::Material& m : project.libraries.materials) {
+        const auto t = materialTexture(m);
+        if (!t) continue;
+        const QString material = QString::fromStdString(m.name.empty() ? m.id.str() : m.name);
+        const auto report = [&](const QString& reason) {
+            if (problems) problems->push_back(RenderText::textureProblem(material, reason));
+        };
+        std::filesystem::path file = pathOf(t->file);
+        if (!isNetworkName(t->file) && file.is_relative()) {
+            if (projectFolder.empty()) {
+                report(RenderText::tr("Save the project to find the picture %1 next to it.")
+                           .arg(QString::fromStdString(t->file)));
+                continue;
+            }
+            file = projectFolder / file;
+        }
+        auto loaded = cache.get(file);
+        if (!loaded.ok()) {
+            report(QString::fromStdString(loaded.error().message));
+            continue;
+        }
+        auto image = std::make_shared<render::SurfaceImage>();
+        image->texture = loaded.value();
+        image->mirrored = t->mirrored;
+        image->rotated = t->rotated;
+        const double aspect = static_cast<double>(image->texture->height()) / image->texture->width();
+        double w = t->widthMm;
+        if (w == 0) {
+            const double sheet = m.sheetWidth >= kMinTextureMm && m.sheetWidth <= kMaxTextureMm ? m.sheetWidth : 2070.0;
+            w = aspect >= 1 ? sheet : sheet / aspect; // the shorter side spans the sheet width
+        }
+        const double h = customMm(m, kTextureHeightKey);
+        image->widthMm = static_cast<float>(w);
+        image->heightMm = static_cast<float>(h > 0 ? h : w * aspect);
+        out[m.id.str()] = std::move(image);
+    }
+    return out;
+}
+
+QString RenderText::textureProblem(const QString& material, const QString& reason) {
+    return tr("%1: picture not used. %2").arg(material, reason);
 }
 
 render::SceneOptions renderSceneOptions(const project::Project& project) {

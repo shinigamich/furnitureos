@@ -143,6 +143,7 @@ Appearance edgeBandAppearance(const domain::EdgeBand& band, const Appearance& bo
     a.roughness = 0.45f;
     a.texture = band.color == boardColor ? board.texture : TextureKind::None;
     if (a.texture == TextureKind::Brick || a.texture == TextureKind::Tiles) a.texture = TextureKind::None;
+    if (band.color == boardColor) a.image = board.image;
     if (board.finish == Finish::Lacquer && band.color == boardColor) {
         a.finish = Finish::Lacquer;
         a.roughness = board.roughness;
@@ -165,7 +166,10 @@ Appearance applyOverride(Appearance a, const AppearanceOverride& o) {
         a.finish = *o.finish;
         a.roughness = defaultRoughness(a.finish, a.texture);
     }
-    if (o.texture) a.texture = *o.texture;
+    if (o.texture) {
+        a.texture = *o.texture;
+        a.image = nullptr;
+    }
     if (o.color) {
         a.albedo = colorOf(*o.color);
         if (a.finish == Finish::Glass) a.albedo = lerp(V3{1, 1, 1}, a.albedo, 0.25f);
