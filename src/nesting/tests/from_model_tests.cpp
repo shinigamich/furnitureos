@@ -196,3 +196,18 @@ TEST(NestingFromModel, InvalidSettingsAndVertexLimit) {
     for (const auto& d : ds) EXPECT_EQ(d.code, "nesting.adapter.too_many_vertices");
     EXPECT_EQ(ds[2].entityId, "shaped/worktop");
 }
+
+TEST(NestingFromModel, PreMillingAllowanceMovesTheRawOutline) {
+    domain::Model model = domain::fixtures::basicCabinet();
+    model.edgeBands[0].preMillAllowance = 0.5; // eb.abs2
+    domain::Part p = roundedPanel();
+    p.shape->outerEdges.assign(p.shape->outer.size(), domain::EdgeBandId("eb.abs2"));
+    model.assemblies.front().parts = {p};
+    fos::core::Diagnostics ds;
+    const auto jobs = nestingJobsFromModel(model, ModelSettings{}, ds);
+    EXPECT_TRUE(ds.empty()) << codes(ds);
+    ASSERT_EQ(jobs.size(), 1u);
+    ASSERT_EQ(jobs[0].frames.size(), 1u);
+    // 597 x 397 with corners R 50 - 1.5 = 48.5.
+    EXPECT_NEAR(jobs[0].frames[0].exactArea, 597.0 * 397.0 - (4.0 - kPi) * 48.5 * 48.5, 1e-6);
+}

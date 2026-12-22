@@ -49,6 +49,7 @@ inline void expectEqual(const domain::EdgeBand& a, const domain::EdgeBand& b, co
     EXPECT_EQ(a.width, b.width) << where;
     EXPECT_EQ(a.color, b.color) << where;
     EXPECT_EQ(a.costPerMeter, b.costPerMeter) << where;
+    EXPECT_EQ(a.preMillAllowance, b.preMillAllowance) << where;
     EXPECT_EQ(a.custom, b.custom) << where;
 }
 

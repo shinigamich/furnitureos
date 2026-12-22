@@ -280,3 +280,20 @@ TEST(FromModel, ShapedPartsAreRoutedRectangularShapesStay) {
     EXPECT_EQ(jobs[0].pieces.size(), split.jobs[0].pieces.size());
     EXPECT_EQ(ds2.size(), ds.size());
 }
+
+TEST(FromModel, PreMillingAllowanceEnlargesTheSawPieces) {
+    domain::Model model = domain::fixtures::basicCabinet();
+    model.edgeBands[0].preMillAllowance = 0.5; // eb.abs2
+    model.edgeBands[1].preMillAllowance = 0.5; // eb.abs04: more than the band is thick
+    fos::core::Diagnostics ds;
+    const std::vector<Job> jobs = jobsFromModel(model, Settings{}, ds);
+    EXPECT_TRUE(ds.empty());
+    ASSERT_EQ(jobs.size(), 2u);
+    ASSERT_EQ(jobs[0].pieces.size(), 3u);
+    // Sides: 720 - 2 * (0.4 - 0.5) = 720.2 long (above the finished 720), 560 - (2 - 0.5) = 558.5.
+    EXPECT_NEAR(jobs[0].pieces[0].length, 720.2, 1e-9);
+    EXPECT_NEAR(jobs[0].pieces[0].width, 558.5, 1e-9);
+    EXPECT_NEAR(jobs[0].pieces[1].length, 764.0, 1e-9); // raw W edges: no allowance
+    EXPECT_NEAR(jobs[0].pieces[1].width, 558.5, 1e-9);
+    EXPECT_NEAR(jobs[1].pieces[0].length, 796.0, 1e-9); // unbanded back
+}

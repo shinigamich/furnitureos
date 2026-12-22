@@ -212,6 +212,8 @@ QStringList validateEdgeBand(const project::Project& project, const domain::Edge
         out << LibraryText::tr("The tape width (%1 mm) must not be smaller than its thickness (%2 mm).")
                    .arg(num(e.width), num(e.thickness));
     checkCost(out, LibraryText::tr("Cost per metre"), e.costPerMeter);
+    if (!std::isfinite(e.preMillAllowance) || e.preMillAllowance < 0)
+        out << LibraryText::tr("The pre-milling allowance must be 0 mm or more, got %1.").arg(num(e.preMillAllowance));
     return out;
 }
 

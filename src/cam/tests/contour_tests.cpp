@@ -396,3 +396,49 @@ TEST(CamContour, RectangularPartsUnchanged) {
     rect.shape = domain::PartShape{geometry::rectangleContour(600, 400), {}, {}};
     EXPECT_FALSE(needsContourRouting(rect));
 }
+
+// Pre-milling (ADR-0004): the router leaves the allowance on every banded segment.
+TEST(CamContour, PreMillingAllowanceIsLeftOnTheRoutedOutline) {
+    domain::Part part = roundedPanel();
+    part.shape->outerEdges.assign(part.shape->outer.size(), domain::EdgeBandId("eb.abs2"));
+    domain::Model model = domain::fixtures::basicCabinet(); // eb.abs2 = 2 mm
+    model.edgeBands[0].preMillAllowance = 0.5;
+    CamOptions o;
+    o.model = &model;
+    const CamResult r = generate(part, kSetupA, o);
+    // Raw corner R 50 - (2 - 0.5) = 48.5, tool path 48.5 + 4 = 52.5.
+    int corners = 0;
+    for (const auto& [start, m] : arcsOf(r.program, "contour.outline"))
+        if (std::fabs(radius(start, m) - 4.0) > 1e-9) {
+            EXPECT_NEAR(radius(start, m), 52.5, 1e-9);
+            ++corners;
+        }
+    EXPECT_GE(corners, 4);
+    SimulationOptions so;
+    so.model = &model;
+    EXPECT_FALSE(simulate(r.program, part, kSetupA, test::testProfile(), routerTools(), so).hasErrors());
+}
+
+TEST(CamContour, RawOutlineLargerThanTheBlankIsRefused) {
+    domain::Part part = roundedPanel();
+    part.shape->outerEdges.assign(part.shape->outer.size(), domain::EdgeBandId("eb.abs04"));
+    domain::Model model = domain::fixtures::basicCabinet();
+    model.edgeBands[1].preMillAllowance = 0.5; // 0.4 mm band: raw outline 0.1 mm outside the finished one
+    CamOptions o;
+    o.model = &model;
+    const cam::Setup tight{Face::A, {50, 50, 0}, 0};
+    const auto refused = generateProgram(part, tight, test::testProfile(), routerTools(), o);
+    ASSERT_FALSE(refused.ok());
+    EXPECT_EQ(refused.error().code, core::ErrorCode::ConstraintViolation);
+    EXPECT_NE(refused.error().message.find("0.1 mm beyond the finished size"), std::string::npos)
+        << refused.error().message;
+    // With an allowance on the blank it is routed: corner R 50.1 + 4 = 54.1.
+    const CamResult r = generate(part, kSetupA, o);
+    for (const auto& [start, m] : arcsOf(r.program, "contour.outline"))
+        if (std::fabs(radius(start, m) - 4.0) > 1e-9) {
+            EXPECT_NEAR(radius(start, m), 54.1, 1e-9);
+        }
+    // A band at least as thick as its allowance never needs it.
+    model.edgeBands[1].preMillAllowance = 0.4;
+    EXPECT_TRUE(generateProgram(part, tight, test::testProfile(), routerTools(), o).ok());
+}

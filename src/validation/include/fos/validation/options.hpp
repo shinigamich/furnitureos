@@ -71,6 +71,9 @@ struct ValidationOptions {
     /// An edge band thicker than this share of the part dimension perpendicular to the
     /// banded edge (width for L1/L2, length for W1/W2) is reported.
     double maxBandThicknessShare = 0.25;
+    /// An edge band with a pre-milling allowance (EdgeBand::preMillAllowance) above this is
+    /// reported as unusual: edgebanders normally mill off a fraction of a millimetre.
+    double maxPreMillAllowance = 2.0;
 
     /// Two solids interfere when they overlap by MORE than this on every separating-axis
     /// candidate. Parts that touch, or overlap by up to this amount, are accepted.

@@ -29,7 +29,27 @@ part**.
 ## Edge bands
 
 Fields: **Id**, **Name**, **Manufacturer**, **Code**, **Kind**, **Thickness** (added to the panel edge; the cut size
-is reduced by it), **Tape width** (must cover the board thickness), **Colour**, **Cost per metre**.
+is reduced by it), **Tape width** (must cover the board thickness), **Pre-milling allowance**, **Colour**, **Cost per
+metre**.
+
+### Pre-milling allowance
+
+If your edgebander mills the edge before gluing, enter how much board it removes from **one** edge, for example
+0.5 mm. The saw blank is then made larger by that amount on every edge with this band:
+
+cut size = finished size − band thickness + allowance, on each banded edge.
+
+Example: a finished panel of 600 × 400 mm with a 2 mm band all round and an allowance of 0.5 mm is cut to
+597 × 397 mm (without the allowance: 596 × 396 mm).
+
+* 0 (the default) means no pre-milling. Edges without a band never get the allowance.
+* The allowance may be larger than the band: with a 0.4 mm band and 0.5 mm of milling the blank is 0.1 mm larger than
+  the finished panel on each banded edge. That is correct.
+* A value above 2 mm is accepted, but the project check warns about it. Negative values are refused.
+* If the same band is also applied without pre-milling (by hand, or on another machine), **Duplicate** it and set 0 in
+  the copy.
+
+> **Before cutting a job:** enter the depth actually set on your machine, then cut, band and measure one test panel.
 
 ## Hardware
 

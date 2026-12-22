@@ -46,6 +46,7 @@ domain::Model richModel() {
     band.thickness = 0.1 + 0.2; // 0.30000000000000004: must survive exactly
     band.width = 23.0;
     band.color = {1, 2, 3};
+    band.preMillAllowance = 0.5;
     band.custom = {{"glue", "EVA"}};
 
     domain::HardwareDefinition& hw = m.hardwareCatalog[0];
@@ -516,4 +517,31 @@ TEST(CodecRobustness, RandomlyDamagedModelFilesNeverCrash) {
     // Sanity of the experiment itself: both outcomes occurred.
     EXPECT_GT(loaded, 100);
     EXPECT_LT(decoded, loaded);
+}
+
+TEST(CodecEdgeBand, PreMillAllowanceIsOptionalAndNonNegative) {
+    // A record as written before the allowance existed: loads as 0 and is written back unchanged.
+    const Json old = Json::parse(R"({"id": "e", "name": "ABS", "manufacturer": "", "code": "", "kind": "abs",
+        "thickness": 2.0, "width": 23.0, "color": "#C8C8C8", "costPerMeter": 0.0})");
+    auto band = edgeBandFromJson(old);
+    ASSERT_TRUE(band.ok()) << band.error().message;
+    EXPECT_EQ(band.value().preMillAllowance, 0.0);
+    EXPECT_TRUE(band.value().custom.empty());
+    EXPECT_EQ(toJson(band.value()), old);
+
+    band.value().preMillAllowance = 0.5;
+    Json j = toJson(band.value());
+    EXPECT_EQ(j.at("preMillAllowance"), 0.5);
+    EXPECT_EQ(edgeBandFromJson(j).value().preMillAllowance, 0.5);
+
+    j["preMillAllowance"] = -0.1;
+    const auto negative = edgeBandFromJson(j, "/edgeBands/0");
+    ASSERT_FALSE(negative.ok());
+    EXPECT_NE(negative.error().message.find("/edgeBands/0/preMillAllowance"), std::string::npos)
+        << negative.error().message;
+    j["preMillAllowance"] = "0.5";
+    EXPECT_FALSE(edgeBandFromJson(j).ok());
+    // A non-finite value is not silently dropped: the written record does not load back.
+    band.value().preMillAllowance = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_FALSE(edgeBandFromJson(toJson(band.value())).ok());
 }

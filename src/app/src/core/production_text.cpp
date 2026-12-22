@@ -16,6 +16,7 @@ production::Localisation ProductionText::localisation() {
     p.edgeW2 = s(tr("Edge W2")); p.operations = s(tr("Operations"));
     p.shape = s(tr("Shape")); p.outlineArea = s(tr("Outline area (m2)")); p.outlineEdges = s(tr("Outline edges"));
     p.bend = s(tr("Bend"));
+    p.preMill = s(tr("Pre-milling (mm)"));
 
     auto& c = l.cutList;
     c.material = p.material; c.thickness = p.thickness; c.cutLength = p.cutLength; c.cutWidth = p.cutWidth;
@@ -25,6 +26,7 @@ production::Localisation ProductionText::localisation() {
     c.partNumbers = s(tr("Part numbers")); c.partIds = s(tr("Part IDs"));
     c.shape = p.shape; c.outlineArea = p.outlineArea; c.outlineEdges = p.outlineEdges;
     c.bend = p.bend;
+    c.preMill = p.preMill;
 
     auto& m = l.materials;
     m.material = p.material; m.thickness = p.thickness; m.parts = s(tr("Parts"));
@@ -80,6 +82,8 @@ production::Localisation ProductionText::localisation() {
     t.bent = s(tr("bent")); t.bendInner = s(tr("inner")); t.bendNeutral = s(tr("neutral"));
     t.bendOuter = s(tr("outer")); t.bendInsideFace = s(tr("inside face")); t.bendStraights = s(tr("straights"));
     t.bendDevelopedOn = s(tr("developed on"));
+    t.preMillNote = s(tr("Cut sizes include the pre-milling allowance of the edgebander (cut size = finished "
+                         "size - band thickness + allowance on each banded edge)"));
     using R = domain::PartRole;
     t.roles = {{R::Side, s(tr("Side"))},           {R::Top, s(tr("Top"))},
                {R::Bottom, s(tr("Bottom"))},       {R::Shelf, s(tr("Shelf"))},

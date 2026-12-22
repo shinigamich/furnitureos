@@ -56,6 +56,42 @@ std::string outlineCode(const std::vector<EdgeCell>& edges, int segments) {
     return s;
 }
 
+/// Allowance per banded edge, or the distinct allowances of a shaped outline; empty when none.
+template <class Row> std::string preMillCell(const Row& r, const NumberFormat& nf) {
+    std::string s;
+    if (r.shaped) {
+        std::vector<std::string> seen;
+        for (const auto& e : r.outlineEdges) {
+            if (!(e.preMill > 0)) continue;
+            const std::string v = formatLength(e.preMill, nf.length);
+            if (std::find(seen.begin(), seen.end(), v) != seen.end()) continue;
+            seen.push_back(v);
+            s += (s.empty() ? "" : " / ") + v;
+        }
+        return s;
+    }
+    for (const auto side : domain::kAllEdges) {
+        const auto& e = r.edges[static_cast<std::size_t>(side)];
+        if (e.preMill > 0)
+            s += (s.empty() ? "" : ", ") + std::string(domain::toString(side)) + " " + formatLength(e.preMill, nf.length);
+    }
+    return s;
+}
+
+/// Trailing Pre-milling column, only when some row has an allowance.
+template <class Row>
+void addPreMillColumn(Table& t, const std::vector<Row>& rows, const std::string& caption, const NumberFormat& nf) {
+    std::vector<std::string> cells;
+    bool any = false;
+    for (const auto& r : rows) {
+        cells.push_back(preMillCell(r, nf));
+        any = any || !cells.back().empty();
+    }
+    if (!any) return;
+    t.header.push_back(caption);
+    for (std::size_t i = 0; i < cells.size(); ++i) t.rows[i].push_back(std::move(cells[i]));
+}
+
 std::string money(double v, bool known, const NumberFormat& nf) { return known ? formatLength(v, nf.money) : ""; }
 
 } // namespace
@@ -71,6 +107,21 @@ std::string bendCell(const domain::PartBend& b, double straightAfter, const Term
            (b.direction == domain::BendDirection::TowardA ? "A" : "B") + ", " + terms.bendStraights + " " +
            formatLength(b.straightBefore, d) + " / " + formatLength(std::max(0.0, straightAfter), d) + ", " +
            terms.bendDevelopedOn + " " + surface(b.developedOn);
+}
+
+std::string preMillNote(const CutList& r, const Terms& terms, const NumberFormat& nf) {
+    std::vector<domain::EdgeBandId> seen;
+    std::string bands;
+    auto add = [&](const EdgeCell& e) {
+        if (!(e.preMill > 0) || std::find(seen.begin(), seen.end(), *e.id) != seen.end()) return;
+        seen.push_back(*e.id);
+        bands += (bands.empty() ? "" : ", ") + e.name + " " + formatLength(e.preMill, nf.length) + " mm";
+    };
+    for (const auto& g : r.rows) {
+        for (const auto& e : g.edges) add(e);
+        for (const auto& e : g.outlineEdges) add(e);
+    }
+    return bands.empty() ? std::string() : terms.preMillNote + ": " + bands + ".";
 }
 
 Table partListTable(const PartList& r, const Localisation& loc, const NumberFormat& nf) {
@@ -109,6 +160,7 @@ Table partListTable(const PartList& r, const Localisation& loc, const NumberForm
             t.rows[i].push_back(p.bend ? bendCell(*p.bend, p.bendStraightAfter, loc.terms, nf.length) : "");
         }
     }
+    addPreMillColumn(t, r.rows, h.preMill, nf);
     return t;
 }
 
@@ -155,6 +207,7 @@ Table cutListTable(const CutList& r, const Localisation& loc, const NumberFormat
             t.rows[i].push_back(g.bend ? bendCell(*g.bend, g.bendStraightAfter, loc.terms, nf.length) : "");
         }
     }
+    addPreMillColumn(t, r.rows, h.preMill, nf);
     return t;
 }
 

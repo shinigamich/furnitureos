@@ -27,7 +27,8 @@ inline constexpr const char* kContourBandingNote = "contour banding - manual / e
 struct BandedEdgeJob {
     domain::EdgeSide side = domain::EdgeSide::L1;
     /// Length of the CUT edge as it comes off the saw (L1/L2: cut length, W1/W2: cut width);
-    /// shorter than `edgeLength` by the banding on the two adjacent edges.
+    /// shorter than `edgeLength` by the banding on the two adjacent edges (less their pre-milling
+    /// allowance).
     double cutEdgeLength = 0;
     double edgeLength = 0;  ///< Finished edge length (domain::edgeLength), as in edgeBandingReport().
     double stripLength = 0; ///< edgeLength + 2 * overhangPerEnd: the tape to cut for this edge.
@@ -56,6 +57,7 @@ struct EdgeBandJobGroup {
     std::string name;     ///< Empty when `missing`.
     bool missing = false; ///< Referenced by parts but absent from the model.
     double thickness = 0, width = 0; ///< mm; 0 when missing.
+    double preMill = 0; ///< EdgeBand::preMillAllowance, mm; the cut sizes include it. 0 = none.
     std::vector<PartBandingJob> parts; ///< Part-number order.
     int edgeCount = 0;
     double totalEdgeLength = 0;  ///< Sum of edgeLength.
@@ -98,9 +100,14 @@ struct ContourBandTotal {
     domain::EdgeBandId edgeBandId;
     std::string name; ///< Empty when missing.
     bool missing = false;
+    double preMill = 0; ///< As EdgeBandJobGroup::preMill.
     int stripCount = 0;
     double totalLength = 0, totalStripLength = 0;
 };
+
+/// "Pre-milling 0.5 mm per edge: set the edgebander to it; the cut sizes include this allowance."
+/// Written under each band with an allowance (text, HTML, SVG sheets); empty when preMill <= 0.
+std::string preMillJobNote(double preMill);
 
 struct EdgeBandingJobs {
     double overhangPerEnd = 0; ///< Allowance used (negative / non-finite input -> 0).
@@ -125,10 +132,12 @@ std::string edgeBandingJobsText(const EdgeBandingJobs& jobs);
 
 /// One row per banded edge (Kind "edge") and per contour strip (Kind "contour"); feed to toCsv().
 /// Columns: Band, Band name, Band thickness, Band width, Kind, No., Part ID, Part, Cut length,
-/// Cut width, Edge, Step, Cut edge length, Edge length, Strip length.
+/// Cut width, Edge, Step, Cut edge length, Edge length, Strip length; and, only when a band has a
+/// pre-milling allowance, a last column Pre-milling (mm; empty for bands without one).
 Table edgeBandingJobsTable(const EdgeBandingJobs& jobs);
 
-/// JSON document (UTF-8, numbers in mm, keys in camelCase), deterministic.
+/// JSON document (UTF-8, numbers in mm, keys in camelCase), deterministic. Groups and contour
+/// totals have "preMillAllowance" only when it is not 0.
 std::string edgeBandingJobsJson(const EdgeBandingJobs& jobs);
 
 /// One printable A4 portrait sheet set per band (1 SVG unit = 1 mm on paper): header with band

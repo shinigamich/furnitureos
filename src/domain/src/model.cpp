@@ -32,11 +32,32 @@ const ProfileSection* Model::findProfileSection(const ProfileSectionId& sid) con
     return findById(profileSections, sid);
 }
 
-double edgeBandThickness(const Part& part, EdgeSide s, const Model& model) noexcept {
+namespace {
+/// The band of edge `s` / of outer segment `segment`; nullptr when raw or missing from the model.
+const EdgeBand* bandOfEdge(const Part& part, EdgeSide s, const Model& model) noexcept {
     const auto& ref = part.edge(s);
-    if (!ref) return 0.0;
-    const EdgeBand* band = model.findEdgeBand(*ref);
+    return ref ? model.findEdgeBand(*ref) : nullptr;
+}
+
+const EdgeBand* bandOfSegment(const Part& part, std::size_t segment, const Model& model) noexcept {
+    if (part.shape) {
+        if (segment >= part.shape->outerEdges.size()) return nullptr;
+        const auto& ref = part.shape->outerEdges[segment];
+        return ref ? model.findEdgeBand(*ref) : nullptr;
+    }
+    static constexpr EdgeSide kRectSegments[4] = {EdgeSide::L1, EdgeSide::W2, EdgeSide::L2, EdgeSide::W1};
+    return segment < 4 ? bandOfEdge(part, kRectSegments[segment], model) : nullptr;
+}
+} // namespace
+
+double edgeBandThickness(const Part& part, EdgeSide s, const Model& model) noexcept {
+    const EdgeBand* band = bandOfEdge(part, s, model);
     return band ? band->thickness : 0.0;
+}
+
+double edgeBlankInset(const Part& part, EdgeSide s, const Model& model) noexcept {
+    const EdgeBand* band = bandOfEdge(part, s, model);
+    return band ? band->blankInset() : 0.0;
 }
 
 CutSize cutSize(const Part& part, const Model& model) noexcept {
@@ -48,10 +69,10 @@ CutSize cutSize(const Part& part, const Model& model) noexcept {
         }
         return {part.length, part.width};
     }
-    return {part.length - edgeBandThickness(part, EdgeSide::W1, model) -
-                edgeBandThickness(part, EdgeSide::W2, model),
-            part.width - edgeBandThickness(part, EdgeSide::L1, model) -
-                edgeBandThickness(part, EdgeSide::L2, model)};
+    return {part.length - edgeBlankInset(part, EdgeSide::W1, model) -
+                edgeBlankInset(part, EdgeSide::W2, model),
+            part.width - edgeBlankInset(part, EdgeSide::L1, model) -
+                edgeBlankInset(part, EdgeSide::L2, model)};
 }
 
 bool hasShape(const Part& part) noexcept { return part.shape.has_value(); }
@@ -81,16 +102,13 @@ geometry::Contour finishedContour(const Part& part) {
 }
 
 double contourBandThickness(const Part& part, std::size_t segment, const Model& model) noexcept {
-    std::optional<EdgeBandId> ref;
-    if (part.shape) {
-        if (segment < part.shape->outerEdges.size()) ref = part.shape->outerEdges[segment];
-    } else {
-        static constexpr EdgeSide kRectSegments[4] = {EdgeSide::L1, EdgeSide::W2, EdgeSide::L2, EdgeSide::W1};
-        if (segment < 4) ref = part.edge(kRectSegments[segment]);
-    }
-    if (!ref) return 0.0;
-    const EdgeBand* band = model.findEdgeBand(*ref);
+    const EdgeBand* band = bandOfSegment(part, segment, model);
     return band ? band->thickness : 0.0;
+}
+
+double contourBlankInset(const Part& part, std::size_t segment, const Model& model) noexcept {
+    const EdgeBand* band = bandOfSegment(part, segment, model);
+    return band ? band->blankInset() : 0.0;
 }
 
 core::Result<geometry::Contour> cutContour(const Part& part, const Model& model) {
@@ -98,7 +116,7 @@ core::Result<geometry::Contour> cutContour(const Part& part, const Model& model)
     std::vector<double> distance(finished.size());
     bool any = false;
     for (std::size_t i = 0; i < finished.size(); ++i) {
-        distance[i] = -contourBandThickness(part, i, model); // inwards
+        distance[i] = -contourBlankInset(part, i, model); // positive = outwards
         any = any || distance[i] != 0.0;
     }
     if (!any) return finished;

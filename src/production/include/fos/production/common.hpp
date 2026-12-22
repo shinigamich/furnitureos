@@ -36,6 +36,7 @@ struct EdgeCell {
     std::string name;       ///< Edge band name; the raw id when `missing`.
     double thickness = 0.0; ///< mm; 0 for raw edges and missing references (as in domain::cutSize).
     bool missing = false;   ///< Referenced edge band is not in the model.
+    double preMill = 0.0;   ///< EdgeBand::preMillAllowance, mm (already part of the cut size); 0 = none.
 
     bool banded() const noexcept { return id.has_value(); }
 };

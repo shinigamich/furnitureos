@@ -40,7 +40,8 @@ struct HtmlSheetOptions {
 };
 
 /// Self-contained, printable (A4, print CSS, no external resources or scripts) UTF-8
-/// HTML document for ONE assembly: part list, cut list, bought-in items (the bought_in.hpp
+/// HTML document for ONE assembly: part list, cut list (headed by preMillNote() when a used band has
+/// a pre-milling allowance), bought-in items (the bought_in.hpp
 /// table; left out when the assembly has none), edge banding and hardware,
 /// followed by the diagnostics of those reports (English messages from the core).
 /// NotFound when the assembly id is not in the model.

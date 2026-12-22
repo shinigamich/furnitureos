@@ -22,6 +22,10 @@ std::string td(const std::string& escapedCell, const char* cls = nullptr) {
                : "<td>" + escapedCell + "</td>";
 }
 
+std::string preMillHtml(double preMill) {
+    return preMill > 0 ? "<p class=\"note\">" + esc(preMillJobNote(preMill)) + "</p>\n" : std::string();
+}
+
 std::string bandTitle(const domain::EdgeBandId& id, const std::string& name, bool missing) {
     return missing ? id.str() + " (MISSING edge band)" : name + " (" + id.str() + ")";
 }
@@ -38,7 +42,8 @@ std::string edgeBandingJobsHtml(const EdgeBandingJobs& jobs) {
         out += "<h3>" + esc(bandTitle(g.edgeBandId, g.name, g.missing));
         if (!g.missing) out += esc(" - " + mm(g.thickness) + " x " + mm(g.width) + " mm");
         out += "</h3>\n<p>" + std::to_string(g.edgeCount) + " edge(s), applied " + esc(metres(g.totalEdgeLength)) +
-               " m, strips incl. overhang " + esc(metres(g.totalStripLength)) + " m</p>\n<table>\n" +
+               " m, strips incl. overhang " + esc(metres(g.totalStripLength)) + " m</p>\n" + preMillHtml(g.preMill) +
+               "<table>\n" +
                th({"No.", "Part", "Part ID", "Cut L x W", "Edge", "Step", "Cut edge", "Edge length", "Strip length",
                    "Note"}) +
                "<tbody>\n";
@@ -82,7 +87,7 @@ std::string edgeBandingJobsHtml(const EdgeBandingJobs& jobs) {
         for (const auto& t : jobs.contourTotals)
             out += "<p>" + esc(bandTitle(t.edgeBandId, t.name, t.missing)) + ": " + std::to_string(t.stripCount) +
                    " contour strip(s), applied " + esc(metres(t.totalLength)) + " m, strips " +
-                   esc(metres(t.totalStripLength)) + " m</p>\n";
+                   esc(metres(t.totalStripLength)) + " m</p>\n" + preMillHtml(t.preMill);
     }
     return out;
 }

@@ -5,6 +5,8 @@
 #include "fos/app/library_editor.hpp"
 #include "test_support.hpp"
 
+#include <limits>
+
 namespace fos::app::test {
 namespace {
 
@@ -97,6 +99,38 @@ TEST(LibraryEditor, EdgeBandAndDuplicates) {
     EXPECT_EQ(d1.costPerMeter, 0.8);
     ASSERT_TRUE(applyEdgeBand(s, d1, true).isEmpty());
     EXPECT_EQ(duplicateEdgeBand(s.project(), e).id.str(), "edge1-copy2");
+}
+
+TEST(LibraryEditor, EdgeBandPreMillAllowance) {
+    TempDir dir;
+    Session s;
+    s.newProject();
+    domain::EdgeBand e = newEdgeBand(s.project());
+    EXPECT_EQ(e.preMillAllowance, 0.0);
+    e.preMillAllowance = -0.5;
+    const auto p = validateEdgeBand(s.project(), e, true);
+    ASSERT_EQ(p.size(), 1);
+    EXPECT_TRUE(p[0].contains(QStringLiteral("-0.5"))) << p[0].toStdString();
+    EXPECT_FALSE(applyEdgeBand(s, e, true).isEmpty());
+    EXPECT_EQ(s.project().libraries.findEdgeBand(e.id), nullptr);
+    e.preMillAllowance = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_EQ(validateEdgeBand(s.project(), e, true).size(), 1);
+
+    ASSERT_TRUE((e.preMillAllowance = 0, applyEdgeBand(s, e, true)).isEmpty());
+    e.preMillAllowance = 0.5;
+    ASSERT_TRUE(applyEdgeBand(s, e, false).isEmpty());
+    EXPECT_EQ(duplicateEdgeBand(s.project(), e).preMillAllowance, 0.5);
+    // Library file export and import keep it.
+    const auto path = dir.path / "lib.foslib";
+    ASSERT_TRUE(exportProjectLibrary(s.project(), path).ok());
+    const auto loaded = formats::importLibrary(path);
+    ASSERT_TRUE(loaded.ok()) << loaded.error().message;
+    double read = -1;
+    for (const auto& b : loaded.value().edgeBands)
+        if (b.id == e.id) read = b.preMillAllowance;
+    EXPECT_EQ(read, 0.5);
+    ASSERT_TRUE(s.undo().ok()); // one step
+    EXPECT_EQ(s.project().libraries.findEdgeBand(e.id)->preMillAllowance, 0.0);
 }
 
 TEST(LibraryEditor, HardwareEditKeepsKindParamsAndVerification) {

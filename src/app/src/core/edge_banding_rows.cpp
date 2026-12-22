@@ -13,9 +13,12 @@ QString len(double mm) { return QString::fromStdString(core::formatLength(mm)); 
 QString metres(double mm) { return QString::fromStdString(core::formatLength(mm / 1000.0, 3)); }
 QString str(const std::string& s) { return QString::fromStdString(s); }
 
-QString bandCaption(const std::string& id, const std::string& name, bool missing, double thickness, double width) {
+QString bandCaption(const std::string& id, const std::string& name, bool missing, double thickness, double width,
+                    double preMill) {
     if (missing) return EdgeBandingText::tr("%1 (MISSING from the library)").arg(str(id));
-    return EdgeBandingText::tr("%1 (%2) — %3 × %4 mm").arg(str(name), str(id), len(thickness), len(width));
+    const QString caption =
+        EdgeBandingText::tr("%1 (%2) — %3 × %4 mm").arg(str(name), str(id), len(thickness), len(width));
+    return preMill > 0 ? EdgeBandingText::tr("%1, pre-milling %2 mm").arg(caption, len(preMill)) : caption;
 }
 
 QString severityPrefix(core::Severity s) {
@@ -52,7 +55,7 @@ EdgeBandingJobRows EdgeBandingText::rows(const production::EdgeBandingJobs& jobs
         TextNode band;
         band.emphasis = true;
         band.warning = g.missing;
-        band.columns = {bandCaption(g.edgeBandId.str(), g.name, g.missing, g.thickness, g.width),
+        band.columns = {bandCaption(g.edgeBandId.str(), g.name, g.missing, g.thickness, g.width, g.preMill),
                         tr("%n edge(s)", nullptr, g.edgeCount), QString(), QString(), len(g.totalEdgeLength),
                         len(g.totalStripLength)};
         for (const auto& p : g.parts) {

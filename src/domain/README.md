@@ -17,13 +17,15 @@ Depends on `fos::core` and `fos::geometry`.
 | `fos/domain/bend.hpp` | `PartBend` and the bent geometry (ADR-0009, below) |
 | `fos/domain/profile.hpp` | `ProfileSection`, `ProfileOutline`, `ProfilePart`, `ProfileEndCut`, validation, section builders, `builtinProfileSections()` (ADR-0010, below) |
 | `fos/domain/hardware.hpp` | `HardwareDefinition` (`params` in mm, `dimensionsVerified`), `HardwareInstance` (`length` for linear fittings), `HardwareKind` |
-| `fos/domain/model.hpp` | `Assembly` (parts, hardware, profiles), `Model` (libraries and assemblies), `cutSize()`, `cutContour()`, `finishedContour()`, `edgeBandThickness()`, `canRotateOnSheet()`, `sheetAlignment()`, `hasShape()`, `isRectangularOutline()` |
+| `fos/domain/model.hpp` | `Assembly` (parts, hardware, profiles), `Model` (libraries and assemblies), `cutSize()`, `cutContour()`, `finishedContour()`, `edgeBandThickness()`, `edgeBlankInset()`, `contourBlankInset()`, `canRotateOnSheet()`, `sheetAlignment()`, `hasShape()`, `isRectangularOutline()` |
 | `fos/domain/fixtures.hpp` | `fixtures::basicCabinet()`: hand-specified reference model for tests and examples |
 
 ## Rules defined here
 
 * **Finished vs cut size (ADR-0004).** `Part::length` / `width` are FINISHED sizes including edge bands.
   `cutSize()` / `cutContour()` are the only definition of the saw size; nothing else may re-derive it.
+  Each banded edge moves in by `EdgeBand::blankInset()` = thickness - `preMillAllowance` (negative = the
+  blank is larger than the finished part); raw edges get no allowance.
 * **Part frame.** Box [0, L] x [0, W] x [0, T]; edges L1 (y = 0), L2 (y = W), W1 (x = 0), W2 (x = L).
   Assembly frame: X right, Y front to back (front at y = 0), Z up (ADR-0005).
 * **Grain.** `canRotateOnSheet()` and `sheetAlignment()` are shared by cutting and production. A grained

@@ -43,6 +43,7 @@ EdgeCell resolveEdge(const domain::Model& model, const std::optional<domain::Edg
     if (const auto* eb = model.findEdgeBand(*e)) {
         cell.name = eb->name;
         cell.thickness = eb->thickness;
+        cell.preMill = eb->preMillAllowance;
     } else {
         cell.name = e->str();
         cell.missing = true;

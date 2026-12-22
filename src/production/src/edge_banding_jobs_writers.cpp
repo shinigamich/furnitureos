@@ -46,9 +46,18 @@ std::string jsonString(const std::string& s) {
 /// JSON number in mm, up to 6 decimals, trailing zeros stripped.
 std::string num(double v) { return formatLength(v, 6); }
 
+/// Extra JSON member, only when the band has an allowance.
+std::string preMillJson(double v) { return v > 0 ? ", \"preMillAllowance\": " + num(v) : std::string(); }
+
 std::string optNum(const std::optional<double>& v) { return v ? num(*v) : "null"; }
 
 } // namespace
+
+std::string preMillJobNote(double preMill) {
+    if (!(preMill > 0)) return {};
+    return "Pre-milling " + formatLength(preMill) +
+           " mm per edge: set the edgebander to it; the cut sizes include this allowance.";
+}
 
 std::string edgeBandingJobsText(const EdgeBandingJobs& jobs) {
     std::string s = "Edge banding jobs (overhang " + formatLength(jobs.overhangPerEnd) + " mm per strip end)\n";
@@ -60,6 +69,7 @@ std::string edgeBandingJobsText(const EdgeBandingJobs& jobs) {
         s += ": " + std::to_string(g.parts.size()) + " part(s), " + std::to_string(g.edgeCount) +
              " edge(s), edge length " + metres(g.totalEdgeLength) + ", strip length incl. overhang " +
              metres(g.totalStripLength) + "\n";
+        if (g.preMill > 0) s += "  " + preMillJobNote(g.preMill) + "\n";
         for (const auto& p : g.parts) {
             s += "  " + partTitle(p.partNumber, p.partName, p.partId) + "  cut " + formatLength(p.cutLength) +
                  " x " + formatLength(p.cutWidth) + "  finished " + formatLength(p.length) + " x " +
@@ -90,7 +100,8 @@ std::string edgeBandingJobsText(const EdgeBandingJobs& jobs) {
         for (const auto& t : jobs.contourTotals)
             s += "  total " + bandTitle(t.edgeBandId, t.name, t.missing) + ": " + std::to_string(t.stripCount) +
                  " strip(s), length " + metres(t.totalLength) + ", strip length incl. overhang " +
-                 metres(t.totalStripLength) + "\n";
+                 metres(t.totalStripLength) + "\n" +
+                 (t.preMill > 0 ? "    " + preMillJobNote(t.preMill) + "\n" : std::string());
     }
     return s;
 }
@@ -127,6 +138,20 @@ Table edgeBandingJobsTable(const EdgeBandingJobs& jobs) {
                               c.partId.str(), c.partName, formatLength(c.cutLength), formatLength(c.cutWidth),
                               "lengths unavailable", "", "", "", ""});
     }
+    bool anyPreMill = false;
+    for (const auto& g : jobs.groups) anyPreMill = anyPreMill || g.preMill > 0;
+    for (const auto& c : jobs.contourTotals) anyPreMill = anyPreMill || c.preMill > 0;
+    if (anyPreMill) {
+        t.header.push_back("Pre-milling");
+        for (auto& row : t.rows) {
+            double v = 0;
+            for (const auto& g : jobs.groups)
+                if (g.edgeBandId.str() == row.front()) v = g.preMill;
+            for (const auto& c : jobs.contourTotals)
+                if (c.edgeBandId.str() == row.front()) v = c.preMill;
+            row.push_back(v > 0 ? formatLength(v) : "");
+        }
+    }
     return t;
 }
 
@@ -137,7 +162,7 @@ std::string edgeBandingJobsJson(const EdgeBandingJobs& jobs) {
         const auto& g = jobs.groups[gi];
         s += std::string(gi ? "," : "") + "\n    {\"edgeBandId\": " + jsonString(g.edgeBandId.str()) +
              ", \"name\": " + jsonString(g.name) + ", \"missing\": " + (g.missing ? "true" : "false") +
-             ", \"thickness\": " + num(g.thickness) + ", \"width\": " + num(g.width) +
+             ", \"thickness\": " + num(g.thickness) + ", \"width\": " + num(g.width) + preMillJson(g.preMill) +
              ", \"edgeCount\": " + std::to_string(g.edgeCount) + ", \"totalEdgeLength\": " +
              num(g.totalEdgeLength) + ", \"totalStripLength\": " + num(g.totalStripLength) + ",\n     \"parts\": [";
         for (std::size_t pi = 0; pi < g.parts.size(); ++pi) {
@@ -185,7 +210,7 @@ std::string edgeBandingJobsJson(const EdgeBandingJobs& jobs) {
         s += std::string(i ? "," : "") + "\n    {\"edgeBandId\": " + jsonString(t.edgeBandId.str()) +
              ", \"name\": " + jsonString(t.name) + ", \"missing\": " + (t.missing ? "true" : "false") +
              ", \"stripCount\": " + std::to_string(t.stripCount) + ", \"totalLength\": " + num(t.totalLength) +
-             ", \"totalStripLength\": " + num(t.totalStripLength) + "}";
+             ", \"totalStripLength\": " + num(t.totalStripLength) + preMillJson(t.preMill) + "}";
     }
     s += "],\n  \"diagnostics\": [";
     for (std::size_t i = 0; i < jobs.diagnostics.size(); ++i) {

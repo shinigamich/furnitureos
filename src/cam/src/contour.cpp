@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/cam/contour.hpp"
 
+#include "fos/core/units.hpp"
+
+#include <algorithm>
+
 namespace fos::cam {
 
 using core::ErrorCode;
@@ -49,6 +53,22 @@ core::Result<std::vector<ContourTarget>> contourTargets(const domain::Part& part
         t.cutoutIndex = k;
         t.contour = contourToMachineXY(frame, shape.cutouts[k]);
         out.push_back(std::move(t));
+    }
+    // A pre-milling allowance above the band thickness puts the raw outline outside the finished
+    // part (ADR-0004); without blank allowance the stock is then too small to route it from.
+    bool overhangs = false;
+    for (std::size_t i = 0; i < shape.outer.size(); ++i)
+        overhangs = overhangs || domain::contourBlankInset(part, i, *model) < 0;
+    if (overhangs) {
+        const geometry::Rect2 b = geometry::bounds(raw.value());
+        const double over = std::max({-b.min.x, -b.min.y, b.max.x - part.length, b.max.y - part.width});
+        if (over > frame.blankAllowance + core::kLengthEps)
+            return makeError(ErrorCode::ConstraintViolation,
+                             "The raw outline of '" + part.name + "' reaches " + core::formatLength(over, 3) +
+                                 " mm beyond the finished size (pre-milling allowance larger than the band thickness), "
+                                 "but the clamped blank has only " + core::formatLength(frame.blankAllowance, 3) +
+                                 " mm allowance per side; use a larger blank allowance.",
+                             part.id.str());
     }
     ContourTarget o;
     o.id = domain::OperationId("contour.outline");

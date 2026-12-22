@@ -250,7 +250,9 @@ core::Result<std::string> jobPackHtml(const domain::Model& model, const JobPackO
         case JobPackSection::CutList: {
             const auto cuts = cutList(model, o.cutList);
             pack.collect(cuts.diagnostics);
-            content = cutListByMaterial(cuts);
+            if (const auto note = preMillNote(cuts); !note.empty())
+                content = "<p class=\"note\">" + esc(note) + "</p>\n";
+            content += cutListByMaterial(cuts);
             break;
         }
         case JobPackSection::BoughtIn:

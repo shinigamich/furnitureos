@@ -82,6 +82,13 @@ Parts with different bends never merge in the cut list, nor bent with flat ones.
 part, the part list and cut list tables get a trailing "Bend" column (`bendCell()`), and the label table and SVG
 label append the bend text (`LabelText::bent`, "R<radius> <angle>°"); reports without bent parts are unchanged.
 
+## Pre-milling allowance (ADR-0004)
+
+Cut sizes come from `domain::cutSize()` and so include `EdgeBand::preMillAllowance`. When a used band has one, the
+part list and cut list tables get a last "Pre-milling (mm)" column, `preMillNote()` heads the cut list of the
+production sheet and the job pack, and the edge-banding jobs state it per band (`preMillJobNote()`; extra CSV column,
+JSON key `preMillAllowance`). Documents without an allowance are unchanged.
+
 ## Customer quotes (`fos/production/quote.hpp`)
 
 `core::Result<Quote> quote(const domain::Model&, const PricingSettings&, const QuoteOptions& = {})`
@@ -187,5 +194,5 @@ carry `BagLine::totalLengthM` and the text / CSV show "total length X m".
 * Writers: `edgeBandingJobsText`, `edgeBandingJobsTable` (→ `toCsv`), `edgeBandingJobsJson`,
   `edgeBandingJobSheetsSvg` (A4 portrait pages per band, 12 rows per page, edge diagram with steps).
 
-Limitations: no machine-specific sequencing (feed direction, pre-milling, corner rounding units); the
+Limitations: no machine-specific sequencing (feed direction, corner rounding units); the
 order is a generic rule; parts within a band are in part-number order (not sorted by thickness).

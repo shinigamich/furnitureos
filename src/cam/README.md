@@ -127,6 +127,13 @@ V-bits etc. are refused, not approximated. `toToolLibrary()` converts a validate
 spindle rpm, feed and plunge rate on every tool (optional in the file). Overall length and notes are kept
 in the file only. Nothing checks a table against real tools or a machine.
 
+## Rectangular parts and edge banding
+
+The stock of a rectangular part is the FINISHED panel (length x width, edge bands on). A panel machined before
+banding is smaller or larger by `domain::edgeBlankInset()` on each banded edge (band thickness - pre-milling
+allowance, ADR-0004); programs do not shift for it: the operator must clamp such a blank with its min corner that far
+inside the programmed stock corner (inset of W1 in X, of L1 in Y; of L2 in Y with face B up).
+
 ## Contour routing
 
 * **Source.** No new domain operation type: the targets come straight from the domain
@@ -138,6 +145,8 @@ in the file only. Nothing checks a table against real tools or a machine.
 * **Blank.** `Setup::blankAllowance` (shaped parts only) makes the clamped stock the part bounding box
   grown by that much per side; `stockOrigin` is the blank's min corner, the part origin is
   `stockOrigin + (a, a, 0)`. With 0 the stock is the bounding box and straight raw edges on it cut air.
+  A pre-milling allowance larger than its band thickness puts the raw outline outside the finished part;
+  a blank allowance too small for it is refused.
 * **Compensation in the IR.** Tool-centre path = `geometry::offsetContour(raw, +r)` (outline, tool
   outside) / `offsetContour(cut-out, −r)` (inside). Arcs stay concentric arcs, emitted as exact
   `ArcCW/ArcCCW` (R50 outline corner, 8 mm cutter → R54; R50 cut-out corner → R46). Sharp corners whose

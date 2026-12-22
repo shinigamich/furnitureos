@@ -137,7 +137,7 @@ to glass yet**. Such fronts appear only in projects or components made elsewhere
 
 ## A single part: facts, overrides and shapes
 
-Select a part to see its finished size, cut size (finished size minus edge band thickness), material, grain,
+Select a part to see its finished size, cut size (finished size minus edge band thickness, plus any pre-milling allowance), material, grain,
 edges and number of machining operations, plus its **Id** (needed for some command-line tools).
 
 * **Override for this part**: another material, and each edge L1 / L2 / W1 / W2 as "Cabinet rule", raw (no edge

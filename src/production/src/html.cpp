@@ -16,8 +16,10 @@ const char* const kStyle =
     ".meta{width:auto}.empty{color:#555;font-style:italic}"
     "@page{size:A4 landscape;margin:10mm}@media print{body{margin:0}th{background:#eee !important}}";
 
-void section(std::string& out, const std::string& title, const Table& table, const std::string& none) {
+void section(std::string& out, const std::string& title, const Table& table, const std::string& none,
+             const std::string& note = {}) {
     out += "<h2>" + escapeXml(title) + "</h2>\n";
+    if (!note.empty()) out += "<p>" + escapeXml(note) + "</p>\n";
     if (table.rows.empty())
         out += "<p class=\"empty\">" + escapeXml(none) + "</p>\n";
     else
@@ -73,7 +75,8 @@ core::Result<std::string> productionSheetHtml(const domain::Model& model, const 
     out += "</table>\n";
 
     section(out, t.partList, partListTable(parts, o.localisation, o.numbers), t.none);
-    section(out, t.cutList, cutListTable(cuts, o.localisation, o.numbers), t.none);
+    section(out, t.cutList, cutListTable(cuts, o.localisation, o.numbers), t.none,
+            preMillNote(cuts, o.localisation.terms, o.numbers));
     if (!boughtIn.rows.empty()) section(out, t.boughtIn, boughtInTable(boughtIn), t.none);
     section(out, t.edgeBanding, edgeBandingTable(bands, o.localisation, o.numbers), t.none);
     section(out, t.hardware, hardwareTable(hw, o.localisation, o.numbers), t.none);

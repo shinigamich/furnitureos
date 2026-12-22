@@ -61,9 +61,14 @@ struct CutSize {
 /// references an edge band missing from the model also yields 0 (validation reports it).
 double edgeBandThickness(const Part& part, EdgeSide s, const Model& model) noexcept;
 
-/// THE definition of cut size (ADR-0004, generalised by ADR-0008):
-///   rectangular part: cut.length = length - thickness(W1) - thickness(W2)
-///                     cut.width  = width  - thickness(L1) - thickness(L2)
+/// Distance from the finished edge `s` inwards to the saw edge: EdgeBand::blankInset() of its
+/// band (thickness - pre-milling allowance; negative = the blank overhangs the finished edge).
+/// 0 when the edge is raw or its band is missing: raw edges get no pre-milling allowance.
+double edgeBlankInset(const Part& part, EdgeSide s, const Model& model) noexcept;
+
+/// THE definition of cut size (ADR-0004, generalised by ADR-0008), inset = edgeBlankInset():
+///   rectangular part: cut.length = length - inset(W1) - inset(W2)
+///                     cut.width  = width  - inset(L1) - inset(L2)
 ///   contoured part:   size of the exact bounding box of cutContour()
 /// For a contoured part whose raw contour cannot be computed (invalid shape) the finished size
 /// is returned; validation reports the shape problem.
@@ -85,9 +90,14 @@ geometry::Contour finishedContour(const Part& part);
 /// For rectangular parts segment 0..3 map to L1, W2, L2, W1.
 double contourBandThickness(const Part& part, std::size_t segment, const Model& model) noexcept;
 
-/// THE definition of the raw (pre-edge-banding) outline: finishedContour() offset inwards by
-/// each segment's band thickness (lines stay lines, arcs keep their centre). For rectangular
-/// parts this is exactly the rectangle [t(W1), L - t(W2)] x [t(L1), W - t(L2)].
+/// edgeBlankInset() of outer segment `i` (0 = raw or unknown band); same segment mapping.
+double contourBlankInset(const Part& part, std::size_t segment, const Model& model) noexcept;
+
+/// THE definition of the raw (saw / router, before pre-milling and edge banding) outline:
+/// finishedContour() offset inwards by each segment's contourBlankInset() i (outwards where it
+/// is negative; lines stay lines, arcs keep their centre). For rectangular parts this is
+/// exactly the rectangle [i(W1), L - i(W2)] x [i(L1), W - i(L2)], which may reach outside
+/// [0,L]x[0,W] when a pre-milling allowance exceeds its band thickness.
 core::Result<geometry::Contour> cutContour(const Part& part, const Model& model);
 
 /// THE grain/rotation rule for laying a part on a stock sheet (used by `cutting` and

@@ -198,6 +198,9 @@ public:
         thickness_->setObjectName(QStringLiteral("libraryThickness"));
         width_ = lengthBox(form);
         width_->setObjectName(QStringLiteral("libraryWidth"));
+        preMill_ = lengthBox(form);
+        preMill_->setObjectName(QStringLiteral("libraryPreMill"));
+        preMill_->setSingleStep(0.1);
         color_ = new ColorButton(form);
         cost_ = costBox(session, form);
         f->addRow(LibraryPage::tr("Id:"), id_);
@@ -207,10 +210,14 @@ public:
         f->addRow(LibraryPage::tr("Kind:"), kind_);
         f->addRow(LibraryPage::tr("Thickness:"), thickness_);
         f->addRow(LibraryPage::tr("Tape width:"), width_);
+        f->addRow(LibraryPage::tr("Pre-milling allowance:"), preMill_);
         f->addRow(LibraryPage::tr("Colour:"), color_);
         f->addRow(LibraryPage::tr("Cost per metre:"), cost_);
         thickness_->setToolTip(LibraryPage::tr("Added to the panel edge"));
         width_->setToolTip(LibraryPage::tr("Must cover the board thickness"));
+        preMill_->setToolTip(
+            LibraryPage::tr("Board the edgebander mills off each edge before gluing this band; 0 = no pre-milling.\n"
+                            "Cut size = finished size - band thickness + allowance on every edge with this band."));
         cost_->setToolTip(LibraryPage::tr("0 = unknown"));
         buildLayout(form, true);
     }
@@ -235,6 +242,7 @@ protected:
         e.kind = valueOf<domain::EdgeBandKind>(kind_);
         e.thickness = thickness_->value();
         e.width = width_->value();
+        e.preMillAllowance = preMill_->value();
         e.color = color_->color();
         e.costPerMeter = cost_->value();
         return applyEdgeBand(session_, e, isNew);
@@ -250,6 +258,7 @@ private:
         selectData(kind_, static_cast<int>(e.kind));
         thickness_->setValue(e.thickness);
         width_->setValue(e.width);
+        preMill_->setValue(e.preMillAllowance);
         color_->setColor(e.color);
         cost_->setValue(e.costPerMeter);
     }
@@ -257,7 +266,7 @@ private:
     domain::EdgeBand base_;
     QLineEdit *id_, *name_, *manufacturer_, *code_;
     QComboBox* kind_;
-    QDoubleSpinBox *thickness_, *width_, *cost_;
+    QDoubleSpinBox *thickness_, *width_, *preMill_, *cost_;
     ColorButton* color_;
 };
 

@@ -8,7 +8,7 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 * 2D boolean operations are not available. Offset, trim, extend, fillet and chamfer exist only for Drawing Studio sheet geometry (lines, polylines, circles, arcs), not for part contours.
 
 ## Dimensions and data
-* Part sizes are finished sizes; cut size subtracts edge-band thickness only. **No pre-milling or trimming allowance** is modelled (ADR-0004).
+* Part sizes are finished sizes; cut size = finished size - band thickness + the band's pre-milling allowance (ADR-0004). **No trimming or glue-line allowance** is modelled. CNC programs of rectangular parts assume the finished, banded panel as stock.
 * Rounding: values are not rounded internally; displayed sums may differ from displayed lines by 0.1 mm (ADR-0003).
 * **Hardware dimensions and drilling patterns are generic and unverified**; they are not taken from manufacturer data and are flagged as unverified. Check against the manufacturer's documentation before production.
 * Edge-band and material libraries contain example data, not vendor-verified catalogues.

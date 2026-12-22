@@ -449,7 +449,18 @@ Command upsertMaterial(domain::Material material) {
     return upsert(std::move(material), "material", [](Libraries& l) -> auto& { return l.materials; });
 }
 Command upsertEdgeBand(domain::EdgeBand edgeBand) {
-    return upsert(std::move(edgeBand), "edge band", [](Libraries& l) -> auto& { return l.edgeBands; });
+    const double allowance = edgeBand.preMillAllowance;
+    std::string id = edgeBand.id.str();
+    Command c = upsert(std::move(edgeBand), "edge band", [](Libraries& l) -> auto& { return l.edgeBands; });
+    c.apply = [apply = std::move(c.apply), allowance, id = std::move(id)](Project& p) -> core::Result<Affected> {
+        if (!std::isfinite(allowance) || allowance < 0)
+            return core::makeError(core::ErrorCode::InvalidArgument,
+                                   "The pre-milling allowance of edge band \"" + id +
+                                       "\" must be 0 mm or more, got " + core::formatLength(allowance) + " mm.",
+                                   id);
+        return apply(p);
+    };
+    return c;
 }
 Command upsertHardware(domain::HardwareDefinition definition) {
     return upsert(std::move(definition), "hardware definition", [](Libraries& l) -> auto& { return l.hardware; });

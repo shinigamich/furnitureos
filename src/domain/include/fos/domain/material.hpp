@@ -54,7 +54,15 @@ struct EdgeBand {
     double width = 22.0;     ///< Tape width (must cover the board thickness).
     Color color;
     double costPerMeter = 0.0;
+    /// Pre-milling allowance (ADR-0004), mm per banded edge, >= 0: board the edgebander mills off
+    /// before gluing this band. The saw blank is larger by it on every edge carrying the band.
+    double preMillAllowance = 0.0;
     std::map<std::string, std::string> custom;
+
+    /// How far the saw edge lies INSIDE the finished edge: thickness - preMillAllowance. Negative
+    /// when more board is milled off than the band adds: the blank is then larger than the
+    /// finished part on that edge.
+    double blankInset() const noexcept { return thickness - preMillAllowance; }
 };
 
 const char* toString(MaterialKind k) noexcept;

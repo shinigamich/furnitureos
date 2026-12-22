@@ -246,6 +246,7 @@ right-handed (`zAxis = xAxis × yAxis`). Mirrored, scaled or skewed frames are r
 | `width` | number | R | | positive, mm |
 | `color` | Color | | `#C8C8C8` | |
 | `costPerMeter` | number | | 0 | non-negative |
+| `preMillAllowance` | number | | 0 | mm per banded edge (ADR-0004); optional, written only when not 0; non-negative |
 | `custom` | object string→string | | `{}` | |
 
 ### 3.6 HardwareDefinition *(custom)*

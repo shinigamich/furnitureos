@@ -7,7 +7,7 @@ All lists are generated from the current model; there is nothing to "update" by 
 
 | Table | Content |
 |---|---|
-| **Cut list** | Parts to cut per material with **cut size** (finished size minus edge band thickness) and grain |
+| **Cut list** | Parts to cut per material with **cut size** (finished size minus edge band thickness, plus the pre-milling allowance) and grain |
 | **Parts** | Every part with finished size, material, edges |
 | **Materials** | Area per material and an area-based **lower bound** of sheets (real counts: Cutting tab) |
 | **Edge banding** | Metres per edge band |
@@ -19,7 +19,11 @@ All lists are generated from the current model; there is nothing to "update" by 
 **Export table as CSV…** writes the table you see (UTF-8, opens in Excel / LibreOffice). Shaped parts get extra
 columns (shape, outline area, routing length).
 
-Note: there is **no pre-milling or trimming allowance**; cut size subtracts only the edge band thickness.
+**Pre-milling:** when a band used in the project has a pre-milling allowance
+([chapter 4](04-materials-and-libraries.md#pre-milling-allowance)), all cut sizes already include it; do not add it
+again at the saw. The cut list and parts tables then get a **Pre-milling (mm)** column with the allowance per edge, the
+production sheet and the job pack say so above the cut list, and the edge-banding jobs give the depth to set for each
+band. There is no separate trimming allowance.
 
 ### Edge-banding jobs
 

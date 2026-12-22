@@ -335,5 +335,39 @@ TEST(Completeness, NamesEmptyAssembliesAndMaterials) {
     EXPECT_EQ(r.counts.warnings, 2u) << toText(r);
 }
 
+TEST(EdgeBanding, PreMillAllowanceValues) {
+    domain::Model m = domain::fixtures::basicCabinet();
+    m.edgeBands[0].preMillAllowance = 2.0; // the limit itself is accepted
+    m.edgeBands[1].preMillAllowance = 0.5; // more than its 0.4 mm band: a larger blank, no finding
+    const ValidationReport fine = validateModel(m);
+    EXPECT_EQ(fine.counts.errors + fine.counts.warnings, 0u) << toText(fine);
+
+    m.edgeBands[0].preMillAllowance = 2.5;
+    const ValidationReport unusual = validateModel(m);
+    const Finding w = only(unusual, "validation.edge.pre_mill_unusual");
+    EXPECT_EQ(w.severity, core::Severity::Warning);
+    EXPECT_EQ(w.entityId, "eb.abs2");
+    EXPECT_NE(w.message.find("2.5 mm per edge, more than 2 mm"), std::string::npos) << w.message;
+    EXPECT_EQ(unusual.counts.errors, 0u);
+
+    for (const double bad : {-0.1, std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity()}) {
+        m.edgeBands[0].preMillAllowance = bad;
+        EXPECT_EQ(count(validateModel(m), "validation.edge.invalid_pre_mill"), 1u) << bad;
+    }
+}
+
+TEST(EdgeBanding, SheetFitUsesTheBlankWithPreMilling) {
+    // 2800 long with 0.4 mm bands on W1 / W2 fits a 2800 sheet; with 0.5 mm pre-milling the blank
+    // is 2800 - 0.8 + 1 = 2800.2 mm and does not.
+    domain::Model m = libraryModel({board("s", 2800, 500)});
+    auto& p = m.assemblies[0].parts[0];
+    p.grain = GrainDirection::AlongLength;
+    p.edge(domain::EdgeSide::W1) = EdgeBandId("eb.abs04");
+    p.edge(domain::EdgeSide::W2) = EdgeBandId("eb.abs04");
+    EXPECT_EQ(count(validateModel(m), "validation.part.exceeds_sheet"), 0u);
+    m.edgeBands[1].preMillAllowance = 0.5;
+    EXPECT_NE(only(validateModel(m), "validation.part.exceeds_sheet").message.find("2800.2 x 500 mm"), std::string::npos);
+}
+
 } // namespace
 } // namespace fos::validation::test

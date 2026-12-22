@@ -65,6 +65,8 @@ cut-out numbers in messages are 0-based indices into `PartShape::outer` / `cutou
 | `validation.edge.band_too_thick` | warning | band thickness > `maxBandThicknessShare` x perpendicular dimension (width for L1/L2, length for W1/W2) |
 | `validation.edge.non_positive_cut_size` | error | cut length or width <= 0 after subtracting the bands |
 | `validation.edge.invalid_band` | error | library band with thickness < 0 / non-finite or width <= 0 (`entityId` = band id) |
+| `validation.edge.invalid_pre_mill` | error | library band with a negative or non-finite pre-milling allowance (`entityId` = band id) |
+| `validation.edge.pre_mill_unusual` | warning | library band with a pre-milling allowance > `maxPreMillAllowance` (`entityId` = band id) |
 | `validation.edge.radius_too_small` | warning | contoured part: a banded outline arc whose substrate radius (R - t convex, R + t concave; t = band thickness) is below `edgeBandMinBendRadiusFactor` x t. GENERIC, UNVERIFIED rule of thumb (default 10: 20 mm for 2 mm ABS) |
 
 For contoured parts `missing_band` and `band_too_narrow` are also checked per outline segment
@@ -232,6 +234,7 @@ no doors/drawers opened).
 | `engineering.tippingRatio` / `tippingMinHeight` | 2.0 / 1000 mm | tipping thresholds |
 | `minPartSize` | 10 mm | `part.too_small` threshold |
 | `maxBandThicknessShare` | 0.25 | `edge.band_too_thick` threshold |
+| `maxPreMillAllowance` | 2 mm | `edge.pre_mill_unusual` threshold |
 | `interferenceTolerance` | 0.01 mm | accepted overlap (touching) |
 | `grooveFitTolerance` | 0.1 mm | accepted protrusion beyond a groove box |
 | `assemblyInterferenceSeverity` | Warning | severity of check 4 |

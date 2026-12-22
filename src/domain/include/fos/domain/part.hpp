@@ -51,7 +51,8 @@ struct PartShape {
 /// DIMENSION CONVENTION (ADR-0004): `length` and `width` are FINISHED dimensions,
 /// i.e. they include applied edge banding. The saw (cut) size is derived by
 /// cutSize(): banding on W1/W2 shortens the cut length, banding on L1/L2 narrows
-/// the cut width. Nothing else in the code base may re-derive this.
+/// the cut width (each by band thickness minus pre-milling allowance). Nothing else in the
+/// code base may re-derive this.
 struct Part {
     PartId id;
     std::string name;

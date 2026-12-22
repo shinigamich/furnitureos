@@ -130,6 +130,8 @@ Json toJson(const domain::EdgeBand& e) {
     j["width"] = e.width;
     j["color"] = toJson(e.color);
     j["costPerMeter"] = e.costPerMeter;
+    // Optional mm, written only when set (a non-zero invalid value too, so that saving refuses it).
+    if (e.preMillAllowance != 0.0) j["preMillAllowance"] = e.preMillAllowance;
     writeCustom(j, e.custom);
     return j;
 }
@@ -146,6 +148,7 @@ core::Result<domain::EdgeBand> edgeBandFromJson(const Json& json, std::string_vi
     r.number("width", e.width, NumberRule::Positive, true);
     r.nested("color", e.color, colorFromJson);
     r.number("costPerMeter", e.costPerMeter, NumberRule::NonNegative);
+    r.number("preMillAllowance", e.preMillAllowance, NumberRule::NonNegative);
     r.customAndUnknown(e.custom);
     if (!r.ok()) return r.error();
     return e;

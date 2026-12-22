@@ -168,6 +168,8 @@ std::vector<EdgeBandJobSheet> edgeBandingJobSheetsSvg(const EdgeBandingJobs& job
                              text(kMargin, 31, 2.8, note.substr(0, cutAt + 1)) +
                              text(kMargin, 35, 2.8, cutAt == std::string::npos ? "" : note.substr(cutAt + 2)) +
                              line(kMargin, 38, kPageW - kMargin, 38, 0.3);
+        if (const std::string milling = preMillJobNote(g ? g->preMill : ct->preMill); !milling.empty())
+            header += text(kMargin, 41.4, 2.8, milling, true);
 
         std::vector<std::vector<std::string>> pages(1);
         auto add = [&](auto&& render) {

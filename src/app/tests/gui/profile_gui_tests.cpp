@@ -117,6 +117,25 @@ TEST(ProfileGui, PropertiesEditTheProfileWithUndo) {
     EXPECT_EQ(s.project().findItem("profile1")->profile()->section.str(), "prof.generic.bar40x20");
 }
 
+TEST(LibraryGui, EdgeBandPreMillingField) {
+    MainWindow w;
+    Session& s = w.session();
+    LibraryWindow libraries(s, &w);
+    LibraryPage* page = libraries.page(LibraryCategory::EdgeBand);
+    ASSERT_NE(page, nullptr);
+    page->startNew();
+    auto* field = child<QDoubleSpinBox>(page, "libraryPreMill");
+    EXPECT_EQ(field->value(), 0.0);
+    EXPECT_FALSE(field->toolTip().isEmpty());
+    const domain::EdgeBandId id(child<QLineEdit>(page, "libraryId")->text().toStdString());
+    field->setValue(0.5);
+    page->apply();
+    EXPECT_TRUE(page->messageLabel()->text().isEmpty()) << page->messageLabel()->text().toStdString();
+    const auto* band = s.project().libraries.findEdgeBand(id);
+    ASSERT_NE(band, nullptr);
+    EXPECT_DOUBLE_EQ(band->preMillAllowance, 0.5);
+}
+
 TEST(ProfileGui, LibraryPageMakesSectionsFromShapesAndDxf) {
     MainWindow w;
     Session& s = w.session();

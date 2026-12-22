@@ -41,7 +41,8 @@ geometry::Contour contourToMachineXY(const SetupFrame& frame, const geometry::Co
 /// `model` supplies the edge bands for cutContour(); it may be null only when no outline segment
 /// references an edge band (otherwise InvalidArgument: the raw outline would be wrong).
 /// Errors: invalid raw outline or cut-out (validateContour), cutContour failure, id collision with
-/// an operation of the part (AlreadyExists).
+/// an operation of the part (AlreadyExists), raw outline larger than the clamped blank because a
+/// pre-milling allowance exceeds its band thickness (ConstraintViolation: raise blankAllowance).
 core::Result<std::vector<ContourTarget>> contourTargets(const domain::Part& part, const SetupFrame& frame,
                                                         const domain::Model* model);
 

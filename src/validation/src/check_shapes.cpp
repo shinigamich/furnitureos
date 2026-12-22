@@ -101,7 +101,7 @@ void checkPartShape(Context& c, const domain::Assembly& a, const domain::Part& p
         if (!raw)
             err("validation.shape.cut_contour",
                 label(p) + ": the raw outline before edge banding (finished outline offset inwards by the band "
-                           "thicknesses) cannot be computed: " + raw.error().message);
+                           "thicknesses less any pre-milling allowance) cannot be computed: " + raw.error().message);
     }
 }
 

@@ -113,12 +113,24 @@ void checkParts(Context& c) {
 }
 
 void checkEdgeBanding(Context& c) {
-    for (const auto& b : c.model.edgeBands)
+    for (const auto& b : c.model.edgeBands) {
         if (!finite(b.thickness) || b.thickness < 0 || !finite(b.width) || b.width <= 0)
             c.add(Severity::Error, "validation.edge.invalid_band",
                   "Edge band '" + b.id.str() + "' has thickness " + num(b.thickness) + " mm and width " + num(b.width) +
                       " mm; the thickness must be >= 0 and the width > 0.",
                   b.id.str());
+        if (!finite(b.preMillAllowance) || b.preMillAllowance < 0)
+            c.add(Severity::Error, "validation.edge.invalid_pre_mill",
+                  "Edge band '" + b.id.str() + "' has a pre-milling allowance of " + num(b.preMillAllowance) +
+                      " mm; it must be 0 or more.",
+                  b.id.str());
+        else if (b.preMillAllowance > c.options.maxPreMillAllowance + kEps)
+            c.add(Severity::Warning, "validation.edge.pre_mill_unusual",
+                  "Edge band '" + b.id.str() + "' has a pre-milling allowance of " + num(b.preMillAllowance) +
+                      " mm per edge, more than " + num(c.options.maxPreMillAllowance) +
+                      " mm; every blank with this band is cut larger by it, so check the setting of the edgebander.",
+                  b.id.str());
+    }
 
     for (const auto& a : c.model.assemblies) {
         for (const auto& p : a.parts) {

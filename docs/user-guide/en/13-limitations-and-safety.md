@@ -18,7 +18,8 @@ folder / repository.
 
 * Edge band and material libraries are **example data**, not supplier catalogues: enter your real thickness, sheet
   size and grain.
-* Cut size = finished size minus edge band thickness. **No pre-milling or trimming allowance** is added.
+* Cut size = finished size minus edge band thickness, plus the band's pre-milling allowance (0 until you set it in the
+  band library). **No trimming or glue-line allowance** is added.
 * Displayed sums may differ from the displayed lines by 0.1 mm (no internal rounding).
 * Cutting and nesting are **heuristics**: valid layouts, not necessarily the fewest sheets.
 

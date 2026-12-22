@@ -16,7 +16,7 @@ namespace {
 struct BandInfo {
     std::string name;
     bool missing = true;
-    double thickness = 0, width = 0;
+    double thickness = 0, width = 0, preMill = 0;
 };
 
 BandInfo bandInfo(const domain::Model& model, const domain::EdgeBandId& id) {
@@ -26,6 +26,7 @@ BandInfo bandInfo(const domain::Model& model, const domain::EdgeBandId& id) {
         b.missing = false;
         b.thickness = eb->thickness;
         b.width = eb->width;
+        b.preMill = eb->preMillAllowance;
     }
     return b;
 }
@@ -187,6 +188,7 @@ EdgeBandingJobs edgeBandingJobs(const domain::Model& model, const EdgeBandingOpt
             g.missing = info.missing;
             g.thickness = info.thickness;
             g.width = info.width;
+            g.preMill = info.preMill;
             g.parts = std::move(it->second);
             for (const auto& pj : g.parts)
                 for (const auto& e : pj.edges) {
@@ -201,6 +203,7 @@ EdgeBandingJobs edgeBandingJobs(const domain::Model& model, const EdgeBandingOpt
             t.edgeBandId = id;
             t.name = info.name;
             t.missing = info.missing;
+            t.preMill = info.preMill;
             for (const auto& cj : out.contour)
                 for (const auto& s : cj.strips)
                     if (s.edgeBandId == id) {

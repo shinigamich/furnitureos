@@ -6,6 +6,7 @@
 #include "fos/project/components.hpp"
 
 #include <algorithm>
+#include <limits>
 
 namespace fos::project::test {
 namespace {
@@ -385,6 +386,54 @@ TEST(File, MigrationRegistryIsWired) {
     auto missing = loadProject("/nonexistent/dir/file.fosp");
     ASSERT_FALSE(missing.ok());
     EXPECT_EQ(missing.error().code, core::ErrorCode::IoError);
+}
+
+TEST(File, PreMillAllowanceRoundTripsAndOldFilesLoadAsZero) {
+    // richProject()'s free panel has ABS 2 on L1 (edges[0]).
+    Project p = richProject();
+    const std::string old = serialized(p);
+    EXPECT_EQ(old.find("preMillAllowance"), std::string::npos); // files without one are unchanged
+    auto before = parseProject(old);
+    ASSERT_TRUE(before.ok()) << before.error().message;
+    for (const auto& b : before.value().project.libraries.edgeBands) EXPECT_EQ(b.preMillAllowance, 0.0);
+
+    domain::EdgeBand abs2 = *p.libraries.findEdgeBand(domain::EdgeBandId(defaults::kAbs2));
+    abs2.preMillAllowance = 0.5;
+    ASSERT_TRUE(commands::upsertEdgeBand(abs2).apply(p).ok());
+    auto after = parseProject(serialized(p));
+    ASSERT_TRUE(after.ok()) << after.error().message;
+    EXPECT_EQ(after.value().fileVersion, 1);
+    EXPECT_EQ(after.value().project.libraries.findEdgeBand(abs2.id)->preMillAllowance, 0.5);
+    EXPECT_EQ(serialized(after.value().project), serialized(p));
+    // The resolved model carries it into the cut sizes: one ABS 2 edge makes the blank 0.5 wider.
+    int compared = 0;
+    for (const auto& a : after.value().resolved.model.assemblies)
+        for (const auto& part : a.parts) {
+            if (part.shape) continue;
+            const auto* a0 = before.value().resolved.model.findAssembly(a.id);
+            ASSERT_NE(a0, nullptr);
+            const auto* old0 = a0->findPart(part.id);
+            ASSERT_NE(old0, nullptr);
+            const int along = (part.edge(domain::EdgeSide::L1) == abs2.id) + (part.edge(domain::EdgeSide::L2) == abs2.id);
+            const auto was = domain::cutSize(*old0, before.value().resolved.model);
+            const auto now = domain::cutSize(part, after.value().resolved.model);
+            EXPECT_NEAR(now.width - was.width, 0.5 * along, 1e-9) << part.id.str();
+            compared += along > 0;
+        }
+    EXPECT_GT(compared, 0);
+
+    // Refused values change nothing.
+    for (const double bad : {-0.5, std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity()}) {
+        abs2.preMillAllowance = bad;
+        const auto r = commands::upsertEdgeBand(abs2).apply(p);
+        ASSERT_FALSE(r.ok());
+        EXPECT_NE(r.error().message.find(defaults::kAbs2), std::string::npos) << r.error().message;
+        EXPECT_EQ(p.libraries.findEdgeBand(abs2.id)->preMillAllowance, 0.5);
+    }
+    const auto negative = rewrite(serialized(p), [](formats::Json& j) {
+        for (auto& b : j["libraries"]["edgeBands"]) b["preMillAllowance"] = -1.0;
+    });
+    EXPECT_FALSE(parseProject(negative).ok());
 }
 
 } // namespace fos::project::test
