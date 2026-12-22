@@ -803,6 +803,10 @@
             <numerusform>%n фігурних деталей · смуг разом %1 м</numerusform>
         </translation>
     </message>
+    <message>
+        <source>%1, pre-milling %2 mm</source>
+        <translation>%1, прифугування %2 мм</translation>
+    </message>
 </context>
 <context>
     <name>GlStartup</name>
@@ -1454,6 +1458,10 @@
     <message>
         <source>Glass</source>
         <translation>Скло</translation>
+    </message>
+    <message>
+        <source>The pre-milling allowance must be 0 mm or more, got %1.</source>
+        <translation>Припуск на прифугування має бути 0 мм або більше, а вказано %1.</translation>
     </message>
 </context>
 <context>
@@ -2282,6 +2290,14 @@
         <source>Bent</source>
         <translation>Гнута</translation>
     </message>
+    <message>
+        <source>Pre-milling (mm)</source>
+        <translation>Прифугування (мм)</translation>
+    </message>
+    <message>
+        <source>Cut sizes include the pre-milling allowance of the edgebander (cut size = finished size - band thickness + allowance on each banded edge)</source>
+        <translation>Розміри розкрою враховують припуск на прифугування перед кромкуванням (розмір розкрою = чистовий розмір - товщина крайки + припуск на кожній облицьованій кромці)</translation>
+    </message>
 </context>
 <context>
     <name>ProfileText</name>
@@ -2615,6 +2631,14 @@
     <message>
         <source>Sho&amp;w</source>
         <translation>По&amp;казати</translation>
+    </message>
+    <message>
+        <source>Hide the selection in the 3D view and in Projections (the project is not changed)</source>
+        <translation>Сховати виділене у 3D-вигляді та в «Проєкціях» (проєкт не змінюється)</translation>
+    </message>
+    <message>
+        <source>Show only the selection in the 3D view and in Projections</source>
+        <translation>Показати лише виділене у 3D-вигляді та в «Проєкціях»</translation>
     </message>
 </context>
 <context>
@@ -3647,6 +3671,10 @@
         <source>Fill opening with {0} panels</source>
         <translation>Заповнити проріз панелями: {0}</translation>
     </message>
+    <message>
+        <source>Convert {0} to panels and change {1}</source>
+        <translation>Перетворити {0} на панелі й змінити {1}</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::GroupActions</name>
@@ -3805,6 +3833,34 @@
     <message>
         <source>%1 × %2 (%3)</source>
         <translation>%1 × %2 (%3)</translation>
+    </message>
+    <message>
+        <source>%1 is a network address; copy the picture next to the project.</source>
+        <translation>%1 — мережева адреса; скопіюйте зображення поруч із проєктом.</translation>
+    </message>
+    <message>
+        <source>The picture file %1 was not found.</source>
+        <translation>Файл зображення %1 не знайдено.</translation>
+    </message>
+    <message>
+        <source>The picture file %1 is larger than 100 MB.</source>
+        <translation>Файл зображення %1 більший за 100 МБ.</translation>
+    </message>
+    <message>
+        <source>The file %1 cannot be read as a picture.</source>
+        <translation>Файл %1 не читається як зображення.</translation>
+    </message>
+    <message>
+        <source>The picture %1 has %2 × %3 pixels; at most 64 megapixels are read.</source>
+        <translation>Зображення %1 має %2 × %3 пікселів; читається не більше 64 мегапікселів.</translation>
+    </message>
+    <message>
+        <source>Save the project to find the picture %1 next to it.</source>
+        <translation>Збережіть проєкт, щоб знайти зображення %1 поруч із ним.</translation>
+    </message>
+    <message>
+        <source>%1: picture not used. %2</source>
+        <translation>%1: зображення не використано. %2</translation>
     </message>
 </context>
 <context>
@@ -9060,6 +9116,16 @@ Leave empty to remove the binding.</source>
         <source>DXF drawing (*.dxf);;All files (*)</source>
         <translation>Креслення DXF (*.dxf);;Усі файли (*)</translation>
     </message>
+    <message>
+        <source>Pre-milling allowance:</source>
+        <translation>Припуск на прифугування:</translation>
+    </message>
+    <message>
+        <source>Board the edgebander mills off each edge before gluing this band; 0 = no pre-milling.
+Cut size = finished size - band thickness + allowance on every edge with this band.</source>
+        <translation>Скільки плити верстат знімає з кожної кромки перед приклеюванням цієї крайки; 0 = без прифугування.
+Розмір розкрою = чистовий розмір - товщина крайки + припуск на кожній кромці з цією крайкою.</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::LibraryWindow</name>
@@ -9988,6 +10054,10 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source>In the 3D view, do not draw room walls between the camera and the furniture</source>
         <translation>У 3D-вигляді не малювати стіни кімнати між камерою та меблями</translation>
     </message>
+    <message>
+        <source>He&amp;lp</source>
+        <translation>&amp;Довідка</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -10832,6 +10902,22 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source>FurnitureOS plan, 1 unit = 1 mm</source>
         <translation>План FurnitureOS, 1 одиниця = 1 мм</translation>
     </message>
+    <message>
+        <source>Exact value in mm; Enter applies, Esc cancels</source>
+        <translation>Точне значення в мм; Enter — застосувати, Esc — скасувати</translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation>мм</translation>
+    </message>
+    <message>
+        <source>flush with %1</source>
+        <translation>впритул до «%1»</translation>
+    </message>
+    <message>
+        <source>Overlaps a wall: %1</source>
+        <translation>Перетинається зі стіною: %1</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::PlanWorkspace</name>
@@ -11046,6 +11132,30 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Click a wall to place the door.</source>
         <translation>Клацніть стіну, щоб розмістити двері.</translation>
+    </message>
+    <message>
+        <source>Wall %1 moved.</source>
+        <translation>Стіну %1 пересунуто.</translation>
+    </message>
+    <message>
+        <source>Wall %1 is now %2 long.</source>
+        <translation>Довжина стіни %1 тепер %2.</translation>
+    </message>
+    <message>
+        <source>&apos;%1&apos; is not a length in mm.</source>
+        <translation>«%1» — не довжина в мм.</translation>
+    </message>
+    <message>
+        <source>Warning: furniture now runs into a wall: %1.</source>
+        <translation>Увага: меблі тепер заходять у стіну: %1.</translation>
+    </message>
+    <message>
+        <source>Warning: furniture is now outside the room: %1.</source>
+        <translation>Увага: меблі тепер поза кімнатою: %1.</translation>
+    </message>
+    <message>
+        <source>Drag an item to move it (snaps to item edges and walls); wheel zooms, middle or right button pans. Ctrl+click selects several items; arrow keys move the selection by 1 mm (Shift: 10 mm). Each move or rotation is one undo step. Windows and doors: use Add window / Add door and click a wall, then drag them along the wall or double-click to type their numbers. Walls: drag one to move it (10 mm steps, Alt: free, Esc: cancel) or click it and type its length.</source>
+        <translation>Перетягніть виріб, щоб пересунути (прилипає до країв виробів і стін); колесо — масштаб, середня чи права кнопка — зсув вигляду. Ctrl+клац вибирає кілька виробів; стрілки зсувають вибране на 1 мм (Shift: 10 мм). Кожне переміщення чи поворот — один крок скасування. Вікна й двері: натисніть «Додати вікно» / «Додати двері» і клацніть стіну, далі перетягуйте вздовж стіни або двічі клацніть, щоб ввести розміри. Стіни: перетягніть стіну, щоб пересунути (крок 10 мм, Alt — вільно, Esc — скасувати), або клацніть її та введіть довжину.</translation>
     </message>
 </context>
 <context>
@@ -11974,6 +12084,262 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source>Point (from %1, %2):</source>
         <translation>Точка (від %1, %2):</translation>
     </message>
+    <message>
+        <source>Every part is hidden: Alt+H shows all.</source>
+        <translation>Усі деталі сховано: Alt+H показує все.</translation>
+    </message>
+    <message>
+        <source>Distance to edge</source>
+        <translation>Відстань до краю</translation>
+    </message>
+    <message>
+        <source>Move machining</source>
+        <translation>Перемістити обробку</translation>
+    </message>
+    <message>
+        <source>Distance %1 mm</source>
+        <translation>Відстань %1 мм</translation>
+    </message>
+    <message>
+        <source>ΔX %1   ΔY %2</source>
+        <translation>ΔX %1   ΔY %2</translation>
+    </message>
+    <message>
+        <source>Angle %1°</source>
+        <translation>Кут %1°</translation>
+    </message>
+    <message>
+        <source>Hidden parts: %1 · Alt+H shows all</source>
+        <translation>Сховано деталей: %1 · Alt+H показує все</translation>
+    </message>
+    <message>
+        <source>An opening cannot be moved; delete it (Del) and draw it again.</source>
+        <translation>Отвір не можна перемістити; видаліть його (Del) і накресліть знову.</translation>
+    </message>
+    <message>
+        <source>Depth (0 = through)</source>
+        <translation>Глибина (0 = наскрізь)</translation>
+    </message>
+    <message>
+        <source>Hole</source>
+        <translation>Свердління</translation>
+    </message>
+    <message>
+        <source>Ø</source>
+        <translation>Ø</translation>
+    </message>
+    <message>
+        <source>Hole row</source>
+        <translation>Ряд свердлінь</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Крок</translation>
+    </message>
+    <message>
+        <source>Count</source>
+        <translation>Кількість</translation>
+    </message>
+    <message>
+        <source>Groove</source>
+        <translation>Паз</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Глибина</translation>
+    </message>
+    <message>
+        <source>Pocket</source>
+        <translation>Кишеня</translation>
+    </message>
+    <message>
+        <source>Corner radius</source>
+        <translation>Радіус кутів</translation>
+    </message>
+    <message>
+        <source>Change machining refused: the number of holes must be a whole number from 1 to %1.</source>
+        <translation>Зміну обробки відхилено: кількість свердлінь має бути цілим числом від 1 до %1.</translation>
+    </message>
+    <message>
+        <source>Change machining</source>
+        <translation>Змінити обробку</translation>
+    </message>
+    <message>
+        <source>Point at a corner of a panel seen face-on (it is highlighted), then click.</source>
+        <translation>Наведіть на кут панелі, видимої пластю (він підсвітиться), і клацніть.</translation>
+    </message>
+    <message>
+        <source>Round corner</source>
+        <translation>Заокруглення кута</translation>
+    </message>
+    <message>
+        <source>Radius</source>
+        <translation>Радіус</translation>
+    </message>
+    <message>
+        <source>Chamfer</source>
+        <translation>Фаска</translation>
+    </message>
+    <message>
+        <source>↔</source>
+        <translation>↔</translation>
+    </message>
+    <message>
+        <source>↕</source>
+        <translation>↕</translation>
+    </message>
+    <message>
+        <source>Opening refused: no panel is seen face-on there.</source>
+        <translation>Отвір відхилено: у цьому місці немає панелі, видимої пластю.</translation>
+    </message>
+    <message>
+        <source>Opening</source>
+        <translation>Отвір</translation>
+    </message>
+    <message>
+        <source>Notch</source>
+        <translation>Виріз</translation>
+    </message>
+    <message>
+        <source>%1 refused: no panel is seen face-on there.</source>
+        <translation>%1: відхилено, у цьому місці немає панелі, видимої пластю.</translation>
+    </message>
+    <message>
+        <source>Point at a panel first: machining goes into the face or edge you look at.</source>
+        <translation>Спершу наведіть на панель: обробка виконується в пласть або торець, на який ви дивитеся.</translation>
+    </message>
+    <message>
+        <source>Opening %1 × %2 mm</source>
+        <translation>Отвір %1 × %2 мм</translation>
+    </message>
+    <message>
+        <source>through</source>
+        <translation>наскрізь</translation>
+    </message>
+    <message>
+        <source>%1 mm deep</source>
+        <translation>глибина %1 мм</translation>
+    </message>
+    <message>
+        <source>Hole row Ø%1, %2</source>
+        <translation>Ряд свердлінь Ø%1, %2</translation>
+    </message>
+    <message>
+        <source>Hole Ø%1, %2</source>
+        <translation>Свердління Ø%1, %2</translation>
+    </message>
+    <message>
+        <source>Groove %1 mm wide, %2</source>
+        <translation>Паз завширшки %1 мм, %2</translation>
+    </message>
+    <message>
+        <source>Pocket, %1</source>
+        <translation>Кишеня, %1</translation>
+    </message>
+    <message>
+        <source>Round corner: type the radius, Enter</source>
+        <translation>Заокруглення: введіть радіус, Enter</translation>
+    </message>
+    <message>
+        <source>Round corner: click a corner of a panel seen face-on</source>
+        <translation>Заокруглення: клацніть кут панелі, видимої пластю</translation>
+    </message>
+    <message>
+        <source>Chamfer: type the size along the horizontal side, Tab, along the vertical side (one value: both equal), Enter</source>
+        <translation>Фаска: введіть розмір уздовж горизонтальної сторони, Tab, уздовж вертикальної (одне значення — обидва однакові), Enter</translation>
+    </message>
+    <message>
+        <source>Chamfer: click a corner of a panel seen face-on</source>
+        <translation>Фаска: клацніть кут панелі, видимої пластю</translation>
+    </message>
+    <message>
+        <source>Notch: drag a rectangle over a side or corner of the panel (or click its first corner)</source>
+        <translation>Виріз: протягніть прямокутник через край або кут панелі (або клацніть його перший кут)</translation>
+    </message>
+    <message>
+        <source>Notch: click the opposite corner or type the size (100x50 Enter)</source>
+        <translation>Виріз: клацніть протилежний кут або введіть розмір (100x50 Enter)</translation>
+    </message>
+    <message>
+        <source>Opening rectangle: drag it inside the panel (or click its first corner)</source>
+        <translation>Прямокутний отвір: протягніть його всередині панелі (або клацніть перший кут)</translation>
+    </message>
+    <message>
+        <source>Opening rectangle: click the opposite corner or type the size (400x300 Enter)</source>
+        <translation>Прямокутний отвір: клацніть протилежний кут або введіть розмір (400x300 Enter)</translation>
+    </message>
+    <message>
+        <source>Opening circle: click the centre or type x,y</source>
+        <translation>Круглий отвір: клацніть центр або введіть x,y</translation>
+    </message>
+    <message>
+        <source>Opening circle: type the diameter, Enter (or click a point of the circle)</source>
+        <translation>Круглий отвір: введіть діаметр, Enter (або клацніть точку кола)</translation>
+    </message>
+    <message>
+        <source>Hole: click the place on the face or edge you look at (values in the toolbar) · Esc: Select, then click a distance to type it</source>
+        <translation>Свердління: клацніть місце на видимій пласті чи торці (значення на панелі інструментів) · Esc: Вибір, далі клацніть відстань, щоб ввести її</translation>
+    </message>
+    <message>
+        <source>Hole row: click the first hole (diameter, count and pitch in the toolbar)</source>
+        <translation>Ряд свердлінь: клацніть перше свердління (діаметр, кількість і крок на панелі інструментів)</translation>
+    </message>
+    <message>
+        <source>Hole row: click the direction, along a panel edge</source>
+        <translation>Ряд свердлінь: клацніть напрямок уздовж краю панелі</translation>
+    </message>
+    <message>
+        <source>Groove: click where its centre line starts (width and depth in the toolbar)</source>
+        <translation>Паз: клацніть початок його осі (ширина й глибина на панелі інструментів)</translation>
+    </message>
+    <message>
+        <source>Groove: click where it ends, along a panel edge</source>
+        <translation>Паз: клацніть його кінець уздовж краю панелі</translation>
+    </message>
+    <message>
+        <source>Pocket: drag a rectangle on the panel face (or click its first corner)</source>
+        <translation>Кишеня: протягніть прямокутник на пласті панелі (або клацніть його перший кут)</translation>
+    </message>
+    <message>
+        <source>Pocket: click the opposite corner or type the size (100x60 Enter)</source>
+        <translation>Кишеня: клацніть протилежний кут або введіть розмір (100x60 Enter)</translation>
+    </message>
+    <message>
+        <source>Measure: click the next first point · Esc clears</source>
+        <translation>Вимірювання: клацніть нову першу точку · Esc очищає</translation>
+    </message>
+    <message>
+        <source>Measure: click the first point or type x,y</source>
+        <translation>Вимірювання: клацніть першу точку або введіть x,y</translation>
+    </message>
+    <message>
+        <source>Measure: click the second point</source>
+        <translation>Вимірювання: клацніть другу точку</translation>
+    </message>
+    <message>
+        <source>Drag a rectangle or type its size, e.g. 100x50 Enter.</source>
+        <translation>Протягніть прямокутник або введіть його розмір, наприклад 100x50 Enter.</translation>
+    </message>
+    <message>
+        <source>Type the value (Tab: next field), Enter applies · Esc cancels</source>
+        <translation>Введіть значення (Tab — наступне поле), Enter застосовує · Esc скасовує</translation>
+    </message>
+    <message>
+        <source> · Del deletes it</source>
+        <translation> · Del видаляє</translation>
+    </message>
+    <message>
+        <source> · click selects it</source>
+        <translation> · клацання виділяє</translation>
+    </message>
+    <message>
+        <source> · drag moves it, click a distance to type it, double-click edits the values, Del deletes it</source>
+        <translation> · перетягування переміщує, клацніть відстань, щоб ввести її, подвійне клацання — змінити значення, Del видаляє</translation>
+    </message>
+    <message>
+        <source> · click selects it, double-click edits the values</source>
+        <translation> · клацання виділяє, подвійне клацання — змінити значення</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::ProjectionController</name>
@@ -12089,6 +12455,22 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source>Tracking (horizontal / vertical from the last point)</source>
         <translation>Відстеження (горизонталь / вертикаль від останньої точки)</translation>
     </message>
+    <message>
+        <source>Delete opening</source>
+        <translation>Видалити отвір</translation>
+    </message>
+    <message>
+        <source>Delete machining</source>
+        <translation>Видалити обробку</translation>
+    </message>
+    <message>
+        <source>Select one panel to reset its shape.</source>
+        <translation>Виділіть одну панель, щоб скинути її форму.</translation>
+    </message>
+    <message>
+        <source>Reset shape</source>
+        <translation>Скинути форму</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::ProjectionFillOptionsBar</name>
@@ -12147,6 +12529,10 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Side clearance: shortens both ends of the panel</source>
         <translation>Зазор з боків: укорочує панель з обох кінців</translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation>мм</translation>
     </message>
 </context>
 <context>
@@ -12382,6 +12768,150 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Snap picked points to corners, intersections, midpoints and centres of the parts (F3)</source>
         <translation>Прив’язувати вказані точки до кутів, перетинів, середин і центрів деталей (F3)</translation>
+    </message>
+    <message>
+        <source>S select · R draw · I fill · V move · C copy · E stretch · W round corner · N notch · D hole · J groove · L measure · H hide · F3 object snap · Del delete · Ctrl+1..6 views · Ctrl+0 three views · more keys in the toolbar menus</source>
+        <translation>S вибір · R креслити · I заповнити · V перемістити · C копіювати · E розтягнути · W заокруглити · N виріз · D свердління · J паз · L виміряти · H сховати · F3 об’єктна прив’язка · Del видалити · Ctrl+1..6 види · Ctrl+0 три види · решта клавіш — у меню панелі</translation>
+    </message>
+    <message>
+        <source>Round corner</source>
+        <translation>Заокруглити кут</translation>
+    </message>
+    <message>
+        <source>Round a corner of a panel seen face-on: click the corner, type the radius (the last one is remembered)</source>
+        <translation>Заокруглити кут панелі, видимої пластю: клацніть кут, введіть радіус (останній запам’ятовується)</translation>
+    </message>
+    <message>
+        <source>Chamfer</source>
+        <translation>Фаска</translation>
+    </message>
+    <message>
+        <source>Cut a corner of a panel seen face-on: click the corner, type one size or both</source>
+        <translation>Зрізати кут панелі, видимої пластю: клацніть кут, введіть один розмір або обидва</translation>
+    </message>
+    <message>
+        <source>Notch</source>
+        <translation>Виріз</translation>
+    </message>
+    <message>
+        <source>Cut a rectangle out of a side or corner of a panel: drag it, click two corners or type its size</source>
+        <translation>Вирізати прямокутник із краю або кута панелі: протягніть його, клацніть два кути або введіть розмір</translation>
+    </message>
+    <message>
+        <source>Opening rectangle</source>
+        <translation>Прямокутний отвір</translation>
+    </message>
+    <message>
+        <source>Cut a rectangular opening through a panel (sink, hob, cable outlet)</source>
+        <translation>Прорізати в панелі прямокутний отвір (мийка, варильна поверхня, вивід кабелю)</translation>
+    </message>
+    <message>
+        <source>Opening circle</source>
+        <translation>Круглий отвір</translation>
+    </message>
+    <message>
+        <source>Cut a round opening through a panel: click the centre, type the diameter</source>
+        <translation>Прорізати в панелі круглий отвір: клацніть центр, введіть діаметр</translation>
+    </message>
+    <message>
+        <source>Hole</source>
+        <translation>Свердління</translation>
+    </message>
+    <message>
+        <source>Drill a hole into the face or edge you look at; the distances to the panel edges show</source>
+        <translation>Просвердлити видиму пласть або торець; показуються відстані до країв панелі</translation>
+    </message>
+    <message>
+        <source>Hole row</source>
+        <translation>Ряд свердлінь</translation>
+    </message>
+    <message>
+        <source>Drill a row of holes at a constant pitch (32 mm system): click the first hole and the direction</source>
+        <translation>Просвердлити ряд зі сталим кроком (система 32 мм): клацніть перше свердління і напрямок</translation>
+    </message>
+    <message>
+        <source>Groove</source>
+        <translation>Паз</translation>
+    </message>
+    <message>
+        <source>Mill a groove along a panel edge: click where its centre line starts and ends</source>
+        <translation>Вибрати паз уздовж краю панелі: клацніть початок і кінець його осі</translation>
+    </message>
+    <message>
+        <source>Pocket</source>
+        <translation>Кишеня</translation>
+    </message>
+    <message>
+        <source>Mill a rectangular pocket into the face you look at</source>
+        <translation>Вибрати прямокутну кишеню у видимій пласті</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation>Виміряти</translation>
+    </message>
+    <message>
+        <source>Measure between two points: distance, ΔX, ΔY and angle (changes nothing)</source>
+        <translation>Виміряти між двома точками: відстань, ΔX, ΔY і кут (нічого не змінює)</translation>
+    </message>
+    <message>
+        <source>Draw</source>
+        <translation>Креслення</translation>
+    </message>
+    <message>
+        <source>Move and copy</source>
+        <translation>Переміщення й копіювання</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Зміна</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Форма</translation>
+    </message>
+    <message>
+        <source>Machining</source>
+        <translation>Обробка</translation>
+    </message>
+    <message>
+        <source>Reset shape</source>
+        <translation>Скинути форму</translation>
+    </message>
+    <message>
+        <source>Back to a plain rectangle: removes the corners, notches and openings of the selected panel</source>
+        <translation>Повернути звичайний прямокутник: прибирає заокруглення, фаски, вирізи й отвори виділеної панелі</translation>
+    </message>
+    <message>
+        <source>Delete the selected items, or the selected hole, groove, pocket or opening (one undo step)</source>
+        <translation>Видалити виділені об’єкти або виділене свердління, паз, кишеню чи отвір (один крок скасування)</translation>
+    </message>
+    <message>
+        <source>Show machining</source>
+        <translation>Показати обробку</translation>
+    </message>
+    <message>
+        <source>Draw the holes, grooves and pockets (dashed: on the far side or seen from the side)</source>
+        <translation>Малювати свердління, пази й кишені (штрихом — на зворотному боці або у вигляді збоку)</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Сховати</translation>
+    </message>
+    <message>
+        <source>Hide or isolate the selected parts, here and in the 3D view</source>
+        <translation>Сховати виділені деталі або показати лише їх — тут і у 3D-вигляді</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Відображення</translation>
+    </message>
+    <message>
+        <source>Hidden edges and material colours</source>
+        <translation>Невидимі краї та кольори матеріалів</translation>
+    </message>
+    <message>
+        <source>Align</source>
+        <translation>Вирівняти</translation>
     </message>
 </context>
 <context>
@@ -12671,6 +13201,74 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Render colour</source>
         <translation>Колір у рендері</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Зображення</translation>
+    </message>
+    <message>
+        <source>Texture image…</source>
+        <translation>Зображення текстури…</translation>
+    </message>
+    <message>
+        <source>Show a photo of the decor on this material</source>
+        <translation>Показати фото декору на цьому матеріалі</translation>
+    </message>
+    <message>
+        <source>The colour comes from the picture.</source>
+        <translation>Колір береться із зображення.</translation>
+    </message>
+    <message>
+        <source>Save the project first, or give the full path of the picture.</source>
+        <translation>Спершу збережіть проєкт або вкажіть повний шлях до зображення.</translation>
+    </message>
+    <message>
+        <source>Texture image: %1</source>
+        <translation>Зображення текстури: %1</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Огляд…</translation>
+    </message>
+    <message>
+        <source>Picture file:</source>
+        <translation>Файл зображення:</translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation> мм</translation>
+    </message>
+    <message>
+        <source>Auto (shorter side = sheet width)</source>
+        <translation>Авто (коротша сторона = ширина листа)</translation>
+    </message>
+    <message>
+        <source>Real width of the picture:</source>
+        <translation>Справжня ширина зображення:</translation>
+    </message>
+    <message>
+        <source>Mirror every other repeat (hides the seams)</source>
+        <translation>Віддзеркалювати кожен другий повтор (приховує стики)</translation>
+    </message>
+    <message>
+        <source>Turn the picture by 90°</source>
+        <translation>Повернути зображення на 90°</translation>
+    </message>
+    <message>
+        <source>The longer side of the picture is laid along the grain of each part.</source>
+        <translation>Довша сторона зображення кладеться вздовж волокон кожної деталі.</translation>
+    </message>
+    <message>
+        <source>Remove picture</source>
+        <translation>Прибрати зображення</translation>
+    </message>
+    <message>
+        <source>Choose a texture image</source>
+        <translation>Виберіть зображення текстури</translation>
+    </message>
+    <message>
+        <source>Pictures (*.jpg *.jpeg *.png *.bmp)</source>
+        <translation>Зображення (*.jpg *.jpeg *.png *.bmp)</translation>
     </message>
 </context>
 <context>
@@ -13940,6 +14538,184 @@ Continue?</source>
     <message>
         <source>Plinth</source>
         <translation>Цоколь</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectionShapeText</name>
+    <message>
+        <source>“%1” is a cabinet: convert it to panels first, then shape the panel.</source>
+        <translation>«%1» — це корпус: спершу перетворіть його на панелі, а тоді надавайте форму панелі.</translation>
+    </message>
+    <message>
+        <source>“%1” is not a panel; only flat panels can be shaped.</source>
+        <translation>«%1» — не панель; форму можна надавати лише плоским панелям.</translation>
+    </message>
+    <message>
+        <source>“%1” is a bent panel; only flat panels can be shaped.</source>
+        <translation>«%1» — гнута панель; форму можна надавати лише плоским панелям.</translation>
+    </message>
+    <message>
+        <source>“%1” has no generated part to shape.</source>
+        <translation>Для «%1» немає побудованої деталі, якій можна надати форму.</translation>
+    </message>
+    <message>
+        <source>“%1” is edge-on or tilted in this view; shape it in a view that shows its face squarely.</source>
+        <translation>У цьому виді «%1» видно з торця або нахиленою; змінюйте форму у виді, де її пласть видно прямо.</translation>
+    </message>
+    <message>
+        <source>“%1” has no corner %2.</source>
+        <translation>У «%1» немає кута %2.</translation>
+    </message>
+    <message>
+        <source>This corner of “%1” touches an arc; only a corner between two straight sides can be rounded or chamfered.</source>
+        <translation>Цей кут «%1» прилягає до дуги; заокруглити чи зрізати фаскою можна лише кут між двома прямими сторонами.</translation>
+    </message>
+    <message>
+        <source>This point of “%1” lies on a straight side; it is not a corner.</source>
+        <translation>Ця точка «%1» лежить на прямій стороні; це не кут.</translation>
+    </message>
+    <message>
+        <source>The notch would cut a rounded or curved part of “%1”; keep the rectangle clear of arcs.</source>
+        <translation>Виріз зачепив би заокруглену або криволінійну ділянку «%1»; не заводьте прямокутник на дуги.</translation>
+    </message>
+    <message>
+        <source>The radius must be greater than 0 mm (given %1 mm).</source>
+        <translation>Радіус має бути більшим за 0 мм (задано %1 мм).</translation>
+    </message>
+    <message>
+        <source>A radius of %1 mm does not fit this corner of “%2”: the maximum is %3 mm.</source>
+        <translation>Радіус %1 мм не вміщується в цей кут «%2»: найбільший — %3 мм.</translation>
+    </message>
+    <message>
+        <source>A chamfer distance must be greater than 0 mm (given %1 mm).</source>
+        <translation>Розмір фаски має бути більшим за 0 мм (задано %1 мм).</translation>
+    </message>
+    <message>
+        <source>A chamfer of %1 mm does not fit this corner of “%2”: the maximum along that side is %3 mm.</source>
+        <translation>Фаска %1 мм не вміщується в цей кут «%2»: найбільший розмір уздовж цієї сторони — %3 мм.</translation>
+    </message>
+    <message>
+        <source>The %1 mm rectangle does not overlap “%2”.</source>
+        <translation>Прямокутник %1 мм не перетинається з «%2».</translation>
+    </message>
+    <message>
+        <source>The %1 mm rectangle removes nothing from “%2”.</source>
+        <translation>Прямокутник %1 мм нічого не відрізає від «%2».</translation>
+    </message>
+    <message>
+        <source>The %1 mm rectangle would remove the whole of “%2”.</source>
+        <translation>Прямокутник %1 мм прибрав би всю деталь «%2».</translation>
+    </message>
+    <message>
+        <source>The notch would split “%1” or leave it holding by a point.</source>
+        <translation>Виріз розділив би «%1» або залишив би частину триматися в одній точці.</translation>
+    </message>
+    <message>
+        <source>The %1 mm rectangle lies inside “%2”; a notch must reach its edge. Use an opening instead.</source>
+        <translation>Прямокутник %1 мм лежить усередині «%2»; виріз по краю має виходити на край. Скористайтеся отвором.</translation>
+    </message>
+    <message>
+        <source>The notch would split “%1” into separate pieces.</source>
+        <translation>Виріз розділив би «%1» на окремі частини.</translation>
+    </message>
+    <message>
+        <source>The notch would take off a whole side of “%1” and make it smaller than %2 × %3 mm; change its size instead.</source>
+        <translation>Виріз зняв би цілу сторону «%1», і деталь стала б меншою за %2 × %3 мм; натомість змініть її розмір.</translation>
+    </message>
+    <message>
+        <source>An opening in “%1” needs a size greater than 0 mm (%2 × %3 mm).</source>
+        <translation>Отвір у «%1» повинен мати розмір, більший за 0 мм (%2 × %3 мм).</translation>
+    </message>
+    <message>
+        <source>The corner radius must not be negative (given %1 mm).</source>
+        <translation>Радіус кута не може бути від’ємним (задано %1 мм).</translation>
+    </message>
+    <message>
+        <source>“%1” has no opening %2.</source>
+        <translation>У «%1» немає отвору %2.</translation>
+    </message>
+    <message>
+        <source>“%1” is already a plain rectangle.</source>
+        <translation>«%1» уже є звичайним прямокутником.</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::ProjectionMachiningOptionsBar</name>
+    <message>
+        <source>Ø</source>
+        <translation>Ø</translation>
+    </message>
+    <message>
+        <source>Hole diameter</source>
+        <translation>Діаметр свердління</translation>
+    </message>
+    <message>
+        <source>width</source>
+        <translation>ширина</translation>
+    </message>
+    <message>
+        <source>Groove width</source>
+        <translation>Ширина паза</translation>
+    </message>
+    <message>
+        <source>×</source>
+        <translation>×</translation>
+    </message>
+    <message>
+        <source>Number of holes in the row</source>
+        <translation>Кількість свердлінь у ряду</translation>
+    </message>
+    <message>
+        <source>pitch</source>
+        <translation>крок</translation>
+    </message>
+    <message>
+        <source>Distance between the hole centres (32 mm system)</source>
+        <translation>Відстань між центрами свердлінь (система 32 мм)</translation>
+    </message>
+    <message>
+        <source>radius</source>
+        <translation>радіус</translation>
+    </message>
+    <message>
+        <source>Radius of the four corners (0 = square)</source>
+        <translation>Радіус чотирьох кутів (0 = прямі)</translation>
+    </message>
+    <message>
+        <source>depth</source>
+        <translation>глиб.</translation>
+    </message>
+    <message>
+        <source>Depth into the face or edge you look at</source>
+        <translation>Глибина в пласть або торець, на який ви дивитеся</translation>
+    </message>
+    <message>
+        <source>mm</source>
+        <translation>мм</translation>
+    </message>
+    <message>
+        <source>through</source>
+        <translation>наскрізь</translation>
+    </message>
+    <message>
+        <source>Through the whole material (the depth is not used)</source>
+        <translation>Крізь увесь матеріал (глибина не враховується)</translation>
+    </message>
+    <message>
+        <source>centred</source>
+        <translation>по центру</translation>
+    </message>
+    <message>
+        <source>Drilling into a board edge: put the hole in the middle of the thickness</source>
+        <translation>Свердління в торець плити: ставити посередині товщини</translation>
+    </message>
+    <message>
+        <source>full length</source>
+        <translation>на всю довжину</translation>
+    </message>
+    <message>
+        <source>The groove runs over the whole panel; the two points only give its line</source>
+        <translation>Паз іде через усю панель; дві точки задають лише його лінію</translation>
     </message>
 </context>
 </TS>

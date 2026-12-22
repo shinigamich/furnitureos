@@ -8,6 +8,19 @@ The release workflow publishes the section whose heading matches the tag as the 
 
 ## [Unreleased]
 
+### Added
+- **Projections: machining.** Holes, grooves and pockets are drawn in every view. Place a hole (D), hole row (Shift+D), groove (J) or pocket (Shift+J) on the face or edge you look at, drag it, click a distance to an edge to type it, double-click to change its values.
+- **Projections: panel shapes.** Round (W) or chamfer (Shift+W) a corner, cut a notch (N), cut a rectangular (Shift+N) or round opening, reset the shape. On a cabinet part the cabinet is converted to panels first.
+- **Projections: measure (L)** and **hide / isolate / show all** (H, Shift+H, Alt+H), shared with the 3D view. The toolbar is grouped into menus.
+- **Pre-milling allowance on edge bands.** Enter how much board the edgebander mills off one edge; saw sizes, cut lists, labels, nesting and routed outlines grow by it on every edge with that band, and the documents say so. The default 0 changes nothing. Older versions ignore the value and show the smaller cut sizes.
+- **Plan: drag walls** in 10 mm steps, snapping to furniture (Alt: 1 mm, no snapping), or type their length. A selected window or door shows its width and its distances to both ends of the wall, all editable. Furniture that runs into a wall gets a red frame and a warning.
+- **Render: decor pictures.** Put your own picture (JPG, PNG, BMP) on a board material at its real size; it follows the grain, can be mirrored or turned, and is saved with the project.
+
+### Fixed
+- Alt+H (Show all) works in the English interface; the Help menu had the same key.
+- Names of neighbouring cabinets in the plan no longer overlap.
+- Counts in the on-canvas value box (copies, holes) are shown without "mm".
+
 ## [0.1.0-beta.8] - 2026-12-21
 
 ### Added
