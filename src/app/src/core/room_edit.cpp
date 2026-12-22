@@ -3,6 +3,7 @@
 
 #include "fos/app/plan_view.hpp"
 #include "fos/app/session.hpp"
+#include "fos/core/units.hpp"
 #include "fos/geometry/polygon.hpp"
 #include "fos/project/commands.hpp"
 #include "fos/project/room_geometry.hpp"
@@ -12,6 +13,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <limits>
 
 namespace fos::app {
 namespace {
@@ -52,7 +54,224 @@ core::Result<void> editRoom(Session& session, const std::function<core::Result<v
     return applyPlanRoom(session, room);
 }
 
+std::string mm(double v) { return core::formatLength(v, 1) + " mm"; }
+
+core::Error refused(std::string message) { return core::makeError(core::ErrorCode::InvalidArgument, std::move(message)); }
+
+bool validWall(const RoomSettings& r, int wall) {
+    return wall >= 0 && static_cast<std::size_t>(wall) < r.wallCount();
+}
+
+std::string noWall(const RoomSettings& r, int wall) {
+    return "Wall " + std::to_string(wall + 1) + " does not exist (the room has walls 1 to " +
+           std::to_string(r.wallCount()) + ").";
+}
+
+/// Separating-axis test of two convex quads (also degenerate ones): true when they share area.
+bool quadsOverlap(const std::array<Vec2, 4>& a, const std::array<Vec2, 4>& b) {
+    for (const auto* q : {&a, &b}) {
+        for (std::size_t i = 0; i < 4; ++i) {
+            const Vec2 p = (*q)[i], n = (*q)[(i + 1) % 4];
+            const double len = std::hypot(n.x - p.x, n.y - p.y);
+            if (len < 1e-9) continue;
+            const Vec2 axis{(n.y - p.y) / len, (p.x - n.x) / len};
+            double a0 = 1e300, a1 = -1e300, b0 = 1e300, b1 = -1e300;
+            for (const auto& v : a) a0 = std::min(a0, dot(v, axis)), a1 = std::max(a1, dot(v, axis));
+            for (const auto& v : b) b0 = std::min(b0, dot(v, axis)), b1 = std::max(b1, dot(v, axis));
+            if (a1 <= b0 + 1e-6 || b1 <= a0 + 1e-6) return false;
+        }
+    }
+    return true;
+}
+
+/// Checks that `o` lies on its wall of length `length` without touching another opening.
+core::Result<void> openingFits(const RoomSettings& room, const RoomOpening& o, double length) {
+    const std::string what = "Opening '" + o.id + "' (" + mm(o.width) + " wide)";
+    const std::string wall = "wall " + std::to_string(o.wall + 1);
+    if (o.offset < -0.01)
+        return refused(what + " does not fit: it would start " + mm(-o.offset) + " before the start of " + wall + ".");
+    if (o.offset + o.width > length + 0.01)
+        return refused(what + " does not fit: it needs " + mm(o.offset + o.width) + " from the start of " + wall +
+                       ", which is " + mm(length) + " long.");
+    for (const auto& other : room.openings)
+        if (other.id != o.id && other.wall == o.wall && o.offset < other.offset + other.width - 0.01 &&
+            other.offset < o.offset + o.width - 0.01)
+            return refused(what + " would overlap opening '" + other.id + "' on " + wall + ".");
+    return {};
+}
+
 } // namespace
+
+core::Result<RoomSettings> movedRoomWall(const RoomSettings& room, int wall, double distance) {
+    if (auto ok = project::checkRoomSettings(room); !ok) return ok.error();
+    if (!validWall(room, wall)) return refused(noWall(room, wall));
+    if (!std::isfinite(distance)) return refused("The wall movement is not a finite distance.");
+    if (distance == 0.0) return room;
+    const auto before = project::roomWallSegments(room);
+    const std::size_t n = before.size(), i = static_cast<std::size_t>(wall);
+    const std::size_t prev = (i + n - 1) % n, next = (i + 1) % n;
+    const std::string name = "Wall " + std::to_string(wall + 1);
+    const Vec2 out = before[i].outward;
+    auto ring = room.interior();
+    // Each end corner slides along the neighbouring wall's line until it reaches the new wall line.
+    for (const auto& [neighbour, corner] : {std::pair{prev, i}, std::pair{next, next}}) {
+        const Vec2 dir = before[neighbour].dir;
+        const double across = dot(dir, out);
+        if (std::abs(across) < 0.05)
+            return refused(name + " cannot be moved on its own: wall " + std::to_string(neighbour + 1) +
+                           " continues in the same line. Edit the outline in the Room dialog.");
+        ring[corner] = {ring[corner].x + dir.x * distance / across, ring[corner].y + dir.y * distance / across};
+    }
+    for (std::size_t w : {prev, i, next}) {
+        const Vec2 a = ring[w], b = ring[(w + 1) % n];
+        const double length = dot({b.x - a.x, b.y - a.y}, before[w].dir);
+        if (length < kMinRoomWallLength - 0.01 && length < before[w].length - 0.01)
+            return refused(name + " cannot be moved that far: wall " + std::to_string(w + 1) + " would be " +
+                           mm(std::max(0.0, length)) + " long (the minimum is " + mm(kMinRoomWallLength) + ").");
+    }
+    RoomSettings moved = room;
+    if (room.outline.empty()) { // still a rectangle: corners 0 and 2 are the minimum and maximum
+        moved.origin = ring[0];
+        moved.width = ring[2].x - ring[0].x;
+        moved.depth = ring[2].y - ring[0].y;
+    } else {
+        project::setRoomOutline(moved, ring);
+    }
+    // Openings stay where they are along the wall line, i.e. keep their distance from the fixed corner.
+    for (auto& o : moved.openings) {
+        const std::size_t w = static_cast<std::size_t>(o.wall);
+        o.offset -= dot({ring[w].x - before[w].a.x, ring[w].y - before[w].a.y}, before[w].dir);
+    }
+    for (const auto& o : moved.openings)
+        if (auto ok = openingFits(moved, o, project::roomWallLength(moved, o.wall)); !ok)
+            return refused(name + " cannot be moved that far. " + ok.error().message);
+    for (auto& o : moved.openings) o.offset = std::max(0.0, o.offset);
+    if (auto ok = project::checkRoomSettings(moved); !ok)
+        return refused(name + " cannot be moved that far: " + ok.error().message);
+    return moved;
+}
+
+int roomWallResizeNeighbour(const RoomSettings& room, int wall) {
+    if (!validWall(room, wall)) return -1;
+    const auto segs = project::roomWallSegments(room);
+    const auto& s = segs[static_cast<std::size_t>(wall)];
+    const bool alongX = std::abs(s.dir.x) >= std::abs(s.dir.y);
+    const bool endIsFar = alongX ? s.b.x > s.a.x : s.b.y > s.a.y;
+    const int n = static_cast<int>(segs.size());
+    return (wall + (endIsFar ? 1 : n - 1)) % n;
+}
+
+core::Result<RoomSettings> resizedRoomWall(const RoomSettings& room, int wall, double length) {
+    if (auto ok = project::checkRoomSettings(room); !ok) return ok.error();
+    if (!validWall(room, wall)) return refused(noWall(room, wall));
+    if (!std::isfinite(length) || length < kMinRoomWallLength)
+        return refused("Wall " + std::to_string(wall + 1) + " cannot be " + mm(length) + " long (the minimum is " +
+                       mm(kMinRoomWallLength) + ").");
+    const auto segs = project::roomWallSegments(room);
+    const int other = roomWallResizeNeighbour(room, wall);
+    const auto& self = segs[static_cast<std::size_t>(wall)];
+    const bool atEnd = other == (wall + 1) % static_cast<int>(segs.size());
+    const double grow = length - self.length;
+    if (std::abs(grow) < 1e-9) return room;
+    const double distance =
+        (atEnd ? grow : -grow) * dot(self.dir, segs[static_cast<std::size_t>(other)].outward);
+    return movedRoomWall(room, other, distance);
+}
+
+PlanWallSnap snapRoomWall(const RoomSettings& room, int wall, double distance,
+                          const std::vector<PlanFootprint>& footprints, double tolerance) {
+    PlanWallSnap best{distance, {}};
+    if (!validWall(room, wall) || !(tolerance >= 0)) return best;
+    const auto segs = project::roomWallSegments(room);
+    const auto& s = segs[static_cast<std::size_t>(wall)];
+    double closest = std::numeric_limits<double>::infinity();
+    for (const auto& f : footprints) {
+        if (f.bounds.empty()) continue;
+        const auto& b = f.bounds;
+        double reach = -1e300, u0 = 1e300, u1 = -1e300;
+        for (const Vec2 v : {b.min, Vec2{b.max.x, b.min.y}, b.max, Vec2{b.min.x, b.max.y}}) {
+            const Vec2 rel{v.x - s.a.x, v.y - s.a.y};
+            reach = std::max(reach, dot(rel, s.outward));
+            u0 = std::min(u0, dot(rel, s.dir));
+            u1 = std::max(u1, dot(rel, s.dir));
+        }
+        if (u1 <= 0.5 || u0 >= s.length - 0.5) continue;
+        const double d = std::abs(reach - distance);
+        if (d <= tolerance && d < closest - 1e-9) {
+            closest = d;
+            best = {reach, f.itemId};
+        }
+    }
+    return best;
+}
+
+std::vector<PlanWallOverlap> itemsOverlappingWalls(const RoomSettings& room,
+                                                   const std::vector<PlanFootprint>& footprints) {
+    std::vector<PlanWallOverlap> out;
+    if (!project::checkRoomSettings(room).ok()) return out;
+    const auto segs = project::roomWallSegments(room);
+    std::vector<std::optional<std::array<Vec2, 4>>> walls;
+    for (std::size_t i = 0; i < segs.size(); ++i)
+        walls.push_back(project::roomWallFootprint(room, static_cast<int>(i), 0.0, segs[i].length));
+    for (const auto& f : footprints) {
+        if (f.bounds.empty()) continue;
+        const auto b = f.bounds.inflated(-0.5); // flush against a wall is not an overlap
+        if (b.empty()) continue;
+        const std::array<Vec2, 4> box{b.min, Vec2{b.max.x, b.min.y}, b.max, Vec2{b.min.x, b.max.y}};
+        for (std::size_t i = 0; i < walls.size(); ++i)
+            if (walls[i] && quadsOverlap(box, *walls[i])) {
+                out.push_back({f.itemId, f.name, static_cast<int>(i)});
+                break;
+            }
+    }
+    return out;
+}
+
+core::Result<void> applyMoveWall(Session& session, int wall, double distance) {
+    return editRoom(session, [&](RoomSettings& room) -> core::Result<void> {
+        auto moved = movedRoomWall(room, wall, distance);
+        if (!moved) return moved.error();
+        room = std::move(moved.value());
+        return {};
+    });
+}
+
+core::Result<void> applySetWallLength(Session& session, int wall, double length) {
+    return editRoom(session, [&](RoomSettings& room) -> core::Result<void> {
+        auto resized = resizedRoomWall(room, wall, length);
+        if (!resized) return resized.error();
+        room = std::move(resized.value());
+        return {};
+    });
+}
+
+core::Result<void> applySetOpeningDistance(Session& session, const std::string& id, bool fromEnd, double distance) {
+    return editRoom(session, [&](RoomSettings& room) -> core::Result<void> {
+        for (auto& o : room.openings) {
+            if (o.id != id) continue;
+            if (!std::isfinite(distance) || distance < 0)
+                return refused("Opening '" + id + "' cannot be " + mm(distance) + " from the end of its wall.");
+            const double length = project::roomWallLength(room, o.wall);
+            o.offset = fromEnd ? length - o.width - distance : distance;
+            return openingFits(room, o, length);
+        }
+        return core::makeError(core::ErrorCode::NotFound, "The room has no opening '" + id + "'.", id);
+    });
+}
+
+core::Result<void> applySetOpeningWidth(Session& session, const std::string& id, double width) {
+    return editRoom(session, [&](RoomSettings& room) -> core::Result<void> {
+        for (auto& o : room.openings) {
+            if (o.id != id) continue;
+            if (!std::isfinite(width) || width <= 0)
+                return refused("Opening '" + id + "' cannot be " + mm(width) + " wide.");
+            o.width = width;
+            return openingFits(room, o, project::roomWallLength(room, o.wall));
+        }
+        return core::makeError(core::ErrorCode::NotFound, "The room has no opening '" + id + "'.", id);
+    });
+}
+
 
 std::optional<PlanWallHit> planWallAt(const RoomSettings& room, Vec2 point, double tolerance) {
     if (!project::checkRoomSettings(room).ok()) return std::nullopt;

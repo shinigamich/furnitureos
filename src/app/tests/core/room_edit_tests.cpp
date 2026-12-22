@@ -170,5 +170,167 @@ TEST(RoomEdit, SnapsToPolygonWallsAndMeasuresGapsToTheNearestWall) {
     EXPECT_NEAR(gaps[1].gap(), 1300, 1e-9);
 }
 
+PlanFootprint itemBox(const std::string& id, double x0, double y0, double x1, double y1) {
+    PlanFootprint f;
+    f.itemId = id;
+    f.name = id;
+    f.bounds = {{x0, y0}, {x1, y1}};
+    f.outlines.push_back(geometry::makeRectPolygon(f.bounds));
+    return f;
+}
+
+RoomOpening window(const std::string& id, int wall, double offset) {
+    return {RoomOpening::Kind::Window, id, wall, offset, 1200, 1200, 900};
+}
+
+TEST(RoomEdit, MovingAWallMovesOnlyThatSideOfTheRoom) {
+    // East wall 200 mm outwards: wider, the corner at (0, 0) stays.
+    auto moved = movedRoomWall(box(), 1, 200);
+    ASSERT_TRUE(moved.ok()) << moved.error().message;
+    EXPECT_EQ(moved.value().width, 4200);
+    EXPECT_EQ(moved.value().depth, 3000);
+    EXPECT_EQ(moved.value().origin.x, 0);
+    EXPECT_TRUE(moved.value().outline.empty());
+    // West wall 300 mm outwards: the origin goes to -300, the east face stays at 4000.
+    auto r = box();
+    r.openings = {window("south", 0, 1000), window("north", 2, 500), window("west", 3, 200)};
+    moved = movedRoomWall(r, 3, 300);
+    ASSERT_TRUE(moved.ok()) << moved.error().message;
+    EXPECT_EQ(moved.value().origin.x, -300);
+    EXPECT_EQ(moved.value().width, 4300);
+    // The south wall starts at the moved corner: 1800 mm to the fixed east corner stays, so 1300 from the start.
+    EXPECT_NEAR(moved.value().openings[0].offset, 1300, 1e-9);
+    // The north wall starts at the fixed east corner; the west wall moved as a whole.
+    EXPECT_NEAR(moved.value().openings[1].offset, 500, 1e-9);
+    EXPECT_NEAR(moved.value().openings[2].offset, 200, 1e-9);
+}
+
+TEST(RoomEdit, MovingAWallIsRefusedWhenAWallGetsTooShortOrAnOpeningNoLongerFits) {
+    // 4000 - 3900 = 100 mm is the minimum, 50 mm is not allowed.
+    EXPECT_TRUE(movedRoomWall(box(), 1, -3900).ok());
+    auto bad = movedRoomWall(box(), 1, -3950);
+    ASSERT_FALSE(bad.ok());
+    EXPECT_NE(bad.error().message.find("wall 1 would be 50"), std::string::npos) << bad.error().message;
+    // Window from 2500 to 3700 on the south wall: a 3700 mm wall holds it, 3600 mm does not.
+    auto r = box();
+    r.openings = {window("window-1", 0, 2500)};
+    EXPECT_TRUE(movedRoomWall(r, 1, -300).ok());
+    bad = movedRoomWall(r, 1, -400);
+    ASSERT_FALSE(bad.ok());
+    EXPECT_NE(bad.error().message.find("window-1"), std::string::npos) << bad.error().message;
+    EXPECT_NE(bad.error().message.find("wall 1"), std::string::npos) << bad.error().message;
+    EXPECT_FALSE(movedRoomWall(box(), 4, 10).ok());
+    // Two walls in one line cannot be moved one without the other.
+    auto line = box();
+    project::setRoomOutline(line, {{0, 0}, {2000, 0}, {4000, 0}, {4000, 3000}, {0, 3000}});
+    bad = movedRoomWall(line, 0, 100);
+    ASSERT_FALSE(bad.ok());
+    EXPECT_NE(bad.error().message.find("same line"), std::string::npos) << bad.error().message;
+}
+
+TEST(RoomEdit, MovingWallsOfPolygonRoomsKeepsNeighbourDirections) {
+    RoomSettings l = box();
+    project::setRoomOutline(l, {{0, 0}, {4000, 0}, {4000, 1500}, {2000, 1500}, {2000, 3000}, {0, 3000}});
+    // The inner wall y = 1500 (wall 3 in the numbering from 1) 200 mm outwards, i.e. towards +y.
+    auto moved = movedRoomWall(l, 2, 200);
+    ASSERT_TRUE(moved.ok()) << moved.error().message;
+    EXPECT_NEAR(moved.value().outline[2].y, 1700, 1e-9);
+    EXPECT_NEAR(moved.value().outline[3].y, 1700, 1e-9);
+    EXPECT_NEAR(moved.value().outline[3].x, 2000, 1e-9);
+    EXPECT_NEAR(project::roomWallLength(moved.value(), 1), 1700, 1e-9);
+    EXPECT_NEAR(project::roomWallLength(moved.value(), 3), 1300, 1e-9);
+    // Slanted neighbour from (4000, 0) to (3000, 2000): at y = 1000 it is at x = 3500.
+    RoomSettings t = box();
+    project::setRoomOutline(t, {{0, 0}, {4000, 0}, {3000, 2000}, {0, 2000}});
+    moved = movedRoomWall(t, 2, -1000);
+    ASSERT_TRUE(moved.ok()) << moved.error().message;
+    EXPECT_NEAR(moved.value().outline[2].x, 3500, 1e-9);
+    EXPECT_NEAR(moved.value().outline[2].y, 1000, 1e-9);
+    EXPECT_NEAR(moved.value().depth, 1000, 1e-9);
+    EXPECT_NEAR(moved.value().width, 4000, 1e-9);
+}
+
+TEST(RoomEdit, TypedWallLengthKeepsTheLeftAndFrontCorner) {
+    // South and north walls are resized by the east wall, east and west walls by the north wall.
+    EXPECT_EQ(roomWallResizeNeighbour(box(), 0), 1);
+    EXPECT_EQ(roomWallResizeNeighbour(box(), 1), 2);
+    EXPECT_EQ(roomWallResizeNeighbour(box(), 2), 1);
+    EXPECT_EQ(roomWallResizeNeighbour(box(), 3), 2);
+    for (int wall : {0, 2}) {
+        const auto r = resizedRoomWall(box(), wall, 3500);
+        ASSERT_TRUE(r.ok()) << r.error().message;
+        EXPECT_NEAR(r.value().width, 3500, 1e-9);
+        EXPECT_EQ(r.value().origin.x, 0);
+    }
+    for (int wall : {1, 3}) {
+        const auto r = resizedRoomWall(box(), wall, 3600);
+        ASSERT_TRUE(r.ok()) << r.error().message;
+        EXPECT_NEAR(r.value().depth, 3600, 1e-9);
+        EXPECT_EQ(r.value().origin.y, 0);
+    }
+    EXPECT_FALSE(resizedRoomWall(box(), 0, 50).ok());
+}
+
+TEST(RoomEdit, DraggedWallSnapsToTheSideOfAnItemThatFacesIt) {
+    const std::vector<PlanFootprint> items{itemBox("a", 500, 2000, 1100, 2560)};
+    // North wall at y = 3000: the back of the item (y = 2560) is 440 mm inwards.
+    auto snap = snapRoomWall(box(), 2, -430, items, 20);
+    EXPECT_EQ(snap.itemId, "a");
+    EXPECT_NEAR(snap.distance, -440, 1e-9);
+    snap = snapRoomWall(box(), 2, -400, items, 20);
+    EXPECT_TRUE(snap.itemId.empty());
+    EXPECT_EQ(snap.distance, -400);
+    // South wall: the front (y = 2000); east wall: the right side (x = 1100, 2900 mm inwards).
+    EXPECT_NEAR(snapRoomWall(box(), 0, -1990, items, 20).distance, -2000, 1e-9);
+    EXPECT_NEAR(snapRoomWall(box(), 1, -2885, items, 20).distance, -2900, 1e-9);
+}
+
+TEST(RoomEdit, ItemsOverlappingWallsUseBoundingBoxes) {
+    const std::vector<PlanFootprint> items{itemBox("in", 3500, 500, 4100, 1100), itemBox("flush", 3400, 1500, 4000, 2100),
+                                           itemBox("beyond", 4200, 500, 4800, 1100)};
+    const auto overlaps = itemsOverlappingWalls(box(), items);
+    ASSERT_EQ(overlaps.size(), 1u);
+    EXPECT_EQ(overlaps[0].itemId, "in");
+    EXPECT_EQ(overlaps[0].wall, 1);
+    auto thin = box();
+    thin.wallThickness = 0; // the wall is the inner line only
+    EXPECT_EQ(itemsOverlappingWalls(thin, items).size(), 1u);
+}
+
+TEST(RoomEdit, WallEditsAreOneUndoStepAndRefusalsChangeNothing) {
+    WithRoom t;
+    ASSERT_TRUE(applyMoveWall(t.s, 1, 250).ok());
+    EXPECT_EQ(t.room().width, 4250);
+    ASSERT_TRUE(applySetWallLength(t.s, 1, 2800).ok());
+    EXPECT_EQ(t.room().depth, 2800);
+    const auto before = t.room();
+    EXPECT_FALSE(applyMoveWall(t.s, 1, -5000).ok());
+    EXPECT_EQ(t.room(), before);
+    ASSERT_TRUE(t.s.undo().ok());
+    EXPECT_EQ(t.room().depth, 3000);
+    EXPECT_EQ(t.room().width, 4250);
+    ASSERT_TRUE(t.s.undo().ok());
+    EXPECT_EQ(t.room().width, 4000);
+}
+
+TEST(RoomEdit, OpeningDistancesAndWidthAreExact) {
+    auto r = box();
+    r.openings = {window("window-1", 0, 1000)};
+    WithRoom t(r);
+    // 500 mm from the end corner: 4000 - 1200 - 500 = 2300 from the start.
+    ASSERT_TRUE(applySetOpeningDistance(t.s, "window-1", true, 500).ok());
+    EXPECT_NEAR(t.room().openings[0].offset, 2300, 1e-9);
+    ASSERT_TRUE(applySetOpeningDistance(t.s, "window-1", false, 100).ok());
+    EXPECT_NEAR(t.room().openings[0].offset, 100, 1e-9);
+    EXPECT_FALSE(applySetOpeningDistance(t.s, "window-1", false, 3000).ok()); // would end at 4200
+    EXPECT_FALSE(applySetOpeningDistance(t.s, "window-1", true, -10).ok());
+    ASSERT_TRUE(applySetOpeningWidth(t.s, "window-1", 1800).ok());
+    EXPECT_EQ(t.room().openings[0].width, 1800);
+    EXPECT_EQ(t.room().openings[0].offset, 100);
+    EXPECT_FALSE(applySetOpeningWidth(t.s, "window-1", 3950).ok()); // would end at 4050
+    EXPECT_EQ(t.room().openings[0].width, 1800);
+    EXPECT_FALSE(applySetOpeningWidth(t.s, "none", 100).ok());
+}
+
 } // namespace
 } // namespace fos::app::test

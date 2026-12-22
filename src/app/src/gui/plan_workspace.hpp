@@ -7,6 +7,7 @@
 /// (fos/app/plan_view.hpp). The room is the project's room (ProjectSettings::room): adding,
 /// editing (one undo step per applied field edit) and removing it run commands::setRoom, and the
 /// fields follow the project (undo / redo / file open).
+#include "fos/core/result.hpp"
 #include "fos/project/project.hpp"
 
 #include <QWidget>
@@ -57,6 +58,10 @@ private:
     void addOpeningAt(int wall, double offset);
     void editOpening(const QString& id);
     void syncOpeningButtons();
+    /// Result of a wall / dimension edit in the message line, with a warning about items the
+    /// walls now run into (`before` = the room before the edit).
+    void reportRoomEdit(const core::Result<void>& result, const std::optional<project::RoomSettings>& before,
+                        const QString& done);
 
     Session& session_;
     PlanCanvas* canvas_;

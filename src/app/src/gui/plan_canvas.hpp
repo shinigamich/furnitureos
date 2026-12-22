@@ -9,6 +9,10 @@
 /// The room is drawn with its wall thickness (rectangular or polygon outline), openings (windows:
 /// double line, doors: leaf and swing arc) and dashed hidden walls. Openings are selected by a
 /// click and dragged along their wall; in "add opening" mode a click on a wall emits wallClicked.
+/// A click on a wall selects it; dragging it moves it perpendicular to itself (movedRoomWall:
+/// 10 mm steps and snapping to furniture sides, Alt: free; Esc cancels). A selected wall shows its
+/// length, a selected opening its distances to both wall ends and its width; a click on such a
+/// dimension (or typing a digit while a wall is selected) opens a field for an exact value.
 #include "fos/app/plan_view.hpp"
 #include "fos/app/room_edit.hpp"
 
@@ -21,9 +25,19 @@
 #include <string>
 #include <vector>
 
+class QLineEdit;
 class QPainter;
 
 namespace fos::app::gui {
+
+/// One clickable dimension of the selected wall or opening, in widget coordinates.
+struct PlanDimension {
+    enum class Kind { WallLength, OpeningStart, OpeningEnd, OpeningWidth };
+    Kind kind = Kind::WallLength;
+    double value = 0.0;  ///< mm.
+    QPointF from, to;    ///< Dimension line.
+    QRectF label;        ///< Text box; a click opens the value field.
+};
 
 class PlanCanvas : public QWidget {
     Q_OBJECT
@@ -41,6 +55,15 @@ public:
     std::optional<project::RoomOpening::Kind> addOpeningMode() const noexcept { return addKind_; }
     void setSelectedOpening(const std::string& openingId);
     const std::string& selectedOpening() const noexcept { return selectedOpening_; }
+    /// Selected wall (index into the room's walls), -1 = none.
+    int selectedWall() const noexcept { return selectedWall_; }
+    void setSelectedWall(int wall);
+    /// Dimensions of the selected wall / opening as they are drawn now (empty when nothing is selected).
+    std::vector<PlanDimension> dimensions() const;
+    /// The open value field, or nullptr.
+    QLineEdit* dimensionEditor() const noexcept { return editor_; }
+    /// Opens the value field on the dimension of this kind; `typed` replaces the current value.
+    void openDimensionEditor(PlanDimension::Kind kind, const QString& typed = {});
     /// Further selected items of a multi-selection (highlighted and dragged together).
     void setExtraSelectedItems(std::vector<std::string> itemIds);
     const std::vector<PlanFootprint>& footprints() const noexcept { return footprints_; }
@@ -74,6 +97,14 @@ signals:
     /// An opening drag ended: new offset along its wall (already clamped), mm.
     void openingMoveRequested(const QString& openingId, double offset);
     void openingDoubleClicked(const QString& openingId);
+    /// A wall was selected (-1: the wall selection was cleared).
+    void wallSelected(int wall);
+    /// A wall drag ended: movement along its outward normal, mm (positive = the room grows).
+    void wallMoveRequested(int wall, double distance);
+    /// An exact value was typed into a dimension. `wall` / `openingId` name what it belongs to.
+    void dimensionEntered(fos::app::gui::PlanDimension::Kind kind, int wall, const QString& openingId, double value);
+    /// The typed text is not a length.
+    void dimensionRejected(const QString& text);
     /// Arrow key: move the selection by (dx, dy) mm (1 mm, with Shift 10 mm).
     void nudgeRequested(double dx, double dy);
 
@@ -86,6 +117,8 @@ protected:
     void wheelEvent(QWheelEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
+    bool event(QEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     geometry::Vec2 toProject(QPointF screen) const;
@@ -107,7 +140,23 @@ private:
     double dragOpeningGrab_ = 0.0;   ///< Distance from the opening's near edge to the press point along the wall.
     double dragOpeningOffset_ = 0.0; ///< Current (clamped) offset while dragging.
 
-    enum class Drag { None, Pan, Move, Opening };
+    double labelPixels() const;
+    void updateWallDrag(QPointF pos, Qt::KeyboardModifiers modifiers);
+    void cancelWallDrag();
+    void closeDimensionEditor();
+    void commitDimension();
+    void paintRoomEdits(QPainter& painter) const;
+    void updateHoverCursor(QPointF pos);
+
+    int selectedWall_ = -1;
+    double dragWallDistance_ = 0.0;  ///< Current movement of the dragged wall, mm outwards.
+    bool dragWallStarted_ = false;
+    std::optional<project::RoomSettings> dragRoom_;  ///< Preview while dragging (empty = refused position).
+    QString dragNote_;                               ///< Text next to the dragged wall.
+    QLineEdit* editor_ = nullptr;
+    PlanDimension::Kind editKind_ = PlanDimension::Kind::WallLength;
+
+    enum class Drag { None, Pan, Move, Opening, Wall };
     Drag drag_ = Drag::None;
     QPointF pressPos_;
     QPointF lastPos_;

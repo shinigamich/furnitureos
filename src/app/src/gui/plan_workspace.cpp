@@ -6,6 +6,7 @@
 #include "fos/app/plan_view.hpp"
 #include "fos/app/room_edit.hpp"
 #include "fos/app/session.hpp"
+#include "fos/geometry/polygon.hpp"
 #include "plan_canvas.hpp"
 #include "room_dialog.hpp"
 
@@ -95,6 +96,36 @@ PlanWorkspace::PlanWorkspace(Session& session, QWidget* parent) : QWidget(parent
         const auto r = applyMoveOpening(session_, id.toStdString(), offset);
         showMessage(r ? QString() : tr("Opening refused: %1").arg(QString::fromStdString(r.error().message)));
     });
+    connect(canvas_, &PlanCanvas::wallSelected, this, [this](int) {
+        syncOpeningButtons();
+        showMessage(QString());
+    });
+    connect(canvas_, &PlanCanvas::wallMoveRequested, this, [this](int wall, double distance) {
+        const auto before = planRoom(session_);
+        const auto r = applyMoveWall(session_, wall, distance);
+        reportRoomEdit(r, before, tr("Wall %1 moved.").arg(wall + 1));
+    });
+    connect(canvas_, &PlanCanvas::dimensionEntered, this,
+            [this](PlanDimension::Kind kind, int wall, const QString& opening, double value) {
+                const auto before = planRoom(session_);
+                const std::string id = opening.toStdString();
+                switch (kind) {
+                case PlanDimension::Kind::WallLength:
+                    reportRoomEdit(applySetWallLength(session_, wall, value), before,
+                                   tr("Wall %1 is now %2 long.").arg(wall + 1).arg(planLengthText(value)));
+                    break;
+                case PlanDimension::Kind::OpeningWidth:
+                    reportRoomEdit(applySetOpeningWidth(session_, id, value), before, QString());
+                    break;
+                case PlanDimension::Kind::OpeningStart:
+                case PlanDimension::Kind::OpeningEnd:
+                    reportRoomEdit(applySetOpeningDistance(session_, id, kind == PlanDimension::Kind::OpeningEnd, value),
+                                   before, QString());
+                    break;
+                }
+            });
+    connect(canvas_, &PlanCanvas::dimensionRejected, this,
+            [this](const QString& text) { showMessage(tr("'%1' is not a length in mm.").arg(text)); });
     roomWidth_ = mmBox(3000, 1, this);
     roomDepth_ = mmBox(2000, 1, this);
     roomHeight_ = mmBox(0, 0, this);
@@ -135,7 +166,8 @@ PlanWorkspace::PlanWorkspace(Session& session, QWidget* parent) : QWidget(parent
     auto* hint = new QLabel(tr("Drag an item to move it (snaps to item edges and walls); wheel zooms, middle or "
                                "right button pans. Ctrl+click selects several items; arrow keys move the selection by 1 mm (Shift: "
                                "10 mm). Each move or rotation is one undo step. Windows and doors: use Add window / Add door and click a wall, "
-                               "then drag them along the wall or double-click to type their numbers."),
+                               "then drag them along the wall or double-click to type their numbers. Walls: drag one to move it (10 mm steps, "
+                               "Alt: free, Esc: cancel) or click it and type its length."),
                             this);
     hint->setWordWrap(true);
 
@@ -240,6 +272,39 @@ void PlanWorkspace::syncRoom() {
                               [&](const auto& o) { return o.id == canvas_->selectedOpening(); }))
         canvas_->setSelectedOpening({});
     syncOpeningButtons();
+}
+
+void PlanWorkspace::reportRoomEdit(const core::Result<void>& result,
+                                   const std::optional<project::RoomSettings>& before, const QString& done) {
+    if (!result) {
+        showMessage(tr("Room refused: %1").arg(QString::fromStdString(result.error().message)));
+        return;
+    }
+    const auto& room = planRoom(session_);
+    QStringList text;
+    if (!done.isEmpty()) text << done;
+    if (room) {
+        const auto footprints = planFootprints(session_);
+        QStringList names;
+        for (const auto& o : itemsOverlappingWalls(*room, footprints)) names << QString::fromStdString(o.name);
+        if (!names.isEmpty())
+            text << tr("Warning: furniture now runs into a wall: %1.").arg(names.join(QStringLiteral(", ")));
+        // A wall moved inwards can jump right over an item: that is not an overlap, but worth saying.
+        if (before) {
+            QStringList outside;
+            const geometry::Polygon2 was{before->interior()}, now{room->interior()};
+            for (const auto& f : footprints) {
+                const auto c = f.bounds.center();
+                if (geometry::locatePoint(was, c) == geometry::PointLocation::Inside &&
+                    geometry::locatePoint(now, c) == geometry::PointLocation::Outside &&
+                    !names.contains(QString::fromStdString(f.name)))
+                    outside << QString::fromStdString(f.name);
+            }
+            if (!outside.isEmpty())
+                text << tr("Warning: furniture is now outside the room: %1.").arg(outside.join(QStringLiteral(", ")));
+        }
+    }
+    showMessage(text.join(QLatin1Char(' ')));
 }
 
 void PlanWorkspace::syncOpeningButtons() {
