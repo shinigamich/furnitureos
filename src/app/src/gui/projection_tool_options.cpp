@@ -19,8 +19,8 @@ ProjectionFillOptionsBar::ProjectionFillOptionsBar(ProjectionController& control
     : QWidget(parent), controller_(controller) {
     setObjectName(QStringLiteral("projectionFillOptions"));
     auto* row = new QHBoxLayout(this);
-    row->setContentsMargins(6, 0, 6, 0);
-    row->setSpacing(4);
+    row->setContentsMargins(2, 0, 2, 0);
+    row->setSpacing(3);
     auto label = [this, row](const QString& text) {
         auto* l = new QLabel(text, this);
         row->addWidget(l);
@@ -49,7 +49,7 @@ ProjectionFillOptionsBar::ProjectionFillOptionsBar(ProjectionController& control
     orientation_->addItem(fosIcon(QStringLiteral("panel-frontal")), tr("Frontal (back / front)"),
                           static_cast<int>(FillOrientation::Frontal));
     orientation_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    orientation_->setMinimumContentsLength(7); // the longest name is cut in the bar, whole in the list
+    orientation_->setMinimumContentsLength(5); // the longest name is cut in the bar, whole in the list
     orientation_->setToolTip(tr("Orientation of the new panels: horizontal shelves, vertical partitions or frontal "
                                 "panels (backs, fronts)"));
     row->addWidget(orientation_);
@@ -100,8 +100,8 @@ ProjectionMachiningOptionsBar::ProjectionMachiningOptionsBar(ProjectionControlle
     : QWidget(parent), controller_(controller) {
     setObjectName(QStringLiteral("projectionMachiningOptions"));
     auto* row = new QHBoxLayout(this);
-    row->setContentsMargins(6, 0, 6, 0);
-    row->setSpacing(4);
+    row->setContentsMargins(2, 0, 2, 0);
+    row->setSpacing(3);
     auto label = [this, row](const QString& text) {
         auto* l = new QLabel(text, this);
         row->addWidget(l);

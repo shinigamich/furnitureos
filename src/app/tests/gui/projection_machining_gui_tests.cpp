@@ -533,19 +533,19 @@ TEST(ProjectionMachiningGui, HideIsolateShowAllSharedWithThe3DView) {
     Ui ui;
     ui.s().newProject();
     // Two boards one behind the other (the near one covers x 0..300) and one to the right.
-    const std::string near = drawFront(ui, {{0, 0}, {300, 300}}, 100);
-    const std::string far = drawFront(ui, {{0, 0}, {300, 300}}, 0);
+    const std::string front = drawFront(ui, {{0, 0}, {300, 300}}, 100);
+    const std::string back = drawFront(ui, {{0, 0}, {300, 300}}, 0);
     const std::string right = drawFront(ui, {{400, 0}, {600, 300}});
     ui.frame();
     ui.s().setSelection({});
     ui.click({150, 150});
-    ASSERT_EQ(ui.s().selection().itemId, near);
+    ASSERT_EQ(ui.s().selection().itemId, front);
     auto* viewport = ui.w.findChild<viewport::ViewportWidget*>();
     ASSERT_NE(viewport, nullptr);
     std::string nearPart, farPart;
     for (const auto& p : ui.c->projection().parts) {
-        if (p.itemId == near) nearPart = p.partId;
-        if (p.itemId == far) farPart = p.partId;
+        if (p.itemId == front) nearPart = p.partId;
+        if (p.itemId == back) farPart = p.partId;
     }
     QWidget* threeD = nullptr;
     for (int i = 0; i < ui.w.workspaces()->count(); ++i)
@@ -577,11 +577,11 @@ TEST(ProjectionMachiningGui, HideIsolateShowAllSharedWithThe3DView) {
     EXPECT_TRUE(ui.s().selection().itemId.empty()); // what is hidden cannot be deleted by accident
     // Picking reaches the board behind; a box selects only what is seen.
     ui.click({150, 150});
-    EXPECT_EQ(ui.s().selection().itemId, far);
+    EXPECT_EQ(ui.s().selection().itemId, back);
     ui.drag({-40, -40}, {640, 340});
     auto items = ui.s().selection().allItems();
     EXPECT_EQ(items.size(), 2u);
-    EXPECT_EQ(std::count(items.begin(), items.end(), near), 0);
+    EXPECT_EQ(std::count(items.begin(), items.end(), front), 0);
 
     // Hide the far board too: nothing to pick or to snap to there.
     ui.click({150, 150});
@@ -697,6 +697,7 @@ TEST(ProjectionMachiningGui, ToolbarFits1366AndGroupsRememberTheLastTool) {
             settle(60);
             const std::string at = "tool " + std::to_string(t) + (ukrainian ? " (uk), needs " : ", needs ") +
                                    std::to_string(bar->sizeHint().width()) + " of " + std::to_string(bar->width());
+            EXPECT_LE(bar->sizeHint().width() + 16, bar->width()) << at; // room for wider fonts
             for (QToolButton* b : bar->findChildren<QToolButton*>()) {
                 const bool overflow = b->objectName() == QLatin1String("qt_toolbar_ext_button");
                 EXPECT_EQ(b->isVisible(), !overflow) << b->objectName().toStdString() << ", " << at;
