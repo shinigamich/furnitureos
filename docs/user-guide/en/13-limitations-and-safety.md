@@ -26,7 +26,8 @@ folder / repository.
 ## Appliances, kitchens and wardrobes
 
 * Appliance niches and gaps use **generic sizes**, never matched to a real appliance. Use the installation sheet.
-* Worktops and plinths: straight runs only, butt joints only; they do not follow later cabinet edits.
+* Worktops: straight runs and L shapes with butt joints only; plinths: straight runs only. They follow cabinet edits when
+  you choose **Update worktops and plinths…**; ones made with older versions must be added again once.
 * Sliding doors: one inset two-lane system; no face-mounted tracks, soft-close or door-weight checks.
 * Corners: blind corner and 90° L-shape only.
 * Frame-and-panel fronts use generic frame defaults; glass-panel fronts cannot be set up in the desktop window.
@@ -38,7 +39,7 @@ folder / repository.
 
 ## Documents
 
-* Quotes: no rounding to purchasable units, no discounts; unpriced lines are listed, never estimated.
+* Quotes: the rounded total goes to the nearest step, so it can be lower; unpriced lines are listed, never estimated.
 * Packing: weights need a material density; packaging and hardware weight are not included.
 * Assembly sheets: generic order, **not a verified assembly instruction**.
 * Printing: check the 100 mm calibration mark; the program cannot detect printer scaling.

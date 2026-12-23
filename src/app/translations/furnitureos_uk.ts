@@ -2819,6 +2819,90 @@
         <source>Profile</source>
         <translation>Профіль</translation>
     </message>
+    <message>
+        <source>Own line</source>
+        <translation>Власний рядок</translation>
+    </message>
+    <message>
+        <source>Own lines subtotal</source>
+        <translation>Разом власні рядки</translation>
+    </message>
+    <message>
+        <source>Discount %1 %</source>
+        <translation>Знижка %1 %</translation>
+    </message>
+    <message>
+        <source>Discount</source>
+        <translation>Знижка</translation>
+    </message>
+    <message>
+        <source>Rounding to %1</source>
+        <translation>Округлення до %1</translation>
+    </message>
+    <message>
+        <source>The discount of %1 is larger than the amount of %2 before tax. Enter a smaller discount.</source>
+        <translation>Знижка %1 більша за суму %2 до податку. Введіть меншу знижку.</translation>
+    </message>
+    <message>
+        <source>Detailed quote (internal)</source>
+        <translation>Детальний кошторис (внутрішній)</translation>
+    </message>
+    <message>
+        <source>Quotation</source>
+        <translation>Комерційна пропозиція</translation>
+    </message>
+    <message>
+        <source>Quotation No. %1</source>
+        <translation>Комерційна пропозиція № %1</translation>
+    </message>
+    <message>
+        <source>Date:</source>
+        <translation>Дата:</translation>
+    </message>
+    <message>
+        <source>Valid until:</source>
+        <translation>Дійсна до:</translation>
+    </message>
+    <message>
+        <source>Customer:</source>
+        <translation>Замовник:</translation>
+    </message>
+    <message>
+        <source>Phone:</source>
+        <translation>Телефон:</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>Адреса:</translation>
+    </message>
+    <message>
+        <source>Project:</source>
+        <translation>Проєкт:</translation>
+    </message>
+    <message>
+        <source>Price</source>
+        <translation>Вартість</translation>
+    </message>
+    <message>
+        <source>Rounding</source>
+        <translation>Округлення</translation>
+    </message>
+    <message numerus="yes">
+        <source>Preliminary: %n item(s) are not priced yet and are not included in the total.</source>
+        <translation>
+            <numerusform>Попередньо: %n позиція ще без ціни і не входить у суму.</numerusform>
+            <numerusform>Попередньо: %n позиції ще без ціни і не входять у суму.</numerusform>
+            <numerusform>Попередньо: %n позицій ще без ціни і не входять у суму.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>no price entered</source>
+        <translation>ціну не введено</translation>
+    </message>
+    <message>
+        <source>no markup</source>
+        <translation>без націнки</translation>
+    </message>
 </context>
 <context>
     <name>fos::app</name>
@@ -3119,6 +3203,78 @@
     <message>
         <source>Profile</source>
         <translation>Профіль</translation>
+    </message>
+    <message>
+        <source>Run %1</source>
+        <translation>Ряд %1</translation>
+    </message>
+    <message>
+        <source>Select a worktop first.</source>
+        <translation>Спочатку виділіть стільницю.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; has no stored settings: it was made before they were saved, or by hand. Delete it and add the worktop again.</source>
+        <translation>«%1» не має збережених параметрів: її зроблено до того, як вони почали зберігатися, або вручну. Видаліть її та додайте стільницю знову.</translation>
+    </message>
+    <message>
+        <source>deleted</source>
+        <translation>видалено</translation>
+    </message>
+    <message>
+        <source>size or position</source>
+        <translation>розмір чи положення</translation>
+    </message>
+    <message>
+        <source>shape</source>
+        <translation>форма</translation>
+    </message>
+    <message>
+        <source>machining</source>
+        <translation>обробка</translation>
+    </message>
+    <message>
+        <source>material or edges</source>
+        <translation>матеріал чи крайка</translation>
+    </message>
+    <message>
+        <source>moved</source>
+        <translation>переміщено</translation>
+    </message>
+    <message>
+        <source>Changed by hand: %1 (%2)</source>
+        <translation>Змінено вручну: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Up to date</source>
+        <translation>Актуально</translation>
+    </message>
+    <message>
+        <source>Will be updated</source>
+        <translation>Буде оновлено</translation>
+    </message>
+    <message>
+        <source>Edited by hand: updated only if you agree below</source>
+        <translation>Змінено вручну: оновиться лише з вашої згоди нижче</translation>
+    </message>
+    <message>
+        <source>Cannot be updated: no stored settings (made before they were saved, or by hand)</source>
+        <translation>Неможливо оновити: немає збережених параметрів (зроблено раніше або вручну)</translation>
+    </message>
+    <message>
+        <source>Cannot be updated: the stored settings cannot be read</source>
+        <translation>Неможливо оновити: збережені параметри не читаються</translation>
+    </message>
+    <message>
+        <source>Left unchanged: cabinet deleted: %1</source>
+        <translation>Без змін: шафу видалено: %1</translation>
+    </message>
+    <message>
+        <source>Left unchanged: cabinet turned: %1</source>
+        <translation>Без змін: шафу повернуто: %1</translation>
+    </message>
+    <message>
+        <source>Left unchanged: %1</source>
+        <translation>Без змін: %1</translation>
     </message>
 </context>
 <context>
@@ -3674,6 +3830,34 @@
     <message>
         <source>Convert {0} to panels and change {1}</source>
         <translation>Перетворити {0} на панелі й змінити {1}</translation>
+    </message>
+    <message>
+        <source>Update worktops and plinths</source>
+        <translation>Оновити стільниці та цоколі</translation>
+    </message>
+    <message>
+        <source>Edit worktop {0}</source>
+        <translation>Редагувати стільницю {0}</translation>
+    </message>
+    <message>
+        <source>Add quote line</source>
+        <translation>Додати рядок кошторису</translation>
+    </message>
+    <message>
+        <source>Change quote line</source>
+        <translation>Змінити рядок кошторису</translation>
+    </message>
+    <message>
+        <source>Delete quote line</source>
+        <translation>Видалити рядок кошторису</translation>
+    </message>
+    <message>
+        <source>Move quote line</source>
+        <translation>Перемістити рядок кошторису</translation>
+    </message>
+    <message>
+        <source>Change quote customer</source>
+        <translation>Змінити дані замовника</translation>
     </message>
 </context>
 <context>
@@ -10058,6 +10242,42 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source>He&amp;lp</source>
         <translation>&amp;Довідка</translation>
     </message>
+    <message>
+        <source>C&amp;NC programs…</source>
+        <translation>Програми для &amp;ЧПК…</translation>
+    </message>
+    <message>
+        <source>Experimental, UNVERIFIED: drilling and routing programs for a fictional machine, one file per part and face</source>
+        <translation>Експериментально, НЕ ПЕРЕВІРЕНО: програми свердління та фрезерування для вигаданого верстата, окремий файл на кожну деталь і пласть</translation>
+    </message>
+    <message>
+        <source>Edit wor&amp;ktop…</source>
+        <translation>Редагувати стільни&amp;цю…</translation>
+    </message>
+    <message>
+        <source>Change the selected worktop: overhangs, sink and hob, joints</source>
+        <translation>Змінити виділену стільницю: звиси, мийку та поверхню, стики</translation>
+    </message>
+    <message>
+        <source>Update worktops and plinths…</source>
+        <translation>Оновити стільниці та цоколі…</translation>
+    </message>
+    <message>
+        <source>Rebuild worktops and plinths after the cabinets were changed</source>
+        <translation>Перебудувати стільниці та цоколі після зміни шаф</translation>
+    </message>
+    <message>
+        <source>Edit worktop</source>
+        <translation>Редагувати стільницю</translation>
+    </message>
+    <message>
+        <source>Update worktops and plinths</source>
+        <translation>Оновити стільниці та цоколі</translation>
+    </message>
+    <message>
+        <source>The project has no worktops or plinths.</source>
+        <translation>У проєкті немає стільниць чи цоколів.</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::MergeDialog</name>
@@ -11442,6 +11662,74 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source>Unchecked labour rates produce no labour line. Material, edge band and hardware prices come from the project libraries.</source>
         <translation>Невибрані розцінки не створюють рядків робіт. Ціни матеріалів, кромок і фурнітури беруться з бібліотек проєкту.</translation>
     </message>
+    <message>
+        <source>None</source>
+        <translation>Без знижки</translation>
+    </message>
+    <message>
+        <source>Percent</source>
+        <translation>Відсоток</translation>
+    </message>
+    <message>
+        <source>Fixed amount</source>
+        <translation>Фіксована сума</translation>
+    </message>
+    <message>
+        <source>Discount:</source>
+        <translation>Знижка:</translation>
+    </message>
+    <message>
+        <source>Not rounded</source>
+        <translation>Не округлювати</translation>
+    </message>
+    <message>
+        <source>To the nearest %1</source>
+        <translation>До найближчих %1</translation>
+    </message>
+    <message>
+        <source>Round the total:</source>
+        <translation>Округлити підсумок:</translation>
+    </message>
+    <message>
+        <source>Charge boards by area as whole sheets</source>
+        <translation>Плити за площею рахувати цілими листами</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Загальні</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Матеріал</translation>
+    </message>
+    <message>
+        <source>Waste</source>
+        <translation>Відходи</translation>
+    </message>
+    <message>
+        <source>general</source>
+        <translation>загальний</translation>
+    </message>
+    <message>
+        <source>Edge band</source>
+        <translation>Кромка</translation>
+    </message>
+    <message>
+        <source>Roll length</source>
+        <translation>Довжина бухти</translation>
+    </message>
+    <message>
+        <source>by the metre</source>
+        <translation>на метри</translation>
+    </message>
+    <message>
+        <source>m</source>
+        <translation>м</translation>
+    </message>
+    <message>
+        <source>Materials and edge bands</source>
+        <translation>Матеріали та кромки</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::ProductionWorkspace</name>
@@ -12340,6 +12628,66 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source> · click selects it, double-click edits the values</source>
         <translation> · клацання виділяє, подвійне клацання — змінити значення</translation>
     </message>
+    <message>
+        <source>Move opening</source>
+        <translation>Перемістити отвір</translation>
+    </message>
+    <message>
+        <source>Copy opening</source>
+        <translation>Копіювати отвір</translation>
+    </message>
+    <message>
+        <source>Copy machining</source>
+        <translation>Копіювати обробку</translation>
+    </message>
+    <message>
+        <source>This opening has a free outline: it can be moved, but it has no size to type.</source>
+        <translation>Цей отвір має довільний контур: його можна перемістити, але розмірів для введення він не має.</translation>
+    </message>
+    <message>
+        <source>Change opening</source>
+        <translation>Змінити отвір</translation>
+    </message>
+    <message>
+        <source>Click the panel whose machining is to be copied.</source>
+        <translation>Клацніть панель, обробку якої треба скопіювати.</translation>
+    </message>
+    <message>
+        <source>Click another panel: it gets the machining of the selected one.</source>
+        <translation>Клацніть іншу панель: вона отримає обробку виділеної.</translation>
+    </message>
+    <message>
+        <source>Copy machining to: click the panel whose machining is to be copied</source>
+        <translation>Копіювати обробку на: клацніть панель, обробку якої треба скопіювати</translation>
+    </message>
+    <message>
+        <source>Copy machining of “%1” to: click another panel seen the same way (“mirrored” in the toolbar: a left and a right side, a pair of doors)</source>
+        <translation>Копіювати обробку «%1» на: клацніть іншу панель, видиму так само («дзеркально» на панелі інструментів — для лівого й правого боків, пари дверцят)</translation>
+    </message>
+    <message>
+        <source>“%1” already has all this machining</source>
+        <translation>«%1» уже має всю цю обробку</translation>
+    </message>
+    <message>
+        <source>Click copies the machining to “%1”, distances from the lower left corner</source>
+        <translation>Клацання скопіює обробку на «%1», відстані від лівого нижнього кута</translation>
+    </message>
+    <message>
+        <source>Click copies the machining to “%1”, mirrored left to right</source>
+        <translation>Клацання скопіює обробку на «%1» дзеркально зліва направо</translation>
+    </message>
+    <message>
+        <source>Click copies the machining to “%1”, mirrored top to bottom</source>
+        <translation>Клацання скопіює обробку на «%1» дзеркально згори вниз</translation>
+    </message>
+    <message>
+        <source>Click copies the machining to “%1”: same places, on the opposite face</source>
+        <translation>Клацання скопіює обробку на «%1»: ті самі місця, на протилежній пласті</translation>
+    </message>
+    <message>
+        <source> · drag moves it (Ctrl: copy), click a distance to type it, double-click edits the values, Del deletes it</source>
+        <translation> · тягніть, щоб перемістити (Ctrl — копія); клацніть відстань, щоб ввести її; двічі клацніть, щоб змінити значення; Del видаляє</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::ProjectionController</name>
@@ -12470,6 +12818,34 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Reset shape</source>
         <translation>Скинути форму</translation>
+    </message>
+    <message>
+        <source>Select a hole, groove, pocket or opening first (tool Select, click it).</source>
+        <translation>Спершу виділіть свердління, паз, кишеню чи отвір (клацніть інструментом «Вибір»).</translation>
+    </message>
+    <message>
+        <source>Mirror opening</source>
+        <translation>Віддзеркалити отвір</translation>
+    </message>
+    <message>
+        <source>Mirror machining</source>
+        <translation>Віддзеркалити обробку</translation>
+    </message>
+    <message>
+        <source>Copy machining</source>
+        <translation>Копіювати обробку</translation>
+    </message>
+    <message>
+        <source>“%1” already has all this machining; nothing was copied.</source>
+        <translation>«%1» уже має всю цю обробку; нічого не скопійовано.</translation>
+    </message>
+    <message>
+        <source>Machining copied from “%1” to “%2”, operations: %3.</source>
+        <translation>Обробку скопійовано з «%1» на «%2», операцій: %3.</translation>
+    </message>
+    <message>
+        <source>Already there: %1.</source>
+        <translation>Уже були там: %1.</translation>
     </message>
 </context>
 <context>
@@ -12913,6 +13289,42 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <source>Align</source>
         <translation>Вирівняти</translation>
     </message>
+    <message>
+        <source>Copy machining to…</source>
+        <translation>Копіювати обробку на…</translation>
+    </message>
+    <message>
+        <source>Copy all holes, grooves and pockets of the selected panel to another panel: click it (mirrored for a left and a right side)</source>
+        <translation>Скопіювати всі свердління, пази й кишені виділеної панелі на іншу: клацніть її (дзеркально — для лівого й правого боків)</translation>
+    </message>
+    <message>
+        <source>Mirror across the panel ↔</source>
+        <translation>Віддзеркалити на панелі ↔</translation>
+    </message>
+    <message>
+        <source>Add a copy of the selected hole, hole row, groove, pocket or opening, mirrored left to right about the middle of the panel</source>
+        <translation>Додати копію виділеного свердління, ряду свердлінь, паза, кишені чи отвору, віддзеркалену зліва направо відносно середини панелі</translation>
+    </message>
+    <message>
+        <source>Mirror ↔</source>
+        <translation>Дзеркало ↔</translation>
+    </message>
+    <message>
+        <source>Mirror across the panel ↕</source>
+        <translation>Віддзеркалити на панелі ↕</translation>
+    </message>
+    <message>
+        <source>Add a copy of the selected hole, hole row, groove, pocket or opening, mirrored top to bottom about the middle of the panel</source>
+        <translation>Додати копію виділеного свердління, ряду свердлінь, паза, кишені чи отвору, віддзеркалену згори вниз відносно середини панелі</translation>
+    </message>
+    <message>
+        <source>Mirror ↕</source>
+        <translation>Дзеркало ↕</translation>
+    </message>
+    <message>
+        <source>Copy to…</source>
+        <translation>Копіювати на…</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::PushPullTool</name>
@@ -13006,6 +13418,158 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Export failed</source>
         <translation>Помилка експорту</translation>
+    </message>
+    <message>
+        <source>Detailed quote</source>
+        <translation>Детальний кошторис</translation>
+    </message>
+    <message>
+        <source>Print…</source>
+        <translation>Друк…</translation>
+    </message>
+    <message>
+        <source>Save as PDF…</source>
+        <translation>Зберегти в PDF…</translation>
+    </message>
+    <message>
+        <source>Save as HTML…</source>
+        <translation>Зберегти в HTML…</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Назва</translation>
+    </message>
+    <message>
+        <source>Quantity</source>
+        <translation>Кількість</translation>
+    </message>
+    <message>
+        <source>Unit</source>
+        <translation>Од.</translation>
+    </message>
+    <message>
+        <source>Unit price</source>
+        <translation>Ціна за од.</translation>
+    </message>
+    <message>
+        <source>Markup</source>
+        <translation>Націнка</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>Додати…</translation>
+    </message>
+    <message>
+        <source>Change…</source>
+        <translation>Змінити…</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Вгору</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Вниз</translation>
+    </message>
+    <message>
+        <source>Customer quote</source>
+        <translation>Для замовника</translation>
+    </message>
+    <message>
+        <source>Customer name</source>
+        <translation>Ім’я замовника</translation>
+    </message>
+    <message>
+        <source>Phone</source>
+        <translation>Телефон</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Адреса</translation>
+    </message>
+    <message>
+        <source>Quote number</source>
+        <translation>Номер пропозиції</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Дата</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Дійсна до</translation>
+    </message>
+    <message>
+        <source>Customer data is saved in the project file.</source>
+        <translation>Дані замовника зберігаються у файлі проєкту.</translation>
+    </message>
+    <message>
+        <source>UNPRICED</source>
+        <translation>БЕЗ ЦІНИ</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>так</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>ні</translation>
+    </message>
+    <message>
+        <source>Quote</source>
+        <translation>Кошторис</translation>
+    </message>
+    <message>
+        <source>…</source>
+        <translation>…</translation>
+    </message>
+    <message>
+        <source>Unpriced lines</source>
+        <translation>Рядки без ціни</translation>
+    </message>
+    <message>
+        <source>These items have no price and are not in the total:
+
+%1
+
+The customer quote will be marked as preliminary. Continue?</source>
+        <translation>Ці позиції не мають ціни і не входять у суму:
+
+%1
+
+Пропозицію для замовника буде позначено як попередню. Продовжити?</translation>
+    </message>
+    <message>
+        <source>customer-quote</source>
+        <translation>пропозиція</translation>
+    </message>
+    <message>
+        <source>PDF files (*.pdf)</source>
+        <translation>Файли PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation>Файли HTML (*.html)</translation>
+    </message>
+    <message>
+        <source>Cannot write %1.</source>
+        <translation>Не вдалося записати %1.</translation>
+    </message>
+    <message>
+        <source>Delivery, installation, lighting, bought items …</source>
+        <translation>Доставка, монтаж, підсвітка, покупні вироби …</translation>
+    </message>
+    <message>
+        <source>The furniture, your own lines and the total: no purchase prices, markup or notes.</source>
+        <translation>Меблі, ваші власні рядки та сума: без закупівельних цін, націнки й приміток.</translation>
+    </message>
+    <message>
+        <source>Own lines</source>
+        <translation>Власні рядки</translation>
     </message>
 </context>
 <context>
@@ -14528,6 +15092,54 @@ Continue?</source>
         <source> mm</source>
         <translation> мм</translation>
     </message>
+    <message>
+        <source>Edit worktop</source>
+        <translation>Редагувати стільницю</translation>
+    </message>
+    <message>
+        <source>Run 1 (the first checked cabinet&apos;s)</source>
+        <translation>Ряд 1 (першої позначеної шафи)</translation>
+    </message>
+    <message>
+        <source>Run 2</source>
+        <translation>Ряд 2</translation>
+    </message>
+    <message>
+        <source>L-shaped top: butt joint, no mitre, no connector bolts</source>
+        <translation>Кутова стільниця: стик впритул, без запилу й стяжок</translation>
+    </message>
+    <message>
+        <source>Runs through to the wall:</source>
+        <translation>Йде до стіни:</translation>
+    </message>
+    <message>
+        <source>Front overhang, run 2:</source>
+        <translation>Передній звис, ряд 2:</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>Ряд</translation>
+    </message>
+    <message>
+        <source>Replace the pieces changed by hand</source>
+        <translation>Замінити деталі, змінені вручну</translation>
+    </message>
+    <message>
+        <source>End overhang, run 1:</source>
+        <translation>Торцевий звис, ряд 1:</translation>
+    </message>
+    <message>
+        <source>End overhang, run 2:</source>
+        <translation>Торцевий звис, ряд 2:</translation>
+    </message>
+    <message>
+        <source>End of run 1</source>
+        <translation>Торець ряду 1</translation>
+    </message>
+    <message>
+        <source>End of run 2</source>
+        <translation>Торець ряду 2</translation>
+    </message>
 </context>
 <context>
     <name>project</name>
@@ -14638,6 +15250,58 @@ Continue?</source>
         <source>“%1” is already a plain rectangle.</source>
         <translation>«%1» уже є звичайним прямокутником.</translation>
     </message>
+    <message>
+        <source>There the %1 mm opening would reach the edge of “%2” (%3 × %4 mm); an opening must lie completely inside the panel.</source>
+        <translation>Там отвір %1 мм дійшов би до краю «%2» (%3 × %4 мм); отвір має повністю лежати всередині панелі.</translation>
+    </message>
+    <message>
+        <source>There the %1 mm opening would overlap or touch opening %2 of “%3”.</source>
+        <translation>Там отвір %1 мм перекрив би отвір %2 у «%3» або торкнувся б його.</translation>
+    </message>
+    <message>
+        <source>The shift of the opening in “%1” is not a number.</source>
+        <translation>Зсув отвору в «%1» не є числом.</translation>
+    </message>
+    <message>
+        <source>The opening of “%1” is already there.</source>
+        <translation>Отвір у «%1» уже на цьому місці.</translation>
+    </message>
+    <message>
+        <source>The distance from the opening to the edge of “%1” must be greater than 0 mm (given %2 mm).</source>
+        <translation>Відстань від отвору до краю «%1» має бути більшою за 0 мм (введено %2 мм).</translation>
+    </message>
+    <message>
+        <source>Opening %1 of “%2” has a free outline: it can be moved, but it has no width, height or diameter to type.</source>
+        <translation>Отвір %1 у «%2» має довільний контур: його можна перемістити, але ширини, висоти чи діаметра він не має.</translation>
+    </message>
+    <message>
+        <source>Opening %1 of “%2” is round; it only has a diameter.</source>
+        <translation>Отвір %1 у «%2» круглий: він має лише діаметр.</translation>
+    </message>
+    <message>
+        <source>Opening %1 of “%2” is a rectangle; it has a width, a height and a corner radius, but no diameter.</source>
+        <translation>Отвір %1 у «%2» прямокутний: він має ширину, висоту й радіус кутів, але не діаметр.</translation>
+    </message>
+    <message>
+        <source>The size of the opening in “%1” must be greater than 0 mm (given %2 mm).</source>
+        <translation>Розмір отвору в «%1» має бути більшим за 0 мм (введено %2 мм).</translation>
+    </message>
+    <message>
+        <source>A corner radius of %1 mm does not fit an opening of %2 × %3 mm: the maximum is %4 mm.</source>
+        <translation>Радіус кутів %1 мм завеликий для отвору %2 × %3 мм: найбільший — %4 мм.</translation>
+    </message>
+    <message>
+        <source>The opening of “%1” already has this size.</source>
+        <translation>Отвір у «%1» уже має такий розмір.</translation>
+    </message>
+    <message>
+        <source>Opening %1 of “%2” has a free outline: it is not mirrored here.</source>
+        <translation>Отвір %1 у «%2» має довільний контур: тут він не віддзеркалюється.</translation>
+    </message>
+    <message>
+        <source>Opening %1 lies across the middle line of “%2”: its mirrored copy would overlap it.</source>
+        <translation>Отвір %1 лежить на середній лінії «%2»: дзеркальна копія перекрила б його.</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::ProjectionMachiningOptionsBar</name>
@@ -14716,6 +15380,362 @@ Continue?</source>
     <message>
         <source>The groove runs over the whole panel; the two points only give its line</source>
         <translation>Паз іде через усю панель; дві точки задають лише його лінію</translation>
+    </message>
+    <message>
+        <source>mirrored</source>
+        <translation>дзеркально</translation>
+    </message>
+    <message>
+        <source>The two panels are a mirrored pair, such as the left and the right side of a cabinet: the machining of an inner face goes into the other inner face. Off: the same face and the same distances from the lower left corner</source>
+        <translation>Дві панелі — дзеркальна пара, як-от лівий і правий боки корпусу: обробка внутрішньої пласті потрапляє на внутрішню пласть другої. Вимкнено: та сама пласть і ті самі відстані від лівого нижнього кута</translation>
+    </message>
+</context>
+<context>
+    <name>CncPrograms</name>
+    <message>
+        <source>on edge %1: needs a horizontal spindle</source>
+        <translation>на торці %1: потрібен горизонтальний шпиндель</translation>
+    </message>
+    <message>
+        <source>%1 on edge %2: horizontal spindle needed</source>
+        <translation>%1 на торцях %2: горизонт. шпиндель</translation>
+    </message>
+    <message>
+        <source>Nothing was written: confirm first that a qualified operator will check the programs.</source>
+        <translation>Нічого не записано: спершу підтвердьте, що програми перевірить кваліфікований оператор.</translation>
+    </message>
+    <message>
+        <source>There is no program to write.</source>
+        <translation>Немає програми для запису.</translation>
+    </message>
+    <message>
+        <source>Nothing was written: one of the programs was refused.</source>
+        <translation>Нічого не записано: одну з програм відхилено.</translation>
+    </message>
+    <message>
+        <source>The folder does not exist.</source>
+        <translation>Такої папки немає.</translation>
+    </message>
+    <message>
+        <source>%1 could not be written: %2</source>
+        <translation>Не вдалося записати %1: %2</translation>
+    </message>
+    <message>
+        <source>Files written before it: %1</source>
+        <translation>Файли, записані до нього: %1</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>немає</translation>
+    </message>
+    <message>
+        <source>outline, %1 cut-outs</source>
+        <translation>контур, вирізів: %1</translation>
+    </message>
+    <message>
+        <source>outline</source>
+        <translation>контур</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>близько %1 хв</translation>
+    </message>
+    <message>
+        <source>No errors, %1</source>
+        <translation>Без помилок, %1</translation>
+    </message>
+    <message>
+        <source>No errors, warnings: %1, %2</source>
+        <translation>Без помилок, попереджень: %1, %2</translation>
+    </message>
+    <message>
+        <source>Refused: %1</source>
+        <translation>Відхилено: %1</translation>
+    </message>
+    <message>
+        <source>Nothing this program could machine</source>
+        <translation>Цій програмі нічого обробляти</translation>
+    </message>
+    <message>
+        <source>ERRORS, no file: %1</source>
+        <translation>ПОМИЛКИ, файлу не буде: %1</translation>
+    </message>
+    <message>
+        <source>%1, face %2 up, %3 pcs: %4</source>
+        <translation>%1, пластю %2 догори, %3 шт.: %4</translation>
+    </message>
+    <message>
+        <source>No file: %1</source>
+        <translation>Файлу не буде: %1</translation>
+    </message>
+    <message>
+        <source>Run this program first. The outline is routed by the program of face B, after the blank is turned over.</source>
+        <translation>Цю програму виконайте першою. Контур фрезерує програма пласті B, коли заготовку перевернуто.</translation>
+    </message>
+    <message>
+        <source>Operations in the program of the other face: %1</source>
+        <translation>Операцій у програмі іншої пласті: %1</translation>
+    </message>
+    <message>
+        <source>Not possible: %1 – %2</source>
+        <translation>Неможливо: %1 – %2</translation>
+    </message>
+    <message>
+        <source>Warning: %1</source>
+        <translation>Попередження: %1</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::CncDialog</name>
+    <message>
+        <source>CNC programs (experimental, unverified)</source>
+        <translation>Програми для ЧПК (експериментально, не перевірено)</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;UNVERIFIED OUTPUT. DO NOT RUN IT UNCHECKED.&lt;/b&gt; The machine profile is fictional: no program from FurnitureOS has been proven on any real machine or controller. A wrong program can break the machine and injure people. A qualified operator must check every line, the work zero, the tools and the clamps, and prove it with a dry run on the actual control.</source>
+        <translation>&lt;b&gt;ПРОГРАМИ НЕ ПЕРЕВІРЕНО. НЕ ЗАПУСКАЙТЕ ЇХ БЕЗ ПЕРЕВІРКИ.&lt;/b&gt; Профіль верстата вигаданий: жодну програму з FurnitureOS не випробувано на справжньому верстаті чи стійці. Помилкова програма може зламати верстат і травмувати людей. Кваліфікований оператор має перевірити кожен рядок, нуль заготовки, інструменти й притиски та зробити холостий прогін на своїй стійці.</translation>
+    </message>
+    <message>
+        <source>The project has errors (%1): parts may be missing here. See Diagnostics.</source>
+        <translation>У проєкті є помилки (%1): тут може бракувати деталей. Дивіться «Діагностику».</translation>
+    </message>
+    <message>
+        <source>Finished panel, after banding</source>
+        <translation>Готова деталь, після кромкування</translation>
+    </message>
+    <message>
+        <source>Saw blank, before banding</source>
+        <translation>Заготовка після розкрою, до кромкування</translation>
+    </message>
+    <message>
+        <source>What is clamped on the table for rectangular parts. A saw blank has the cut size of the cut list; the program is shifted so that the holes are right once the edges are banded.</source>
+        <translation>Що лежить на столі верстата для прямокутних деталей. Заготовка має розмір розкрою; програму зсунуто так, щоб після кромкування отвори стали на місце.</translation>
+    </message>
+    <message>
+        <source>Rectangular parts:</source>
+        <translation>Прямокутні деталі:</translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation> мм</translation>
+    </message>
+    <message>
+        <source>Shaped parts are routed from a rectangular blank that is larger than the part by this much on every side.</source>
+        <translation>Фігурні деталі фрезерують із прямокутної заготовки, більшої за деталь на стільки з кожного боку.</translation>
+    </message>
+    <message>
+        <source>Shaped parts, blank allowance:</source>
+        <translation>Фігурні деталі, припуск:</translation>
+    </message>
+    <message>
+        <source>Demo tools (fictional)</source>
+        <translation>Демо-інструменти (вигадані)</translation>
+    </message>
+    <message>
+        <source>Choose a tool table…</source>
+        <translation>Вибрати таблицю інструментів…</translation>
+    </message>
+    <message>
+        <source>A tool table file (.fostools) with diameters, flute lengths, speeds and feeds. It is not checked against real tools.</source>
+        <translation>Файл таблиці інструментів (.fostools): діаметри, довжини різальної частини, оберти й подачі. Зі справжніми інструментами її не звірено.</translation>
+    </message>
+    <message>
+        <source>Tools:</source>
+        <translation>Інструменти:</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation>Деталь</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Розмір</translation>
+    </message>
+    <message>
+        <source>Qty</source>
+        <translation>К-сть</translation>
+    </message>
+    <message>
+        <source>Face up</source>
+        <translation>Пласть догори</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Виконано</translation>
+    </message>
+    <message>
+        <source>Not possible</source>
+        <translation>Неможливо</translation>
+    </message>
+    <message>
+        <source>Simulation</source>
+        <translation>Симуляція</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Файл</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Вибрати всі</translation>
+    </message>
+    <message>
+        <source>Select none</source>
+        <translation>Зняти вибір</translation>
+    </message>
+    <message>
+        <source>I will have the program checked by a qualified operator</source>
+        <translation>Програму перевірить кваліфікований оператор</translation>
+    </message>
+    <message>
+        <source>Save to folder…</source>
+        <translation>Зберегти в папку…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрити</translation>
+    </message>
+    <message>
+        <source>Choose a tool table</source>
+        <translation>Вибір таблиці інструментів</translation>
+    </message>
+    <message>
+        <source>Tool tables (*.fostools)</source>
+        <translation>Таблиці інструментів (*.fostools)</translation>
+    </message>
+    <message>
+        <source>Save CNC programs</source>
+        <translation>Збереження програм для ЧПК</translation>
+    </message>
+    <message>
+        <source>Tool table</source>
+        <translation>Таблиця інструментів</translation>
+    </message>
+    <message>
+        <source>%1 cannot be used:
+%2</source>
+        <translation>Файл %1 не можна використати:
+%2</translation>
+    </message>
+    <message>
+        <source>calculating…</source>
+        <translation>обчислюється…</translation>
+    </message>
+    <message>
+        <source>no file</source>
+        <translation>файлу не буде</translation>
+    </message>
+    <message>
+        <source>Selected programs to save: %1</source>
+        <translation>Вибрано програм для запису: %1</translation>
+    </message>
+    <message>
+        <source>selected without a file: %1</source>
+        <translation>вибрано без файлу: %1</translation>
+    </message>
+    <message>
+        <source>The programs are still being calculated.</source>
+        <translation>Програми ще обчислюються.</translation>
+    </message>
+    <message>
+        <source>Select at least one program without errors.</source>
+        <translation>Виберіть хоча б одну програму без помилок.</translation>
+    </message>
+    <message>
+        <source>Tick the check box about the qualified operator first.</source>
+        <translation>Спершу поставте позначку про кваліфікованого оператора.</translation>
+    </message>
+    <message>
+        <source>These files exist in the folder and will be replaced:
+%1</source>
+        <translation>Ці файли вже є в папці, їх буде замінено:
+%1</translation>
+    </message>
+    <message>
+        <source>Files written: %1</source>
+        <translation>Записано файлів: %1</translation>
+    </message>
+    <message>
+        <source>No file for selected programs that were refused: %1</source>
+        <translation>Вибрані програми, які відхилено (без файлу): %1</translation>
+    </message>
+    <message>
+        <source>The programs are UNVERIFIED. Do not run them before a qualified operator has checked them.</source>
+        <translation>Програми НЕ ПЕРЕВІРЕНО. Не запускайте їх, доки їх не перевірить кваліфікований оператор.</translation>
+    </message>
+    <message>
+        <source>CNC programs</source>
+        <translation>Програми для ЧПК</translation>
+    </message>
+    <message>
+        <source>No part of this project has machining on face A or B or a routed shape.</source>
+        <translation>У проєкті немає деталей з обробкою на пласті A чи B або з фігурним контуром.</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::KitchenUpdateDialog</name>
+    <message>
+        <source>Update worktops and plinths</source>
+        <translation>Оновити стільниці та цоколі</translation>
+    </message>
+    <message>
+        <source>Worktops and plinths are rebuilt over their cabinets with the settings they were made with. Cut-outs keep their distance from the left end of their run.</source>
+        <translation>Стільниці та цоколі перебудовуються по своїх шафах із тими самими параметрами. Вирізи зберігають відстань від лівого краю свого ряду.</translation>
+    </message>
+    <message>
+        <source>Worktop or plinth</source>
+        <translation>Стільниця чи цоколь</translation>
+    </message>
+    <message>
+        <source>Length now</source>
+        <translation>Довжина зараз</translation>
+    </message>
+    <message>
+        <source>New length</source>
+        <translation>Нова довжина</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Стан</translation>
+    </message>
+    <message>
+        <source>Overwrite the changes made by hand (otherwise left as it is)</source>
+        <translation>Перезаписати ручні зміни (інакше залишиться без змін)</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Оновити</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::OwnLineDialog</name>
+    <message>
+        <source>Quote line</source>
+        <translation>Рядок кошторису</translation>
+    </message>
+    <message>
+        <source>Delivery, installation, lighting …</source>
+        <translation>Доставка, монтаж, підсвітка …</translation>
+    </message>
+    <message>
+        <source>Price per unit</source>
+        <translation>Ціна за одиницю</translation>
+    </message>
+    <message>
+        <source>Apply the markup to this line</source>
+        <translation>Нараховувати націнку на цей рядок</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Назва:</translation>
+    </message>
+    <message>
+        <source>Quantity:</source>
+        <translation>Кількість:</translation>
+    </message>
+    <message>
+        <source>Unit:</source>
+        <translation>Одиниця:</translation>
     </message>
 </context>
 </TS>

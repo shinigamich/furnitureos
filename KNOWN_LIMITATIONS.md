@@ -8,7 +8,7 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 * 2D boolean operations are not available. Offset, trim, extend, fillet and chamfer exist only for Drawing Studio sheet geometry (lines, polylines, circles, arcs), not for part contours.
 
 ## Dimensions and data
-* Part sizes are finished sizes; cut size = finished size - band thickness + the band's pre-milling allowance (ADR-0004). **No trimming or glue-line allowance** is modelled. CNC programs of rectangular parts assume the finished, banded panel as stock.
+* Part sizes are finished sizes; cut size = finished size - band thickness + the band's pre-milling allowance (ADR-0004). **No trimming or glue-line allowance** is modelled. CNC programs of rectangular parts assume the finished, banded panel unless the saw blank is chosen as stock.
 * Rounding: values are not rounded internally; displayed sums may differ from displayed lines by 0.1 mm (ADR-0003).
 * **Hardware dimensions and drilling patterns are generic and unverified**; they are not taken from manufacturer data and are flagged as unverified. Check against the manufacturer's documentation before production.
 * Edge-band and material libraries contain example data, not vendor-verified catalogues.
@@ -19,6 +19,7 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 
 ## CAM
 * **No verified CNC postprocessor.** No output has been run on a physical machine. Any generated machine code must be validated and reviewed by a qualified operator (`docs/research/cam-and-postprocessors.md`).
+* The machine profile and the built-in tools are fictional. Holes in panel edges are not machined (they are listed as not possible); many back grooves and drawer parts need tools the built-in list does not have.
 * Proprietary machine formats (Homag, Biesse, SCM and others) are not supported.
 
 ## Project files and plugins
@@ -55,9 +56,9 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 - **Sliding doors:** one inset two-lane system; no face-mounted tracks, soft-close or door-weight checks. A sliding section cannot hold other fronts.
 - **Corner cabinets:** blind corner and 90° L-shape only. Bi-fold corner hinges are not modelled; the L-shape uses two independent doors.
 - **Appliance housings:** niche and gap sizes are generic parameters, never matched to a real appliance; no plinth notching, appliance fixings or worktop over a dishwasher gap are generated.
-- **Worktops and plinths:** straight runs only (no mitres, connector-bolt pockets, wall scribing or plinth clips). They do not follow later cabinet edits and must be rebuilt.
+- **Worktops and plinths:** straight runs and L shapes of two runs at 90° with a square butt joint (no mitres, connector-bolt pockets, U shapes, wall scribing or plinth clips; no L-shaped plinth). *Update* does not pick up cabinets added beside a run, and cut-outs keep their distance from the left end of the run. Worktops and plinths made before this feature must be added again once.
 - **Frame-and-panel fronts:** generic frame defaults; the panel uses the front material (with a thickness warning) until a panel material is chosen. Not available for sliding doors, appliance fronts, L-corners or contoured fronts.
-- **Quotes:** no rounding to purchasable units, no per-material waste, no discounts; batch files carry no pricing of their own. Missing prices are listed as unpriced, never estimated.
+- **Quotes:** batch quotes (`fos batch`) ignore own lines, discounts and the other terms saved with a project, and the customer version exists only in the desktop app. The rounded total goes to the nearest step, so it can be lower. Missing prices are listed as unpriced, never estimated.
 - **Packing lists:** weights need a material density; hardware and packaging weight are not included. Assembly sheets give a generic, role-based order, not a verified instruction.
 - **Plan view:** footprints exclude handles and feet; gaps are measured along X between bounding boxes.
 
@@ -114,7 +115,7 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 
 * Shapes and machining are edited on flat panels square to the project axes; glass, bent and tilted panels are refused there. Notches cannot cut through curved edges.
 * An edit of a cabinet part converts the cabinet to panels first (asked once per session, one Undo brings it back).
-* Openings cannot be moved, only deleted and drawn again. A hole row is moved and deleted as a whole.
+* *Copy machining to…* does not copy openings or the joint holes of free panels. A hole row is moved and deleted as a whole.
 * The reasons for a refused shape or machining edit are in English only.
 
 ## Room

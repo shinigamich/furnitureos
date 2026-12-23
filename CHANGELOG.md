@@ -15,6 +15,11 @@ The release workflow publishes the section whose heading matches the tag as the 
 - **Pre-milling allowance on edge bands.** Enter how much board the edgebander mills off one edge; saw sizes, cut lists, labels, nesting and routed outlines grow by it on every edge with that band, and the documents say so. The default 0 changes nothing. Older versions ignore the value and show the smaller cut sizes.
 - **Plan: drag walls** in 10 mm steps, snapping to furniture (Alt: 1 mm, no snapping), or type their length. A selected window or door shows its width and its distances to both ends of the wall, all editable. Furniture that runs into a wall gets a red frame and a warning.
 - **Render: decor pictures.** Put your own picture (JPG, PNG, BMP) on a board material at its real size; it follows the grain, can be mirrored or turned, and is saved with the project.
+- **Projections: openings and copies.** Openings can be dragged and resized by typing. Ctrl+drag copies a hole, groove, pocket or opening; one click mirrors it across the panel. **Copy machining to…** drills another panel the same way, or as a mirrored pair (left and right side, two doors), with a preview.
+- **CNC programs… (File menu, experimental, UNVERIFIED).** One file per part and face, with a list of what can and cannot be machined and a simulated run. Choose the finished panel or the saw blank before edge banding; `fos cam --stock finished|blank` does the same. The machine is fictional and no program has been run on a real one: a qualified operator must check every program.
+- **Worktops and plinths follow the cabinets.** *Update worktops and plinths…* rebuilds them after cabinet changes and keeps the sink and hob; *Edit worktop…* changes an existing one. Pieces changed by hand are only replaced if you agree. Worktops and plinths made with earlier versions must be added again once.
+- **L-shaped worktops** for two runs at a right angle, with a plain butt joint in the corner.
+- **Quotes for customers.** Own lines (delivery, installation…), a discount, waste per material, whole sheets and edge band rolls, a rounded total, and a customer version for print, PDF or HTML without purchase prices or markup. Customer details are saved in the project file.
 
 ### Fixed
 - Alt+H (Show all) works in the English interface; the Help menu had the same key.
