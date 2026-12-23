@@ -2,7 +2,7 @@
 // fos tools validate|list|export-default (.fostools CAM tool tables)
 #include "cmd_tools.hpp"
 
-#include "fos/cli/demo_cam.hpp"
+#include "fos/cam/demo.hpp"
 #include "fos/core/units.hpp"
 #include "fos/formats/tool_table.hpp"
 
@@ -89,7 +89,7 @@ int toolsExportDefault(const ParsedArgs& a, Io& io) {
                << "' does not exist.\n";
         return kExitUsageOrIo;
     }
-    formats::ToolTable table = formats::toolTableFromLibrary(demoToolLibrary());
+    formats::ToolTable table = formats::toolTableFromLibrary(cam::demoToolLibrary());
     table.extra["note"] = "FICTIONAL demo tool library of FurnitureOS: not real tools, not verified for any machine.";
     formats::SaveOptions options;
     options.backupCount = 0;

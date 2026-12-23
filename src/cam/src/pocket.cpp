@@ -56,6 +56,13 @@ PocketTarget rawTarget(const domain::Part& part, const SetupFrame& frame, const 
     t.open[1] = std::fabs(t.x1 - px1) < kEps;
     t.open[2] = std::fabs(t.y0 - py0) < kEps;
     t.open[3] = std::fabs(t.y1 - py1) < kEps;
+    if (frame.stockState == StockState::SawBlank) {
+        // An open side stays open at the stock edge when the blank overhangs the finished edge.
+        if (t.open[0]) t.x0 = std::min(t.x0, frame.stock.min.x);
+        if (t.open[1]) t.x1 = std::max(t.x1, frame.stock.max.x);
+        if (t.open[2]) t.y0 = std::min(t.y0, frame.stock.min.y);
+        if (t.open[3]) t.y1 = std::max(t.y1, frame.stock.max.y);
+    }
     t.topZ = frame.topZ;
     t.floorZ = frame.topZ - std::get<domain::Pocket>(op.shape).depth;
     return t;

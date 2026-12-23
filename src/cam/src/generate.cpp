@@ -176,6 +176,8 @@ core::Result<CamResult> generateProgram(const domain::Part& part, const Setup& s
         res.diagnostics.push_back({core::Severity::Warning, "cam.setup.needs_other_setup", p.reason, part.id.str()});
     for (const auto& p : res.plan.unsupported)
         res.diagnostics.push_back({core::Severity::Warning, "cam.setup.unsupported", p.reason, part.id.str()});
+    for (const auto& text : bandClosedOpenings(part, frame, res.plan))
+        res.diagnostics.push_back({core::Severity::Warning, "cam.blank.band_closes_opening", text, part.id.str()});
     if (domain::isBent(part))
         res.diagnostics.push_back({core::Severity::Warning, "cam.part.bent_manual",
                                    "Part '" + part.name + "' is bent (" + domain::describeBend(*part.bend, part.length, part.thickness) +

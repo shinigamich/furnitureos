@@ -75,10 +75,20 @@ core::Result<PostOutput> GenericIsoPostprocessor::emit(const PostInput& in, cons
                                               : " - FRONT EDGE L1 AT MIN Y"));
     t += comment("ORIGIN: WORK ZERO AS IN MACHINE PROFILE FRAME. STOCK MIN CORNER AT X" + fixed(s.stockOrigin.x, 3) +
                  " Y" + fixed(s.stockOrigin.y, 3) + " Z" + fixed(s.stockOrigin.z, 3) + " = STOCK BOTTOM");
-    const double blank = 2 * s.blankAllowance;
-    t += comment("STOCK: X" + fixed(s.stockOrigin.x, 3) + ".." + fixed(s.stockOrigin.x + part.length + blank, 3) +
-                 " Y" + fixed(s.stockOrigin.y, 3) + ".." + fixed(s.stockOrigin.y + part.width + blank, 3) + " Z" +
-                 fixed(s.stockOrigin.z, 3) + ".." + fixed(s.stockOrigin.z + part.thickness, 3) + " LENGTH ALONG +X");
+    auto frame = makeSetupFrame(part, s);
+    if (!frame) return frame.error();
+    const geometry::Aabb& stock = frame.value().stock;
+    t += comment("STOCK: X" + fixed(stock.min.x, 3) + ".." + fixed(stock.max.x, 3) + " Y" + fixed(stock.min.y, 3) +
+                 ".." + fixed(stock.max.y, 3) + " Z" + fixed(stock.min.z, 3) + ".." + fixed(stock.max.z, 3) +
+                 " LENGTH ALONG +X");
+    if (frame.value().stockState == StockState::SawBlank) {
+        const auto& in4 = frame.value().edgeInset;
+        t += comment("STOCK STATE: SAW BLANK " + len(stock.max.x - stock.min.x) + " x " +
+                     len(stock.max.y - stock.min.y) + " MM BEFORE PRE-MILLING AND EDGE BANDING - NOT THE FINISHED PANEL");
+        t += comment("BLANK EDGE INSIDE THE FINISHED EDGE BY: L1 " + len(in4[0]) + " / L2 " + len(in4[1]) + " / W1 " +
+                     len(in4[2]) + " / W2 " + len(in4[3]) + " MM - PART ORIGIN AT X" + fixed(frame.value().origin.x, 3) +
+                     " Y" + fixed(frame.value().origin.y, 3));
+    }
     if (s.blankAllowance > 0)
         t += comment("BLANK: PART BOUNDING BOX + " + fixed(s.blankAllowance, 3) + " MM PER SIDE. PART ORIGIN AT X" +
                      fixed(s.stockOrigin.x + s.blankAllowance, 3) + " Y" + fixed(s.stockOrigin.y + s.blankAllowance, 3));

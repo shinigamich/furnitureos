@@ -42,6 +42,8 @@ GenericIsoPostprocessor ── text  ──►  parseGenericIso / checkRoundTrip
 | `simulate.hpp` | `simulate`, `SimulationReport` (diagnostics, path lengths, time estimate) |
 | `postprocessor.hpp` | `Postprocessor` (NVI: `generate` simulates then `emit`s), `PostprocessorRegistry` |
 | `generic_iso.hpp` | the single reference postprocessor |
+| `part_program.hpp` | `makePartProgram`: the whole chain for one face of one part |
+| `demo.hpp` | FICTIONAL demo machine, tools and stock origin |
 | `roundtrip.hpp` | parser for the emitted subset and IR comparison |
 
 ## Frames
@@ -129,10 +131,34 @@ in the file only. Nothing checks a table against real tools or a machine.
 
 ## Rectangular parts and edge banding
 
-The stock of a rectangular part is the FINISHED panel (length x width, edge bands on). A panel machined before
-banding is smaller or larger by `domain::edgeBlankInset()` on each banded edge (band thickness - pre-milling
-allowance, ADR-0004); programs do not shift for it: the operator must clamp such a blank with its min corner that far
-inside the programmed stock corner (inset of W1 in X, of L1 in Y; of L2 in Y with face B up).
+`Setup::stockState` says what is clamped for a rectangular part:
+
+* `FinishedPanel` (default): the finished panel, length x width, edge bands on.
+* `SawBlank`: the panel from the saw, before pre-milling and edge banding: size `domain::cutSize()`, minimum corner
+  at `stockOrigin`. The part origin sits at `stockOrigin - (inset(W1), inset(L1), 0)`, with face B up at
+  `stockOrigin - (inset(W1), inset(L2), 0)` (L2 is then at minimum Y); inset = `domain::edgeBlankInset()` (band
+  thickness - pre-milling allowance, ADR-0004), negative when the blank overhangs the finished edge. Every operation
+  so lands at its place measured from the FINISHED edges once the panel is banded. `Setup::model` provides the bands;
+  a banded edge without the model, or with a band the model does not have, is refused.
+
+  Example: 600 x 400 panel, 2 mm band all round: blank 596 x 396, a hole at (50, 50) is drilled at stock origin
+  + (48, 48).
+
+  - Open groove ends and open pocket sides run out past the blank edge, also when the blank overhangs.
+  - An operation that reaches into the strip the band will fill without opening on that edge (a hole 1 mm from the
+    edge under a 2 mm band) is Unsupported: make it after banding.
+  - An operation that opens on a banded edge is made, with the warning `cam.blank.band_closes_opening`: the band
+    applied later closes the opening.
+  - The simulator and the program header use the same blank.
+
+Shaped (routed) parts ignore the stock state; they are always routed from their raw blank, see below.
+
+## One part, one face, one program
+
+`makePartProgram()` (`part_program.hpp`) runs set-up, toolpaths, simulation and the generic postprocessor and returns
+text only when the simulation has no error. `fos cam` and the desktop dialog "CNC programs" both use it, with the
+fictional machine and tools of `demo.hpp`. `PartProgramRequest::routeContours = false` leaves the outline of a shaped
+part to its second program, so that the part is still a rectangular blank when it is turned over.
 
 ## Contour routing
 

@@ -3,23 +3,17 @@
 #include "cmd_tools.hpp"
 #include "common.hpp"
 
-#include "fos/cam/contour.hpp"
-#include "fos/cam/generate.hpp"
-#include "fos/cam/generic_iso.hpp"
-#include "fos/cam/simulate.hpp"
-#include "fos/cli/demo_cam.hpp"
+#include "fos/cam/demo.hpp"
+#include "fos/cam/part_program.hpp"
 #include "fos/core/units.hpp"
 #include "fos/machining/validation.hpp"
 
 namespace fos::cli::detail {
 namespace {
 
-/// mm per side of the blank of a shaped part when --blank-allowance is not given.
-constexpr double kDefaultBlankAllowance = 10.0;
-
 const char* kCamHelp =
     "Usage: fos cam <file.fosp> <part-id> --face A|B --out prog.nc [--peck DEPTH]\n"
-    "               [--blank-allowance MM] [--tools FILE.fostools]\n\n"
+    "               [--blank-allowance MM] [--tools FILE.fostools] [--stock finished|blank]\n\n"
     "Generates a 3-axis program for the operations on one face of one part, using the\n"
     "FICTIONAL 'FurnitureOS demo profile — not a real machine' and a fictional demo tool\n"
     "library (drills 3 4 5 7 8 10 12 15 20 35 mm, end mills 4 6 8 mm). The part's length runs\n"
@@ -36,6 +30,12 @@ const char* kCamHelp =
     "part's bounding box grown by --blank-allowance on every side (default 10 mm for shaped\n"
     "parts); its minimum corner is at machine (20, 20, 0). --blank-allowance > 0 is refused for\n"
     "rectangular parts (they are sawn to size; exit code 2).\n"
+    "--stock finished (default): a rectangular part is clamped as the finished panel, edge bands\n"
+    "on. --stock blank: it is clamped as the saw blank, before pre-milling and edge banding (cut\n"
+    "size of the cut list); the program shifts every operation so that it lands at its place\n"
+    "measured from the finished edges once the panel is banded. Operations that reach into the\n"
+    "strip only the band will fill are listed as UNSUPPORTED. Shaped parts are always routed from\n"
+    "their blank, --stock does not change them.\n"
     "--tools FILE replaces the demo tool library with a .fostools tool table (see `fos tools`);\n"
     "every tool then needs rpm, feed and plunge rate. An invalid table: exit code 1.\n"
     "Exit code 1 also when the project has model errors (stderr lists the items that are missing).\n";
@@ -54,7 +54,7 @@ void printPlanned(std::ostream& out, const char* title, const std::vector<cam::P
 } // namespace
 
 int cmdCam(const std::vector<std::string>& args, Io& io) {
-    auto parsed = parseArgs(args, {{"face"}, {"out"}, {"peck"}, {"blank-allowance"}, {"tools"}});
+    auto parsed = parseArgs(args, {{"face"}, {"out"}, {"peck"}, {"blank-allowance"}, {"tools"}, {"stock"}});
     if (!parsed) return usageError(io, "cam", parsed.error().message);
     const ParsedArgs& a = parsed.value();
     if (a.help) {
@@ -65,17 +65,21 @@ int cmdCam(const std::vector<std::string>& args, Io& io) {
     const std::string faceText = a.value("face").value_or("");
     if (faceText != "A" && faceText != "B") return usageError(io, "cam", "--face must be A or B.");
     if (!a.has("out")) return usageError(io, "cam", "--out prog.nc is required.");
-    cam::CamOptions options;
+    cam::PartProgramRequest request;
+    if (auto stock = a.value("stock")) {
+        if (*stock != "finished" && *stock != "blank")
+            return usageError(io, "cam", "--stock must be finished or blank.");
+        if (*stock == "blank") request.stockState = cam::StockState::SawBlank;
+    }
     if (auto peck = a.value("peck")) {
         const auto v = parseNumber(*peck);
         if (!v || *v < 0) return usageError(io, "cam", "--peck must be a depth >= 0 in mm.");
-        options.peckDepth = *v;
+        request.peckDepth = *v;
     }
-    std::optional<double> blankAllowance;
     if (auto text = a.value("blank-allowance")) {
         const auto v = parseNumber(*text);
         if (!v || !(*v >= 0) || *v > 1000) return usageError(io, "cam", "--blank-allowance must be from 0 to 1000 mm.");
-        blankAllowance = *v;
+        request.blankAllowance = *v;
     }
     std::optional<cam::ToolLibrary> fileTools;
     if (auto toolsPath = a.value("tools")) {
@@ -94,20 +98,18 @@ int cmdCam(const std::vector<std::string>& args, Io& io) {
     }
 
     auto& out = io.out;
-    const cam::MachineProfile machine = demoMachineProfile();
-    const cam::ToolLibrary tools = fileTools ? std::move(*fileTools) : demoToolLibrary();
+    const cam::MachineProfile machine = cam::demoMachineProfile();
+    const cam::ToolLibrary tools = fileTools ? std::move(*fileTools) : cam::demoToolLibrary();
     const bool shaped = cam::needsContourRouting(*part);
-    if (!shaped && blankAllowance.value_or(0) > 0) {
+    if (!shaped && request.blankAllowance.value_or(0) > 0) {
         io.err << incomplete;
         return usageError(io, "cam",
                           "--blank-allowance applies to shaped (routed) parts only; '" + partId +
                               "' is rectangular and is sawn to size, so its stock is the part itself.");
     }
-    cam::Setup setup{faceText == "A" ? domain::Face::A : domain::Face::B, demoStockOrigin()};
-    if (shaped) setup.blankAllowance = blankAllowance.value_or(kDefaultBlankAllowance);
-    options.model = &loaded->resolved.model;
-    cam::SimulationOptions simOptions;
-    simOptions.model = &loaded->resolved.model;
+    request.faceUp = faceText == "A" ? domain::Face::A : domain::Face::B;
+    request.stockOrigin = cam::demoStockOrigin();
+    const cam::PartProgram program = cam::makePartProgram(*part, loaded->resolved.model, machine, tools, request);
     out << "Part " << partId << " \"" << part->name << "\" " << core::formatLength(part->length) << " x "
         << core::formatLength(part->width) << " x " << core::formatLength(part->thickness) << " mm, "
         << part->operations.size() << " operations, face " << faceText << " up\n"
@@ -115,7 +117,7 @@ int cmdCam(const std::vector<std::string>& args, Io& io) {
         << "Tools: " << (fileTools ? *a.value("tools") + " (user tool table, not checked against real tools)"
                                    : std::string("fictional demo tool library")) << "\n";
     if (shaped) {
-        const double al = setup.blankAllowance;
+        const double al = program.setup.blankAllowance;
         out << "Shaped part: outline" << (part->shape && !part->shape->cutouts.empty()
                                               ? " and " + std::to_string(part->shape->cutouts.size()) + " cut-out(s)"
                                               : std::string())
@@ -123,18 +125,27 @@ int cmdCam(const std::vector<std::string>& args, Io& io) {
             << core::formatLength(part->length + 2 * al) << " x " << core::formatLength(part->width + 2 * al) << " x "
             << core::formatLength(part->thickness) << " mm\n";
     }
+    if (request.stockState == cam::StockState::SawBlank) {
+        if (shaped) {
+            out << "Stock: --stock blank does not change a shaped part; it is always routed from its blank.\n";
+        } else if (const auto frame = cam::makeSetupFrame(*part, program.setup)) {
+            const auto& box = frame.value().stock;
+            out << "Stock: saw blank " << core::formatLength(box.max.x - box.min.x) << " x "
+                << core::formatLength(box.max.y - box.min.y) << " x " << core::formatLength(part->thickness)
+                << " mm, BEFORE pre-milling and edge banding; do not run this program on a banded panel\n";
+        }
+    }
 
     const auto opDiagnostics = machining::validateOperations(*part);
     out << "Machining validation: " << (opDiagnostics.empty() ? "no findings" : std::to_string(opDiagnostics.size()) + " finding(s)") << "\n";
     printDiagnostics(out, opDiagnostics);
 
-    auto generated = cam::generateProgram(*part, setup, machine, tools, options);
-    if (!generated) {
-        io.err << "fos cam: refused: " << generated.error().message << "\nNo program was written.\n";
+    if (!program.generated) {
+        io.err << "fos cam: refused: " << program.message << "\nNo program was written.\n";
         io.err << incomplete;
         return kExitValidationErrors;
     }
-    const auto& g = generated.value();
+    const auto& g = *program.generated;
     printPlanned(out, "Machinable in this setup", g.plan.machinableNow);
     printPlanned(out, "Needs the other face up", g.plan.needsOtherSetup);
     printPlanned(out, "UNSUPPORTED (not in this program)", g.plan.unsupported);
@@ -146,23 +157,19 @@ int cmdCam(const std::vector<std::string>& args, Io& io) {
         out << "CAM diagnostics:\n";
         printDiagnostics(out, other);
     }
-    std::size_t contours = 0;
-    if (shaped)
-        if (auto frame = cam::makeSetupFrame(*part, setup))
-            if (auto targets = cam::contourTargets(*part, frame.value(), &loaded->resolved.model)) {
-                contours = targets.value().size();
-                out << "Contour routing: " << contours << "\n";
-                for (const auto& t : targets.value())
-                    out << "  " << t.id.str() << (t.outer ? " (outline, tool outside)" : " (cut-out, tool inside)") << "\n";
-            }
-    if (g.plan.machinableNow.empty() && contours == 0) {
+    if (!program.contours.empty()) {
+        out << "Contour routing: " << program.contours.size() << "\n";
+        for (const auto& t : program.contours)
+            out << "  " << t.id.str() << (t.outer ? " (outline, tool outside)" : " (cut-out, tool inside)") << "\n";
+    }
+    if (program.status == cam::PartProgramStatus::NothingToMachine) {
         io.err << "fos cam: nothing to machine on face " << faceText << " of " << partId
                << "; no program was written.\n";
         io.err << incomplete;
         return kExitValidationErrors;
     }
 
-    const auto sim = cam::simulate(g.program, *part, setup, machine, tools, simOptions);
+    const auto& sim = *program.simulation;
     out << "Simulation: " << errorCount(sim.diagnostics) << " errors, " << warningCount(sim.diagnostics)
         << " warnings; " << sim.toolChanges << " tool change(s), rapid " << core::formatLength(sim.rapidLength)
         << " mm, cutting " << core::formatLength(sim.cutLength) << " mm, estimated "
@@ -175,14 +182,12 @@ int cmdCam(const std::vector<std::string>& args, Io& io) {
         return kExitValidationErrors;
     }
 
-    const cam::GenericIsoPostprocessor post;
-    auto emitted = post.generate(cam::PostInput{g.program, *part, setup, machine, tools}, simOptions);
-    if (!emitted) {
-        io.err << "fos cam: refused by the postprocessor: " << emitted.error().message << "\nNo program was written.\n";
+    if (!program.output) {
+        io.err << "fos cam: refused by the postprocessor: " << program.message << "\nNo program was written.\n";
         io.err << incomplete;
         return kExitValidationErrors;
     }
-    const auto& e = emitted.value();
+    const auto& e = *program.output;
     if (!writeOutputFile(io, "cam", pathFromUtf8(*a.value("out")), e.text)) return kExitUsageOrIo;
     out << "Wrote " << *a.value("out") << " (" << e.postprocessorName << ")\n"
         << "verifiedForMachine: " << (e.verifiedForMachine ? "true" : "false")

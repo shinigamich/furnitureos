@@ -347,6 +347,24 @@ TEST_F(Cli, CamRefusesAProgramOutsideTheEnvelope) {
     EXPECT_FALSE(std::filesystem::exists(nc));
 }
 
+TEST_F(Cli, CamStockBlankShiftsByTheBandInsets) {
+    // Side 720 x 560: 2 mm band on the front edge L1, 0.4 mm on W1 and W2: saw blank 719.2 x 558.
+    // Bottom joint hole at 100 + 9 = 109 from the lower end, 50 from the front: finished panel
+    // machine (129, 70), saw blank (129 - 0.4, 70 - 2).
+    const std::string fin = dir.file("fin.nc"), blank = dir.file("blank.nc"), same = dir.file("same.nc");
+    ASSERT_EQ(fos({"cam", project, "cab1/side.left", "--face", "A", "--out", fin}).code, kExitOk);
+    ASSERT_EQ(fos({"cam", project, "cab1/side.left", "--face", "A", "--out", same, "--stock", "finished"}).code, kExitOk);
+    const auto r = fos({"cam", project, "cab1/side.left", "--face", "A", "--out", blank, "--stock", "blank"});
+    ASSERT_EQ(r.code, kExitOk) << r.err;
+    EXPECT_TRUE(contains(r.out, "Stock: saw blank 719.2 x 558 x 18 mm, BEFORE pre-milling and edge banding"));
+    EXPECT_EQ(readFile(fin), readFile(same));
+    EXPECT_TRUE(contains(readFile(fin), "G1 X129.000 Y70.000 "));
+    EXPECT_TRUE(contains(readFile(blank), "G1 X128.600 Y68.000 "));
+    EXPECT_TRUE(contains(readFile(blank), "SAW BLANK 719.2 x 558 MM"));
+    EXPECT_FALSE(contains(readFile(fin), "SAW BLANK"));
+    EXPECT_EQ(fos({"cam", project, "cab1/side.left", "--face", "A", "--out", fin, "--stock", "raw"}).code, kExitUsageOrIo);
+}
+
 TEST_F(Cli, CamArgumentErrors) {
     EXPECT_EQ(fos({"cam", project, "cab1/side.left", "--face", "L1", "--out", dir.file("x.nc")}).code, kExitUsageOrIo);
     EXPECT_EQ(fos({"cam", project, "cab1/side.left", "--face", "A"}).code, kExitUsageOrIo);

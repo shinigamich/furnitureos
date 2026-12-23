@@ -5,7 +5,6 @@ fos_add_module(cli_core
     SOURCES
         src/cli.cpp
         src/common.cpp
-        src/demo_cam.cpp
         src/cmd_project.cpp
         src/cmd_output.cpp
         src/cmd_cut.cpp

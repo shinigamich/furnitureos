@@ -100,7 +100,8 @@ struct CamResult {
     Program program;
     SetupPlan plan;
     /// Warnings: cam.setup.needs_other_setup, cam.setup.unsupported, cam.groove.rounded_end,
-    /// cam.contour.rounded_corner, cam.pocket.rounded_corner, cam.profile.unverified.
+    /// cam.contour.rounded_corner, cam.pocket.rounded_corner, cam.profile.unverified,
+    /// cam.blank.band_closes_opening (StockState::SawBlank, see SetupPlan).
     core::Diagnostics diagnostics;
     std::vector<int> toolsUsed; ///< in order of first use
 };

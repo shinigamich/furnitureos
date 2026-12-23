@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// FICTIONAL demo machine and tools (see demo_cam.hpp). Nothing here describes real equipment.
-#include "fos/cli/demo_cam.hpp"
+// FICTIONAL demo machine and tools (see demo.hpp). Nothing here describes real equipment.
+#include "fos/cam/demo.hpp"
 
 #include "fos/core/units.hpp"
 
 #include <stdexcept>
 #include <string>
 
-namespace fos::cli {
+namespace fos::cam {
 namespace {
 
-cam::Tool drill(int number, double diameter, double flute, double plunge, double rpm) {
-    cam::Tool t;
+Tool drill(int number, double diameter, double flute, double plunge, double rpm) {
+    Tool t;
     t.id = "demo.drill." + core::formatLength(diameter);
     t.number = number;
-    t.kind = cam::ToolKind::Drill;
+    t.kind = ToolKind::Drill;
     t.description = "Demo drill " + core::formatLength(diameter) + " mm (fictional)";
     t.diameter = diameter;
     t.fluteLength = flute;
@@ -24,11 +24,11 @@ cam::Tool drill(int number, double diameter, double flute, double plunge, double
     return t;
 }
 
-cam::Tool endMill(int number, double diameter, double flute, double depthOfCut) {
-    cam::Tool t;
+Tool endMill(int number, double diameter, double flute, double depthOfCut) {
+    Tool t;
     t.id = "demo.endmill." + core::formatLength(diameter);
     t.number = number;
-    t.kind = cam::ToolKind::EndMill;
+    t.kind = ToolKind::EndMill;
     t.description = "Demo end mill " + core::formatLength(diameter) + " mm (fictional)";
     t.diameter = diameter;
     t.fluteLength = flute;
@@ -42,8 +42,8 @@ cam::Tool endMill(int number, double diameter, double flute, double depthOfCut) 
 
 } // namespace
 
-cam::MachineProfile demoMachineProfile() {
-    cam::MachineProfile p;
+MachineProfile demoMachineProfile() {
+    MachineProfile p;
     p.name = kDemoProfileName;
     p.controllerLabel = "fictional controller (demo profile — not a real machine)";
     p.verified = false;
@@ -61,9 +61,9 @@ cam::MachineProfile demoMachineProfile() {
     return p;
 }
 
-cam::ToolLibrary demoToolLibrary() {
-    cam::ToolLibrary lib;
-    const cam::Tool tools[] = {
+ToolLibrary demoToolLibrary() {
+    ToolLibrary lib;
+    const Tool tools[] = {
         drill(1, 3, 30, 1500, 6000),  drill(2, 4, 30, 1500, 6000),  drill(3, 5, 30, 1500, 6000),
         drill(4, 7, 30, 1500, 6000),  drill(5, 8, 35, 1500, 6000),  drill(6, 10, 35, 1500, 6000),
         drill(7, 12, 35, 1500, 6000), drill(8, 15, 20, 1500, 6000), drill(9, 20, 20, 1500, 6000),
@@ -77,4 +77,4 @@ cam::ToolLibrary demoToolLibrary() {
     return lib;
 }
 
-} // namespace fos::cli
+} // namespace fos::cam
