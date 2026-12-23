@@ -4,6 +4,7 @@
 #include "cabinet_run.hpp"
 #include "fos/furniture/panel.hpp"
 #include "fos/furniture/parameters.hpp"
+#include "fos/project/kitchen_update.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -280,6 +281,7 @@ core::Result<PlinthPlan> planPlinth(const Project& project, const PlinthRequest&
 core::Result<PlinthPlan> addPlinth(Project& project, const PlinthRequest& request) {
     auto plan = planPlinth(project, request);
     if (!plan) return plan;
+    detail::stampPlinth(project, request, plan.value(), plan.value().items);
     for (const Item& item : plan.value().items) project.items.push_back(item);
     return plan;
 }

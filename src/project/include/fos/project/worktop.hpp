@@ -29,6 +29,14 @@
 /// modelled). A joint that would come too close to a cut-out is moved to the nearest position
 /// that keeps every piece within the stock length; when none exists the request fails.
 ///
+/// L-SHAPED TOPS (WorktopRequest::corner): a second straight run turned 90 degrees against the
+/// first, meeting it in a left or right corner (the side follows from the cabinets). The two tops
+/// meet in a plain BUTT JOINT: the one that RUNS THROUGH reaches the wall behind the other run
+/// (its cabinets' backs, less backGap), the other ends at the through top's front edge, so the two
+/// front edges meet in the inner corner. No mitre is cut and no connector bolts are modelled.
+/// Cut-outs belong to their run (x from that run's start: the left face of its leftmost
+/// cabinet) and keep WorktopRules::minJointDistance from the corner joint.
+///
 /// CUT-OUT RULES are RULES OF THUMB (common shop practice, not a standard and not a
 /// manufacturer's specification; always check the sink / hob installation sheet): see
 /// WorktopRules for the default distances. Violations refuse the request with a message naming
@@ -72,6 +80,20 @@ struct WorktopRules {
     double minCutoutGap = 100.0;     ///< Between two cut-outs.
 };
 
+/// The second run of an L-shaped worktop (see the file comment). With it, WorktopRequest's
+/// leftOverhang / rightOverhang / bandLeftEnd / bandRightEnd are ignored: each run has one free
+/// end (the other is in the corner).
+struct WorktopCorner {
+    std::vector<std::string> itemIds;   ///< Cabinets of the second run (first = its reference).
+    double frontOverhang = 20.0;        ///< Second run, [0, 300].
+    double firstEndOverhang = 0.0;      ///< Free end of the first run, [0, 1000].
+    double endOverhang = 0.0;           ///< Free end of the second run, [0, 1000].
+    bool bandFirstEnd = false;          ///< Band the free end of the first run.
+    bool bandEnd = false;               ///< Band the free end of the second run.
+    bool secondRunsThrough = false;     ///< false = the first run's top runs through to the wall.
+    std::vector<WorktopCutout> cutouts; ///< Cut-outs of the second run.
+};
+
 struct WorktopRequest {
     std::string id = "worktop";   ///< Item id; pieces of a split top are "<id>.1", "<id>.2", ...
     std::string name = "Worktop"; ///< Item name; pieces "<name> 1/2", ...
@@ -93,10 +115,24 @@ struct WorktopRequest {
     std::optional<double> maxPieceLength;
     std::vector<WorktopCutout> cutouts;
     WorktopRules rules;
+    std::optional<WorktopCorner> corner; ///< Set = L-shaped worktop (two runs at 90 degrees).
+};
+
+/// One run of a plan (a straight top has one, an L-shaped top two).
+struct WorktopLeg {
+    double length = 0;                 ///< Finished length along the run.
+    double depth = 0;                  ///< Finished depth.
+    std::vector<double> joints;        ///< Butt joints within the run, from its left end.
+    std::vector<std::string> runOrder; ///< Cabinet ids sorted left to right.
+    std::size_t pieces = 0;            ///< Number of items of this run in WorktopPlan::items.
 };
 
 struct WorktopPlan {
-    std::vector<Item> items;  ///< One PanelItem per piece, left to right; placement = reference item's.
+    /// One PanelItem per piece, run by run, left to right; placement = that run's reference item's.
+    std::vector<Item> items;
+    std::vector<WorktopLeg> legs; ///< First run, then the second of an L-shaped top.
+    bool cornerOnRight = false;   ///< L-shaped only: the corner is at the right end of the first run.
+    /// The fields from `length` to `runOrder` describe the FIRST run.
     std::optional<domain::Material> addedMaterial;  ///< Generic material to add to the library.
     std::optional<domain::EdgeBand> addedEdgeBand;  ///< Generic band to add to the library.
     double length = 0;    ///< Finished total length along the run.

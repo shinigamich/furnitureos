@@ -30,6 +30,7 @@ fos_add_module(project
         src/worktop.cpp
         src/cabinet_run.cpp
         src/plinth.cpp
+        src/kitchen_update.cpp
         src/merge.cpp
         src/diff.cpp
         src/diff_model.cpp
@@ -74,6 +75,7 @@ fos_add_tests(project
         tests/batch_tests.cpp
         tests/worktop_tests.cpp
         tests/plinth_tests.cpp
+        tests/kitchen_update_tests.cpp
         tests/room_tests.cpp
         tests/room_geometry_tests.cpp
         tests/merge_tests.cpp
