@@ -66,6 +66,7 @@ add_library(fos_app_core STATIC
     src/core/project_compare.cpp
     src/core/inner_drawer_rows.cpp
     src/core/job_pack_export.cpp
+    src/core/cnc_export.cpp
     src/core/update_version.cpp
     src/core/update_release.cpp
     src/core/update_inflate.cpp
@@ -98,6 +99,8 @@ add_library(fos::app_core ALIAS fos_app_core)
 # moc (Qt 6.4) cannot parse libstdc++ C++20 concepts with the compiler predefines (see viewport).
 set_target_properties(fos_app_core PROPERTIES AUTOMOC ON AUTOMOC_COMPILER_PREDEFINES OFF AUTORCC ON)
 target_include_directories(fos_app_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# CNC programs (cnc_export.hpp): toolpaths, simulation and .fostools tables.
+target_link_libraries(fos_app_core PUBLIC fos::cam fos::formats_cam)
 target_link_libraries(fos_app_core PUBLIC fos::project fos::validation fos::printing fos::render Qt6::Core Qt6::Gui)
 target_compile_definitions(fos_app_core PRIVATE
     FOS_APP_VERSION="${FOS_VERSION_STRING}" FOS_APP_SOURCE_URL="${FOS_APP_SOURCE_URL}")
@@ -147,6 +150,7 @@ if(FOS_BUILD_TESTS)
         tests/core/pictorial_tests.cpp
         tests/core/overview_drawing_tests.cpp
         tests/core/job_pack_tests.cpp
+        tests/core/cnc_export_tests.cpp
         tests/core/update_tests.cpp
         tests/core/theme_tests.cpp
         tests/core/panel_ops_tests.cpp
@@ -360,6 +364,8 @@ set(FOS_APP_GUI_SOURCES
     src/gui/inner_drawers_box.cpp
     src/gui/job_pack_dialog.hpp
     src/gui/job_pack_dialog.cpp
+    src/gui/cnc_dialog.hpp
+    src/gui/cnc_dialog.cpp
     src/gui/update_dialog.hpp
     src/gui/update_dialog.cpp
     src/gui/update_controller.hpp
@@ -426,6 +432,8 @@ if(FOS_BUILD_TESTS)
     target_link_libraries(fos_app_gui_tests PRIVATE fos_app_gui Qt6::Test GTest::gtest)
     fos_set_warnings(fos_app_gui_tests PRIVATE)
     target_sources(fos_app_gui_tests PRIVATE tests/gui/render_picture_gui_tests.cpp)
+    target_sources(fos_app_gui_tests PRIVATE tests/gui/cnc_gui_tests.cpp)
+    target_sources(fos_app_gui_tests PRIVATE tests/gui/worktop_gui_tests.cpp)
     # The test loads the compiled Ukrainian catalogue from the build tree.
     target_compile_definitions(fos_app_gui_tests PRIVATE
         FOS_APP_QM_DIR="${CMAKE_CURRENT_BINARY_DIR}")

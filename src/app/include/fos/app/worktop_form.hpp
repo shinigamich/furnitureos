@@ -7,11 +7,13 @@
 /// All geometry, joints and cut-out rules are the project module's; nothing is computed here
 /// beyond formatting. Lengths are mm.
 #include "fos/app/cabinet_run_form.hpp"
+#include "fos/project/kitchen_update.hpp"
 #include "fos/project/worktop.hpp"
 
 #include <QString>
 #include <QStringList>
 
+#include <set>
 #include <string>
 #include <vector>
 
@@ -64,5 +66,39 @@ WorktopPreview worktopPreview(const project::Project& project, const project::Wo
 /// Executes project::commands::addWorktop (one undo step) and selects the first new piece.
 /// Returns the new item ids, left to right; on error the project is unchanged.
 core::Result<std::vector<std::string>> applyWorktop(Session& session, const project::WorktopRequest& request);
+
+/// The dialog lists all checked cabinets in `request.itemIds`: those turned differently from
+/// the first one are moved to `request.corner->itemIds` (the second run of an L-shaped top; the
+/// engine checks the angle). One orientation only: `request.corner` is reset.
+void splitWorktopRuns(const project::Project& project, project::WorktopRequest& request,
+                      const project::WorktopCorner& cornerValues);
+
+/// The worktop build of the selected item. Errors: nothing selected that is a worktop, no
+/// stored settings (translated for the two cases a user meets).
+core::Result<project::StoredKitchenBuild> selectedWorktop(const project::Project& project, const Selection& selection);
+
+/// Translated "Changed by hand: <piece> (size, shape, ...)" lines.
+QStringList handEditLines(const std::vector<project::KitchenHandEdit>& edits);
+
+/// Executes project::commands::replaceWorktop (one undo step) and selects the first piece.
+core::Result<void> applyWorktopEdit(Session& session, const std::string& pieceId, const project::WorktopRequest& request);
+
+/// One worktop or plinth in Edit > Update worktops and plinths.
+struct KitchenUpdateRow {
+    struct Piece {
+        QString name;
+        QString before, after; ///< Lengths with unit, or a dash when the piece does not exist there.
+    };
+    std::string key;
+    QString name;
+    QString state;       ///< Translated: up to date, will be updated, or why it cannot be.
+    bool updatable = false; ///< Differs from its cabinets and can be rebuilt.
+    QStringList handEdits;  ///< Non-empty = rebuilt only when the user agrees.
+    std::vector<Piece> pieces;
+};
+std::vector<KitchenUpdateRow> kitchenUpdateRows(const project::Project& project);
+
+/// Executes project::commands::updateKitchen (one undo step).
+core::Result<void> applyKitchenUpdate(Session& session, const std::set<std::string>& overwrite);
 
 } // namespace fos::app

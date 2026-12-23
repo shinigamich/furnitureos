@@ -52,7 +52,7 @@ folder / repository.
 ## Not available (yet)
 
 * In the desktop window: desks and tables (command line), merging projects (command line), workshop remnant store
-  (command line), CAM (command line), batch quote (command line), glass-panel fronts, plugins.
+  (command line), batch quote (command line), glass-panel fronts, plugins.
 * No STEP import/export; no exchange with bCAD, Astra, PRO100, GibLab or ViyarPro.
 * Proprietary CNC formats (Homag, Biesse, SCM and others).
 * The desktop application has been built and tested mainly on Linux; the Windows build is a preview.

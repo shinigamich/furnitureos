@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# 10. CAM (experimental, command line only)
+# 10. CNC programs (experimental)
 
 > ## Safety warning: read before any use
 >
@@ -14,10 +14,24 @@
 > lengths, tool change, spindle direction and clamps, and prove the program on the actual control: dry run above
 > the stock, reduced feed, hand on the emergency stop. FurnitureOS never sends anything to a machine.
 
-The desktop application has **no CAM functions**. Experimental G-code generation exists only in the command-line
-tool `fos` (`fos.exe` on Windows).
+## In the application
 
-## What it does
+**File > CNC programs…** (also on the toolbar of the Production tab) lists every part with drilling, grooves or pockets
+on face A or B and every shaped part. Identical parts are one row with a quantity; faces A and B are separate programs.
+
+1. **Rectangular parts**: choose what lies on the table. *Finished panel, after banding* or *Saw blank, before
+   banding*. For the saw blank the program is shifted by the band thickness (less the pre-milling allowance), so the
+   holes are right once the edges are banded. Its file name ends in `_blank`: never run it on a banded panel.
+2. **Shaped parts, blank allowance**: how much larger than the part the rectangular blank is on every side.
+3. **Tools**: the fictional demo tools or your own `.fostools` table.
+4. Read the table: what is done, what is **not possible** and why (edge holes need a horizontal spindle), and the
+   result of the simulation. Select a row for the full text.
+5. Tick **I will have the program checked by a qualified operator** and press **Save to folder…**. Each program is one
+   file named after the part, its size and the face. A program with a simulation error gets no file.
+
+A shaped part machined on both faces has two programs: run face A first; face B routes the outline.
+
+## On the command line
 
 `fos cam` writes a 3-axis program (generic ISO G-code) for the operations on **one face of one part**:
 
@@ -34,7 +48,7 @@ fos cam kitchen.fosp cab1/side.left --face B --out side-left-B.nc
 * Shaped parts are routed along their outline; sharp inside corners keep the tool radius; no tabs, ramps or
   part-in-part ordering.
 
-Options: `--peck DEPTH`, `--blank-allowance MM`, `--tools FILE.fostools` (your own tool table; the machine profile
+Options: `--peck DEPTH`, `--blank-allowance MM`, `--stock finished|blank`, `--tools FILE.fostools` (your own tool table; the machine profile
 stays the fictional demo profile). Tool tables: `fos tools export-default -o tools.fostools` (fictional starting
 point), `fos tools validate`, `fos tools list`.
 

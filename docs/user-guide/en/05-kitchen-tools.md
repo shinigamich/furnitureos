@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # 5. Kitchen tools
 
-Worktops and plinths are added over a **straight run** of cabinets that share the same rotation, do not overlap and
+Plinths, and each side of a worktop, are added over a **straight run** of cabinets that share the same rotation, do not overlap and
 stand level (within 1 mm). They become ordinary free panels, so they appear in the cut list, cutting plans,
 drawings and quote.
 
-> Worktops and plinths **do not follow later cabinet edits**. After changing the run, delete them and add them
-> again.
+> Worktops and plinths do not change by themselves when you edit cabinets: use **Edit ▸ Update worktops and
+> plinths…** (below).
 
 ## Worktop
 
@@ -39,6 +39,24 @@ drawings and quote.
 
 The plinth is interrupted at dishwasher end panels. Long pieces are split with butt joints; plinth clips and
 connectors are not modelled. Integrated dishwashers often need a lower or notched plinth: check the appliance.
+
+## L-shaped worktop
+
+Tick the cabinets of both walls in **Add worktop…**: those turned 90° form the second run (left or right corner).
+Choose which top **Runs through to the wall**; the other ends at its front edge. Each run has its own front and end
+overhang, and each cut-out its **Run** (**Centre x** counts from that run's left cabinet). The corner is a plain
+**butt joint**: no mitre and no connector bolts. Cut-outs stay at least 150 mm from it.
+
+## Changing and updating
+
+* **Edit worktop…** (select a worktop piece): the dialog opens with the settings it was made with; move or add a
+  sink or hob and **OK** replaces the pieces in one undo step.
+* **Edit ▸ Update worktops and plinths…** after changing cabinets: it shows old and new lengths, then rebuilds with
+  the same settings in one undo step. Cabinets added next to the run are not taken in: use **Edit worktop…** (a
+  plinth has to be added again).
+* A piece you changed by hand is named and left alone unless you agree to overwrite it. A deleted or turned cabinet
+  is named and that top stays unchanged. Worktops and plinths made by an earlier version have no stored settings and
+  cannot be updated: delete and add them once.
 
 ## The Plan (room layout)
 

@@ -330,6 +330,9 @@ void MainWindow::updateUndoRedo() {
     a_.deleteItem->setEnabled(item);
     a_.duplicateItem->setEnabled(item);
     a_.saveAsComponent->setEnabled(item);
+    const project::Item* selected = item ? session_.project().findItem(session_.selection().itemId) : nullptr;
+    a_.editWorktop->setEnabled(selected != nullptr && selected->panel() != nullptr &&
+                               selected->panel()->panel.role == domain::PartRole::Worktop);
 }
 
 void MainWindow::syncViewportSelection() {

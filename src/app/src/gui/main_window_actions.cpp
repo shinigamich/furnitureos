@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Menus, toolbar and actions of the main window.
+#include "cnc_dialog.hpp"
 #include "component_browser.hpp"
 #include "context_menu.hpp"
 #include "dialogs.hpp"
@@ -80,6 +81,10 @@ void MainWindow::buildActions() {
     a_.exportJobPack->setObjectName(QStringLiteral("actionExportJobPack"));
     a_.exportJobPack->setToolTip(tr("One printable HTML document for the workshop: part and cut lists, hardware, "
                                     "packing, assembly sheets and cutting plans"));
+    a_.exportCnc = make(tr("C&NC programs…"), {}, "proj-machining");
+    a_.exportCnc->setObjectName(QStringLiteral("actionExportCnc"));
+    a_.exportCnc->setToolTip(tr("Experimental, UNVERIFIED: drilling and routing programs for a fictional machine, one file "
+                                "per part and face"));
     a_.batch = make(tr("Production &batch…"), {}, "batch");
     a_.batch->setObjectName(QStringLiteral("actionProductionBatch"));
     a_.batch->setToolTip(tr("Combine several saved projects with quantities into one production run"));
@@ -96,6 +101,12 @@ void MainWindow::buildActions() {
     a_.addPlinth = make(tr("Add p&linth…"));
     a_.addPlinth->setObjectName(QStringLiteral("actionAddPlinth"));
     a_.addPlinth->setToolTip(tr("Add a kitchen plinth under a straight run of cabinets on feet"));
+    a_.editWorktop = make(tr("Edit wor&ktop…"));
+    a_.editWorktop->setObjectName(QStringLiteral("actionEditWorktop"));
+    a_.editWorktop->setToolTip(tr("Change the selected worktop: overhangs, sink and hob, joints"));
+    a_.updateKitchen = make(tr("Update worktops and plinths…"));
+    a_.updateKitchen->setObjectName(QStringLiteral("actionUpdateKitchen"));
+    a_.updateKitchen->setToolTip(tr("Rebuild worktops and plinths after the cabinets were changed"));
     a_.editRoom = make(tr("&Room…"));
     a_.editRoom->setObjectName(QStringLiteral("actionRoom"));
     a_.editRoom->setToolTip(tr("Room of the project: size, walls, windows and doors, finishes"));
@@ -177,6 +188,7 @@ void MainWindow::buildActions() {
     connect(a_.exportDxf, &QAction::triggered, drawings_, &DrawingsWorkspace::exportDxf);
     connect(a_.exportObj, &QAction::triggered, this, &MainWindow::exportModelObj);
     connect(a_.exportJobPack, &QAction::triggered, this, [this] { exportJobPack(this, session_); });
+    connect(a_.exportCnc, &QAction::triggered, this, [this] { showCncDialog(this, session_); });
     connect(a_.importDxf, &QAction::triggered, this, &MainWindow::importDxfOutline);
     connect(a_.compare, &QAction::triggered, this, &MainWindow::compareWithDialog);
     connect(a_.batch, &QAction::triggered, this, &MainWindow::showBatchWindow);
@@ -184,6 +196,8 @@ void MainWindow::buildActions() {
     connect(a_.redo, &QAction::triggered, this, [this] { (void)session_.redo(); });
     connect(a_.addWorktop, &QAction::triggered, this, &MainWindow::addWorktopDialog);
     connect(a_.addPlinth, &QAction::triggered, this, &MainWindow::addPlinthDialog);
+    connect(a_.editWorktop, &QAction::triggered, this, &MainWindow::editWorktopDialog);
+    connect(a_.updateKitchen, &QAction::triggered, this, &MainWindow::updateKitchenDialog);
     connect(a_.editRoom, &QAction::triggered, this, [this] { plan_->editRoomDialog(); });
     connect(a_.hideFacingWalls, &QAction::toggled, this, [this] { updateViewportRoom(); });
     connect(a_.deleteItem, &QAction::triggered, this, &MainWindow::deleteSelectedItem);
@@ -245,6 +259,7 @@ void MainWindow::buildMenus() {
     exportMenu->addSeparator();
     exportMenu->addAction(a_.exportObj);
     file->addAction(a_.exportJobPack);
+    file->addAction(a_.exportCnc);
     file->addAction(a_.batch);
     file->addAction(a_.print);
     file->addSeparator();
@@ -259,6 +274,8 @@ void MainWindow::buildMenus() {
         add->addAction(templateTitle(kind) + QStringLiteral("…"), this, [this, kind] { addFromTemplateDialog(kind); });
     edit->addAction(a_.addWorktop);
     edit->addAction(a_.addPlinth);
+    edit->addAction(a_.editWorktop);
+    edit->addAction(a_.updateKitchen);
     edit->addAction(a_.duplicateItem);
     edit->addAction(a_.deleteItem);
     edit->addAction(a_.saveAsComponent);
@@ -438,7 +455,7 @@ void MainWindow::buildWorkspaceToolBars() {
         {viewport_, model},
         {drawings_, contextBar(tr("Drawings"), "drawingsToolbar", {a_.print, nullptr, a_.exportPdf, a_.exportSvg, a_.exportDxf})},
         {production_, contextBar(tr("Production"), "productionToolbar",
-                                 {a_.exportCsv, a_.exportHtml, a_.exportLabels, nullptr, a_.exportJobPack, a_.batch})},
+                                 {a_.exportCsv, a_.exportHtml, a_.exportLabels, nullptr, a_.exportJobPack, a_.exportCnc, a_.batch})},
         {cutting_, contextBar(tr("Cutting"), "cuttingToolbar", {a_.exportCsv, a_.exportLabels, nullptr, a_.exportJobPack})},
         {quote_, contextBar(tr("Quote"), "quoteToolbar", {a_.pricingSettings, a_.libraries})},
         {packing_, contextBar(tr("Packing"), "packingToolbar", {a_.exportJobPack})},

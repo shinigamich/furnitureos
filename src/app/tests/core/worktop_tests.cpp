@@ -87,4 +87,52 @@ TEST(WorktopForm, PreviewSplitsAndApplyIsOneUndoStep) {
     EXPECT_EQ(s.project().items.size(), before);
 }
 
+TEST(WorktopForm, TurnedCabinetsMakeAnLShapedTop) {
+    Session s;
+    const auto ids = kitchen(s);
+    project::WorktopRequest req = defaultWorktopRequest(s.project(), ids);
+    splitWorktopRuns(s.project(), req, {});
+    EXPECT_FALSE(req.corner.has_value());
+    geometry::Transform turned{{0, -1, 0}, {1, 0, 0}, {0, 0, 1}, {1800, -600, 0}};
+    ASSERT_TRUE(s.execute(project::commands::setPlacement(ids[2], turned)).ok());
+    req = defaultWorktopRequest(s.project(), ids);
+    splitWorktopRuns(s.project(), req, {});
+    ASSERT_TRUE(req.corner.has_value());
+    EXPECT_EQ(req.itemIds, (std::vector<std::string>{ids[0], ids[1]}));
+    EXPECT_EQ(req.corner->itemIds, (std::vector<std::string>{ids[2]}));
+}
+
+TEST(WorktopForm, UpdateRowsShowOldAndNewLengthAndApplyInOneStep) {
+    Session s;
+    const auto ids = kitchen(s);
+    ASSERT_TRUE(applyWorktop(s, defaultWorktopRequest(s.project(), ids)).ok());
+    ASSERT_TRUE(s.execute(project::commands::setParameter(ids[2], "width", 900)).ok());
+    const auto rows = kitchenUpdateRows(s.project());
+    ASSERT_EQ(rows.size(), 1u);
+    EXPECT_TRUE(rows[0].updatable);
+    ASSERT_EQ(rows[0].pieces.size(), 1u);
+    // 3 x 600 = 1800 before, 600 + 600 + 900 = 2100 after.
+    EXPECT_EQ(rows[0].pieces[0].before, QStringLiteral("1800 mm"));
+    EXPECT_EQ(rows[0].pieces[0].after, QStringLiteral("2100 mm"));
+    const auto steps = s.document().undoCount();
+    ASSERT_TRUE(applyKitchenUpdate(s, {}).ok());
+    EXPECT_EQ(s.document().undoCount(), steps + 1);
+    EXPECT_FALSE(kitchenUpdateRows(s.project())[0].updatable);
+    EXPECT_FALSE(applyKitchenUpdate(s, {}).ok());
+}
+
+TEST(WorktopForm, SelectedWorktopGivesItsStoredRequestAndEditReplaces) {
+    Session s;
+    const auto ids = kitchen(s);
+    EXPECT_FALSE(selectedWorktop(s.project(), s.selection()).ok()); // a cabinet is selected
+    ASSERT_TRUE(applyWorktop(s, defaultWorktopRequest(s.project(), ids)).ok()); // selects the piece
+    auto stored = selectedWorktop(s.project(), s.selection());
+    ASSERT_TRUE(stored.ok()) << stored.error().message;
+    project::WorktopRequest req = *stored.value().worktop;
+    req.cutouts.push_back({project::WorktopCutoutKind::Hob, 900, 560, 490, 0, std::nullopt});
+    ASSERT_TRUE(applyWorktopEdit(s, stored.value().key, req).ok());
+    EXPECT_EQ(s.selection().itemId, stored.value().key);
+    EXPECT_EQ(selectedWorktop(s.project(), s.selection()).value().worktop->cutouts.size(), 1u);
+}
+
 } // namespace fos::app::test

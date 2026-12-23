@@ -388,6 +388,30 @@ void MainWindow::addWorktopDialog() {
     if (!r) showError(tr("Add worktop"), r.error());
 }
 
+void MainWindow::editWorktopDialog() {
+    auto stored = selectedWorktop(session_.project(), session_.selection());
+    if (!stored) {
+        showError(tr("Edit worktop"), stored.error());
+        return;
+    }
+    WorktopDialog dialog(session_.project(), session_.selection(), this, &stored.value());
+    if (dialog.exec() != QDialog::Accepted) return;
+    auto r = applyWorktopEdit(session_, stored.value().key, dialog.request());
+    if (!r) showError(tr("Edit worktop"), r.error());
+}
+
+void MainWindow::updateKitchenDialog() {
+    if (project::planKitchenUpdate(session_.project()).empty()) {
+        QMessageBox::information(this, tr("Update worktops and plinths"),
+                                 tr("The project has no worktops or plinths."));
+        return;
+    }
+    KitchenUpdateDialog dialog(session_.project(), this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    auto r = applyKitchenUpdate(session_, dialog.overwrite());
+    if (!r) showError(tr("Update worktops and plinths"), r.error());
+}
+
 void MainWindow::addPlinthDialog() {
     if (cabinetRunRows(session_.project(), session_.selection()).empty()) {
         QMessageBox::information(this, tr("Add plinth"), tr("The project has no cabinets to put a plinth under."));

@@ -67,21 +67,28 @@ WorktopPreview worktopPreview(const project::Project& project, const project::Wo
     for (const auto& item : p.items) preview.pieceIds.push_back(item.id());
 
     QStringList lines;
-    lines << tr("Length %1 mm, depth %2 mm, thickness %3 mm").arg(len(p.length), len(p.depth), len(p.thickness));
-    lines << tr("Longest piece allowed: %1 mm").arg(len(p.usableStockLength));
-    // Piece lengths from the joint positions (measured from the left end).
-    std::vector<double> bounds{0.0};
-    bounds.insert(bounds.end(), p.joints.begin(), p.joints.end());
-    bounds.push_back(p.length);
-    lines << tr("Pieces: %1").arg(p.items.size());
-    for (std::size_t i = 0; i < p.items.size() && i + 1 < bounds.size(); ++i)
-        lines << tr("  %1 (%2): %3 mm").arg(qs(p.items[i].name()), qs(p.items[i].id()), len(bounds[i + 1] - bounds[i]));
-    if (p.joints.empty()) {
-        lines << tr("No joints.");
-    } else {
-        QStringList joints;
-        for (double j : p.joints) joints << len(j);
-        lines << tr("Butt joints at %1 mm from the left end").arg(joints.join(QStringLiteral(", ")));
+    std::size_t first = 0;
+    for (std::size_t l = 0; l < p.legs.size(); ++l) {
+        const project::WorktopLeg& leg = p.legs[l];
+        if (p.legs.size() > 1) lines << tr("Run %1").arg(l + 1);
+        lines << tr("Length %1 mm, depth %2 mm, thickness %3 mm").arg(len(leg.length), len(leg.depth), len(p.thickness));
+        if (l == 0) lines << tr("Longest piece allowed: %1 mm").arg(len(p.usableStockLength));
+        // Piece lengths from the joint positions (measured from the left end).
+        std::vector<double> bounds{0.0};
+        bounds.insert(bounds.end(), leg.joints.begin(), leg.joints.end());
+        bounds.push_back(leg.length);
+        lines << tr("Pieces: %1").arg(leg.pieces);
+        for (std::size_t i = 0; i < leg.pieces && first + i < p.items.size(); ++i)
+            lines << tr("  %1 (%2): %3 mm").arg(qs(p.items[first + i].name()), qs(p.items[first + i].id()),
+                                                len(bounds[i + 1] - bounds[i]));
+        first += leg.pieces;
+        if (leg.joints.empty()) {
+            lines << tr("No joints.");
+        } else {
+            QStringList joints;
+            for (double j : leg.joints) joints << len(j);
+            lines << tr("Butt joints at %1 mm from the left end").arg(joints.join(QStringLiteral(", ")));
+        }
     }
     if (p.addedMaterial)
         lines << tr("Adds the material %1 to the library.").arg(qs(p.addedMaterial->id.str()));
@@ -100,6 +107,112 @@ core::Result<std::vector<std::string>> applyWorktop(Session& session, const proj
     if (auto r = session.execute(project::commands::addWorktop(request)); !r) return r.error();
     if (!ids.empty()) session.selectItem(ids.front());
     return ids;
+}
+
+void splitWorktopRuns(const project::Project& project, project::WorktopRequest& request,
+                      const project::WorktopCorner& cornerValues) {
+    request.corner.reset();
+    const project::Item* reference = request.itemIds.empty() ? nullptr : project.findItem(request.itemIds.front());
+    if (reference == nullptr) return;
+    const geometry::Transform& at = reference->placement();
+    std::vector<std::string> first, second;
+    for (const std::string& id : request.itemIds) {
+        const project::Item* item = project.findItem(id);
+        const bool same = item == nullptr || (geometry::approxEqual(item->placement().xAxis, at.xAxis, 1e-9) &&
+                                              geometry::approxEqual(item->placement().yAxis, at.yAxis, 1e-9));
+        (same ? first : second).push_back(id);
+    }
+    if (second.empty()) return;
+    request.itemIds = std::move(first);
+    request.corner = cornerValues;
+    request.corner->itemIds = std::move(second);
+}
+
+core::Result<project::StoredKitchenBuild> selectedWorktop(const project::Project& project, const Selection& selection) {
+    const project::Item* item = project.findItem(selection.itemId);
+    if (item == nullptr || item->panel() == nullptr || item->panel()->panel.role != domain::PartRole::Worktop)
+        return core::makeError(core::ErrorCode::InvalidArgument, tr("Select a worktop first.").toStdString());
+    if (!item->extra.contains(project::kKitchenBuildKey))
+        return core::makeError(
+            core::ErrorCode::InvalidArgument,
+            tr("\"%1\" has no stored settings: it was made before they were saved, or by hand. "
+               "Delete it and add the worktop again.")
+                .arg(qs(item->name()))
+                .toStdString());
+    return project::storedKitchenBuild(project, selection.itemId);
+}
+
+QStringList handEditLines(const std::vector<project::KitchenHandEdit>& edits) {
+    QStringList lines;
+    for (const project::KitchenHandEdit& e : edits) {
+        QStringList what;
+        if (e.deleted) what << tr("deleted");
+        if (e.size) what << tr("size or position");
+        if (e.shape) what << tr("shape");
+        if (e.machining) what << tr("machining");
+        if (e.other) what << tr("material or edges");
+        if (e.moved) what << tr("moved");
+        lines << tr("Changed by hand: %1 (%2)").arg(qs(e.name), what.join(QStringLiteral(", ")));
+    }
+    return lines;
+}
+
+core::Result<void> applyWorktopEdit(Session& session, const std::string& pieceId, const project::WorktopRequest& request) {
+    const auto before = session.project().items.size();
+    std::size_t at = 0;
+    while (at < before && session.project().items[at].id() != pieceId) ++at;
+    if (auto r = session.execute(project::commands::replaceWorktop(pieceId, request)); !r) return r.error();
+    // The new pieces stand where the old ones stood.
+    const auto& items = session.project().items;
+    if (session.project().findItem(pieceId) != nullptr) session.selectItem(pieceId);
+    else if (!items.empty()) session.selectItem(items[std::min(at, items.size() - 1)].id());
+    return {};
+}
+
+std::vector<KitchenUpdateRow> kitchenUpdateRows(const project::Project& project) {
+    const auto mm = [](double v) { return v > 0 ? tr("%1 mm").arg(len(v)) : QStringLiteral("—"); };
+    std::vector<KitchenUpdateRow> rows;
+    for (const project::KitchenBuildStatus& s : project::planKitchenUpdate(project)) {
+        KitchenUpdateRow row;
+        row.key = s.key;
+        row.name = qs(s.name);
+        row.handEdits = handEditLines(s.handEdits);
+        QStringList cabinets;
+        for (const auto& c : s.cabinets) cabinets << qs(c);
+        const QString names = cabinets.join(QStringLiteral(", "));
+        switch (s.problem) {
+        case project::KitchenProblem::None:
+            row.updatable = s.changed;
+            row.state = !s.changed            ? tr("Up to date")
+                        : s.handEdits.empty() ? tr("Will be updated")
+                                              : tr("Edited by hand: updated only if you agree below");
+            break;
+        case project::KitchenProblem::NoStoredSettings:
+            row.state = tr("Cannot be updated: no stored settings (made before they were saved, or by hand)");
+            break;
+        case project::KitchenProblem::Unreadable:
+            row.state = tr("Cannot be updated: the stored settings cannot be read");
+            break;
+        case project::KitchenProblem::CabinetMissing:
+            row.state = tr("Left unchanged: cabinet deleted: %1").arg(names);
+            break;
+        case project::KitchenProblem::CabinetTurned:
+            row.state = tr("Left unchanged: cabinet turned: %1").arg(names);
+            break;
+        case project::KitchenProblem::Refused:
+            row.state = tr("Left unchanged: %1").arg(qs(s.message));
+            break;
+        }
+        for (const auto& piece : s.pieces)
+            row.pieces.push_back({qs(piece.name), mm(piece.oldLength), mm(piece.newLength)});
+        rows.push_back(std::move(row));
+    }
+    return rows;
+}
+
+core::Result<void> applyKitchenUpdate(Session& session, const std::set<std::string>& overwrite) {
+    if (auto r = session.execute(project::commands::updateKitchen(overwrite)); !r) return r.error();
+    return {};
 }
 
 } // namespace fos::app
