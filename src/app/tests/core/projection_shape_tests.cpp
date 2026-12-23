@@ -323,5 +323,175 @@ TEST(ProjectionShape, RefusesCabinetsBentPanelsAndPlainReset) {
                   "convert it to panels first");
 }
 
+/// Bounds of opening `k` in the part frame.
+Rect2 opening(const Fixture& f, std::size_t k) {
+    const auto& part = f.shaped();
+    EXPECT_TRUE(part.shape && k < part.shape->cutouts.size());
+    return part.shape && k < part.shape->cutouts.size() ? geometry::bounds(part.shape->cutouts[k]) : Rect2{};
+}
+void expectRect(const Rect2& r, double x0, double y0, double x1, double y1) {
+    EXPECT_NEAR(r.min.x, x0, 1e-6);
+    EXPECT_NEAR(r.min.y, y0, 1e-6);
+    EXPECT_NEAR(r.max.x, x1, 1e-6);
+    EXPECT_NEAR(r.max.y, y1, 1e-6);
+}
+const furniture::CutoutSpec& cut(const Fixture& f, std::size_t k) {
+    return f.p().findItem(f.id)->panel()->panel.contour->cutouts.at(k);
+}
+/// The part 100 x 50 opening at x 50..150, y 100..150: view (150, 300) .. (250, 350).
+void addRect(Fixture& f, double radius = 0) {
+    f.run(cutoutRectCommand(f.p(), f.r(), PV::Front, f.id, {{150, 300}, {250, 350}}, radius));
+}
+
+TEST(ProjectionShape, MovedOpeningIsMeasuredFromTheNearerEnd) {
+    Fixture f(PanelOrientation::VerticalFront);
+    addRect(f);
+    const std::string y = cut(f, 0).y;
+    f.run(moveCutoutCommand(f.p(), f.r(), PV::Front, {f.id, 0}, {400, 0}));
+    expectRect(opening(f, 0), 450, 100, 550, 150);
+    EXPECT_EQ(cut(f, 0).y, y); // the other coordinate is left alone
+    // 50 mm from the far end: it follows that end when the panel gets 200 mm longer.
+    ASSERT_TRUE(f.s.execute(project::commands::setParameter(f.id, "length", 800)).ok());
+    expectRect(opening(f, 0), 650, 100, 750, 150);
+    ASSERT_TRUE(f.s.undo().ok());
+    // From behind, to the right is towards x = 0.
+    f.run(moveCutoutCommand(f.p(), f.r(), PV::Back, {f.id, 0}, {430, -40}));
+    expectRect(opening(f, 0), 20, 60, 120, 110);
+    ASSERT_TRUE(f.s.execute(project::commands::setParameter(f.id, "length", 800)).ok());
+    expectRect(opening(f, 0), 20, 60, 120, 110);
+    ASSERT_TRUE(f.s.undo().ok());
+    ASSERT_TRUE(f.s.undo().ok()); // one step per move
+    expectRect(opening(f, 0), 450, 100, 550, 150);
+}
+
+TEST(ProjectionShape, MoveOpeningRefusals) {
+    Fixture f(PanelOrientation::VerticalFront);
+    addRect(f);
+    f.run(cutoutCircleCommand(f.p(), f.r(), PV::Front, f.id, {500, 325}, 30)); // part x 370..430
+    const auto rev = f.s.revision();
+    const ShapeCutout rect{f.id, 0};
+    expectRefused(moveCutoutCommand(f.p(), f.r(), PV::Front, rect, {-50, 0}), "completely inside"); // touches x = 0
+    expectRefused(moveCutoutCommand(f.p(), f.r(), PV::Front, rect, {0, 200}), "completely inside");
+    expectRefused(moveCutoutCommand(f.p(), f.r(), PV::Front, rect, {250, 0}), "opening 2");  // x 300..400
+    expectRefused(moveCutoutCommand(f.p(), f.r(), PV::Front, rect, {220, 0}), "opening 2");  // touches x = 370
+    expectRefused(moveCutoutCommand(f.p(), f.r(), PV::Front, rect, {0, 0}), "already there");
+    expectRefused(moveCutoutCommand(f.p(), f.r(), PV::Front, {f.id, 5}, {1, 0}), "has no opening 6");
+    expectRefused(moveCutoutCommand(f.p(), f.r(), PV::Top, rect, {1, 0}), "edge-on");
+    EXPECT_EQ(f.s.revision(), rev);
+    // A hole at part (250, 125): the opening must not swallow it.
+    domain::Hole h{domain::Face::A, 250, 125, 5, 10, false};
+    ASSERT_TRUE(f.s.execute(project::commands::setPanelOperations(f.id, {{"u1", h, ""}})).ok());
+    EXPECT_FALSE(moveCutoutCommand(f.p(), f.r(), PV::Front, rect, {120, 0}).ok()); // x 170..270
+    EXPECT_TRUE(moveCutoutCommand(f.p(), f.r(), PV::Front, rect, {60, 0}).ok());   // x 110..210
+}
+
+TEST(ProjectionShape, OpeningDistancesFromSidesAndCentre) {
+    Fixture f(PanelOrientation::VerticalFront);
+    addRect(f, 10);
+    f.run(cutoutCircleCommand(f.p(), f.r(), PV::Front, f.id, {500, 350}, 30)); // part (400, 150)
+    const std::string part = f.shaped().id.str();
+    const auto rect = cutoutOffsets(f.p(), f.r(), PV::Front, part, 0);
+    ASSERT_TRUE(rect.ok()) << rect.error().message;
+    EXPECT_EQ(rect.value().form, CutoutForm::Rectangle);
+    EXPECT_NEAR(rect.value().cornerRadius, 10, 1e-6);
+    EXPECT_NEAR(rect.value().at(ViewSide::Left), 50, 1e-6);
+    EXPECT_NEAR(rect.value().at(ViewSide::Right), 450, 1e-6);
+    EXPECT_NEAR(rect.value().at(ViewSide::Bottom), 100, 1e-6);
+    EXPECT_NEAR(rect.value().at(ViewSide::Top), 150, 1e-6);
+    // From behind left and right change places.
+    EXPECT_NEAR(cutoutOffsets(f.p(), f.r(), PV::Back, part, 0).value().at(ViewSide::Left), 450, 1e-6);
+    const auto circle = cutoutOffsets(f.p(), f.r(), PV::Front, part, 1);
+    ASSERT_TRUE(circle.ok());
+    EXPECT_EQ(circle.value().form, CutoutForm::Circle);
+    EXPECT_NEAR(circle.value().at(ViewSide::Left), 400, 1e-6);
+    EXPECT_NEAR(circle.value().at(ViewSide::Right), 200, 1e-6);
+    EXPECT_NEAR(circle.value().at(ViewSide::Top), 150, 1e-6);
+    EXPECT_FALSE(cutoutOffsets(f.p(), f.r(), PV::Top, part, 0).ok());
+
+    f.run(setCutoutDistanceCommand(f.p(), f.r(), PV::Front, {f.id, 0}, ViewSide::Top, 20));
+    expectRect(opening(f, 0), 50, 230, 150, 280);
+    f.run(setCutoutDistanceCommand(f.p(), f.r(), PV::Back, {f.id, 0}, ViewSide::Right, 35));
+    expectRect(opening(f, 0), 35, 230, 135, 280);
+    f.run(setCutoutDistanceCommand(f.p(), f.r(), PV::Front, {f.id, 1}, ViewSide::Bottom, 60));
+    expectRect(opening(f, 1), 370, 30, 430, 90);
+    expectRefused(setCutoutDistanceCommand(f.p(), f.r(), PV::Front, {f.id, 1}, ViewSide::Bottom, 30), "completely inside");
+    expectRefused(setCutoutDistanceCommand(f.p(), f.r(), PV::Front, {f.id, 0}, ViewSide::Left, 0), "greater than 0");
+}
+
+TEST(ProjectionShape, OpeningSizeChangesAboutItsCentre) {
+    Fixture f(PanelOrientation::VerticalFront);
+    addRect(f, 10); // centre (100, 125)
+    f.run(setCutoutSizeCommand(f.p(), f.r(), PV::Front, {f.id, 0}, {.width = 140, .height = 80}));
+    expectRect(opening(f, 0), 30, 85, 170, 165);
+    EXPECT_NEAR(f.area(), kBox - (140 * 80 - 100 * (4 - kPi)), 1e-6); // the radius stays 10
+    f.run(setCutoutSizeCommand(f.p(), f.r(), PV::Front, {f.id, 0}, {.cornerRadius = 0}));
+    EXPECT_NEAR(f.area(), kBox - 140 * 80, 1e-6);
+    f.run(setCutoutSizeCommand(f.p(), f.r(), PV::Front, {f.id, 0}, {.cornerRadius = 25}));
+    EXPECT_NEAR(f.area(), kBox - (140 * 80 - 625 * (4 - kPi)), 1e-6);
+    f.run(cutoutCircleCommand(f.p(), f.r(), PV::Front, f.id, {500, 350}, 30));
+    f.run(setCutoutSizeCommand(f.p(), f.r(), PV::Front, {f.id, 1}, {.diameter = 100}));
+    expectRect(opening(f, 1), 350, 100, 450, 200);
+
+    const ShapeCutout rect{f.id, 0}, circle{f.id, 1};
+    expectRefused(setCutoutSizeCommand(f.p(), f.r(), PV::Front, rect, {.diameter = 40}), "no diameter");
+    expectRefused(setCutoutSizeCommand(f.p(), f.r(), PV::Front, circle, {.width = 40}), "only has a diameter");
+    expectRefused(setCutoutSizeCommand(f.p(), f.r(), PV::Front, rect, {.cornerRadius = 41}), "maximum is 40");
+    expectRefused(setCutoutSizeCommand(f.p(), f.r(), PV::Front, rect, {.height = 40}), "maximum is 20"); // radius 25 stays
+    expectRefused(setCutoutSizeCommand(f.p(), f.r(), PV::Front, rect, {.width = 0}), "greater than 0");
+    expectRefused(setCutoutSizeCommand(f.p(), f.r(), PV::Front, rect, {.width = 200}), "completely inside"); // x 0..200
+    expectRefused(setCutoutSizeCommand(f.p(), f.r(), PV::Front, circle, {.diameter = 300}), "completely inside");
+    expectRefused(setCutoutSizeCommand(f.p(), f.r(), PV::Front, rect, {.width = 140}), "already has this size");
+}
+
+TEST(ProjectionShape, OpeningSizeOnAQuarterTurnedPanel) {
+    Fixture f(PanelOrientation::Horizontal);
+    // Local x -> +Y, local y -> -X: the width in the top view runs along the part's y.
+    ASSERT_TRUE(f.s.execute(project::commands::setPlacement(
+                                f.id, geometry::Transform::fromAxes({0, 1, 0}, {-1, 0, 0}, {500, 0, 0}))).ok());
+    // View u 300..340, v 200..300: part x 200..300, y 160..200.
+    f.run(cutoutRectCommand(f.p(), f.r(), PV::Top, f.id, {{300, 200}, {340, 300}}));
+    expectRect(opening(f, 0), 200, 160, 300, 200);
+    f.run(setCutoutSizeCommand(f.p(), f.r(), PV::Top, {f.id, 0}, {.width = 60}));
+    expectRect(opening(f, 0), 200, 150, 300, 210);
+    // 10 mm to the right in the view is y - 10.
+    f.run(moveCutoutCommand(f.p(), f.r(), PV::Top, {f.id, 0}, {10, 5}));
+    expectRect(opening(f, 0), 205, 140, 305, 200);
+    // Left to right: about y = 150.
+    f.run(moveCutoutCommand(f.p(), f.r(), PV::Top, {f.id, 0}, {-60, 0})); // y 200..260
+    const auto m = mirrorCutoutCommand(f.p(), f.r(), PV::Top, {f.id, 0}, ViewMirror::LeftRight);
+    ASSERT_TRUE(m.ok()) << m.error().message;
+    f.run(m.value().command);
+    expectRect(opening(f, 1), 205, 40, 305, 100);
+}
+
+TEST(ProjectionShape, CopyAndMirrorOpenings) {
+    Fixture f(PanelOrientation::VerticalFront);
+    addRect(f, 10);
+    const auto copy = copyCutoutCommand(f.p(), f.r(), PV::Front, {f.id, 0}, {150, 20});
+    ASSERT_TRUE(copy.ok()) << copy.error().message;
+    EXPECT_EQ(copy.value().index, 1u);
+    f.run(copy.value().command);
+    expectRect(opening(f, 0), 50, 100, 150, 150);
+    expectRect(opening(f, 1), 200, 120, 300, 170);
+    ASSERT_TRUE(f.s.undo().ok());
+    ASSERT_EQ(f.shaped().shape->cutouts.size(), 1u);
+    EXPECT_FALSE(copyCutoutCommand(f.p(), f.r(), PV::Front, {f.id, 0}, {90, 0}).ok()); // overlaps the original
+    EXPECT_FALSE(copyCutoutCommand(f.p(), f.r(), PV::Front, {f.id, 0}, {0, 0}).ok());
+
+    const auto mirror = mirrorCutoutCommand(f.p(), f.r(), PV::Front, {f.id, 0}, ViewMirror::LeftRight);
+    ASSERT_TRUE(mirror.ok()) << mirror.error().message;
+    f.run(mirror.value().command);
+    expectRect(opening(f, 1), 450, 100, 550, 150);
+    EXPECT_NEAR(f.area(), kBox - 2 * (5000 - 100 * (4 - kPi)), 1e-6);
+    // The pair stays symmetric when the panel grows.
+    ASSERT_TRUE(f.s.execute(project::commands::setParameter(f.id, "length", 800)).ok());
+    expectRect(opening(f, 0), 50, 100, 150, 150);
+    expectRect(opening(f, 1), 650, 100, 750, 150);
+    // y 100..150 mirrored about 150 is 150..200: it touches the original.
+    const auto across = mirrorCutoutCommand(f.p(), f.r(), PV::Front, {f.id, 0}, ViewMirror::TopBottom);
+    ASSERT_FALSE(across.ok());
+    EXPECT_NE(across.error().message.find("middle line"), std::string::npos) << across.error().message;
+}
+
 } // namespace
 } // namespace fos::app::test

@@ -47,7 +47,7 @@ private:
     bool loading_ = false;
 };
 
-/// Values of the Hole, Hole row, Groove, Pocket and Opening rectangle tools: only the fields of
+/// Values of the Hole, Hole row, Groove, Pocket, Opening rectangle and Copy machining to tools: only the fields of
 /// the active tool are shown. Written to the controller on every change.
 class ProjectionMachiningOptionsBar : public QWidget {
     Q_OBJECT
@@ -67,15 +67,16 @@ public:
     QDoubleSpinBox* pitch() const noexcept { return pitch_; }
     QCheckBox* fullLength() const noexcept { return fullLength_; }
     QDoubleSpinBox* cornerRadius() const noexcept { return radius_; }
+    QCheckBox* copyMirrored() const noexcept { return copyMirrored_; }
 
 private:
     void store();
 
     ProjectionController& controller_;
     QLabel *diameterLabel_ = nullptr, *widthLabel_ = nullptr, *depthLabel_ = nullptr, *countLabel_ = nullptr,
-           *pitchLabel_ = nullptr, *radiusLabel_ = nullptr;
+           *pitchLabel_ = nullptr, *radiusLabel_ = nullptr, *unitLabel_ = nullptr;
     QDoubleSpinBox *diameter_ = nullptr, *width_ = nullptr, *depth_ = nullptr, *pitch_ = nullptr, *radius_ = nullptr;
-    QCheckBox *through_ = nullptr, *centred_ = nullptr, *fullLength_ = nullptr;
+    QCheckBox *through_ = nullptr, *centred_ = nullptr, *fullLength_ = nullptr, *copyMirrored_ = nullptr;
     QSpinBox* count_ = nullptr;
     bool loading_ = false;
 };

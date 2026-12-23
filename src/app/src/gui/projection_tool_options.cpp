@@ -146,17 +146,21 @@ ProjectionMachiningOptionsBar::ProjectionMachiningOptionsBar(ProjectionControlle
     radius_ = length("projectionCornerRadius", 0, 999, tr("Radius of the four corners (0 = square)"));
     depthLabel_ = label(tr("depth"));
     depth_ = length("projectionMachiningDepth", 0.1, 999, tr("Depth into the face or edge you look at"));
-    label(tr("mm"));
+    unitLabel_ = label(tr("mm"));
     through_ = check("projectionMachiningThrough", tr("through"), tr("Through the whole material (the depth is not used)"));
     centred_ = check("projectionHoleCentred", tr("centred"),
                      tr("Drilling into a board edge: put the hole in the middle of the thickness"));
     fullLength_ = check("projectionGrooveFullLength", tr("full length"),
                         tr("The groove runs over the whole panel; the two points only give its line"));
+    copyMirrored_ = check("projectionCopyMirrored", tr("mirrored"),
+                          tr("The two panels are a mirrored pair, such as the left and the right side of a cabinet: the "
+                             "machining of an inner face goes into the other inner face. Off: the same face and the same "
+                             "distances from the lower left corner"));
     reload();
 }
 
 bool ProjectionMachiningOptionsBar::hasOptions(ProjectionTool tool) {
-    return isMachiningTool(tool) || tool == ProjectionTool::OpeningRect;
+    return isMachiningTool(tool) || tool == ProjectionTool::OpeningRect || tool == ProjectionTool::CopyMachining;
 }
 
 void ProjectionMachiningOptionsBar::reload() {
@@ -165,7 +169,7 @@ void ProjectionMachiningOptionsBar::reload() {
     const ProjectionToolValues& v = controller_.toolValues();
     const bool row = t == ProjectionTool::HoleRow, hole = row || t == ProjectionTool::Hole;
     const bool groove = t == ProjectionTool::Groove, pocket = t == ProjectionTool::Pocket;
-    const bool opening = t == ProjectionTool::OpeningRect;
+    const bool opening = t == ProjectionTool::OpeningRect, copy = t == ProjectionTool::CopyMachining;
     for (QWidget* w : {static_cast<QWidget*>(diameterLabel_), static_cast<QWidget*>(diameter_),
                        static_cast<QWidget*>(centred_)})
         w->setVisible(hole);
@@ -175,7 +179,10 @@ void ProjectionMachiningOptionsBar::reload() {
     for (QWidget* w : {static_cast<QWidget*>(widthLabel_), static_cast<QWidget*>(width_),
                        static_cast<QWidget*>(fullLength_)})
         w->setVisible(groove);
-    for (QWidget* w : {static_cast<QWidget*>(depthLabel_), static_cast<QWidget*>(depth_)}) w->setVisible(!opening);
+    for (QWidget* w : {static_cast<QWidget*>(depthLabel_), static_cast<QWidget*>(depth_)}) w->setVisible(!opening && !copy);
+    unitLabel_->setVisible(!copy);
+    copyMirrored_->setVisible(copy);
+    copyMirrored_->setChecked(v.copyMirrored);
     through_->setVisible(hole || pocket);
     for (QWidget* w : {static_cast<QWidget*>(radiusLabel_), static_cast<QWidget*>(radius_)})
         w->setVisible(pocket || opening);
@@ -207,6 +214,8 @@ void ProjectionMachiningOptionsBar::store() {
         v.pocket = {depth_->value(), through_->isChecked(), radius_->value()};
     } else if (t == ProjectionTool::OpeningRect) {
         v.openingRadius = radius_->value();
+    } else if (t == ProjectionTool::CopyMachining) {
+        v.copyMirrored = copyMirrored_->isChecked();
     }
     depth_->setEnabled(t == ProjectionTool::Groove || !through_->isChecked());
     controller_.setToolValues(v);

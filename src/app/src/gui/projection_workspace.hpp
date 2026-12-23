@@ -98,6 +98,7 @@ protected:
 private:
     void buildToolBar();
     void syncActions();
+    void syncFeatureActions();
     /// A drop-down button of related tools; its face is the last one used (kept in the settings).
     QToolButton* addToolGroup(const char* name, const QString& title, const std::vector<ProjectionTool>& tools);
 
@@ -121,6 +122,9 @@ private:
     QAction* machiningBarAction_ = nullptr;
     ProjectionMachiningOptionsBar* machiningBar_ = nullptr;
     QAction* showMachining_ = nullptr;
+    /// Mirror across the panel, and the buttons shown in the toolbar while a feature is selected.
+    std::vector<QAction*> featureActions_;
+    QAction* featureBarAction_ = nullptr;
     QToolButton* viewButton_ = nullptr;
     QToolButton* visibilityButton_ = nullptr;
     QAction* visibilityAction_ = nullptr;

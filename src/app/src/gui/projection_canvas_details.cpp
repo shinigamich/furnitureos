@@ -169,6 +169,7 @@ void ProjectionCanvas::paintFeatureSelection(QPainter& p) {
         }
     };
     if (featureHover_ && drag_ == Drag::None && !entryOpen_) outline(*featureHover_, 1.5);
+    if (dragOpening_ || selectedOpening()) return paintOpeningSelection(p);
     const auto selected = selectedMachining();
     std::optional<ProjectedMachining> shown = dragFeature_ ? dragFeature_ : selected;
     if (const auto& key = controller_.selectedFeature(); key && !dragFeature_) outline(*key, 2.0);
@@ -208,7 +209,58 @@ void ProjectionCanvas::paintFeatureSelection(QPainter& p) {
     });
 }
 
+void ProjectionCanvas::paintOpeningSelection(QPainter& p) {
+    const ThemeColors& t = ThemeManager::instance().colors();
+    QColor fill = t.highlight;
+    fill.setAlpha(70);
+    const ProjectedOpening shown = dragOpening_ ? *dragOpening_ : *selectedOpening();
+    const Vec2 d = dragOpening_ ? featureDelta_ : Vec2{0, 0};
+    std::vector<Vec2> outline = shown.polygon.vertices;
+    for (Vec2& v : outline) v = v + d;
+    p.setPen(QPen(t.highlight, dragOpening_ ? 1.5 : 2.0, dragOpening_ ? Qt::DashLine : Qt::SolidLine));
+    p.setBrush(fill);
+    p.drawPolygon(pixels(*this, outline));
+    const auto* r = controller_.session().resolved();
+    const ProjectedPart* part = projection().findPart(shown.partId);
+    if (tool() != ProjectionTool::Select || !r || !part) return;
+    const auto offsets = cutoutOffsets(controller_.session().project(), *r, view_, shown.partId,
+                                       static_cast<std::size_t>(shown.index));
+    if (!offsets) return;
+    const auto apply = [this, key = ProjectionFeatureKey{shown.itemId, shown.partId, {}, shown.index}](ViewSide side) {
+        return [this, key, side](double value) {
+            controller_.editOpening(tr("Move opening"), key,
+                                    [view = view_, side, value](const project::Project& prj, const project::Resolved& res,
+                                                                const ShapeCutout& c) {
+                                        return setCutoutDistanceCommand(prj, res, view, c, side, value);
+                                    });
+        };
+    };
+    for (const ViewSide side : kViewSides) {
+        const Vec2 from = offsets.value().from[static_cast<std::size_t>(side)] + d;
+        if (dragOpening_) paintEdgeDistances(p, from, part->rect, {side}, {});
+        else paintEdgeDistances(p, from, part->rect, {side}, apply);
+    }
+}
+
+void ProjectionCanvas::paintMachiningCopy(QPainter& p) const {
+    const ThemeColors& t = ThemeManager::instance().colors();
+    p.setBrush(Qt::NoBrush);
+    if (const ProjectedPart* source = projection().findPart(controller_.selectedPart())) {
+        p.setPen(QPen(t.highlight, 2));
+        p.drawRect(pixels(*this, source->rect));
+    }
+    if (!copyTarget_) return;
+    p.setPen(QPen(copyError_.isEmpty() ? t.highlight : ThemeManager::instance().warningText(), 2, Qt::DashLine));
+    p.drawRect(pixels(*this, copyTarget_->rect));
+    if (!copyPlan_) return;
+    QColor fill = t.highlight;
+    fill.setAlpha(70);
+    for (const ProjectedMachining& m : copyPlan_->features)
+        paintFeature(p, m, QPen(t.highlight, 1.5, m.hidden ? Qt::DashLine : Qt::SolidLine), fill, true);
+}
+
 void ProjectionCanvas::paintFeatureTools(QPainter& p) {
+    if (tool() == ProjectionTool::CopyMachining) return paintMachiningCopy(p);
     const ThemeColors& t = ThemeManager::instance().colors();
     const ProjectionTool tl = tool();
     const ProjectionToolValues& v = controller_.toolValues();

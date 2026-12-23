@@ -19,6 +19,8 @@
 #include <cmath>
 #include <limits>
 #include <set>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 namespace fos::app {
@@ -495,6 +497,124 @@ core::Result<std::vector<Piece>> subtract(const Panel& panel, const Contour& out
     return pieces;
 }
 
+// --- openings ------------------------------------------------------------------------------------
+
+bool touches(const Contour& a, const Contour& b) {
+    for (std::size_t i = 0; i < a.size(); ++i)
+        for (std::size_t k = 0; k < b.size(); ++k)
+            if (geometry::intersectContourSegments(geometry::segmentInfo(a, i), geometry::segmentInfo(b, k)).kind !=
+                geometry::CurveIntersectionKind::None)
+                return true;
+    return false;
+}
+
+/// `opening` lies strictly inside the outline and apart from the panel's openings except `self`.
+core::Result<void> checkOpening(const Panel& panel, const Contour& opening, std::optional<std::size_t> self) {
+    const Contour outline = outlineOf(panel.part);
+    const bool inside = std::all_of(opening.vertices.begin(), opening.vertices.end(), [&](const auto& v) {
+        return where(outline, v.point) == geometry::PointLocation::Inside;
+    });
+    const Rect2 box = geometry::bounds(opening);
+    const QString size = QStringLiteral("%1 × %2").arg(mm(box.width()), mm(box.height()));
+    if (!inside || touches(opening, outline))
+        return refuse(ProjectionShapeText::tr("There the %1 mm opening would reach the edge of “%2” (%3 × %4 mm); an "
+                                              "opening must lie completely inside the panel.")
+                          .arg(size, panel.name, mm(panel.L), mm(panel.W)),
+                      panel.itemId);
+    if (!panel.part.shape) return {};
+    const auto& others = panel.part.shape->cutouts;
+    for (std::size_t k = 0; k < others.size(); ++k) {
+        if (k == self) continue;
+        if (touches(opening, others[k]) ||
+            where(others[k], opening.vertices.front().point) != geometry::PointLocation::Outside ||
+            where(opening, others[k].vertices.front().point) != geometry::PointLocation::Outside)
+            return refuse(ProjectionShapeText::tr("There the %1 mm opening would overlap or touch opening %2 of “%3”.")
+                              .arg(size)
+                              .arg(k + 1)
+                              .arg(panel.name),
+                          panel.itemId);
+    }
+    return {};
+}
+
+struct Opening {
+    Viewed viewed;
+    ContourSpec spec;
+    std::size_t index = 0;
+    Contour contour; ///< As generated, part frame.
+    Rect2 box;
+    furniture::CutoutSpec& cut() { return spec.cutouts[index]; }
+};
+
+core::Result<Opening> openingOf(const project::Project& project, const project::Resolved& resolved, ProjectionView view,
+                                const ShapeCutout& cutout) {
+    auto viewed = viewedPanel(project, resolved, view, cutout.itemId);
+    if (!viewed) return viewed.error();
+    Opening o{std::move(viewed.value()), {}, cutout.index, {}, {}};
+    const Panel& panel = o.viewed.panel;
+    o.spec = currentSpec(panel);
+    if (cutout.index >= o.spec.cutouts.size() || !panel.part.shape || cutout.index >= panel.part.shape->cutouts.size())
+        return refuse(ProjectionShapeText::tr("“%1” has no opening %2.").arg(panel.name).arg(cutout.index + 1),
+                      cutout.itemId);
+    o.contour = panel.part.shape->cutouts[cutout.index];
+    o.box = geometry::bounds(o.contour);
+    return o;
+}
+
+/// Writes the position of `cut` with the rectangle `box`; an unchanged coordinate keeps its text.
+void place(const Panel& panel, furniture::CutoutSpec& cut, const Rect2& box, bool x, bool y) {
+    const Vec2 c = box.center();
+    const bool circle = cut.kind == furniture::CutoutKind::Circle;
+    if (x) cut.x = circle ? xNear(c.x, panel.L) : xExpr(box.min.x, panel.L, c.x > panel.L / 2 + kSnap);
+    if (y) cut.y = circle ? yNear(c.y, panel.W) : yExpr(box.min.y, panel.W, c.y > panel.W / 2 + kSnap);
+}
+
+/// View translation -> part frame, rounded like the numbers that are written.
+Vec2 partDelta(const Frame& f, Vec2 delta) { return {rounded(geometry::dot(delta, f.ex)), rounded(geometry::dot(delta, f.ey))}; }
+
+core::Result<void> checkDelta(const QString& name, const std::string& itemId, Vec2 d) {
+    if (!std::isfinite(d.x) || !std::isfinite(d.y))
+        return refuse(ProjectionShapeText::tr("The shift of the opening in “%1” is not a number.").arg(name), itemId);
+    return {};
+}
+
+/// A second opening `d` away from `o`.
+core::Result<CutoutPlan> addShifted(const project::Project& project, Opening& o, Vec2 d) {
+    const Panel& panel = o.viewed.panel;
+    if (auto r = checkOpening(panel, geometry::translated(o.contour, d), std::nullopt); !r) return r.error();
+    furniture::CutoutSpec cut = o.cut();
+    place(panel, cut, {o.box.min + d, o.box.max + d}, d.x != 0, d.y != 0);
+    o.spec.cutouts.push_back(std::move(cut));
+    const std::size_t index = o.spec.cutouts.size() - 1;
+    auto command = finish(project, panel, std::move(o.spec));
+    if (!command) return command.error();
+    return CutoutPlan{std::move(command.value()), index};
+}
+
+/// The form of a generated opening and the corner radius of a rectangle.
+std::pair<CutoutForm, double> formOf(const Contour& c) {
+    const Rect2 box = geometry::bounds(c);
+    const Vec2 m = box.center();
+    const double r = box.width() / 2;
+    const bool arcs = std::all_of(c.vertices.begin(), c.vertices.end(), [](const auto& v) { return v.bulge > 0; });
+    if (arcs && std::abs(box.width() - box.height()) <= kSnap &&
+        std::all_of(c.vertices.begin(), c.vertices.end(),
+                    [&](const auto& v) { return std::abs(geometry::length(v.point - m) - r) <= kSnap; }))
+        return {CutoutForm::Circle, 0.0};
+    // A rounded rectangle has exactly the area of its box less the four corners.
+    double radius = 0;
+    for (std::size_t i = 0; i < c.size(); ++i)
+        if (c.vertices[i].bulge != 0.0) radius = std::max(radius, std::abs(geometry::segmentInfo(c, i).radius));
+    const double area = box.area() - (4 - core::kPi) * radius * radius;
+    for (const auto& v : c.vertices) {
+        const bool onX = std::abs(v.point.x - box.min.x) <= kSnap || std::abs(v.point.x - box.max.x) <= kSnap;
+        const bool onY = std::abs(v.point.y - box.min.y) <= kSnap || std::abs(v.point.y - box.max.y) <= kSnap;
+        if (!onX && !onY) return {CutoutForm::Other, 0.0};
+    }
+    if (std::abs(std::abs(geometry::signedArea(c)) - area) > 1e-3 * std::max(1.0, r)) return {CutoutForm::Other, 0.0};
+    return {CutoutForm::Rectangle, radius};
+}
+
 } // namespace
 
 std::optional<ShapeCorner> cornerAt(const project::Resolved& resolved, const Projection& projection, Vec2 viewPoint,
@@ -755,6 +875,181 @@ std::optional<ShapeCutout> cutoutAt(const project::Resolved& resolved, const Pro
         }
     }
     return std::nullopt;
+}
+
+core::Result<CutoutOffsets> cutoutOffsets(const project::Project& project, const project::Resolved& resolved,
+                                          ProjectionView view, const std::string& partId, std::size_t index) {
+    for (const auto& a : resolved.model.assemblies) {
+        const domain::Part* part = a.findPart(domain::PartId(partId));
+        if (!part) continue;
+        const auto frame = part->bend ? std::nullopt : frameOf(view, a.placement * part->placement);
+        if (!frame || !part->shape || index >= part->shape->cutouts.size()) break;
+        const Contour& c = part->shape->cutouts[index];
+        CutoutOffsets out;
+        std::tie(out.form, out.cornerRadius) = formOf(c);
+        // A free panel knows what was drawn (a square with full corners is no circle).
+        const project::Item* item = project.findItem(a.id.str());
+        if (item && item->panel() && item->panel()->panel.contour && index < item->panel()->panel.contour->cutouts.size()) {
+            const bool circle = item->panel()->panel.contour->cutouts[index].kind == furniture::CutoutKind::Circle;
+            if (!circle && out.form == CutoutForm::Circle) out.cornerRadius = geometry::bounds(c).width() / 2;
+            out.form = circle ? CutoutForm::Circle : CutoutForm::Rectangle;
+        }
+        const auto seen = [&](const Rect2& r) {
+            return Rect2::fromCorners(frame->toViewPoint(r.min), frame->toViewPoint(r.max));
+        };
+        out.rect = seen(geometry::bounds(c));
+        const Rect2 panel = seen({{0, 0}, {part->length, part->width}});
+        const Vec2 m = out.rect.center();
+        const bool centre = out.form == CutoutForm::Circle;
+        const auto put = [&](ViewSide side, double edge, double own) {
+            const auto i = static_cast<std::size_t>(side);
+            const double from = centre ? (isVertical(side) ? m.x : m.y) : own;
+            out.distance[i] = outwardSign(side) * (edge - from);
+            out.from[i] = isVertical(side) ? Vec2{from, m.y} : Vec2{m.x, from};
+        };
+        put(ViewSide::Left, panel.min.x, out.rect.min.x);
+        put(ViewSide::Right, panel.max.x, out.rect.max.x);
+        put(ViewSide::Bottom, panel.min.y, out.rect.min.y);
+        put(ViewSide::Top, panel.max.y, out.rect.max.y);
+        return out;
+    }
+    return core::makeError(core::ErrorCode::NotFound, "The opening is not seen face-on in this view.", partId);
+}
+
+core::Result<project::Command> moveCutoutCommand(const project::Project& project, const project::Resolved& resolved,
+                                                 ProjectionView view, const ShapeCutout& cutout, Vec2 delta) {
+    auto found = openingOf(project, resolved, view, cutout);
+    if (!found) return found.error();
+    Opening& o = found.value();
+    const Panel& panel = o.viewed.panel;
+    if (auto r = checkDelta(panel.name, cutout.itemId, delta); !r) return r.error();
+    const Vec2 d = partDelta(o.viewed.frame, delta);
+    if (d.x == 0 && d.y == 0)
+        return refuse(ProjectionShapeText::tr("The opening of “%1” is already there.").arg(panel.name), cutout.itemId);
+    if (auto r = checkOpening(panel, geometry::translated(o.contour, d), o.index); !r) return r.error();
+    place(panel, o.cut(), {o.box.min + d, o.box.max + d}, d.x != 0, d.y != 0);
+    return finish(project, panel, std::move(o.spec));
+}
+
+core::Result<project::Command> setCutoutDistanceCommand(const project::Project& project,
+                                                        const project::Resolved& resolved, ProjectionView view,
+                                                        const ShapeCutout& cutout, ViewSide side, double distance) {
+    const auto found = openingOf(project, resolved, view, cutout);
+    if (!found) return found.error();
+    const Panel& panel = found.value().viewed.panel;
+    if (!std::isfinite(distance) || distance <= 0)
+        return refuse(ProjectionShapeText::tr("The distance from the opening to the edge of “%1” must be greater than 0 "
+                                              "mm (given %2 mm).")
+                          .arg(panel.name, mm(distance)),
+                      cutout.itemId);
+    const auto offsets = cutoutOffsets(project, resolved, view, panel.part.id.str(), cutout.index);
+    if (!offsets) return offsets.error();
+    const double shift = (offsets.value().at(side) - distance) * outwardSign(side);
+    return moveCutoutCommand(project, resolved, view, cutout, isVertical(side) ? Vec2{shift, 0} : Vec2{0, shift});
+}
+
+core::Result<project::Command> setCutoutSizeCommand(const project::Project& project, const project::Resolved& resolved,
+                                                    ProjectionView view, const ShapeCutout& cutout,
+                                                    const CutoutSize& size) {
+    auto found = openingOf(project, resolved, view, cutout);
+    if (!found) return found.error();
+    Opening& o = found.value();
+    const Panel& panel = o.viewed.panel;
+    const auto offsets = cutoutOffsets(project, resolved, view, panel.part.id.str(), cutout.index);
+    if (!offsets) return offsets.error();
+    const CutoutForm form = offsets.value().form;
+    if (form == CutoutForm::Other)
+        return refuse(ProjectionShapeText::tr("Opening %1 of “%2” has a free outline: it can be moved, but it has no "
+                                              "width, height or diameter to type.")
+                          .arg(cutout.index + 1)
+                          .arg(panel.name),
+                      cutout.itemId);
+    if (form == CutoutForm::Circle ? (size.width || size.height || size.cornerRadius) : size.diameter.has_value())
+        return refuse((form == CutoutForm::Circle
+                           ? ProjectionShapeText::tr("Opening %1 of “%2” is round; it only has a diameter.")
+                           : ProjectionShapeText::tr("Opening %1 of “%2” is a rectangle; it has a width, a height and a "
+                                                     "corner radius, but no diameter."))
+                          .arg(cutout.index + 1)
+                          .arg(panel.name),
+                      cutout.itemId);
+    for (const auto& v : {size.width, size.height, size.diameter})
+        if (v && (!std::isfinite(*v) || !(*v > kSnap)))
+            return refuse(ProjectionShapeText::tr("The size of the opening in “%1” must be greater than 0 mm (given %2 mm).")
+                              .arg(panel.name, mm(*v)),
+                          cutout.itemId);
+    if (size.cornerRadius && (!std::isfinite(*size.cornerRadius) || *size.cornerRadius < 0))
+        return refuse(ProjectionShapeText::tr("The corner radius must not be negative (given %1 mm).")
+                          .arg(mm(*size.cornerRadius)),
+                      cutout.itemId);
+
+    const Vec2 c = o.box.center();
+    const furniture::CutoutSpec before = o.cut();
+    Contour contour;
+    if (form == CutoutForm::Circle) {
+        const double radius = rounded(size.diameter.value_or(o.box.width()) / 2);
+        if (std::abs(2 * radius - o.box.width()) > 1e-4) o.cut().radius = number(radius);
+        contour = geometry::circleContour(c, radius);
+    } else {
+        // The part's x runs along the view's u, or along v on a panel turned by a quarter.
+        const bool xAlongU = std::abs(o.viewed.frame.ex.x) > 0.5;
+        const double w = rounded((xAlongU ? size.width : size.height).value_or(o.box.width()));
+        const double h = rounded((xAlongU ? size.height : size.width).value_or(o.box.height()));
+        const double radius = rounded(size.cornerRadius.value_or(offsets.value().cornerRadius));
+        if (2 * radius > std::min(w, h) + kTol)
+            return refuse(ProjectionShapeText::tr("A corner radius of %1 mm does not fit an opening of %2 × %3 mm: the "
+                                                  "maximum is %4 mm.")
+                              .arg(mm(radius), mm(xAlongU ? w : h), mm(xAlongU ? h : w), mm(std::min(w, h) / 2)),
+                          cutout.itemId);
+        const bool newW = std::abs(w - o.box.width()) > 1e-4, newH = std::abs(h - o.box.height()) > 1e-4;
+        const Rect2 box{{c.x - w / 2, c.y - h / 2}, {c.x + w / 2, c.y + h / 2}};
+        if (newW) o.cut().length = number(w);
+        if (newH) o.cut().width = number(h);
+        if (std::abs(radius - offsets.value().cornerRadius) > 1e-4)
+            o.cut().radius = radius > 0 ? number(radius) : std::string{};
+        place(panel, o.cut(), box, newW, newH);
+        const double rr[4] = {radius, radius, radius, radius};
+        auto rect = geometry::roundedRectangleContour(w, h, rr);
+        if (!rect) return rect.error();
+        contour = geometry::translated(rect.value(), box.min);
+    }
+    if (o.cut() == before)
+        return refuse(ProjectionShapeText::tr("The opening of “%1” already has this size.").arg(panel.name), cutout.itemId);
+    if (auto r = checkOpening(panel, contour, o.index); !r) return r.error();
+    return finish(project, panel, std::move(o.spec));
+}
+
+core::Result<CutoutPlan> copyCutoutCommand(const project::Project& project, const project::Resolved& resolved,
+                                           ProjectionView view, const ShapeCutout& cutout, Vec2 delta) {
+    auto found = openingOf(project, resolved, view, cutout);
+    if (!found) return found.error();
+    const Viewed& v = found.value().viewed;
+    if (auto r = checkDelta(v.panel.name, cutout.itemId, delta); !r) return r.error();
+    return addShifted(project, found.value(), partDelta(v.frame, delta));
+}
+
+core::Result<CutoutPlan> mirrorCutoutCommand(const project::Project& project, const project::Resolved& resolved,
+                                             ProjectionView view, const ShapeCutout& cutout, ViewMirror mirror) {
+    auto found = openingOf(project, resolved, view, cutout);
+    if (!found) return found.error();
+    Opening& o = found.value();
+    const Panel& panel = o.viewed.panel;
+    if (formOf(o.contour).first == CutoutForm::Other)
+        return refuse(ProjectionShapeText::tr("Opening %1 of “%2” has a free outline: it is not mirrored here.")
+                          .arg(cutout.index + 1)
+                          .arg(panel.name),
+                      cutout.itemId);
+    // Rectangles and circles are symmetric: the mirrored copy is a shifted one.
+    const bool alongX = (mirror == ViewMirror::LeftRight) == (std::abs(o.viewed.frame.ex.x) > 0.5);
+    const Vec2 c = o.box.center();
+    const Vec2 d = alongX ? Vec2{panel.L - 2 * c.x, 0} : Vec2{0, panel.W - 2 * c.y};
+    const double own = alongX ? o.box.width() : o.box.height();
+    if (std::abs(d.x + d.y) <= own + kTol)
+        return refuse(ProjectionShapeText::tr("Opening %1 lies across the middle line of “%2”: its mirrored copy would "
+                                              "overlap it.")
+                          .arg(cutout.index + 1)
+                          .arg(panel.name),
+                      cutout.itemId);
+    return addShifted(project, o, d);
 }
 
 core::Result<project::Command> removeCutoutCommand(const project::Project& project, const ShapeCutout& cutout) {

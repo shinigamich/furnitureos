@@ -3,8 +3,8 @@
 /// \file
 /// Machining seen and placed directly in a projection view (widget-free core): the holes, grooves
 /// and pockets of the generated parts in view coordinates (drawing and picking), and the commands
-/// that drill, mill, move, change and remove the USER operations of free panels
-/// (project/panel_operation.hpp).
+/// that drill, mill, move, copy, mirror, change and remove the USER operations of free panels
+/// (project/panel_operation.hpp), or copy all of them to another panel.
 ///
 /// FRAMES AND UNITS. Positions are VIEW coordinates (u, v) of projection_edit.hpp, mm. The
 /// commands map them onto the FACE COORDINATES of fos/domain/operation.hpp through the part's
@@ -142,6 +142,28 @@ core::Result<project::Command> moveMachiningCommand(const project::Project& proj
                                                     ProjectionView view, const ProjectedMachining& feature,
                                                     geometry::Vec2 delta);
 
+/// Adds a copy of the operation of `feature` moved by the view translation `delta` (rules of
+/// moveMachiningCommand; a full-length groove is copied across only). Refused too: a copy that would
+/// coincide with machining the panel has, or whose holes would run into its holes.
+core::Result<MachiningPlan> copyMachiningCommand(const project::Project& project, const project::Resolved& resolved,
+                                                 ProjectionView view, const ProjectedMachining& feature,
+                                                 geometry::Vec2 delta);
+
+/// Mirroring about the middle of a panel's view rectangle.
+enum class ViewMirror {
+    LeftRight,  ///< About the vertical middle line.
+    TopBottom,  ///< About the horizontal middle line.
+};
+
+/// Adds the mirrored copy of the operation of `feature` about the middle of its panel (the second
+/// row of shelf-pin holes, the second hinge cup). Machining of an edge face goes to the opposite
+/// edge when the mirror swaps the two; a hole row keeps its pitch and every hole gets an exactly
+/// mirrored one. Refused as copyMachiningCommand (a hole on the middle line would coincide with its
+/// copy), and across the thickness of a panel seen edge-on.
+core::Result<MachiningPlan> mirrorMachiningCommand(const project::Project& project, const project::Resolved& resolved,
+                                                   ProjectionView view, const ProjectedMachining& feature,
+                                                   ViewMirror mirror);
+
 /// New values; unset members stay. A member the operation does not have (diameter of a groove,
 /// width of a hole, ...) is refused.
 struct MachiningValues {
@@ -181,6 +203,45 @@ core::Result<project::Command> setMachiningDistanceCommand(const project::Projec
                                                            const project::Resolved& resolved, ProjectionView view,
                                                            const ProjectedMachining& feature, ViewSide side,
                                                            double distance);
+
+// --- copying to another panel --------------------------------------------------------------------
+
+/// What planMachiningCopy() would add to the target panel.
+struct MachiningCopy {
+    std::vector<project::PanelOperation> operations;  ///< New operations (ids of the source).
+    std::vector<ProjectedMachining> features;         ///< The same as they would be seen in the view.
+    int alreadyThere = 0;                             ///< Operations left out: the target has the same ones.
+    std::optional<Axis> mirrorAxis;                   ///< Project axis the machining was mirrored along.
+};
+
+/// All user machining of the part `sourcePartId` placed on the part `targetPartId` (free panels or
+/// parts of cabinets; of a cabinet part all machining counts, as after its conversion to panels).
+///
+/// NOT MIRRORED: every operation goes into the face with the same outward direction in the project,
+/// at the same distances from the corner of the panels that is lower left in the view and nearest to
+/// the viewer.
+///
+/// MIRRORED: the two panels are taken as a mirrored pair. The mirror plane is square to the project
+/// axis along which the panels stand furthest apart: cabinet sides are mirrored left to right
+/// (holes of the inner face go to the inner face of the other side, in every view), a pair of doors
+/// side by side likewise (their backs keep facing back, distances from the outer edges are kept), a
+/// bottom and a top are mirrored up and down. Along that axis the distances count from the opposite
+/// ends, along the others as above.
+///
+/// Edge machining in the middle of the thickness stays in the middle on another thickness. An
+/// operation the target already has is left out. Refused, naming the first operation that does not
+/// fit: outside the target, too deep, running into its holes, or in a board face where the target
+/// has an edge (or the reverse).
+core::Result<MachiningCopy> planMachiningCopy(const project::Project& project, const project::Resolved& resolved,
+                                              ProjectionView view, const std::string& sourcePartId,
+                                              const std::string& targetPartId, bool mirrored);
+
+/// planMachiningCopy() as one command on the free panel `targetItemId`. Refused too when nothing new
+/// would be added.
+core::Result<project::Command> copyMachiningToCommand(const project::Project& project,
+                                                      const project::Resolved& resolved, ProjectionView view,
+                                                      const std::string& sourcePartId, const std::string& targetItemId,
+                                                      bool mirrored);
 
 // --- cabinet parts -------------------------------------------------------------------------------
 

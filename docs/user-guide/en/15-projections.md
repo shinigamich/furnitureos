@@ -109,7 +109,10 @@ These tools work on a panel seen face-on. Each use is one undo step.
 * **Opening circle** (in the **Shape** list): click the centre and type the diameter, or click a point of the circle.
 * **Shape ▸ Reset shape**: back to a plain rectangle.
 
-To delete an opening, click inside it with **Select** and press Del. Openings cannot be moved: delete and draw again.
+To delete an opening, click inside it with **Select** and press Del. A selected opening is
+moved, copied, mirrored and changed like [machining](#machining): drag it, click a distance to an edge, or double-click
+to type its width, height and corner radius, or its diameter (the centre stays). It must stay inside the panel and
+apart from other openings.
 What does not fit is refused with the reason in the status bar, for example a radius larger than the corner allows.
 
 ## Machining
@@ -134,7 +137,18 @@ To change machining, take **Select** (Esc after placing keeps the new hole selec
 * drag it to move it (only a selected hole moves; otherwise the drag moves the panel). Arrow keys move it by 1 mm,
   Shift: 10 mm. A hole in the middle of a board edge stays in the middle while **centred** is on;
 * double-click it to type its diameter, depth (0 = through), pitch and count, or width, or corner radius;
-* Del deletes it. A hole row is moved, changed and deleted as a whole.
+* Del deletes it. A hole row is moved, copied, changed and deleted as a whole;
+* Ctrl+drag places a copy;
+* **Mirror ↔** / **Mirror ↕** (in the tool bar while something is selected, and in the **Machining** list) add a mirrored
+  copy about the middle of the panel: the second row of shelf-pin holes, the second hinge cup. A hole on the middle line is
+  refused.
+
+**Copy machining to…** (in the **Machining** list) copies all holes, grooves and pockets of the selected panel to the panel
+you click; the result shows before the click. **mirrored** (on at first) is for a pair, such as the two sides of a cabinet:
+what is drilled into the inner face of one goes into the inner face of the other, at the same height and depth. Switched
+off, the machining goes to the face turned the same way, at the same distances from the lower left corner of the view and
+from the side nearest to you. What the target already has is left out. If one operation does not fit, nothing is copied and
+the message names it. Openings, and the holes of joints between free panels, are not copied.
 
 **Parts of a cabinet** can be shaped and drilled too. The cabinet is first converted to free panels, as when resizing a
 part: you are asked once per session, and one **Undo** takes back both the change and the conversion.

@@ -2,7 +2,8 @@
 #pragma once
 /// \file
 /// Shaping a FREE PANEL directly in a Projections view (widget-free): round or chamfer a
-/// corner, notch a side or corner, add and remove through openings, back to a rectangle.
+/// corner, notch a side or corner, add, move, resize, copy, mirror and remove through openings,
+/// back to a rectangle.
 ///
 /// All points, rectangles and tolerances are in VIEW coordinates (projection_edit.hpp toView),
 /// mm. The panel must be flat and seen face-on with its sides square to the view; cabinet
@@ -17,12 +18,14 @@
 /// first), like the RoundedCorners outline. A change that puts machining of the panel into a
 /// removed area is refused with the engine's message.
 #include "fos/app/projection_edit.hpp"
+#include "fos/app/projection_machining.hpp"
 #include "fos/core/result.hpp"
 #include "fos/geometry/rect.hpp"
 #include "fos/geometry/vec.hpp"
 #include "fos/project/commands.hpp"
 #include "fos/project/resolve.hpp"
 
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -78,6 +81,60 @@ core::Result<project::Command> cutoutCircleCommand(const project::Project& proje
 /// The opening under `viewPoint` (inside it or within `tolerance` of its edge), nearest panel first.
 std::optional<ShapeCutout> cutoutAt(const project::Resolved& resolved, const Projection& projection,
                                     geometry::Vec2 viewPoint, double tolerance = 0.0);
+
+enum class CutoutForm {
+    Rectangle,  ///< Also with rounded corners.
+    Circle,
+    Other,      ///< A free contour: it can be moved, but has no size to type.
+};
+
+/// An opening and its distances to the edges of the panel's view rectangle, mm. A round opening is
+/// measured from its centre, any other one from the side that faces the edge.
+struct CutoutOffsets {
+    CutoutForm form = CutoutForm::Rectangle;
+    geometry::Rect2 rect;     ///< Exact view rectangle of the opening.
+    double cornerRadius = 0;  ///< Rectangles.
+    std::array<double, 4> distance{};     ///< Indexed by ViewSide.
+    std::array<geometry::Vec2, 4> from{}; ///< Where each distance starts on the opening.
+    double at(ViewSide side) const noexcept { return distance[static_cast<std::size_t>(side)]; }
+};
+
+/// Opening `index` of the part `partId` (free panel or cabinet part) seen face-on in `view`.
+core::Result<CutoutOffsets> cutoutOffsets(const project::Project& project, const project::Resolved& resolved,
+                                          ProjectionView view, const std::string& partId, std::size_t index);
+
+/// Moves an opening by the view translation `delta`. A coordinate that does not change keeps its
+/// expression. This and the commands below refuse an opening that would not stay strictly inside
+/// the outline and apart from the other openings, or would reach machining of the panel.
+core::Result<project::Command> moveCutoutCommand(const project::Project& project, const project::Resolved& resolved,
+                                                 ProjectionView view, const ShapeCutout& cutout, geometry::Vec2 delta);
+
+/// Moves the opening so that CutoutOffsets::at(side) becomes `distance`.
+core::Result<project::Command> setCutoutDistanceCommand(const project::Project& project,
+                                                        const project::Resolved& resolved, ProjectionView view,
+                                                        const ShapeCutout& cutout, ViewSide side, double distance);
+
+/// New sizes, unset members stay: width and height as seen in the view and the corner radius of a
+/// rectangle, or the diameter of a circle.
+struct CutoutSize {
+    std::optional<double> width{}, height{}, cornerRadius{}, diameter{};
+};
+/// Changes the size of an opening about its centre. Refused: a size its form does not have.
+core::Result<project::Command> setCutoutSizeCommand(const project::Project& project, const project::Resolved& resolved,
+                                                    ProjectionView view, const ShapeCutout& cutout,
+                                                    const CutoutSize& size);
+
+/// A command that adds an opening, and the index the opening gets.
+struct CutoutPlan {
+    project::Command command;
+    std::size_t index = 0;
+};
+/// A copy of the opening moved by `delta`.
+core::Result<CutoutPlan> copyCutoutCommand(const project::Project& project, const project::Resolved& resolved,
+                                           ProjectionView view, const ShapeCutout& cutout, geometry::Vec2 delta);
+/// A copy mirrored about the middle of the panel (refused for an opening across the middle line).
+core::Result<CutoutPlan> mirrorCutoutCommand(const project::Project& project, const project::Resolved& resolved,
+                                             ProjectionView view, const ShapeCutout& cutout, ViewMirror mirror);
 
 core::Result<project::Command> removeCutoutCommand(const project::Project& project, const ShapeCutout& cutout);
 

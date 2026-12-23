@@ -4,6 +4,7 @@
 // grouped toolbar. main() is in gui_smoke_tests.cpp. With FOS_PROJECTION_SHOTS=<dir> it also saves
 // screenshots of the tools.
 #include "value_box.hpp"
+#include "fos/app/panel_tools.hpp"
 #include "fos/app/projection_edit.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/templates.hpp"
@@ -24,6 +25,7 @@
 #include <QImage>
 #include <QLabel>
 #include <QMenu>
+#include <QMouseEvent>
 #include <QSpinBox>
 #include <QStatusBar>
 #include <QTabWidget>
@@ -96,6 +98,19 @@ struct Ui {
     void click(Vec2 uv, Qt::KeyboardModifiers mods = Qt::NoModifier) {
         QTest::mouseMove(c, px(c, uv));
         QTest::mouseClick(c, Qt::LeftButton, mods, px(c, uv));
+        settle(20);
+    }
+    /// Mouse move with the button (and `mods`) held; QTest::mouseMove knows no modifiers.
+    void dragMove(QPoint to, Qt::KeyboardModifiers mods) {
+        QMouseEvent e(QEvent::MouseMove, QPointF(to), QPointF(c->mapToGlobal(to)), Qt::NoButton, Qt::LeftButton, mods);
+        QApplication::sendEvent(c, &e);
+    }
+    void copyDrag(Vec2 a, Vec2 b) {
+        const QPoint from = px(c, a), to = px(c, b);
+        QTest::mousePress(c, Qt::LeftButton, Qt::ControlModifier, from);
+        dragMove(from + (to - from) / 2, Qt::ControlModifier);
+        dragMove(to, Qt::ControlModifier);
+        QTest::mouseRelease(c, Qt::LeftButton, Qt::ControlModifier, to);
         settle(20);
     }
     void drag(Vec2 a, Vec2 b) {
@@ -699,6 +714,11 @@ TEST(ProjectionMachiningGui, ToolbarFits1366AndGroupsRememberTheLastTool) {
                                    std::to_string(bar->sizeHint().width()) + " of " + std::to_string(bar->width());
             EXPECT_LE(bar->sizeHint().width() + 16, bar->width()) << at; // room for wider fonts
             for (QToolButton* b : bar->findChildren<QToolButton*>()) {
+                // The buttons for a selected feature show only with one (SelectedFeatureButtonsFit1366).
+                if (b->parentWidget()->objectName() == QLatin1String("projectionFeatureBar")) {
+                    EXPECT_FALSE(b->isVisible()) << at;
+                    continue;
+                }
                 const bool overflow = b->objectName() == QLatin1String("qt_toolbar_ext_button");
                 EXPECT_EQ(b->isVisible(), !overflow) << b->objectName().toStdString() << ", " << at;
             }
@@ -717,6 +737,262 @@ TEST(ProjectionMachiningGui, ToolbarFits1366AndGroupsRememberTheLastTool) {
     settle();
     EXPECT_EQ(ui.ctl().tool(), ProjectionTool::Notch);
     ui.ctl().setTool(ProjectionTool::RoundCorner);
+}
+
+void expectOpening(Ui& ui, std::size_t k, Rect2 r) {
+    ASSERT_GT(ui.c->openings().size(), k) << ui.status();
+    const Rect2 now = ui.c->openings()[k].rect;
+    EXPECT_NEAR(now.min.x, r.min.x, 1e-6) << ui.status();
+    EXPECT_NEAR(now.min.y, r.min.y, 1e-6) << ui.status();
+    EXPECT_NEAR(now.max.x, r.max.x, 1e-6) << ui.status();
+    EXPECT_NEAR(now.max.y, r.max.y, 1e-6) << ui.status();
+}
+
+TEST(ProjectionMachiningGui, OpeningsMoveLikeMachining) {
+    Ui ui;
+    ui.s().newProject();
+    drawFront(ui, {{0, 0}, {600, 400}});
+    ui.frame();
+    ui.key(Qt::Key_N, Qt::ShiftModifier);
+    ui.drag({100, 100}, {250, 200});
+    ui.key(Qt::Key_S);
+    ui.click({150, 150});
+    ASSERT_NE(ui.c->selectedOpening(), nullptr);
+    // From its sides to the panel edges: 100 left, 350 right, 100 below, 200 above.
+    ui.c->repaint();
+    std::vector<double> shown;
+    for (const auto& d : ui.c->dimensions())
+        if (d.editable && d.apply) shown.push_back(std::round(d.value));
+    std::sort(shown.begin(), shown.end());
+    EXPECT_EQ(shown, (std::vector<double>{100, 100, 200, 350}));
+    ASSERT_TRUE(ui.clickDistance(350));
+    ui.type("50");
+    expectOpening(ui, 0, {{400, 100}, {550, 200}});
+    ASSERT_NE(ui.c->selectedOpening(), nullptr); // stays selected
+
+    ui.drag({475, 150}, {375, 200});
+    expectOpening(ui, 0, {{300, 150}, {450, 250}});
+    EXPECT_NEAR(ui.c->projection().parts.front().rect.min.x, 0, 1e-9); // the panel stays
+    ui.undo(); // one step
+    expectOpening(ui, 0, {{400, 100}, {550, 200}});
+    ui.key(Qt::Key_Left);
+    ui.key(Qt::Key_Up, Qt::ShiftModifier);
+    expectOpening(ui, 0, {{399, 110}, {549, 210}});
+
+    // The shift typed during the drag wins over the mouse.
+    const QPoint from = px(ui.c, {450, 150});
+    QTest::mousePress(ui.c, Qt::LeftButton, Qt::NoModifier, from);
+    ui.dragMove(from + QPoint(-30, 0), Qt::NoModifier);
+    ASSERT_TRUE(ui.c->entryOpen());
+    QTest::keyClicks(ui.c, QStringLiteral("-99"));
+    ui.key(Qt::Key_Tab);
+    ui.type("40");
+    QTest::mouseRelease(ui.c, Qt::LeftButton, Qt::NoModifier, from + QPoint(-30, 0));
+    settle();
+    expectOpening(ui, 0, {{300, 150}, {450, 250}});
+
+    // Double-click: 100 x 60 with radius 10 about the centre (375, 200).
+    QTest::mouseDClick(ui.c, Qt::LeftButton, Qt::NoModifier, px(ui.c, {375, 200}));
+    settle();
+    ASSERT_TRUE(ui.c->entryOpen());
+    ASSERT_EQ(ui.c->entryFields().size(), 3u);
+    QTest::keyClicks(ui.c, QStringLiteral("100"));
+    ui.key(Qt::Key_Tab);
+    QTest::keyClicks(ui.c, QStringLiteral("60"));
+    ui.key(Qt::Key_Tab);
+    ui.type("10");
+    expectOpening(ui, 0, {{325, 170}, {425, 230}});
+    EXPECT_NEAR(std::fabs(geometry::signedArea(ui.c->openings()[0].polygon)), 6000 - 100 * (4 - std::numbers::pi), 20);
+
+    // Out of the panel: refused, nothing changes.
+    const auto rev = ui.s().revision();
+    ui.drag({375, 200}, {30, 200});
+    EXPECT_EQ(ui.s().revision(), rev);
+    EXPECT_NE(ui.status().find("completely inside"), std::string::npos) << ui.status();
+
+    // Ctrl+drag copies; the copy is selected and mirrored to the left.
+    ui.copyDrag({375, 200}, {475, 300});
+    expectOpening(ui, 0, {{325, 170}, {425, 230}});
+    expectOpening(ui, 1, {{425, 270}, {525, 330}});
+    ASSERT_NE(ui.c->selectedOpening(), nullptr);
+    EXPECT_EQ(ui.c->selectedOpening()->index, 1);
+    action(ui, "actionProjMirrorFeatureH")->trigger();
+    settle();
+    expectOpening(ui, 2, {{75, 270}, {175, 330}});
+    EXPECT_EQ(ui.c->selectedOpening()->index, 2);
+
+    // A round opening: one diameter.
+    action(ui, "actionProjOpeningCircle")->trigger();
+    ui.c->setFocus();
+    ui.click({150, 120});
+    ui.type("80");
+    ui.key(Qt::Key_S);
+    QTest::mouseDClick(ui.c, Qt::LeftButton, Qt::NoModifier, px(ui.c, {150, 120}));
+    settle();
+    ASSERT_EQ(ui.c->entryFields().size(), 1u);
+    ui.type("50");
+    ASSERT_EQ(ui.c->openings().size(), 4u);
+    EXPECT_NEAR(ui.c->openings()[3].rect.width(), 50, 0.5) << ui.status();
+    EXPECT_NEAR(ui.c->openings()[3].rect.center().x, 150, 0.5);
+}
+
+TEST(ProjectionMachiningGui, CtrlDragCopiesAndMirrorAddsTheSecondOne) {
+    Ui ui;
+    ui.s().newProject();
+    const std::string id = drawFront(ui, {{0, 0}, {600, 400}});
+    ui.frame();
+    auto* bar = ui.ws->toolBar()->findChild<QWidget*>(QStringLiteral("projectionFeatureBar"));
+    ASSERT_NE(bar, nullptr);
+    ui.key(Qt::Key_D);
+    ui.click({100, 50});
+    EXPECT_FALSE(bar->isVisible());
+    ui.key(Qt::Key_Escape);
+    settle();
+    EXPECT_TRUE(bar->isVisible());
+
+    ui.copyDrag({100, 50}, {200, 150});
+    ASSERT_EQ(ops(ui, id).size(), 2u) << ui.status();
+    EXPECT_NEAR(features(ui)[0].centre.x, 100, 1e-6);
+    ASSERT_TRUE(ui.c->selectedMachining().has_value());
+    EXPECT_NEAR(ui.c->selectedMachining()->centre.x, 200, 1e-6);
+    EXPECT_NEAR(ui.c->selectedMachining()->centre.y, 150, 1e-6);
+    ui.undo(); // one step
+    EXPECT_EQ(ops(ui, id).size(), 1u);
+
+    ui.click({100, 50});
+    QToolButton* mirror = nullptr;
+    for (QToolButton* b : bar->findChildren<QToolButton*>())
+        if (b->defaultAction() == action(ui, "actionProjMirrorFeatureV")) mirror = b;
+    ASSERT_NE(mirror, nullptr);
+    QTest::mouseClick(mirror, Qt::LeftButton);
+    settle();
+    ASSERT_EQ(ops(ui, id).size(), 2u) << ui.status();
+    EXPECT_NEAR(ui.c->selectedMachining()->centre.x, 100, 1e-6);
+    EXPECT_NEAR(ui.c->selectedMachining()->centre.y, 350, 1e-6);
+
+    // On the middle line the copy would coincide.
+    ASSERT_TRUE(ui.clickDistance(350)); // to the bottom edge
+    ui.type("200");
+    const auto rev = ui.s().revision();
+    action(ui, "actionProjMirrorFeatureV")->trigger();
+    settle();
+    EXPECT_EQ(ui.s().revision(), rev);
+    EXPECT_NE(ui.status().find("middle line"), std::string::npos) << ui.status();
+    // Without a selected feature there is nothing to mirror.
+    ui.key(Qt::Key_Escape);
+    EXPECT_FALSE(action(ui, "actionProjMirrorFeatureV")->isEnabled());
+    EXPECT_FALSE(bar->isVisible());
+}
+
+/// A free vertical side panel 18 thick, `height` x `depth`, with its lower front left corner at `x`.
+std::string addSide(Ui& ui, double x, double height, double depth) {
+    AddPanelRequest r;
+    r.length = height;
+    r.width = depth;
+    r.orientation = furniture::PanelOrientation::VerticalSide;
+    r.materialId = project::defaults::kParticleboard18;
+    const auto id = applyAddPanel(ui.s(), r);
+    EXPECT_TRUE(id.ok());
+    EXPECT_TRUE(ui.s().execute(project::commands::setPlacement(id.value(), geometry::Transform::translation({x, 0, 0}))).ok());
+    return id.value();
+}
+/// A hole into the face of the side `id` that looks to the right, `y` from the front, `z` up.
+void drillRight(Ui& ui, const std::string& id, double y, double z) {
+    const auto plan = addHoleCommand(ui.s().project(), *ui.s().resolved(), ProjectionView::Right, id, {y, z}, {6, 11, false});
+    ASSERT_TRUE(plan.ok()) << plan.error().message;
+    ASSERT_TRUE(ui.s().execute(plan.value().command).ok());
+}
+
+TEST(ProjectionMachiningGui, CopyMachiningToTheOtherSide) {
+    Ui ui;
+    ui.s().newProject();
+    const std::string left = addSide(ui, 0, 700, 400), right = addSide(ui, 782, 700, 400), third = addSide(ui, 1000, 700, 400);
+    drillRight(ui, left, 37, 100);
+    ui.frame(0.8, {500, 350});
+    ui.s().selectItem(left);
+    action(ui, "actionProjCopyMachining")->trigger();
+    ui.c->setFocus();
+    settle();
+    ASSERT_EQ(ui.ctl().tool(), ProjectionTool::CopyMachining);
+    EXPECT_TRUE(ui.ws->machiningOptionsBar()->copyMirrored()->isVisible());
+    ui.ws->machiningOptionsBar()->copyMirrored()->setChecked(true);
+    ui.move({791, 300});
+    ASSERT_TRUE(ui.c->machiningCopy().has_value()); // shown before the click
+    EXPECT_EQ(ui.c->machiningCopy()->features.size(), 1u);
+    ui.click({791, 300});
+    ASSERT_EQ(ops(ui, right).size(), 1u) << ui.status();
+    // The inner face A of the right side, 100 up and 37 from the front.
+    const auto hole = std::get<domain::Hole>(ops(ui, right)[0].shape);
+    EXPECT_EQ(hole.face, domain::Face::A);
+    EXPECT_NEAR(hole.u, 100, 1e-6);
+    EXPECT_NEAR(hole.v, 37, 1e-6);
+    EXPECT_EQ(ui.s().selection().itemId, left); // ready for the next panel
+    ui.ws->machiningOptionsBar()->copyMirrored()->setChecked(false);
+    ui.click({1009, 300});
+    ASSERT_EQ(ops(ui, third).size(), 1u) << ui.status();
+    EXPECT_EQ(std::get<domain::Hole>(ops(ui, third)[0].shape).face, domain::Face::B);
+    const auto rev = ui.s().revision();
+    ui.click({1009, 300}); // the same again adds nothing
+    EXPECT_EQ(ui.s().revision(), rev);
+    EXPECT_NE(ui.status().find("already"), std::string::npos) << ui.status();
+    ui.undo();
+    EXPECT_TRUE(ops(ui, third).empty());
+    EXPECT_EQ(ops(ui, right).size(), 1u);
+    ui.key(Qt::Key_Escape);
+    EXPECT_EQ(ui.ctl().tool(), ProjectionTool::Select);
+}
+
+TEST(ProjectionMachiningGui, CopyMachiningConvertsTheTargetCabinetInOneStep) {
+    Ui ui;
+    ASSERT_TRUE(ui.s().newFromTemplate(TemplateKind::BaseCabinet, TemplateSize{800, 820, 560}).ok());
+    const std::string cabinet = ui.s().project().items.front().id();
+    ui.ctl().setConvertConfirmation([](const QString&) { return true; });
+    std::string rightPart;
+    Rect2 r;
+    for (const auto& p : projectParts(ui.s(), ProjectionView::Front).parts)
+        if (p.role == domain::PartRole::Side && p.rect.min.x > 700) rightPart = p.partId, r = p.rect;
+    ASSERT_FALSE(rightPart.empty());
+    const auto count = [&] { return ui.s().findPart(rightPart)->operations.size(); };
+    const std::size_t before = count();
+    const std::string side = addSide(ui, -300, 700, 500);
+    drillRight(ui, side, 250, 400);
+    ui.frame(0.7, {300, 410});
+    ui.s().selectItem(side);
+    ui.ctl().setTool(ProjectionTool::CopyMachining);
+    ui.ctl().setToolValues({});
+    settle();
+    // The doors stand in front of the side: the board seen edge-on like the source is meant.
+    ui.click({r.center().x, r.center().y});
+    EXPECT_FALSE(project::canExplode(ui.s().project(), cabinet)) << ui.status();
+    EXPECT_EQ(count(), before + 1);
+    ui.undo();
+    EXPECT_TRUE(project::canExplode(ui.s().project(), cabinet));
+    EXPECT_EQ(count(), before);
+}
+
+TEST(ProjectionMachiningGui, SelectedFeatureButtonsFit1366) {
+    for (const bool ukrainian : {false, true}) {
+        QTranslator translator;
+        if (ukrainian) {
+            ASSERT_TRUE(loadUkrainian(translator));
+            QCoreApplication::installTranslator(&translator);
+        }
+        Ui ui(QSize(1366, 768));
+        ui.s().newProject();
+        drawFront(ui, {{0, 0}, {600, 400}});
+        ui.frame();
+        ui.key(Qt::Key_D);
+        ui.click({100, 50});
+        ui.key(Qt::Key_Escape);
+        settle(60);
+        QToolBar* bar = ui.ws->toolBar();
+        EXPECT_LE(bar->sizeHint().width() + 16, bar->width()) << (ukrainian ? "uk" : "en");
+        int shown = 0;
+        for (QToolButton* b : bar->findChild<QWidget*>(QStringLiteral("projectionFeatureBar"))->findChildren<QToolButton*>())
+            shown += b->isVisible() ? 1 : 0;
+        EXPECT_EQ(shown, 3);
+        QCoreApplication::removeTranslator(&translator);
+    }
 }
 
 void shot(QWidget* w, const QString& dir, const char* name) {
@@ -812,6 +1088,57 @@ TEST(ProjectionMachiningGui, Screenshots) {
         m->menu()->popup(m->mapToGlobal(QPoint(0, m->height())));
         settle(150);
         m->menu()->grab().save(QDir(dir).filePath(QStringLiteral("w2-machining-menu.png")));
+        m->menu()->hide();
+    }
+}
+
+TEST(ProjectionMachiningGui, ScreenshotsOfOpeningsAndCopies) {
+    const QString dir = qEnvironmentVariable("FOS_PROJECTION_SHOTS");
+    if (dir.isEmpty()) GTEST_SKIP() << "FOS_PROJECTION_SHOTS not set";
+    QDir().mkpath(dir);
+    QTranslator translator;
+    if (qEnvironmentVariableIsSet("FOS_PROJECTION_QM_DIR") && loadUkrainian(translator))
+        QCoreApplication::installTranslator(&translator);
+    Ui ui(QSize(1366, 768));
+    const auto save = [&](const char* name) {
+        settle(150);
+        ui.w.grab().save(QDir(dir).filePath(QStringLiteral("w3-%1.png").arg(QString::fromLatin1(name))));
+    };
+    ui.s().newProject();
+    drawFront(ui, {{0, 0}, {600, 400}});
+    ui.frame(1.1, {300, 200});
+    ui.ctl().setTool(ProjectionTool::OpeningRect);
+    ui.drag({180, 120}, {420, 260});
+    ui.key(Qt::Key_S);
+    ui.click({300, 200});
+    ui.move({300, 200});
+    save("opening-selected");
+    ui.undo();
+    ui.ctl().setTool(ProjectionTool::HoleRow);
+    ui.click({100, 37});
+    ui.click({300, 37});
+    ui.ctl().setTool(ProjectionTool::Pocket);
+    ui.drag({60, 120}, {140, 180});
+    ui.key(Qt::Key_S);
+    ui.click({100, 150});
+    ui.ctl().mirrorSelectedFeature(ProjectionView::Front, ViewMirror::LeftRight);
+    ui.click({100, 37});
+    ui.ctl().mirrorSelectedFeature(ProjectionView::Front, ViewMirror::TopBottom);
+    save("mirrored-machining");
+
+    ui.s().newProject();
+    const std::string left = addSide(ui, 0, 700, 400);
+    addSide(ui, 782, 700, 400);
+    for (const double z : {100.0, 300.0, 332.0, 364.0, 600.0}) drillRight(ui, left, 37, z);
+    ui.frame(0.75, {400, 350});
+    ui.s().selectItem(left);
+    ui.ctl().setTool(ProjectionTool::CopyMachining);
+    ui.move({791, 300});
+    save("copy-machining-to");
+    if (auto* m = ui.ws->toolBar()->findChild<QToolButton*>(QStringLiteral("projectionMachiningGroup"))) {
+        m->menu()->popup(m->mapToGlobal(QPoint(0, m->height())));
+        settle(150);
+        m->menu()->grab().save(QDir(dir).filePath(QStringLiteral("w3-machining-menu.png")));
         m->menu()->hide();
     }
 }

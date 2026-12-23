@@ -454,5 +454,292 @@ TEST(ProjectionMachining, ConvertAndEditIsOneStep) {
     expectRefused(convertAndEditCommand(p.s.project(), p.flat, "x", {}), "cannot be converted");
 }
 
+/// The feature of operation `op` (its first hole for a row).
+ProjectedMachining feature(const Panels& p, const std::string& id, PV view, const std::string& op) {
+    for (const auto& f : p.features(id, view))
+        if (f.userOperationId == op) return f;
+    ADD_FAILURE() << "no operation " << op;
+    return {};
+}
+
+TEST(ProjectionMachining, CopyFeature) {
+    Panels p;
+    run(p.s, addHoleCommand(p.s.project(), p.r(), PV::Top, p.flat, {150, 90}, {5, 13, false})); // A (50, 40)
+    const auto hole = p.one(p.flat, PV::Top);
+    const auto copy = copyMachiningCommand(p.s.project(), p.r(), PV::Top, hole, {32, 10});
+    ASSERT_TRUE(copy.ok()) << copy.error().message;
+    EXPECT_EQ(copy.value().userOperationId, "u2");
+    run(p.s, copy);
+    ASSERT_EQ(p.ops(p.flat).size(), 2u);
+    expectHole(opAs<domain::Hole>(p, p.flat, 0), Face::A, 50, 40);
+    expectHole(opAs<domain::Hole>(p, p.flat, 1), Face::A, 82, 50);
+    ASSERT_TRUE(p.s.undo().ok());
+    EXPECT_EQ(p.ops(p.flat).size(), 1u);
+    expectRefused(copyMachiningCommand(p.s.project(), p.r(), PV::Top, hole, {0, 0}), "coincide");
+    expectRefused(copyMachiningCommand(p.s.project(), p.r(), PV::Top, hole, {4, 0}), "run into"); // Ø5, 4 mm apart
+    expectRefused(copyMachiningCommand(p.s.project(), p.r(), PV::Top, hole, {-49, 0}), "does not fit");
+    // A row is copied as a whole.
+    run(p.s, addHoleRowCommand(p.s.project(), p.r(), PV::Top, p.flat, {150, 150}, {200, 150}, 32, 3, {}));
+    run(p.s, copyMachiningCommand(p.s.project(), p.r(), PV::Top, feature(p, p.flat, PV::Top, "u2"), {0, 64}));
+    const auto row = opAs<project::HoleRow>(p, p.flat, 2);
+    EXPECT_NEAR(row.u, 50, 1e-6);
+    EXPECT_NEAR(row.v, 164, 1e-6);
+    EXPECT_EQ(row.count, 3);
+}
+
+TEST(ProjectionMachining, MirrorAboutTheMiddleOfThePanel) {
+    // 600 x 300, top view: u = X - 100, v = Y - 50.
+    Panels p;
+    run(p.s, addHoleCommand(p.s.project(), p.r(), PV::Top, p.flat, {150, 90}, {5, 13, false}));
+    run(p.s, mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, p.one(p.flat, PV::Top), ViewMirror::LeftRight));
+    expectHole(opAs<domain::Hole>(p, p.flat, 1), Face::A, 550, 40);
+    run(p.s, mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, feature(p, p.flat, PV::Top, "u1"), ViewMirror::TopBottom));
+    expectHole(opAs<domain::Hole>(p, p.flat, 2), Face::A, 50, 260);
+    // Again: the panel has that hole already.
+    expectRefused(mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, feature(p, p.flat, PV::Top, "u1"),
+                                         ViewMirror::LeftRight),
+                  "coincide");
+}
+
+TEST(ProjectionMachining, MirrorOnTheAxisIsRefused) {
+    Panels p;
+    run(p.s, addHoleCommand(p.s.project(), p.r(), PV::Top, p.flat, {400, 90}, {5, 13, false})); // u = 300 of 600
+    const auto rev = p.s.revision();
+    expectRefused(mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, p.one(p.flat, PV::Top), ViewMirror::LeftRight),
+                  "middle line");
+    EXPECT_EQ(p.s.revision(), rev);
+    EXPECT_TRUE(mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, p.one(p.flat, PV::Top), ViewMirror::TopBottom).ok());
+    // 2 mm beside it: 298 and 302, Ø5 holes overlap.
+    run(p.s, moveMachiningCommand(p.s.project(), p.r(), PV::Top, p.one(p.flat, PV::Top), {-2, 0}));
+    expectRefused(mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, p.one(p.flat, PV::Top), ViewMirror::LeftRight),
+                  "run into");
+}
+
+TEST(ProjectionMachining, MirroredHoleRowHasExactlyMirroredHoles) {
+    Panels p;
+    // u = 50, 82, 114, 146, 178, v = 37.
+    run(p.s, addHoleRowCommand(p.s.project(), p.r(), PV::Top, p.flat, {150, 87}, {200, 87}, 32, 5, {}));
+    run(p.s, mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, p.features(p.flat, PV::Top)[2], ViewMirror::LeftRight));
+    const auto row = opAs<project::HoleRow>(p, p.flat, 1);
+    EXPECT_NEAR(row.u, 600 - 178, 1e-6);
+    EXPECT_NEAR(row.v, 37, 1e-6);
+    EXPECT_EQ(row.count, 5);
+    const auto f = p.features(p.flat, PV::Top);
+    ASSERT_EQ(f.size(), 10u);
+    const double mirrored[] = {550, 518, 486, 454, 422}; // images of the holes 1 to 5
+    for (std::size_t k = 0; k < 5; ++k) EXPECT_NEAR(f[5 + 4 - k].centre.x - 100, mirrored[k], 1e-6);
+    // Across its direction it keeps its places along it: v = 300 - 37.
+    run(p.s, mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, f[0], ViewMirror::TopBottom));
+    EXPECT_NEAR(opAs<project::HoleRow>(p, p.flat, 2).u, 50, 1e-6);
+    EXPECT_NEAR(opAs<project::HoleRow>(p, p.flat, 2).v, 263, 1e-6);
+}
+
+TEST(ProjectionMachining, MirrorGroovePocketAndEdgeHoles) {
+    Panels p;
+    run(p.s, addGrooveCommand(p.s.project(), p.r(), PV::Top, p.flat, {120, 80}, {320, 80}, {4, 8, false})); // u 20..220, v 30
+    run(p.s, mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, feature(p, p.flat, PV::Top, "u1"), ViewMirror::LeftRight));
+    const auto g = feature(p, p.flat, PV::Top, "u2");
+    EXPECT_NEAR(g.rect.min.x, 100 + 380, 1e-6);
+    EXPECT_NEAR(g.rect.max.x, 100 + 580, 1e-6);
+    EXPECT_NEAR(g.centre.y, 80, 1e-6);
+    run(p.s, addPocketCommand(p.s.project(), p.r(), PV::Top, p.flat, {{200, 150}, {300, 190}}, {})); // u 100..200, v 100..140
+    run(p.s, mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, feature(p, p.flat, PV::Top, "u3"), ViewMirror::TopBottom));
+    const auto k = opAs<project::RectPocket>(p, p.flat, 3);
+    EXPECT_NEAR(k.u, 100, 1e-6);
+    EXPECT_NEAR(k.v, 160, 1e-6);
+    // A dowel hole of edge W1 (x = 0), 40 from the front: to W2, or to 260 on the same edge.
+    run(p.s, addHoleCommand(p.s.project(), p.r(), PV::Left, p.flat, {-90, 309}, {8, 30, false}));
+    run(p.s, mirrorMachiningCommand(p.s.project(), p.r(), PV::Top, feature(p, p.flat, PV::Top, "u5"), ViewMirror::LeftRight));
+    expectHole(opAs<domain::Hole>(p, p.flat, 5), Face::W2, 40, 9);
+    run(p.s, mirrorMachiningCommand(p.s.project(), p.r(), PV::Left, feature(p, p.flat, PV::Left, "u5"), ViewMirror::LeftRight));
+    expectHole(opAs<domain::Hole>(p, p.flat, 6), Face::W1, 260, 9);
+    expectRefused(mirrorMachiningCommand(p.s.project(), p.r(), PV::Left, feature(p, p.flat, PV::Left, "u5"),
+                                         ViewMirror::TopBottom),
+                  "across its thickness");
+}
+
+/// The sides of a cabinet 800 wide: left x[0,18], right x[782,800], both 700 high (part length,
+/// along Z) and 400 deep (part width, along Y, the front at y = 0). Face A looks to -X, B to +X: the
+/// inner faces are B of the left and A of the right side.
+struct Sides {
+    Panels p;
+    std::string left, right;
+    explicit Sides(double rightHeight = 700, double rightDepth = 400) {
+        left = addPanel(p.s, 700, 400, PanelOrientation::VerticalSide, {0, 0, 0});
+        right = addPanel(p.s, rightHeight, rightDepth, PanelOrientation::VerticalSide, {782, 0, 0});
+        // Right view: u = Y, v = Z looks at B. A hinge hole 37 from the front at Z = 100, and shelf pins
+        // at Z = 200, 232, 264.
+        run(p.s, addHoleCommand(p.s.project(), p.r(), PV::Right, left, {37, 100}, {5, 13, false}));
+        run(p.s, addHoleRowCommand(p.s.project(), p.r(), PV::Right, left, {37, 200}, {37, 300}, 32, 3, {5, 13, false}));
+    }
+    std::string part(const std::string& id) const { return p.r().model.findAssembly(domain::AssemblyId(id))->parts.front().id.str(); }
+    auto plan(PV view, bool mirrored) const {
+        return planMachiningCopy(p.s.project(), p.r(), view, part(left), part(right), mirrored);
+    }
+    auto copy(PV view, bool mirrored) const {
+        return copyMachiningToCommand(p.s.project(), p.r(), view, part(left), right, mirrored);
+    }
+};
+
+TEST(ProjectionMachining, MirroredPairOfSidesIsDrilledOnTheInnerFaces) {
+    // The same result from every view that shows the sides.
+    for (const PV view : {PV::Front, PV::Left, PV::Right, PV::Top, PV::Back}) {
+        SCOPED_TRACE(toString(view));
+        Sides s;
+        const auto plan = s.plan(view, true);
+        ASSERT_TRUE(plan.ok()) << plan.error().message;
+        EXPECT_EQ(plan.value().mirrorAxis, Axis::X);
+        EXPECT_EQ(plan.value().features.size(), 4u);
+        run(s.p.s, s.copy(view, true));
+        ASSERT_EQ(s.p.ops(s.right).size(), 2u);
+        expectHole(opAs<domain::Hole>(s.p, s.right, 0), Face::A, 100, 37);
+        const auto row = opAs<project::HoleRow>(s.p, s.right, 1);
+        EXPECT_EQ(row.face, Face::A);
+        EXPECT_EQ(row.axis, project::FaceAxis::U);
+        EXPECT_NEAR(row.u, 200, 1e-6);
+        EXPECT_NEAR(row.v, 37, 1e-6);
+        // Seen from the front the holes go into the board from its left, inner side: x 782 .. 795.
+        const auto f = feature(s.p, s.right, PV::Front, "u1");
+        EXPECT_NEAR(f.rect.min.x, 782, 1e-6);
+        EXPECT_NEAR(f.rect.max.x, 795, 1e-6);
+        EXPECT_EQ(s.p.ops(s.left).size(), 2u);
+        ASSERT_TRUE(s.p.s.undo().ok()); // one step
+        EXPECT_TRUE(s.p.ops(s.right).empty());
+    }
+}
+
+TEST(ProjectionMachining, NotMirroredKeepsTheFaceTurnedTheSameWay) {
+    Sides s;
+    run(s.p.s, s.copy(PV::Front, false));
+    expectHole(opAs<domain::Hole>(s.p, s.right, 0), Face::B, 100, 37); // B looks to +X: the outer face
+}
+
+TEST(ProjectionMachining, CopyCountsFromTheLowerLeftCornerNearestToTheViewer) {
+    // The right side is 720 high and 450 deep.
+    {
+        Sides s(720, 450);
+        run(s.p.s, s.copy(PV::Front, true)); // depth from the front edge, which is nearer to the viewer
+        expectHole(opAs<domain::Hole>(s.p, s.right), Face::A, 100, 37);
+    }
+    {
+        Sides s(720, 450);
+        run(s.p.s, s.copy(PV::Left, true)); // u = -Y: the left corner is the back, 400 - 37 = 363 away
+        expectHole(opAs<domain::Hole>(s.p, s.right), Face::A, 100, 450 - 363);
+    }
+}
+
+TEST(ProjectionMachining, MirroredCopyOntoATurnedPanel) {
+    Sides s;
+    // The right side turned by 180 degrees about Z, in the same place: X = 800 - x, Y = 400 - y.
+    // Now B is its inner face and the part's y counts from the back.
+    ASSERT_TRUE(s.p.s.execute(project::commands::setPlacement(
+                                  s.right, geometry::Transform::fromAxes({-1, 0, 0}, {0, -1, 0}, {800, 400, 0}))).ok());
+    run(s.p.s, s.copy(PV::Front, true));
+    expectHole(opAs<domain::Hole>(s.p, s.right, 0), Face::B, 100, 363);
+    EXPECT_NEAR(opAs<project::HoleRow>(s.p, s.right, 1).v, 363, 1e-6);
+}
+
+TEST(ProjectionMachining, CopyOntoAPanelWithLengthAndWidthExchanged) {
+    Panels p;
+    run(p.s, addHoleRowCommand(p.s.project(), p.r(), PV::Top, p.flat, {150, 90}, {200, 90}, 32, 5, {})); // u 50..178, v 40
+    run(p.s, addPocketCommand(p.s.project(), p.r(), PV::Top, p.flat, {{300, 150}, {400, 190}}, {}));     // u 200..300, v 100..140
+    // 300 x 600 turned by 90 degrees: X = 1400 - y, Y = 50 + x; the box is x[800,1400] y[50,350].
+    const std::string turned = addPanel(p.s, 300, 600, PanelOrientation::Horizontal, {0, 0, 0});
+    ASSERT_TRUE(p.s.execute(project::commands::setPlacement(
+                                turned, geometry::Transform::fromAxes({0, 1, 0}, {-1, 0, 0}, {1400, 50, 300}))).ok());
+    const std::string from = p.r().model.findAssembly(domain::AssemblyId(p.flat))->parts.front().id.str();
+    run(p.s, copyMachiningToCommand(p.s.project(), p.r(), PV::Top, from, turned, false));
+    // 50 .. 178 from the left: y = 600 - 50 .. 600 - 178; 40 from below: x = 40.
+    const auto row = opAs<project::HoleRow>(p, turned, 0);
+    EXPECT_EQ(row.axis, project::FaceAxis::V);
+    EXPECT_NEAR(row.u, 40, 1e-6);
+    EXPECT_NEAR(row.v, 422, 1e-6);
+    const auto k = opAs<project::RectPocket>(p, turned, 1);
+    EXPECT_NEAR(k.u, 100, 1e-6);
+    EXPECT_NEAR(k.v, 300, 1e-6); // 600 - 300
+    EXPECT_NEAR(k.sizeU, 40, 1e-6);
+    EXPECT_NEAR(k.sizeV, 100, 1e-6);
+}
+
+TEST(ProjectionMachining, PairOfDoorsAndEdgeMachiningAndGrooves) {
+    Panels p;
+    // Two fronts 600 x 400 side by side: x[1000,1600] and x[1603,2203]. A hinge cup in the back of the
+    // left one, 22.5 from its left (hinge) edge and 100 up: B (22.5, 100).
+    const std::string door = addPanel(p.s, 600, 400, PanelOrientation::VerticalFront, {1603, 20, 30});
+    run(p.s, addHoleCommand(p.s.project(), p.r(), PV::Back, p.front, {-1022.5, 130}, {35, 13, false}));
+    // A groove over the whole length, 20 from the top, and a dowel in the left edge W1, 60 up.
+    run(p.s, addGrooveCommand(p.s.project(), p.r(), PV::Back, p.front, {-1500, 410}, {-1100, 410}, {4, 8, true}));
+    run(p.s, addHoleCommand(p.s.project(), p.r(), PV::Left, p.front, {-29, 90}, {8, 30, false}));
+    const std::string from = p.r().model.findAssembly(domain::AssemblyId(p.front))->parts.front().id.str();
+    run(p.s, copyMachiningToCommand(p.s.project(), p.r(), PV::Front, from, door, true));
+    ASSERT_EQ(p.ops(door).size(), 3u);
+    expectHole(opAs<domain::Hole>(p, door, 0), Face::B, 577.5, 100); // hinges on the right
+    const auto g = opAs<project::PanelGroove>(p, door, 1);
+    EXPECT_EQ(g.face, Face::B);
+    EXPECT_TRUE(g.fullLength);
+    EXPECT_TRUE(g.fromFarEdge);
+    EXPECT_NEAR(g.offset, 20, 1e-6);
+    expectHole(opAs<domain::Hole>(p, door, 2), Face::W2, 60, 9); // the outer edge of the right door
+}
+
+TEST(ProjectionMachining, CopyMachiningToRefusalsAndRepeats) {
+    Sides s;
+    run(s.p.s, s.copy(PV::Front, true));
+    // Everything is there now.
+    EXPECT_EQ(s.plan(PV::Front, true).value().alreadyThere, 2);
+    expectRefused(s.copy(PV::Front, true), "already has all");
+    // One more hole on the left: only that one is added.
+    run(s.p.s, addHoleCommand(s.p.s.project(), s.p.r(), PV::Right, s.left, {300, 600}, {8, 13, false}));
+    run(s.p.s, s.copy(PV::Front, true));
+    ASSERT_EQ(s.p.ops(s.right).size(), 3u);
+    expectHole(opAs<domain::Hole>(s.p, s.right, 2), Face::A, 600, 300);
+    EXPECT_EQ(s.p.ops(s.right)[2].id, "u3");
+
+    // A target only 250 deep: the hole 300 from the front is the first that does not fit.
+    Sides narrow(700, 250);
+    run(narrow.p.s, addHoleCommand(narrow.p.s.project(), narrow.p.r(), PV::Right, narrow.left, {300, 600}, {8, 13, false}));
+    const auto rev = narrow.p.s.revision();
+    expectRefused(narrow.copy(PV::Front, true), "The hole Ø8 at (600, 300) does not fit on face A");
+    EXPECT_EQ(narrow.p.s.revision(), rev);
+
+    // A shelf shows an edge where the side shows its board face.
+    expectRefused(copyMachiningToCommand(s.p.s.project(), s.p.r(), PV::Front, s.part(s.left), s.p.flat, false), "an edge");
+    expectRefused(copyMachiningToCommand(s.p.s.project(), s.p.r(), PV::Front, s.part(s.left), s.left, true), "another panel");
+    expectRefused(copyMachiningToCommand(s.p.s.project(), s.p.r(), PV::Front, s.part(s.p.flat), s.right, true),
+                  "no machining of its own");
+    // Another hole in the way: Ø10 at the place of the Ø5 one.
+    Sides taken;
+    run(taken.p.s, addHoleCommand(taken.p.s.project(), taken.p.r(), PV::Left, taken.right, {-37, 100}, {10, 13, false}));
+    expectRefused(taken.copy(PV::Front, true), "run into");
+}
+
+TEST(ProjectionMachining, CopyMachiningBetweenSidesOfACabinet) {
+    Session s;
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet, TemplateSize{800, 820, 560}).ok());
+    const std::string cab = s.project().items.front().id();
+    std::string left, right;
+    for (const auto& part : s.resolved()->model.assemblies.front().parts) {
+        if (part.role != domain::PartRole::Side) continue;
+        (left.empty() ? left : right) = part.id.str();
+    }
+    ASSERT_FALSE(right.empty());
+    // One hole more on the inner face of the left side: 200 from the front, 400 up.
+    run(s, convertAndEditCommand(s.project(), cab, left, [](const project::Project& prj, const project::Resolved& r, const std::string& id)
+                                     -> core::Result<project::Command> {
+        auto plan = addHoleCommand(prj, r, PV::Right, id, {200, 400}, {6, 11, false});
+        if (!plan) return plan.error();
+        return plan.value().command;
+    }));
+    const auto plan = planMachiningCopy(s.project(), *s.resolved(), PV::Front, left, right, true);
+    ASSERT_TRUE(plan.ok()) << plan.error().message;
+    ASSERT_EQ(plan.value().operations.size(), 1u); // the construction holes are a mirrored pair already
+    EXPECT_GT(plan.value().alreadyThere, 0);
+    ASSERT_EQ(plan.value().features.size(), 1u);
+    // Seen from the front: 400 up, 11 deep into the right side from x = 782.
+    EXPECT_NEAR(plan.value().features[0].rect.min.x, 782, 1e-6);
+    EXPECT_NEAR(plan.value().features[0].rect.max.x, 793, 1e-6);
+    EXPECT_NEAR(plan.value().features[0].centre.y, 400, 1e-6);
+}
+
 } // namespace
 } // namespace fos::app::test

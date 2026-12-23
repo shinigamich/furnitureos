@@ -8,6 +8,7 @@
 #include "fos/geometry/contour.hpp"
 #include "fos/geometry/polygon.hpp"
 #include "fos/machining/face.hpp"
+#include "fos/machining/validation.hpp"
 #include "fos/project/explode.hpp"
 
 #include <algorithm>
@@ -150,8 +151,23 @@ struct Target {
     const project::Item* item = nullptr;
     const project::PanelItem* panel = nullptr;
     Placed placed;
-    std::string name() const { return "'" + item->name() + "'"; }
+    /// The panel's name; a cabinet part goes by its own.
+    std::string name() const { return "'" + (panel != nullptr ? item->name() : placed.part->name) + "'"; }
 };
+
+/// Flat, square to the axes and no glass.
+core::Result<void> machinable(const Target& t) {
+    if (domain::isGlassPane(*t.placed.part))
+        return invalid(t.name() + " is a glass pane: it is ordered finished and not machined in the workshop.",
+                       t.item->id());
+    if (t.placed.part->bend)
+        return invalid(t.name() + " is a bent panel; place its machining in the panel machining editor (flat blank).",
+                       t.item->id());
+    if (!squareToAxes(t.placed.world))
+        return invalid(t.name() + " is not placed square to the project axes; use the panel machining editor.",
+                       t.item->id());
+    return {};
+}
 
 /// The free panel `itemId` as it may take new or moved machining.
 core::Result<Target> target(const project::Project& project, const project::Resolved& resolved,
@@ -161,21 +177,17 @@ core::Result<Target> target(const project::Project& project, const project::Reso
     if (t.item == nullptr)
         return core::makeError(core::ErrorCode::NotFound, "The project has no furniture item \"" + itemId + "\".", itemId);
     if (t.item->cabinet() != nullptr)
-        return invalid(t.name() + " is a cabinet; convert it to panels first to machine its parts by hand.", itemId);
+        return invalid("'" + t.item->name() + "' is a cabinet; convert it to panels first to machine its parts by hand.",
+                       itemId);
     t.panel = t.item->panel();
-    if (t.panel == nullptr) return invalid(t.name() + " is not a panel; only panels can be machined.", itemId);
+    if (t.panel == nullptr)
+        return invalid("'" + t.item->name() + "' is not a panel; only panels can be machined.", itemId);
     const domain::Assembly* a = assemblyOf(resolved, itemId);
     t.placed.part = a != nullptr ? a->findPart(t.panel->panel.id) : nullptr;
     if (t.placed.part == nullptr)
         return core::makeError(core::ErrorCode::NotFound, "Panel " + t.name() + " was not generated.", itemId);
     t.placed.world = a->placement * t.placed.part->placement;
-    if (domain::isGlassPane(*t.placed.part))
-        return invalid(t.name() + " is a glass pane: it is ordered finished and not machined in the workshop.", itemId);
-    if (t.placed.part->bend)
-        return invalid(t.name() + " is a bent panel; place its machining in the panel machining editor (flat blank).",
-                       itemId);
-    if (!squareToAxes(t.placed.world))
-        return invalid(t.name() + " is not placed square to the project axes; use the panel machining editor.", itemId);
+    if (auto r = machinable(t); !r) return r.error();
     return t;
 }
 
@@ -204,6 +216,18 @@ Vec2 toFace(const Target& t, ProjectionView view, domain::Face face, Vec2 point)
 
 geometry::Polygon2 tessellated(const geometry::Contour& c) { return geometry::tessellate(c, 0.1); }
 
+/// "The hole Ø5 at (37, 100)": for messages.
+std::string describe(const domain::Operation& d) {
+    if (const auto* h = std::get_if<domain::Hole>(&d.shape))
+        return "The hole Ø" + mmText(h->diameter) + " at " + pointText({h->u, h->v});
+    if (const auto* g = std::get_if<domain::Groove>(&d.shape))
+        return "The groove " + mmText(g->width) + " wide from " + pointText({g->u1, g->v1}) + " to " +
+               pointText({g->u2, g->v2});
+    Rect2 box;
+    for (const Vec2 q : std::get<domain::Pocket>(d.shape).contour) box.expand(q);
+    return "The pocket " + mmText(box.width()) + " x " + mmText(box.height()) + " at " + pointText(box.min);
+}
+
 /// The operation (every hole of a row) lies on its face, in the material, and is not too deep.
 core::Result<void> checkFits(const Target& t, const PanelOperation& op) {
     if (auto r = project::checkPanelOperations({op}); !r) return r;
@@ -215,11 +239,10 @@ core::Result<void> checkFits(const Target& t, const PanelOperation& op) {
         const auto e = machining::faceExtents(part, face);
         const bool edge = machining::isEdgeFace(face);
         std::vector<Vec2> foot;
-        std::string what;
+        const std::string what = describe(d);
         double depth = 0;
         bool through = false, tooDeep = false;
         if (const auto* h = std::get_if<domain::Hole>(&d.shape)) {
-            what = "The hole Ø" + mmText(h->diameter) + " at " + pointText({h->u, h->v});
             const double r = h->diameter / 2;
             if (h->u - r < -kEps || h->u + r > e.u.max + kEps || h->v - r < -kEps || h->v + r > e.v.max + kEps)
                 foot = {{-1, -1}};
@@ -232,8 +255,6 @@ core::Result<void> checkFits(const Target& t, const PanelOperation& op) {
             through = h->through;
             tooDeep = !through && depth > e.materialDepth + kEps;
         } else if (const auto* g = std::get_if<domain::Groove>(&d.shape)) {
-            what = "The groove " + mmText(g->width) + " wide from " + pointText({g->u1, g->v1}) + " to " +
-                   pointText({g->u2, g->v2});
             const Vec2 a{g->u1, g->v1}, b{g->u2, g->v2};
             const Vec2 n = Vec2{-(b.y - a.y), b.x - a.x} * (g->width / 2 / geometry::length(b - a));
             foot = {a - n, b - n, b + n, a + n};
@@ -241,7 +262,6 @@ core::Result<void> checkFits(const Target& t, const PanelOperation& op) {
             tooDeep = depth > e.materialDepth - kEps;
         } else {
             const auto& k = std::get<domain::Pocket>(d.shape);
-            what = "The pocket";
             foot = k.contour;
             depth = k.depth;
             through = k.through;
@@ -278,6 +298,57 @@ core::Result<void> checkFits(const Target& t, const PanelOperation& op) {
                                t.item->id());
         }
     }
+    return {};
+}
+
+std::vector<domain::Operation> expanded(const Target& t, const PanelOperation& op) {
+    const domain::Part& part = *t.placed.part;
+    auto e = project::expandPanelOperations({op}, part.id, part.length, part.width, part.thickness);
+    return e ? std::move(e.value()) : std::vector<domain::Operation>{};
+}
+
+constexpr double kSame = 1e-3; // The same place or size, mm.
+
+/// The same machining: kind, face, place, size and depth.
+bool sameOperation(const domain::Operation& a, const domain::Operation& b) {
+    const auto same = [](double x, double y) { return std::abs(x - y) <= kSame; };
+    const auto at = [&](Vec2 p, Vec2 q) { return same(p.x, q.x) && same(p.y, q.y); };
+    if (a.shape.index() != b.shape.index() || domain::faceOf(a) != domain::faceOf(b)) return false;
+    if (const auto* h = std::get_if<domain::Hole>(&a.shape)) {
+        const auto& k = std::get<domain::Hole>(b.shape);
+        return at({h->u, h->v}, {k.u, k.v}) && same(h->diameter, k.diameter) && h->through == k.through &&
+               (h->through || same(h->depth, k.depth));
+    }
+    if (const auto* g = std::get_if<domain::Groove>(&a.shape)) {
+        const auto& k = std::get<domain::Groove>(b.shape);
+        const Vec2 g1{g->u1, g->v1}, g2{g->u2, g->v2}, k1{k.u1, k.v1}, k2{k.u2, k.v2};
+        return ((at(g1, k1) && at(g2, k2)) || (at(g1, k2) && at(g2, k1))) && same(g->width, k.width) &&
+               same(g->depth, k.depth);
+    }
+    const auto &p = std::get<domain::Pocket>(a.shape), &k = std::get<domain::Pocket>(b.shape);
+    if (p.contour.size() != k.contour.size() || p.through != k.through || (!p.through && !same(p.depth, k.depth)))
+        return false;
+    return std::all_of(p.contour.begin(), p.contour.end(), [&](Vec2 q) {
+        return std::any_of(k.contour.begin(), k.contour.end(), [&](Vec2 r) { return at(q, r); });
+    });
+}
+
+/// Refuses new machining on top of `existing`: the same again, or holes that run into each other.
+core::Result<void> checkFree(const Target& t, const std::vector<domain::Operation>& added,
+                             const std::vector<domain::Operation>& existing) {
+    for (const domain::Operation& d : added)
+        for (const domain::Operation& e : existing) {
+            if (sameOperation(d, e))
+                return invalid(describe(d) + " would coincide with the same machining that is already on " +
+                                   faceName(domain::faceOf(e)) + " of panel " + t.name() + ".",
+                               t.item->id());
+            const auto *a = std::get_if<domain::Hole>(&d.shape), *b = std::get_if<domain::Hole>(&e.shape);
+            if (a != nullptr && b != nullptr && machining::holesCollide(*t.placed.part, *a, *b))
+                return invalid(describe(d) + " on " + faceName(a->face) + " would run into the hole Ø" +
+                                   mmText(b->diameter) + " at " + pointText({b->u, b->v}) + " on " + faceName(b->face) +
+                                   " of panel " + t.name() + ".",
+                               t.item->id());
+        }
     return {};
 }
 
@@ -342,6 +413,22 @@ core::Result<std::size_t> userOperation(const project::Project& project, const P
             if (panel->operations[i].id == feature.userOperationId) return i;
     return core::makeError(core::ErrorCode::NotFound,
                            what + " no longer exists on '" + item->name() + "'.", feature.itemId);
+}
+
+/// `op` of the panel moved by the view translation `delta`.
+core::Result<PanelOperation> movedOperation(const Target& t, ProjectionView view, PanelOperation op, Vec2 delta) {
+    const domain::Face face = panelOpFace(op);
+    const auto [u, v] = faceAxesInView(t, view, face);
+    // A face axis along the view depth projects to zero: what is left of the move must lie on u, v.
+    const Vec2 d{geometry::dot(delta, u), geometry::dot(delta, v)};
+    if (geometry::length(delta - (u * d.x + v * d.y)) > kEps)
+        return invalid("In this view the machining of " + t.name() + " cannot move that way: it would leave " +
+                           faceName(face) + ".",
+                       t.item->id());
+    const domain::Part& part = *t.placed.part;
+    const Vec2 extent = project::panelFaceExtent(face, part.length, part.width, part.thickness);
+    movePanelOp(op, panelOpAnchor(op, extent) + d, extent);
+    return op;
 }
 
 core::Result<project::Command> replaceOperation(const Target& t, std::size_t index, PanelOperation op) {
@@ -532,19 +619,58 @@ core::Result<project::Command> moveMachiningCommand(const project::Project& proj
     if (!index) return index.error();
     const auto t = target(project, resolved, feature.itemId);
     if (!t) return t.error();
-    PanelOperation op = t.value().panel->operations[index.value()];
-    const domain::Face face = panelOpFace(op);
-    const auto [u, v] = faceAxesInView(t.value(), view, face);
-    // A face axis along the view depth projects to zero: what is left of the move must lie on u, v.
-    const Vec2 d{geometry::dot(delta, u), geometry::dot(delta, v)};
-    if (geometry::length(delta - (u * d.x + v * d.y)) > kEps)
-        return invalid("In this view the machining of " + t.value().name() +
-                           " cannot move that way: it would leave " + faceName(face) + ".",
+    auto moved = movedOperation(t.value(), view, t.value().panel->operations[index.value()], delta);
+    if (!moved) return moved.error();
+    return replaceOperation(t.value(), index.value(), std::move(moved.value()));
+}
+
+core::Result<MachiningPlan> copyMachiningCommand(const project::Project& project, const project::Resolved& resolved,
+                                                 ProjectionView view, const ProjectedMachining& feature, Vec2 delta) {
+    if (auto r = finitePoints({delta}); !r) return r.error();
+    const auto index = userOperation(project, feature);
+    if (!index) return index.error();
+    const auto t = target(project, resolved, feature.itemId);
+    if (!t) return t.error();
+    auto copy = movedOperation(t.value(), view, t.value().panel->operations[index.value()], delta);
+    if (!copy) return copy.error();
+    copy.value().id = project::nextPanelOperationId(t.value().panel->operations);
+    if (auto r = checkFree(t.value(), expanded(t.value(), copy.value()), t.value().placed.part->operations); !r)
+        return r.error();
+    return addOperation(t.value(), std::move(copy.value()));
+}
+
+core::Result<MachiningPlan> mirrorMachiningCommand(const project::Project& project, const project::Resolved& resolved,
+                                                   ProjectionView view, const ProjectedMachining& feature,
+                                                   ViewMirror mirror) {
+    const auto index = userOperation(project, feature);
+    if (!index) return index.error();
+    const auto t = target(project, resolved, feature.itemId);
+    if (!t) return t.error();
+    const Placed& placed = t.value().placed;
+    const domain::Part& part = *placed.part;
+    const auto along = [&](Vec3 axis) { // The part axis lies along the direction that is reversed.
+        const Vec2 a = toView(view, axis);
+        return std::abs(mirror == ViewMirror::LeftRight ? a.x : a.y) > 0.5;
+    };
+    if (along(placed.world.zAxis))
+        return invalid("Panel " + t.value().name() +
+                           " is seen edge-on: machining is not mirrored across its thickness. Use a view that shows "
+                           "its face.",
                        feature.itemId);
-    const domain::Part& part = *t.value().placed.part;
-    const Vec2 extent = project::panelFaceExtent(face, part.length, part.width, part.thickness);
-    movePanelOp(op, panelOpAnchor(op, extent) + d, extent);
-    return replaceOperation(t.value(), index.value(), std::move(op));
+    const auto plane = along(placed.world.xAxis) ? project::MirrorPlane::Length : project::MirrorPlane::Width;
+    const PanelOperation& original = t.value().panel->operations[index.value()];
+    PanelOperation op =
+        project::mirrorPanelOperations({original}, plane, part.length, part.width, part.thickness).front();
+    op.id = project::nextPanelOperationId(t.value().panel->operations);
+    const auto added = expanded(t.value(), op), own = expanded(t.value(), original);
+    if (!added.empty() && std::all_of(added.begin(), added.end(), [&own](const domain::Operation& d) {
+            return std::any_of(own.begin(), own.end(), [&d](const auto& e) { return sameOperation(d, e); });
+        }))
+        return invalid(describe(own.front()) + " lies on the middle line of panel " + t.value().name() +
+                           ": its mirrored copy would coincide with it.",
+                       feature.itemId);
+    if (auto r = checkFree(t.value(), added, part.operations); !r) return r.error();
+    return addOperation(t.value(), std::move(op));
 }
 
 core::Result<project::Command> setMachiningCommand(const project::Project& project, const project::Resolved& resolved,
@@ -661,6 +787,226 @@ core::Result<project::Command> setMachiningDistanceCommand(const project::Projec
     // Growing the distance from an edge moves away from it, against its outward direction.
     const double shift = (*current - distance) * outwardSign(side);
     return moveMachiningCommand(project, resolved, view, feature, isVertical(side) ? Vec2{shift, 0} : Vec2{0, shift});
+}
+
+namespace {
+
+/// The part `partId` of a free panel or a cabinet.
+core::Result<Target> partTarget(const project::Project& project, const project::Resolved& resolved,
+                                const std::string& partId) {
+    for (const auto& a : resolved.model.assemblies) {
+        const domain::Part* part = a.findPart(domain::PartId(partId));
+        if (part == nullptr) continue;
+        Target t;
+        t.item = project.findItem(a.id.str());
+        if (t.item == nullptr) break;
+        t.panel = t.item->panel();
+        if (t.panel == nullptr && t.item->cabinet() == nullptr)
+            return invalid("'" + t.item->name() + "' is not a panel; only panels can be machined.", t.item->id());
+        t.placed = {part, a.placement * part->placement};
+        if (auto r = machinable(t); !r) return r.error();
+        return t;
+    }
+    return core::makeError(core::ErrorCode::NotFound, "The project has no part \"" + partId + "\".", partId);
+}
+
+double component(Vec3 v, std::size_t i) { return i == 0 ? v.x : i == 1 ? v.y : v.z; }
+
+/// Carries face positions of one panel over to another one (see planMachiningCopy).
+struct PanelMap {
+    const Target& from;
+    const Target& to;
+    std::array<double, 3> fromRef{}, toRef{}, sign{1, 1, 1}; ///< Per project axis: to = toRef + sign * (p - fromRef).
+
+    /// The target's face for `face` of the source.
+    domain::Face face(domain::Face f) const {
+        const Vec3 d = worldToolDirection(from.placed, f, 0, 0);
+        const Vec3 want{d.x * sign[0], d.y * sign[1], d.z * sign[2]};
+        for (const domain::Face g : machining::kAllFaces)
+            if (geometry::dot(worldToolDirection(to.placed, g, 0, 0), want) > 0.5) return g;
+        return f; // Not reached: both panels are square to the axes.
+    }
+    Vec2 raw(domain::Face f, domain::Face g, Vec2 p) const {
+        const Vec3 w = worldPoint(from.placed, f, p.x, p.y, 0);
+        const auto axis = [&](std::size_t i) { return toRef[i] + sign[i] * (component(w, i) - fromRef[i]); };
+        const Vec3 d = Vec3{axis(0), axis(1), axis(2)} - worldPoint(to.placed, g, 0, 0, 0);
+        const auto fr = machining::faceFrame(*to.placed.part, g);
+        const auto clean = [](double x) { return std::round(x * 1e6) / 1e6; };
+        return {clean(geometry::dot(d, to.placed.world.applyVector(fr.uAxis))),
+                clean(geometry::dot(d, to.placed.world.applyVector(fr.vAxis)))};
+    }
+    /// Face position on the target; the middle of an edge stays the middle.
+    Vec2 point(domain::Face f, domain::Face g, Vec2 p) const {
+        Vec2 q = raw(f, g, p);
+        if (machining::isEdgeFace(f) && std::abs(p.y - from.placed.part->thickness / 2) <= kEps)
+            q.y = to.placed.part->thickness / 2;
+        return q;
+    }
+    FaceAxis axis(domain::Face f, domain::Face g, FaceAxis a) const {
+        const Vec2 d = raw(f, g, a == FaceAxis::U ? Vec2{1, 0} : Vec2{0, 1}) - raw(f, g, {0, 0});
+        return std::abs(d.x) > 0.5 ? FaceAxis::U : FaceAxis::V;
+    }
+    Vec2 extent(const Target& t, domain::Face f) const {
+        const domain::Part& p = *t.placed.part;
+        return project::panelFaceExtent(f, p.length, p.width, p.thickness);
+    }
+
+    PanelOperation operation(const PanelOperation& op, domain::Face g) const {
+        PanelOperation out = op;
+        const domain::Face f = panelOpFace(op);
+        const auto at = [&](double u, double v) { return point(f, g, {u, v}); };
+        if (auto* h = std::get_if<domain::Hole>(&out.shape)) {
+            const Vec2 p = at(h->u, h->v);
+            h->face = g, h->u = p.x, h->v = p.y;
+        } else if (auto* r = std::get_if<HoleRow>(&out.shape)) {
+            const double span = r->pitch * (r->count - 1);
+            const Vec2 a = at(r->u, r->v);
+            const Vec2 b = r->axis == FaceAxis::U ? at(r->u + span, r->v) : at(r->u, r->v + span);
+            r->face = g, r->axis = axis(f, g, r->axis);
+            r->u = std::min(a.x, b.x), r->v = std::min(a.y, b.y); // A row runs towards +axis.
+        } else if (auto* k = std::get_if<PanelGroove>(&out.shape)) {
+            const bool alongU = k->axis == FaceAxis::U;
+            const Vec2 e = extent(from, f), te = extent(to, g);
+            const double across = alongU ? e.y : e.x, c = k->fromFarEdge ? across - k->offset : k->offset;
+            const double s = k->fullLength ? 0.0 : k->start, end = k->fullLength ? 0.0 : k->end;
+            const Vec2 a = alongU ? at(s, c) : at(c, s), b = alongU ? at(end, c) : at(c, end);
+            k->face = g, k->axis = axis(f, g, k->axis);
+            const bool toU = k->axis == FaceAxis::U;
+            const double newAcross = toU ? te.y : te.x, nc = toU ? a.y : a.x;
+            k->fromFarEdge = nc > newAcross / 2 + kEps;
+            k->offset = k->fromFarEdge ? newAcross - nc : nc;
+            if (!k->fullLength) {
+                k->start = toU ? std::min(a.x, b.x) : std::min(a.y, b.y);
+                k->end = toU ? std::max(a.x, b.x) : std::max(a.y, b.y);
+            }
+        } else if (auto* p = std::get_if<RectPocket>(&out.shape)) {
+            const Rect2 box = Rect2::fromCorners(at(p->u, p->v), at(p->u + p->sizeU, p->v + p->sizeV));
+            p->face = g, p->u = box.min.x, p->v = box.min.y, p->sizeU = box.width(), p->sizeV = box.height();
+        } else if (auto* fg = std::get_if<domain::Groove>(&out.shape)) {
+            const Vec2 a = at(fg->u1, fg->v1), b = at(fg->u2, fg->v2);
+            fg->face = g, fg->u1 = a.x, fg->v1 = a.y, fg->u2 = b.x, fg->v2 = b.y;
+        } else if (auto* fp = std::get_if<domain::Pocket>(&out.shape)) {
+            fp->face = g;
+            const double before = machining::signedArea(fp->contour);
+            for (Vec2& q : fp->contour) q = point(f, g, q);
+            if (before * machining::signedArea(fp->contour) < 0) std::reverse(fp->contour.begin(), fp->contour.end());
+        }
+        return out;
+    }
+};
+
+const char* boardOrEdge(domain::Face f) { return machining::isEdgeFace(f) ? "an edge" : "a board face"; }
+
+} // namespace
+
+core::Result<MachiningCopy> planMachiningCopy(const project::Project& project, const project::Resolved& resolved,
+                                              ProjectionView view, const std::string& sourcePartId,
+                                              const std::string& targetPartId, bool mirrored) {
+    const auto source = partTarget(project, resolved, sourcePartId);
+    if (!source) return source.error();
+    const Target& from = source.value();
+    if (sourcePartId == targetPartId)
+        return invalid("Panel " + from.name() + " is the one the machining is copied from; choose another panel.",
+                       from.item->id());
+    const auto dest = partTarget(project, resolved, targetPartId);
+    if (!dest) return dest.error();
+    const Target& to = dest.value();
+
+    std::vector<PanelOperation> operations;
+    if (from.panel != nullptr) {
+        operations = from.panel->operations;
+    } else {
+        const domain::Assembly* a = assemblyOf(resolved, from.item->id());
+        auto panel = project::panelFromPart(*from.placed.part, a->placement, project.libraries, from.item->id());
+        if (!panel) return panel.error();
+        operations = std::move(panel.value().operations);
+    }
+    if (operations.empty())
+        return invalid("Panel " + from.name() +
+                           " has no machining of its own to copy (machining made by joints is not copied).",
+                       from.item->id());
+
+    MachiningCopy out;
+    PanelMap map{from, to, {}, {}, {1, 1, 1}};
+    const auto a = from.placed.part->localBounds().transformed(from.placed.world);
+    const auto b = to.placed.part->localBounds().transformed(to.placed.world);
+    if (mirrored) {
+        double best = -kSame;
+        for (std::size_t i = 0; i < 3; ++i) {
+            const double gap = std::max(component(b.min, i) - component(a.max, i), component(a.min, i) - component(b.max, i));
+            if (gap <= best) continue;
+            best = gap;
+            out.mirrorAxis = static_cast<Axis>(i);
+        }
+        if (!out.mirrorAxis)
+            return invalid("Panels " + from.name() + " and " + to.name() +
+                               " lie in the same place: there is no direction to mirror in. Copy without mirroring.",
+                           to.item->id());
+    }
+    const ViewAxes axes = viewAxes(view);
+    const auto reference = [&](Axis axis, bool low) { // low: at the minimum of the project axis.
+        const auto i = static_cast<std::size_t>(axis);
+        const bool flip = out.mirrorAxis == axis;
+        map.fromRef[i] = component(low ? a.min : a.max, i);
+        map.toRef[i] = component(low != flip ? b.min : b.max, i);
+        map.sign[i] = flip ? -1 : 1;
+    };
+    reference(axes.uAxis, axes.uSign > 0);         // left
+    reference(axes.vAxis, axes.vSign > 0);         // bottom
+    reference(axes.depthAxis, axes.depthSign < 0); // nearest to the viewer
+
+    for (const PanelOperation& op : operations) {
+        const domain::Face f = panelOpFace(op), g = map.face(f);
+        const auto own = expanded(from, op);
+        if (machining::isEdgeFace(f) != machining::isEdgeFace(g))
+            return invalid((own.empty() ? "The machining " + op.id : describe(own.front())) + " is in " + boardOrEdge(f) +
+                               " of panel " + from.name() + ", but panel " + to.name() + " has " + boardOrEdge(g) +
+                               " on that side.",
+                           to.item->id());
+        PanelOperation mapped = map.operation(op, g);
+        const auto added = expanded(to, mapped);
+        const auto& existing = to.placed.part->operations;
+        if (!added.empty() && std::all_of(added.begin(), added.end(), [&existing](const domain::Operation& d) {
+                return std::any_of(existing.begin(), existing.end(),
+                                   [&d](const domain::Operation& e) { return sameOperation(d, e); });
+            })) {
+            ++out.alreadyThere;
+            continue;
+        }
+        if (auto r = checkFits(to, mapped); !r) return r.error();
+        if (auto r = checkFree(to, added, existing); !r) return r.error();
+        for (const domain::Operation& d : added) {
+            ProjectedMachining m;
+            m.itemId = to.item->id();
+            m.partId = targetPartId;
+            m.operationId = d.id.str();
+            m.source = d.source;
+            projectFeature(m, to.placed, view, d);
+            out.features.push_back(std::move(m));
+        }
+        out.operations.push_back(std::move(mapped));
+    }
+    return out;
+}
+
+core::Result<project::Command> copyMachiningToCommand(const project::Project& project,
+                                                      const project::Resolved& resolved, ProjectionView view,
+                                                      const std::string& sourcePartId, const std::string& targetItemId,
+                                                      bool mirrored) {
+    const auto t = target(project, resolved, targetItemId);
+    if (!t) return t.error();
+    auto plan = planMachiningCopy(project, resolved, view, sourcePartId, t.value().placed.part->id.str(), mirrored);
+    if (!plan) return plan.error();
+    if (plan.value().operations.empty())
+        return invalid("Panel " + t.value().name() + " already has all this machining; there is nothing to copy.",
+                       targetItemId);
+    std::vector<PanelOperation> ops = t.value().panel->operations;
+    for (PanelOperation& op : plan.value().operations) {
+        op.id = project::nextPanelOperationId(ops);
+        ops.push_back(std::move(op));
+    }
+    if (auto r = project::checkPanelOperations(ops); !r) return r.error();
+    return project::commands::setPanelOperations(targetItemId, std::move(ops));
 }
 
 namespace {

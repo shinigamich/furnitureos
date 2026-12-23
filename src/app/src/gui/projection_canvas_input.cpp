@@ -152,7 +152,7 @@ void ProjectionCanvas::updateHover(QPointF pixel) {
     if (tool() != ProjectionTool::Select) {
         cursor = Qt::CrossCursor;
     } else if (featureHover_) {
-        const bool movable = featureHover_ == controller_.selectedFeature() && featureHover_->cutout < 0;
+        const bool movable = featureHover_ == controller_.selectedFeature();
         cursor = movable ? Qt::SizeAllCursor : Qt::PointingHandCursor;
     } else if (isEdgeHit(hover_)) {
         const ProjectionEdge& e = *hover_.edge;
@@ -287,6 +287,12 @@ void ProjectionCanvas::cancelInteraction() {
     guideV_.reset();
     scaleBase_.reset();
     dragFeature_.reset();
+    dragOpening_.reset();
+    featureCopy_ = false;
+    copyTarget_.reset();
+    copyPlan_.reset();
+    copyError_.clear();
+    copyKey_.clear();
     pressFeature_.reset();
     featureHover_.reset();
     target_.reset();
@@ -533,6 +539,7 @@ void ProjectionCanvas::mousePressEvent(QMouseEvent* event) {
         break;
     case ProjectionTool::RoundCorner:
     case ProjectionTool::Chamfer: pickCorner(toView(event->position())); break;
+    case ProjectionTool::CopyMachining: clickCopyTarget(toView(event->position())); break;
     case ProjectionTool::DrawPanel:
     case ProjectionTool::Notch:
     case ProjectionTool::OpeningRect:
@@ -584,10 +591,14 @@ void ProjectionCanvas::mouseMoveEvent(QMouseEvent* event) {
     }
     case Drag::Pending:
         if (!past) break;
-        if (pressFeature_ && pressFeature_ == controller_.selectedFeature() && pressFeature_->cutout < 0) {
+        if (pressFeature_ && pressFeature_ == controller_.selectedFeature()) {
             // Only a selected hole moves: dragging a board full of holes must not move one by accident.
-            if (const auto m = findMachining(*pressFeature_)) {
-                beginFeatureDrag(*m);
+            const auto m = findMachining(*pressFeature_);
+            const ProjectedOpening* opening = m ? nullptr : findOpening(*pressFeature_);
+            if (m || opening) {
+                featureCopy_ = (event->modifiers() & Qt::ControlModifier) != 0;
+                if (m) beginFeatureDrag(*m);
+                else beginOpeningDrag(*opening);
                 updateFeatureDrag(pos, noSnap);
                 break;
             }
@@ -634,7 +645,10 @@ void ProjectionCanvas::mouseMoveEvent(QMouseEvent* event) {
         update();
         break;
     case Drag::Edge: updateEdgeDrag(pos, noSnap); break;
-    case Drag::Feature: updateFeatureDrag(pos, noSnap); break;
+    case Drag::Feature:
+        featureCopy_ = (event->modifiers() & Qt::ControlModifier) != 0; // as for whole parts
+        updateFeatureDrag(pos, noSnap);
+        break;
     case Drag::Move:
         moveCopy_ = (event->modifiers() & Qt::ControlModifier) != 0;
         caption_ = moveCopy_ ? tr("Copy") : tr("Move");
@@ -675,6 +689,7 @@ void ProjectionCanvas::mouseReleaseEvent(QMouseEvent* event) {
         break;
     }
     case Drag::Feature: {
+        featureCopy_ = ctrl;
         geometry::Vec2 delta = featureDelta_;
         if (const auto t = fields_.typedValues(); t && t.value().size() == 2)
             delta = {t.value()[0].value_or(delta.x), t.value()[1].value_or(delta.y)};
@@ -712,6 +727,7 @@ void ProjectionCanvas::mouseDoubleClickEvent(QMouseEvent* event) {
         drag_ = Drag::None;
         selectFeature(hit, *feature);
         if (const auto m = findMachining(*feature)) openFeatureEntry(*m);
+        else openOpeningEntry(*feature);
         updateHint();
         return;
     }

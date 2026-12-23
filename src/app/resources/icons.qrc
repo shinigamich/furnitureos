@@ -71,6 +71,9 @@
         <file alias="proj-hole-row.svg">icons/proj-hole-row.svg</file>
         <file alias="proj-groove.svg">icons/proj-groove.svg</file>
         <file alias="proj-pocket.svg">icons/proj-pocket.svg</file>
+        <file alias="proj-mirror-feature-h.svg">icons/proj-mirror-feature-h.svg</file>
+        <file alias="proj-mirror-feature-v.svg">icons/proj-mirror-feature-v.svg</file>
+        <file alias="proj-copy-machining.svg">icons/proj-copy-machining.svg</file>
         <file alias="proj-machining.svg">icons/proj-machining.svg</file>
         <file alias="proj-reset-shape.svg">icons/proj-reset-shape.svg</file>
         <file alias="projections.svg">icons/projections.svg</file>

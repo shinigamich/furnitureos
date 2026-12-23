@@ -150,6 +150,10 @@ public:
     int machiningComputations() const noexcept { return detailComputations_; }
     /// The selected machining feature as found in the current projection.
     std::optional<ProjectedMachining> selectedMachining() const;
+    /// The selected opening as found in the current projection.
+    const ProjectedOpening* selectedOpening() const;
+    /// What Copy machining to would add to the panel under the cursor.
+    const std::optional<MachiningCopy>& machiningCopy() const noexcept { return copyPlan_; }
     /// The corner highlighted by Round corner / Chamfer (view mm).
     std::optional<geometry::Vec2> hoveredCorner() const;
     /// The measurement shown by the Measure tool (complete, or live after the first point).
@@ -261,10 +265,13 @@ private:
     void updateToolHover(QPointF pixel);
     void selectFeature(const ProjectionHit& hit, const ProjectionFeatureKey& key);
     void beginFeatureDrag(const ProjectedMachining& feature);
+    void beginOpeningDrag(const ProjectedOpening& opening);
+    void openFeatureMoveEntry();
     void updateFeatureDrag(QPointF pixel, bool noSnap);
     void finishFeatureDrag(geometry::Vec2 delta);
     geometry::Vec2 allowedDelta(const ProjectedMachining& feature, geometry::Vec2 delta) const;
     void openFeatureEntry(const ProjectedMachining& feature);
+    void openOpeningEntry(const ProjectionFeatureKey& key);
     void nudgeFeature(geometry::Vec2 delta);
     void pickCorner(geometry::Vec2 point);
     void pickShapePoint(geometry::Vec2 point);
@@ -273,6 +280,10 @@ private:
     void placeMachining(const QString& what, const Target& target,
                         const std::function<core::Result<MachiningPlan>(const project::Project&, const project::Resolved&,
                                                                         const std::string&)>& plan);
+    /// The panel under `point` that can take the machining of `source` (never the source itself).
+    std::optional<Target> copyTargetAt(geometry::Vec2 point, const std::string& source) const;
+    void updateCopyTarget(geometry::Vec2 point);
+    void clickCopyTarget(geometry::Vec2 point);
     QString featureText(const ProjectionFeatureKey& key) const;
     QString featureStepHint() const;
 
@@ -280,6 +291,8 @@ private:
     void paintPartDetails(QPainter& p, const ProjectedPart& part) const;
     void paintFeature(QPainter& p, const ProjectedMachining& m, const QPen& pen, const QBrush& brush, bool marks) const;
     void paintFeatureSelection(QPainter& p);
+    void paintOpeningSelection(QPainter& p);
+    void paintMachiningCopy(QPainter& p) const;
     void paintFeatureTools(QPainter& p);
     void paintMeasure(QPainter& p, const ProjectionMeasure& m) const;
     void paintHiddenIndicator(QPainter& p) const;
@@ -345,7 +358,13 @@ private:
     mutable std::vector<geometry::Vec2> centres_, corners_;  ///< Extra object snap points.
     std::optional<ProjectionFeatureKey> featureHover_, pressFeature_;
     std::optional<ProjectedMachining> dragFeature_;
+    std::optional<ProjectedOpening> dragOpening_;
+    bool featureCopy_ = false;            ///< Ctrl held: the drag places a copy.
     geometry::Vec2 featureDelta_;
+    std::optional<Target> copyTarget_;    ///< Copy machining to: the panel under the cursor,
+    std::optional<MachiningCopy> copyPlan_; ///< what it would get,
+    QString copyError_;                   ///< or why not.
+    std::string copyKey_;                 ///< What the two were computed for.
     std::optional<Target> target_;        ///< Panel under the cursor (machining tools).
     std::optional<CornerTarget> corner_;  ///< Corner under the cursor, or being edited.
     std::optional<ProjectionMeasure> measure_;

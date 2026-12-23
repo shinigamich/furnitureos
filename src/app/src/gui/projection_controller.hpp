@@ -11,6 +11,7 @@
 #include "fos/app/projection_fill.hpp"
 #include "fos/app/projection_machining.hpp"
 #include "fos/app/projection_osnap.hpp"
+#include "fos/app/projection_shape.hpp"
 #include "fos/app/projection_transform.hpp"
 
 #include <QObject>
@@ -63,12 +64,14 @@ private:
 /// Shape tools (projection_shape.hpp): RoundCorner / Chamfer: click a corner, type the size;
 /// Notch / OpeningRect: a rectangle; OpeningCircle: centre and diameter. Machining tools
 /// (projection_machining.hpp): Hole: click; HoleRow / Groove: two points along a panel edge;
-/// Pocket: a rectangle. Measure: two points, changes nothing.
+/// Pocket: a rectangle. Measure: two points, changes nothing. CopyMachining: click the panel that
+/// gets the machining of the selected one.
 enum class ProjectionTool {
     Select, DrawPanel, Mirror, Scale, Stretch, Fill, Move, Copy, ArrayBetween,
-    RoundCorner, Chamfer, Notch, OpeningRect, OpeningCircle, Hole, HoleRow, Groove, Pocket, Measure
+    RoundCorner, Chamfer, Notch, OpeningRect, OpeningCircle, Hole, HoleRow, Groove, Pocket, Measure,
+    CopyMachining
 };
-inline constexpr std::size_t kProjectionToolCount = static_cast<std::size_t>(ProjectionTool::Measure) + 1;
+inline constexpr std::size_t kProjectionToolCount = static_cast<std::size_t>(ProjectionTool::CopyMachining) + 1;
 
 /// True for the tools that ask for points (object snaps and typed coordinates apply).
 bool isPointTool(ProjectionTool tool) noexcept;
@@ -90,6 +93,7 @@ struct ProjectionToolValues {
     double cornerRadius = 50.0;                ///< Round corner.
     double chamferA = 20.0, chamferB = 20.0;   ///< Chamfer along the horizontal / vertical side.
     double openingDiameter = 60.0;             ///< Opening circle.
+    bool copyMirrored = true;                  ///< Copy machining to: the panels are a mirrored pair.
 };
 
 /// Fill colours of the parts.
@@ -183,6 +187,8 @@ public:
     const QString& hint() const noexcept { return hint_; }
     bool hintError() const noexcept { return hintError_; }
     void setHint(const QString& text, bool error = false);
+    /// Name of the item or cabinet part with this part id.
+    QString partName(const std::string& partId) const;
 
     /// Union of the view rectangles of the selected items in `view` (empty: nothing selected).
     geometry::Rect2 selectionRect(ProjectionView view) const;
@@ -232,6 +238,26 @@ public:
     /// Edits `feature` (seen in `view`) in the same way and keeps it selected.
     bool editFeature(const QString& what, ProjectionView view, const ProjectedMachining& feature,
                      const FeatureEdit& edit);
+    using FeaturePlan = std::function<core::Result<MachiningPlan>(
+        const project::Project&, const project::Resolved&, const ProjectedMachining&)>;
+    /// Adds the machining that `plan` makes from `feature` in the same way and selects it.
+    bool addFeature(const QString& what, ProjectionView view, const ProjectedMachining& feature, const FeaturePlan& plan);
+    using OpeningEdit = std::function<core::Result<project::Command>(
+        const project::Project&, const project::Resolved&, const ShapeCutout&)>;
+    /// Edits the opening `key` in the same way and keeps it selected.
+    bool editOpening(const QString& what, const ProjectionFeatureKey& key, const OpeningEdit& edit);
+    using OpeningPlan = std::function<core::Result<CutoutPlan>(
+        const project::Project&, const project::Resolved&, const ShapeCutout&)>;
+    /// Adds the opening that `plan` makes from the opening `key` and selects it.
+    bool addOpening(const QString& what, const ProjectionFeatureKey& key, const OpeningPlan& plan);
+    /// Adds the mirrored copy of the selected feature or opening about the middle of its panel as
+    /// seen in `view`; the copy becomes the selection.
+    bool mirrorSelectedFeature(ProjectionView view, ViewMirror mirror);
+    /// The part Copy machining to takes the machining from: the only selected one (else empty).
+    std::string selectedPart() const;
+    /// Copies the machining of `sourcePart` to the part `targetPart` (planMachiningCopy). The source
+    /// stays selected, so that the next panel can follow.
+    bool copyMachining(ProjectionView view, const std::string& sourcePart, const std::string& targetPart, bool mirrored);
     /// Deletes the selected machining feature or opening.
     bool deleteSelectedFeature();
     /// Removes the corners, notches and openings of the selected panel.

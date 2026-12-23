@@ -13,6 +13,7 @@
 #include <cmath>
 #include <memory>
 #include <numbers>
+#include <utility>
 
 namespace fos::app::gui {
 namespace {
@@ -134,6 +135,11 @@ std::optional<ProjectedMachining> ProjectionCanvas::selectedMachining() const {
     return key ? findMachining(*key) : std::nullopt;
 }
 
+const ProjectedOpening* ProjectionCanvas::selectedOpening() const {
+    const auto& key = controller_.selectedFeature();
+    return key && key->cutout >= 0 ? findOpening(*key) : nullptr;
+}
+
 std::optional<Vec2> ProjectionCanvas::hoveredCorner() const {
     return corner_ ? std::optional<Vec2>(corner_->point) : std::nullopt;
 }
@@ -242,6 +248,8 @@ void ProjectionCanvas::updateToolHover(QPointF pixel) {
     const Vec2 raw = toView(pixel);
     if (isCornerTool(t)) {
         if (!entryOpen_) corner_ = cornerTargetAt(raw);
+    } else if (t == ProjectionTool::CopyMachining) {
+        updateCopyTarget(raw);
     } else if (isMachiningTool(t)) {
         if (picks_.empty()) target_ = targetAt(raw);
     } else if (t == ProjectionTool::OpeningCircle && picks_.size() == 1 && entryOpen_) {
@@ -289,6 +297,15 @@ Vec2 ProjectionCanvas::allowedDelta(const ProjectedMachining& f, Vec2 delta) con
 
 void ProjectionCanvas::beginFeatureDrag(const ProjectedMachining& feature) {
     dragFeature_ = feature;
+    openFeatureMoveEntry();
+}
+
+void ProjectionCanvas::beginOpeningDrag(const ProjectedOpening& opening) {
+    dragOpening_ = opening;
+    openFeatureMoveEntry();
+}
+
+void ProjectionCanvas::openFeatureMoveEntry() {
     featureDelta_ = {};
     moveStart_ = toView(pressPos_);
     drag_ = Drag::Feature;
@@ -302,9 +319,20 @@ void ProjectionCanvas::beginFeatureDrag(const ProjectedMachining& feature) {
 }
 
 void ProjectionCanvas::updateFeatureDrag(QPointF pixel, bool noSnap) {
-    if (!dragFeature_) return;
-    const Vec2 raw = dragFeature_->centre + (toView(pixel) - moveStart_);
-    featureDelta_ = allowedDelta(*dragFeature_, snapPoint(raw, noSnap) - dragFeature_->centre);
+    if (!dragFeature_ && !dragOpening_) return;
+    if (dragOpening_) {
+        // A round opening snaps by its centre, any other one by its lower left corner.
+        const auto* r = controller_.session().resolved();
+        const auto now = r ? cutoutOffsets(controller_.session().project(), *r, view_, dragOpening_->partId,
+                                           static_cast<std::size_t>(dragOpening_->index))
+                           : core::Result<CutoutOffsets>(lost("The opening no longer exists."));
+        const Vec2 anchor = now && now.value().form == CutoutForm::Circle ? now.value().rect.center() : dragOpening_->rect.min;
+        featureDelta_ = snapPoint(anchor + (toView(pixel) - moveStart_), noSnap) - anchor;
+    } else {
+        const Vec2 raw = dragFeature_->centre + (toView(pixel) - moveStart_);
+        featureDelta_ = allowedDelta(*dragFeature_, snapPoint(raw, noSnap) - dragFeature_->centre);
+    }
+    caption_ = featureCopy_ ? tr("Copy") : tr("Move");
     fields_.setLive(0, featureDelta_.x);
     fields_.setLive(1, featureDelta_.y);
     entryAnchor_ = pixel;
@@ -312,13 +340,39 @@ void ProjectionCanvas::updateFeatureDrag(QPointF pixel, bool noSnap) {
 }
 
 void ProjectionCanvas::finishFeatureDrag(Vec2 delta) {
-    if (!dragFeature_) return;
-    const ProjectedMachining feature = *dragFeature_;
-    dragFeature_.reset();
+    if (!dragFeature_ && !dragOpening_) return;
+    const auto dragged = std::exchange(dragFeature_, std::nullopt);
+    const auto opening = std::exchange(dragOpening_, std::nullopt);
+    const bool copy = std::exchange(featureCopy_, false);
     drag_ = Drag::None;
     if (entryOpen_) closeEntry();
     update();
     if (geometry::length(delta) < 1e-9) return;
+    if (opening) {
+        const ProjectionFeatureKey key{opening->itemId, opening->partId, {}, opening->index};
+        if (copy)
+            controller_.addOpening(tr("Copy opening"), key,
+                                   [view = view_, delta](const project::Project& prj, const project::Resolved& r,
+                                                         const ShapeCutout& c) {
+                                       return copyCutoutCommand(prj, r, view, c, delta);
+                                   });
+        else
+            controller_.editOpening(tr("Move opening"), key,
+                                    [view = view_, delta](const project::Project& prj, const project::Resolved& r,
+                                                          const ShapeCutout& c) {
+                                        return moveCutoutCommand(prj, r, view, c, delta);
+                                    });
+        return;
+    }
+    const ProjectedMachining& feature = *dragged;
+    if (copy) {
+        controller_.addFeature(tr("Copy machining"), view_, feature,
+                               [view = view_, delta](const project::Project& prj, const project::Resolved& r,
+                                                     const ProjectedMachining& f) {
+                                   return copyMachiningCommand(prj, r, view, f, delta);
+                               });
+        return;
+    }
     controller_.editFeature(tr("Move machining"), view_, feature,
                             [view = view_, delta](const project::Project& prj, const project::Resolved& r,
                                                   const ProjectedMachining& f) {
@@ -327,11 +381,17 @@ void ProjectionCanvas::finishFeatureDrag(Vec2 delta) {
 }
 
 void ProjectionCanvas::nudgeFeature(Vec2 delta) {
-    const auto m = selectedMachining();
-    if (!m) {
-        controller_.report(tr("An opening cannot be moved; delete it (Del) and draw it again."));
+    const auto& key = controller_.selectedFeature();
+    if (key && key->cutout >= 0) {
+        controller_.editOpening(tr("Move opening"), ProjectionFeatureKey(*key),
+                                [view = view_, delta](const project::Project& prj, const project::Resolved& r,
+                                                      const ShapeCutout& c) {
+                                    return moveCutoutCommand(prj, r, view, c, delta);
+                                });
         return;
     }
+    const auto m = selectedMachining();
+    if (!m) return;
     controller_.editFeature(tr("Move machining"), view_, *m,
                             [view = view_, delta](const project::Project& prj, const project::Resolved& r,
                                                   const ProjectedMachining& f) {
@@ -403,6 +463,100 @@ void ProjectionCanvas::openFeatureEntry(const ProjectedMachining& feature) {
                                     return setMachiningCommand(prj, r, f, v);
                                 });
     });
+}
+
+void ProjectionCanvas::openOpeningEntry(const ProjectionFeatureKey& key) {
+    const auto* r = controller_.session().resolved();
+    if (!r || key.cutout < 0) return;
+    const auto now = cutoutOffsets(controller_.session().project(), *r, view_, key.partId,
+                                   static_cast<std::size_t>(key.cutout));
+    if (!now) {
+        controller_.report(QString::fromStdString(now.error().message), true);
+        return;
+    }
+    const CutoutOffsets& o = now.value();
+    if (o.form == CutoutForm::Other) {
+        controller_.report(tr("This opening has a free outline: it can be moved, but it has no size to type."));
+        return;
+    }
+    const bool circle = o.form == CutoutForm::Circle;
+    std::vector<ValueField> fields;
+    if (circle)
+        fields = {{tr("Ø"), ValueKind::Length, o.rect.width(), {}}};
+    else
+        fields = {{tr("Width"), ValueKind::Length, o.rect.width(), {}},
+                  {tr("Height"), ValueKind::Length, o.rect.height(), {}},
+                  {tr("Corner radius"), ValueKind::Length, o.cornerRadius, {}}};
+    openEntry(tr("Opening"), std::move(fields), [this, key, circle](const std::vector<std::optional<double>>& typed) {
+        const auto at = [&typed](std::size_t i) { return i < typed.size() ? typed[i] : std::optional<double>{}; };
+        CutoutSize size;
+        if (circle) size.diameter = at(0);
+        else size.width = at(0), size.height = at(1), size.cornerRadius = at(2);
+        if (std::none_of(typed.begin(), typed.end(), [](const auto& t) { return t.has_value(); })) return;
+        controller_.editOpening(tr("Change opening"), key,
+                                [view = view_, size](const project::Project& prj, const project::Resolved& res,
+                                                     const ShapeCutout& c) {
+                                    return setCutoutSizeCommand(prj, res, view, c, size);
+                                });
+    });
+}
+
+// --- copy machining to another panel ---------------------------------------------------------------
+
+std::optional<ProjectionCanvas::Target> ProjectionCanvas::copyTargetAt(Vec2 point, const std::string& source) const {
+    const ProjectedPart* from = projection().findPart(source);
+    const double tol = kPickPixels / std::max(pixelsPerMm(), 1e-6);
+    const auto make = [](const ProjectedPart& p) { return Target{p.itemId, p.partId, p.rect, p.aspect}; };
+    // Only a panel seen the same way can take the machining: such a one wins over parts in front of
+    // it (the far side of a cabinet behind the shelves), and one under the point over one beside it.
+    const auto& parts = projection().parts;
+    for (const bool alike : {true, false})
+        for (const double t : {0.0, tol})
+            for (auto it = parts.rbegin(); it != parts.rend(); ++it)
+                if (it->partId != source && (!alike || (from && it->aspect == from->aspect)) &&
+                    it->rect.inflated(t).contains(point))
+                    return make(*it);
+    return std::nullopt;
+}
+
+void ProjectionCanvas::updateCopyTarget(Vec2 point) {
+    const std::string source = controller_.selectedPart();
+    const auto* r = controller_.session().resolved();
+    copyTarget_ = source.empty() || !r ? std::nullopt : copyTargetAt(point, source);
+    const bool mirrored = controller_.toolValues().copyMirrored;
+    const std::string key = copyTarget_ ? source + '\n' + copyTarget_->partId + (mirrored ? "\nm" : "\n") +
+                                              std::to_string(controller_.session().revision())
+                                        : std::string{};
+    if (key == copyKey_) return;
+    copyKey_ = key;
+    copyPlan_.reset();
+    copyError_.clear();
+    if (!copyTarget_) return;
+    auto plan = planMachiningCopy(controller_.session().project(), *r, view_, source, copyTarget_->partId, mirrored);
+    if (plan) copyPlan_ = std::move(plan.value());
+    else copyError_ = QString::fromStdString(plan.error().message);
+}
+
+void ProjectionCanvas::clickCopyTarget(Vec2 point) {
+    const std::string source = controller_.selectedPart();
+    if (source.empty()) {
+        ProjectionHit hit = hitAt(toScreen(point));
+        if (hit.partId.empty()) {
+            controller_.report(tr("Click the panel whose machining is to be copied."));
+            return;
+        }
+        hit.kind = HitKind::Part;
+        hit.edge.reset();
+        hit.edge2.reset();
+        selectFromHit(hit, false);
+    } else if (const auto target = copyTargetAt(point, source)) {
+        controller_.copyMachining(view_, source, target->partId, controller_.toolValues().copyMirrored);
+    } else {
+        controller_.report(tr("Click another panel: it gets the machining of the selected one."));
+    }
+    updateCopyTarget(point);
+    updateHint();
+    update();
 }
 
 // --- shape tools ----------------------------------------------------------------------------------
@@ -681,6 +835,24 @@ QString ProjectionCanvas::featureStepHint() const {
     case ProjectionTool::Measure:
         if (measure_) return tr("Measure: click the next first point · Esc clears");
         return (first ? tr("Measure: click the first point or type x,y") : tr("Measure: click the second point")) + esc;
+    case ProjectionTool::CopyMachining: {
+        const std::string source = controller_.selectedPart();
+        if (source.empty()) return tr("Copy machining to: click the panel whose machining is to be copied") + esc;
+        if (!copyTarget_ || !copyPlan_)
+            return tr("Copy machining of “%1” to: click another panel seen the same way (“mirrored” in the toolbar: a "
+                      "left and a right side, a pair of doors)")
+                       .arg(controller_.partName(source)) + esc;
+        const QString name = controller_.partName(copyTarget_->partId);
+        if (copyPlan_->operations.empty()) return tr("“%1” already has all this machining").arg(name) + esc;
+        const ViewAxes axes = viewAxes(view_);
+        const QString text = !copyPlan_->mirrorAxis ? tr("Click copies the machining to “%1”, distances from the lower left corner")
+                             : *copyPlan_->mirrorAxis == axes.uAxis
+                                 ? tr("Click copies the machining to “%1”, mirrored left to right")
+                             : *copyPlan_->mirrorAxis == axes.vAxis
+                                 ? tr("Click copies the machining to “%1”, mirrored top to bottom")
+                                 : tr("Click copies the machining to “%1”: same places, on the opposite face");
+        return text.arg(name) + esc;
+    }
     default: return {};
     }
 }

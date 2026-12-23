@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "projection_controller.hpp"
 
-#include "fos/app/projection_shape.hpp"
 #include "fos/app/session.hpp"
 #include "projection_canvas.hpp"
 
@@ -42,6 +41,7 @@ bool isPointTool(ProjectionTool tool) noexcept {
     case ProjectionTool::Select:
     case ProjectionTool::RoundCorner:
     case ProjectionTool::Chamfer:
+    case ProjectionTool::CopyMachining:
     case ProjectionTool::Fill: return false;
     case ProjectionTool::DrawPanel:
     case ProjectionTool::Mirror:
@@ -132,7 +132,7 @@ void ProjectionController::setTool(ProjectionTool tool) {
     if (tool_ == tool) return;
     tool_ = tool;
     if (tool != ProjectionTool::Select) feature_.reset();
-    if (isMachiningTool(tool)) showMachining_ = true; // what is placed must be seen
+    if (isMachiningTool(tool) || tool == ProjectionTool::CopyMachining) showMachining_ = true; // what is placed must be seen
     emit toolChanged();
     emit changed();
 }
@@ -455,12 +455,13 @@ bool ProjectionController::editPart(const QString& what, const std::string& item
     return true;
 }
 
-bool ProjectionController::editFeature(const QString& what, ProjectionView view, const ProjectedMachining& feature,
-                                       const FeatureEdit& edit) {
-    // The conversion turns a generated operation into a user operation with an id of its own.
-    auto edited = std::make_shared<ProjectedMachining>(feature);
-    const bool convert = isCabinet(session_, feature.itemId);
-    const auto change = [feature, view, edit, edited, convert](
+namespace {
+
+/// `edit` of `feature` as a PanelEdit; `edited` gets the feature it is applied to. The conversion of a
+/// cabinet turns a generated operation into a user operation with an id of its own.
+PanelEdit featureEdit(ProjectionView view, const ProjectedMachining& feature, bool convert,
+                      const ProjectionController::FeatureEdit& edit, std::shared_ptr<ProjectedMachining> edited) {
+    return [feature, view, edit, edited = std::move(edited), convert](
                             const project::Project& prj, const project::Resolved& r,
                             const std::string&) -> core::Result<project::Command> {
         if (!convert) return edit(prj, r, feature);
@@ -470,9 +471,141 @@ bool ProjectionController::editFeature(const QString& what, ProjectionView view,
         *edited = *same;
         return edit(prj, r, *same);
     };
+}
+
+} // namespace
+
+bool ProjectionController::editFeature(const QString& what, ProjectionView view, const ProjectedMachining& feature,
+                                       const FeatureEdit& edit) {
+    auto edited = std::make_shared<ProjectedMachining>(feature);
+    const auto change = featureEdit(view, feature, isCabinet(session_, feature.itemId), edit, edited);
     if (!editPart(what, feature.itemId, feature.partId, change)) return false;
     ProjectionFeatureKey key{session_.itemOfPart(feature.partId), feature.partId, edited->operationId, -1};
     setSelectedFeature(std::move(key));
+    return true;
+}
+
+bool ProjectionController::addFeature(const QString& what, ProjectionView view, const ProjectedMachining& feature,
+                                      const FeaturePlan& plan) {
+    const auto id = std::make_shared<std::string>();
+    const auto add = [plan, id](const project::Project& prj, const project::Resolved& r,
+                                const ProjectedMachining& f) -> core::Result<project::Command> {
+        auto made = plan(prj, r, f);
+        if (!made) return made.error();
+        *id = made.value().userOperationId;
+        return std::move(made.value().command);
+    };
+    const auto change = featureEdit(view, feature, isCabinet(session_, feature.itemId), add,
+                                    std::make_shared<ProjectedMachining>());
+    if (!editPart(what, feature.itemId, feature.partId, change)) return false;
+    if (!session_.resolved()) return true;
+    for (const PartMachining& part : projectedMachining(session_.project(), *session_.resolved(), view)) {
+        if (part.partId != feature.partId) continue;
+        for (const ProjectedMachining& m : part.features)
+            if (m.userOperationId == *id) {
+                setSelectedFeature(ProjectionFeatureKey{m.itemId, m.partId, m.operationId, -1});
+                return true;
+            }
+    }
+    return true;
+}
+
+bool ProjectionController::editOpening(const QString& what, const ProjectionFeatureKey& key, const OpeningEdit& edit) {
+    const auto index = static_cast<std::size_t>(std::max(0, key.cutout));
+    if (!editPart(what, key.itemId, key.partId,
+                  [index, edit](const project::Project& prj, const project::Resolved& r, const std::string& id) {
+                      return edit(prj, r, ShapeCutout{id, index});
+                  }))
+        return false;
+    setSelectedFeature(ProjectionFeatureKey{session_.itemOfPart(key.partId), key.partId, {}, key.cutout});
+    return true;
+}
+
+bool ProjectionController::addOpening(const QString& what, const ProjectionFeatureKey& key, const OpeningPlan& plan) {
+    const auto added = std::make_shared<std::size_t>(0);
+    if (!editOpening(what, key,
+                     [plan, added](const project::Project& prj, const project::Resolved& r,
+                                   const ShapeCutout& cutout) -> core::Result<project::Command> {
+                         auto made = plan(prj, r, cutout);
+                         if (!made) return made.error();
+                         *added = made.value().index;
+                         return std::move(made.value().command);
+                     }))
+        return false;
+    setSelectedFeature(
+        ProjectionFeatureKey{session_.itemOfPart(key.partId), key.partId, {}, static_cast<int>(*added)});
+    return true;
+}
+
+bool ProjectionController::mirrorSelectedFeature(ProjectionView view, ViewMirror mirror) {
+    const auto* r = session_.resolved();
+    if (!feature_ || !r) {
+        emit message(tr("Select a hole, groove, pocket or opening first (tool Select, click it)."), false);
+        return false;
+    }
+    const ProjectionFeatureKey key = *feature_;
+    if (key.cutout >= 0)
+        return addOpening(tr("Mirror opening"), key,
+                          [view, mirror](const project::Project& prj, const project::Resolved& res, const ShapeCutout& c) {
+                              return mirrorCutoutCommand(prj, res, view, c, mirror);
+                          });
+    for (const PartMachining& part : projectedMachining(session_.project(), *r, view)) {
+        if (part.partId != key.partId) continue;
+        for (const ProjectedMachining& m : part.features)
+            if (m.operationId == key.operationId)
+                return addFeature(tr("Mirror machining"), view, m,
+                                  [view, mirror](const project::Project& prj, const project::Resolved& res,
+                                                 const ProjectedMachining& f) {
+                                      return mirrorMachiningCommand(prj, res, view, f, mirror);
+                                  });
+    }
+    return false;
+}
+
+std::string ProjectionController::selectedPart() const {
+    const Selection& sel = session_.selection();
+    if (sel.itemId.empty() || !sel.extraItemIds.empty()) return {};
+    if (sel.partIds.size() == 1) return sel.partIds.front();
+    const project::Item* item = session_.project().findItem(sel.itemId);
+    const auto* a = session_.resolved() ? session_.resolved()->model.findAssembly(domain::AssemblyId(sel.itemId)) : nullptr;
+    if (sel.partIds.empty() && item && item->panel() && a && a->parts.size() == 1) return a->parts.front().id.str();
+    return {};
+}
+
+QString ProjectionController::partName(const std::string& partId) const {
+    const project::Item* item = session_.project().findItem(session_.itemOfPart(partId));
+    if (item && item->panel()) return QString::fromStdString(item->name());
+    const domain::Part* part = session_.findPart(partId);
+    return part ? QString::fromStdString(part->name) : QString();
+}
+
+bool ProjectionController::copyMachining(ProjectionView view, const std::string& sourcePart,
+                                         const std::string& targetPart, bool mirrored) {
+    const QString what = tr("Copy machining");
+    const auto* r = session_.resolved();
+    if (!r) return false;
+    const auto plan = planMachiningCopy(session_.project(), *r, view, sourcePart, targetPart, mirrored);
+    if (!plan || plan.value().operations.empty()) {
+        emit message(plan ? tr("“%1” already has all this machining; nothing was copied.").arg(partName(targetPart))
+                          : tr("%1 refused: %2").arg(what, QString::fromStdString(plan.error().message)),
+                     !plan);
+        return false;
+    }
+    const auto edit = [view, sourcePart, mirrored](const project::Project& prj, const project::Resolved& res,
+                                                   const std::string& itemId) {
+        return copyMachiningToCommand(prj, res, view, sourcePart, itemId, mirrored);
+    };
+    if (!editPart(what, session_.itemOfPart(targetPart), targetPart, edit)) return false;
+    Selection source;
+    source.itemId = session_.itemOfPart(sourcePart);
+    source.partIds = {sourcePart};
+    session_.setSelection(source);
+    const MachiningCopy& made = plan.value();
+    QString text = tr("Machining copied from “%1” to “%2”, operations: %3.")
+                       .arg(partName(sourcePart), partName(targetPart))
+                       .arg(made.operations.size());
+    if (made.alreadyThere > 0) text += QLatin1Char(' ') + tr("Already there: %1.").arg(made.alreadyThere);
+    emit message(text, false);
     return true;
 }
 

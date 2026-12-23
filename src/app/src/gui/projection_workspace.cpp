@@ -12,6 +12,7 @@
 #include <QActionGroup>
 #include <QEvent>
 #include <QGridLayout>
+#include <QHBoxLayout>
 #include <QFontMetrics>
 #include <QLabel>
 #include <QMenu>
@@ -181,6 +182,10 @@ void ProjectionWorkspace::buildToolBar() {
          tr("Mill a rectangular pocket into the face you look at")},
         {ProjectionTool::Measure, tr("Measure"), "actionProjMeasure", "measure", QKeySequence(Qt::Key_L),
          tr("Measure between two points: distance, ΔX, ΔY and angle (changes nothing)")},
+        {ProjectionTool::CopyMachining, tr("Copy machining to…"), "actionProjCopyMachining", "proj-copy-machining",
+         QKeySequence(),
+         tr("Copy all holes, grooves and pockets of the selected panel to another panel: click it (mirrored for a left "
+            "and a right side)")},
     };
     for (const auto& d : toolDefs) {
         QAction* a = make(d.text, d.name, d.icon, d.tip);
@@ -199,7 +204,8 @@ void ProjectionWorkspace::buildToolBar() {
     QToolButton* changeGroup = addToolGroup("projectionChangeGroup", tr("Change"), {T::Stretch, T::Mirror, T::Scale});
     QToolButton* shapeGroup = addToolGroup("projectionShapeGroup", tr("Shape"),
                                            {T::RoundCorner, T::Chamfer, T::Notch, T::OpeningRect, T::OpeningCircle});
-    addToolGroup("projectionMachiningGroup", tr("Machining"), {T::Hole, T::HoleRow, T::Groove, T::Pocket});
+    QToolButton* machiningGroup =
+        addToolGroup("projectionMachiningGroup", tr("Machining"), {T::Hole, T::HoleRow, T::Groove, T::Pocket});
     toolBar_->addAction(toolAction(T::Measure));
     QAction* resetShape = make(tr("Reset shape"), "actionProjResetShape", "proj-reset-shape",
                                tr("Back to a plain rectangle: removes the corners, notches and openings of the "
@@ -218,6 +224,40 @@ void ProjectionWorkspace::buildToolBar() {
     machiningBar_ = new ProjectionMachiningOptionsBar(*controller_, toolBar_);
     machiningBarAction_ = toolBar_->addWidget(machiningBar_);
     machiningBarAction_->setVisible(false);
+    // Copies of the selected feature: in the Machining list, and here while a feature is selected.
+    QAction* mirrorH = make(tr("Mirror across the panel ↔"), "actionProjMirrorFeatureH", "proj-mirror-feature-h",
+                            tr("Add a copy of the selected hole, hole row, groove, pocket or opening, mirrored left to right "
+                               "about the middle of the panel"));
+    mirrorH->setIconText(tr("Mirror ↔"));
+    connect(mirrorH, &QAction::triggered, this,
+            [this] { controller_->mirrorSelectedFeature(activeCanvas()->view(), ViewMirror::LeftRight); });
+    QAction* mirrorV = make(tr("Mirror across the panel ↕"), "actionProjMirrorFeatureV", "proj-mirror-feature-v",
+                            tr("Add a copy of the selected hole, hole row, groove, pocket or opening, mirrored top to bottom "
+                               "about the middle of the panel"));
+    mirrorV->setIconText(tr("Mirror ↕"));
+    connect(mirrorV, &QAction::triggered, this,
+            [this] { controller_->mirrorSelectedFeature(activeCanvas()->view(), ViewMirror::TopBottom); });
+    QAction* copyMachining = toolAction(T::CopyMachining);
+    copyMachining->setIconText(tr("Copy to…"));
+    machiningGroup->menu()->addSeparator();
+    auto* featureBar = new QWidget(toolBar_);
+    featureBar->setObjectName(QStringLiteral("projectionFeatureBar"));
+    auto* featureRow = new QHBoxLayout(featureBar);
+    featureRow->setContentsMargins(2, 0, 2, 0);
+    featureRow->setSpacing(0);
+    for (QAction* a : {mirrorH, mirrorV, copyMachining}) {
+        machiningGroup->menu()->addAction(a);
+        auto* button = new QToolButton(featureBar);
+        button->setDefaultAction(a);
+        button->setAutoRaise(true);
+        button->setIconSize(toolBar_->iconSize());
+        button->setToolButtonStyle(toolBar_->toolButtonStyle());
+        featureRow->addWidget(button);
+    }
+    featureActions_ = {mirrorH, mirrorV};
+    featureBarAction_ = toolBar_->addWidget(featureBar);
+    syncFeatureActions();
+    connect(controller_, &ProjectionController::changed, this, &ProjectionWorkspace::syncFeatureActions);
     toolBar_->addSeparator();
 
     // Actions on the selection, in the view that has (or last had) the focus. The keys are
@@ -394,6 +434,13 @@ void ProjectionWorkspace::buildToolBar() {
     }
     showShortcutsInToolTips(toolBar_);
     syncActions();
+}
+
+void ProjectionWorkspace::syncFeatureActions() {
+    const bool selected = controller_->selectedFeature().has_value();
+    const bool shown = selected && controller_->tool() == ProjectionTool::Select;
+    for (QAction* a : featureActions_) a->setEnabled(selected);
+    if (featureBarAction_->isVisible() != shown) featureBarAction_->setVisible(shown);
 }
 
 QToolButton* ProjectionWorkspace::addToolGroup(const char* name, const QString& title,

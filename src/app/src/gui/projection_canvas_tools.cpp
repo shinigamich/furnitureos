@@ -96,6 +96,7 @@ void ProjectionCanvas::pickPoint(geometry::Vec2 uv, Qt::KeyboardModifiers mods) 
     case ProjectionTool::Fill: fillAt(uv); break;
     case ProjectionTool::RoundCorner:
     case ProjectionTool::Chamfer: pickCorner(uv); break;
+    case ProjectionTool::CopyMachining: clickCopyTarget(uv); break;
     case ProjectionTool::OpeningCircle:
     case ProjectionTool::Hole:
     case ProjectionTool::HoleRow:
@@ -483,13 +484,10 @@ QString ProjectionCanvas::stepHint() const {
                               : featureHover_    ? featureHover_
                                                  : controller_.selectedFeature()) {
             const QString text = featureText(*key);
-            if (!text.isEmpty() && key->cutout >= 0)
-                return key == controller_.selectedFeature() ? text + tr(" · Del deletes it")
-                                                            : text + tr(" · click selects it");
             if (!text.isEmpty())
                 return key == controller_.selectedFeature()
-                           ? text + tr(" · drag moves it, click a distance to type it, double-click edits the values, "
-                                       "Del deletes it")
+                           ? text + tr(" · drag moves it (Ctrl: copy), click a distance to type it, double-click edits the "
+                                       "values, Del deletes it")
                            : text + tr(" · click selects it, double-click edits the values");
         }
         if (drag_ == Drag::Box)
@@ -507,7 +505,8 @@ QString ProjectionCanvas::stepHint() const {
     case ProjectionTool::HoleRow:
     case ProjectionTool::Groove:
     case ProjectionTool::Pocket:
-    case ProjectionTool::Measure: return featureStepHint();
+    case ProjectionTool::Measure:
+    case ProjectionTool::CopyMachining: return featureStepHint();
     case ProjectionTool::DrawPanel:
         if (drag_ == Drag::Draw)
             return join(tr("Draw panel: click the opposite corner, type the size (600x400 Enter) or @dx,dy"));
@@ -561,6 +560,7 @@ QString ProjectionCanvas::stepHint() const {
 
 void ProjectionCanvas::updateHint() {
     if (!inputError_.isEmpty()) controller_.setHint(inputError_, true);
+    else if (tool() == ProjectionTool::CopyMachining && !copyError_.isEmpty()) controller_.setHint(copyError_, true);
     else controller_.setHint(stepHint(), false);
 }
 
