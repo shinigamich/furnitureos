@@ -17,6 +17,7 @@ fos_add_module(project
         src/room.cpp
         src/room_geometry.cpp
         src/codec_room.cpp
+        src/codec_quote.cpp
         src/document.cpp
         src/outputs.cpp
         src/limits.cpp
@@ -89,7 +90,8 @@ fos_add_tests(project
         tests/explode_tests.cpp
         tests/interior_hardware_tests.cpp
         tests/bend_tests.cpp
-        tests/profile_item_tests.cpp)
+        tests/profile_item_tests.cpp
+        tests/quote_terms_tests.cpp)
 
 # Panel user machining end to end through CAM (fos::cam is not a dependency of the module itself).
 if(TARGET fos_project_tests AND TARGET fos_cam)

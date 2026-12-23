@@ -5,6 +5,8 @@
 #include "fos/formats/json.hpp"
 #include "fos/project/file.hpp"
 
+#include <cmath>
+
 namespace fos::cli::test {
 namespace {
 
@@ -69,6 +71,37 @@ TEST(CliQuote, PricedProjectTextCsvJsonAndSheets) {
     EXPECT_FALSE(contains(r.out, "UNPRICED")) << r.out;
 
     EXPECT_EQ(fos({"quote", file, "--format", "xml"}).code, 2);
+}
+
+TEST(CliQuote, UsesTheQuoteTermsOfTheProject) {
+    TempDir dir;
+    const std::string file = dir.file("k.fosp");
+    ASSERT_EQ(newBaseCabinet(file).code, 0);
+    priceProject(dir.path / "k.fosp");
+    const auto plain = formats::Json::parse(fos({"quote", file, "--sheets", "--format", "json"}).out);
+    EXPECT_FALSE(plain.contains("discount"));
+    EXPECT_FALSE(plain.contains("rounding"));
+
+    auto loaded = project::loadProject(dir.path / "k.fosp");
+    ASSERT_TRUE(loaded);
+    project::Project p = loaded.value().project;
+    p.settings.quote.ownLines = {{"Delivery", 1, "", 30.0, false}};
+    p.settings.quote.discountKind = production::DiscountKind::Percent;
+    p.settings.quote.discount = 10;
+    p.settings.quote.rounding = 100;
+    formats::SaveOptions so;
+    so.backupCount = 0;
+    ASSERT_TRUE(project::saveProject(dir.path / "k.fosp", p, so));
+    const auto r = fos({"quote", file, "--sheets", "--format", "json"});
+    EXPECT_EQ(r.code, 0) << r.out << r.err;
+    const auto j = formats::Json::parse(r.out);
+    EXPECT_EQ(j.at("ownSubtotal"), "30.00");
+    EXPECT_EQ(j.at("discountPercent"), 10);
+    const double total = std::stod(j.at("total").get<std::string>());
+    EXPECT_EQ(std::fmod(total, 100.0), 0.0);
+    const auto number = [&](const char* key) { return std::stod(j.at(key).get<std::string>()); };
+    EXPECT_NEAR(number("subtotal") + number("markup") - number("discount") + number("tax") + number("rounding"), total,
+                1e-9);
 }
 
 TEST(CliQuote, BatchQuoteCountsCopies) {

@@ -72,6 +72,11 @@ namespace {
     // quote_rows.cpp
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Change pricing settings"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Reset pricing settings"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Add quote line"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Change quote line"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Delete quote line"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Move quote line"),
+    QT_TRANSLATE_NOOP("fos::app::CommandText", "Change quote customer"),
     // project/worktop.hpp (Edit > Add worktop…)
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Add worktop {0} over {1}"),
     QT_TRANSLATE_NOOP("fos::app::CommandText", "Update worktops and plinths"),

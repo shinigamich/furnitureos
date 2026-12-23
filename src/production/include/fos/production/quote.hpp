@@ -52,20 +52,64 @@ struct SheetUsage {
     double cutLengthMm = 0;  ///< Total saw cut length on those sheets, mm (0 = none / unknown).
 };
 
+/// A free line of the maker's own (delivery, installation, a bought sink ...).
+struct OwnLine {
+    std::string name;            ///< Non-empty.
+    double quantity = 1.0;       ///< >= 0.
+    std::string unit;            ///< Free text ("pc", "m", ...), may be empty.
+    std::optional<double> price; ///< Per unit; empty = not priced yet (0 = free of charge).
+    bool markup = true;          ///< The markup applies to this line.
+    bool operator==(const OwnLine&) const = default;
+};
+
+/// Who the quote is for. Free text; used only by the customer version of the quote.
+struct QuoteCustomer {
+    std::string name, phone, address;
+    std::string number; ///< Quote number.
+    std::string date, validUntil;
+    bool operator==(const QuoteCustomer&) const = default;
+};
+
+enum class DiscountKind { None, Percent, Amount };
+
+/// Terms of one quote beyond the pricing settings. The default value changes nothing.
+struct QuoteTerms {
+    std::vector<OwnLine> ownLines; ///< Listed in this order.
+    DiscountKind discountKind = DiscountKind::None;
+    double discount = 0; ///< Percent or money, by discountKind. After the markup, before tax.
+    /// Waste percent of single materials priced by area (replaces PricingSettings::wastePercent).
+    std::map<domain::MaterialId, double> materialWaste;
+    bool wholeSheets = false; ///< Materials priced by area are bought as whole sheets.
+    /// Edge bands bought in rolls: roll length in metres (absent or 0 = by the metre).
+    std::map<domain::EdgeBandId, double> rollLengthM;
+    double rounding = 0; ///< Final total rounded to the nearest 1, 10 or 100 (0 = not rounded).
+    QuoteCustomer customer;
+    bool operator==(const QuoteTerms&) const = default;
+};
+
+/// Most own lines of one quote.
+inline constexpr std::size_t kMaxOwnLines = 1000;
+
+/// InvalidArgument naming the item and value: an own line without a name or with a negative /
+/// not finite / over 1e9 quantity or price, a discount below 0 or a percentage above 100, a waste
+/// outside 0..1000, a roll length outside 0..1e6 m, a rounding step other than 0, 1, 10, 100.
+core::Result<void> checkQuoteTerms(const QuoteTerms& terms);
+
 struct QuoteOptions {
     Scope scope;
     EdgeBandingOptions edgeBanding; ///< Purchase length allowances of the edge band lines.
     /// When non-empty, the quote is "by sheets": each listed material is priced per sheet and the
     /// cut length is the sum of cutLengthMm. Materials not listed are priced by area.
     std::map<domain::MaterialId, SheetUsage> sheetUsage;
+    QuoteTerms terms; ///< Own lines, discount, per-material waste, purchase units, rounding.
 };
 
-enum class QuoteCategory { Material, EdgeBand, Hardware, Labour, BoughtIn, Profile };
+enum class QuoteCategory { Material, EdgeBand, Hardware, Labour, BoughtIn, Profile, Own };
 const char* toString(QuoteCategory c) noexcept;
 
 struct QuoteLine {
     QuoteCategory category = QuoteCategory::Material;
-    std::string id;          ///< Material / edge band / hardware id; "labour.cut", "labour.edge", "labour.hole", "labour.part".
+    std::string id;          ///< Material / edge band / hardware id; "labour.cut", "labour.edge", "labour.hole", "labour.part"; own lines "own.<n>" (1-based).
     std::string description; ///< Library name (raw id when missing) or labour description.
     double quantity = 0;     ///< In `unit`.
     std::string unit;        ///< "m2", "sheet", "m", "pc", "hole", "part".
@@ -77,14 +121,20 @@ struct QuoteLine {
 
 struct Quote {
     std::string currency;
-    std::vector<QuoteLine> lines; ///< Materials (model order), bought-in items, edge bands, hardware, profiles, labour.
+    std::vector<QuoteLine> lines; ///< Materials (model order), bought-in items, edge bands, hardware, profiles, labour, own lines.
     double materialsSubtotal = 0, edgeBandsSubtotal = 0, hardwareSubtotal = 0, labourSubtotal = 0;
     double boughtInSubtotal = 0; ///< Bought-in items (glass panes).
     double profilesSubtotal = 0; ///< Profile sections (ADR-0010).
+    double ownSubtotal = 0;      ///< Own lines.
     double subtotal = 0;
-    double markupPercent = 0, markup = 0; ///< markup = subtotal * markupPercent / 100.
-    double taxPercent = 0, tax = 0;       ///< tax = (subtotal + markup) * taxPercent / 100.
-    double total = 0;                     ///< subtotal + markup + tax.
+    double markupPercent = 0, markup = 0; ///< markup = (subtotal - own lines without markup) * markupPercent / 100.
+    DiscountKind discountKind = DiscountKind::None;
+    double discountPercent = 0;           ///< Set for a percentage discount.
+    double discount = 0;                  ///< Money taken off (subtotal + markup), >= 0.
+    double taxPercent = 0, tax = 0;       ///< tax = (subtotal + markup - discount) * taxPercent / 100.
+    double roundingStep = 0;              ///< QuoteTerms::rounding.
+    double rounding = 0;                  ///< Added to reach the rounded total (may be negative).
+    double total = 0;                     ///< subtotal + markup - discount + tax + rounding.
     bool bySheets = false;    ///< At least one material priced from SheetUsage.
     int unpricedCount = 0;
     bool complete = true;     ///< False when any line is unpriced: the totals are then too low.
@@ -113,12 +163,21 @@ struct Quote {
 /// cutting plan).
 /// Labour: one line per set rate. The cut-metre line needs a cutting plan for the panel-saw cuts:
 /// without options.sheetUsage it is unpriced (quantity = routing length of shaped parts only).
-/// InvalidArgument when checkPricingSettings fails or a SheetUsage value is negative / not finite.
+/// QuoteTerms (options.terms):
+///  * materialWaste replaces wastePercent for that material (priced by area);
+///  * wholeSheets: a material priced by area that has a sheet size is quoted in "sheet",
+///    ceil(cut area with waste / sheet area), at costPerSheet, else costPerSquareMeter * sheet area;
+///  * rollLengthM: the purchase length is rounded up to whole rolls (unit "m");
+///  * own lines follow the labour lines; an empty price = unpriced;
+///  * with a discount or a rounding step every money amount is rounded to cents before it is added
+///    up, so the displayed figures add up exactly.
+/// InvalidArgument when checkPricingSettings or checkQuoteTerms fails, a SheetUsage value is
+/// negative / not finite, or a fixed discount is larger than subtotal + markup.
 core::Result<Quote> quote(const domain::Model& model, const PricingSettings& settings,
                           const QuoteOptions& options = {});
 
 /// Display table: Category, Item, Quantity, Unit, Unit price, Amount, Note; then the subtotal,
-/// markup, tax and total rows. Money is formatted with 2 decimals, quantities with up to 3.
+/// markup, discount (only when given), tax, rounding (only when set) and total rows. Money is formatted with 2 decimals, quantities with up to 3.
 Table quoteTable(const Quote& quote);
 
 /// Human-readable quote: header with the currency, the table, the totals, and an UNPRICED notice

@@ -105,5 +105,78 @@ TEST(QuoteView, UnpricedDefaultsThenPricedBySheets) {
     EXPECT_EQ(rows.table.rows[rows.summaryStart + 5][1], "Markup 10 %");
 }
 
+TEST(QuoteTermsCommands, OwnLinesAreOneUndoStepEach) {
+    Session s;
+    s.newProject();
+    const production::OwnLine a{"Delivery", 1, "", 30.0, false}, b{"Lighting", 3, "pc", 12.5, true};
+    ASSERT_TRUE(s.execute(addOwnLineCommand(a)).ok());
+    ASSERT_TRUE(s.execute(addOwnLineCommand(b)).ok());
+    ASSERT_TRUE(s.execute(moveOwnLineCommand(1, 0)).ok());
+    EXPECT_EQ(s.project().settings.quote.ownLines, (std::vector<production::OwnLine>{b, a}));
+    EXPECT_FALSE(s.project().settings.pricing.has_value());
+
+    // Refused edits change nothing.
+    EXPECT_FALSE(s.execute(addOwnLineCommand({"", 1, "", 1.0, true})).ok());
+    EXPECT_FALSE(s.execute(changeOwnLineCommand(5, a)).ok());
+    EXPECT_FALSE(s.execute(removeOwnLineCommand(2)).ok());
+    EXPECT_EQ(s.project().settings.quote.ownLines, (std::vector<production::OwnLine>{b, a}));
+
+    ASSERT_TRUE(s.execute(removeOwnLineCommand(0)).ok());
+    EXPECT_EQ(s.project().settings.quote.ownLines, (std::vector<production::OwnLine>{a}));
+    ASSERT_TRUE(s.undo().ok());
+    ASSERT_TRUE(s.undo().ok());
+    EXPECT_EQ(s.project().settings.quote.ownLines, (std::vector<production::OwnLine>{a, b}));
+    ASSERT_TRUE(s.undo().ok());
+    ASSERT_TRUE(s.undo().ok());
+    EXPECT_TRUE(s.project().settings.quote.ownLines.empty());
+}
+
+TEST(QuoteTermsCommands, DiscountRefusalAndCustomerVersion) {
+    Session s;
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
+    ASSERT_TRUE(s.execute(addOwnLineCommand({"Installation <&>", 1, "", 100.0, false})).ok());
+    PricingInput in;
+    in.markupPercent = 50;
+    in.taxPercent = 20;
+    ASSERT_TRUE(s.execute(pricingSettingsCommand(in)).ok());
+
+    // Only the own line is priced: 100 + 0 markup. A fixed 100.01 is too much, 100 is not.
+    in.discountKind = production::DiscountKind::Amount;
+    in.discount = 100.01;
+    EXPECT_FALSE(QuoteText::discountRefusal(s.project(), s.resolved()->model, nullptr, in).isEmpty());
+    in.discount = 10;
+    in.rounding = 10;
+    EXPECT_TRUE(QuoteText::discountRefusal(s.project(), s.resolved()->model, nullptr, in).isEmpty());
+    ASSERT_TRUE(s.execute(pricingSettingsCommand(in)).ok());
+    EXPECT_EQ(pricingInput(s.project()), in);
+
+    production::QuoteCustomer customer{"Olena", "050", "Kyiv", "17", "1.03.2027", "15.03.2027"};
+    ASSERT_TRUE(s.execute(quoteCustomerCommand(customer)).ok());
+    EXPECT_EQ(s.project().settings.quote.ownLines.size(), 1u);
+
+    const auto q = projectQuote(s.project(), s.resolved()->model, nullptr);
+    ASSERT_TRUE(q.ok()) << q.error().message;
+    // 100 - 10 = 90, tax 18, 108 -> rounded to 110 (+2).
+    EXPECT_NEAR(q.value().total, 110.0, 1e-9);
+    const QString html = QuoteText::customerHtml(s.project(), q.value());
+    for (const char* shown : {"Quotation No. 17", "Olena", "050", "Kyiv", "15.03.2027", "Installation &lt;&amp;&gt;",
+                              ">100.00<", ">-10.00<", ">18.00<", ">2.00<", "110.00", "Preliminary"})
+        EXPECT_TRUE(html.contains(QString::fromUtf8(shown))) << shown << "\n" << html.toStdString();
+    EXPECT_TRUE(html.contains(QString::fromStdString(s.project().items.front().name()).toHtmlEscaped()));
+    for (const char* hidden : {"Markup", "Unit price", "Material", "UNPRICED"})
+        EXPECT_FALSE(html.contains(QString::fromUtf8(hidden))) << hidden;
+    EXPECT_TRUE(QuoteText::detailedHtml(s.project(), q.value()).contains(QStringLiteral("Markup 50 %")));
+    EXPECT_FALSE(QuoteText::unpricedLines(q.value()).isEmpty());
+
+    // Changing only terms on an unconfigured project does not create pricing settings.
+    Session fresh;
+    fresh.newProject();
+    PricingInput terms;
+    terms.wholeSheets = true;
+    ASSERT_TRUE(fresh.execute(pricingSettingsCommand(terms)).ok());
+    EXPECT_FALSE(fresh.project().settings.pricing.has_value());
+    EXPECT_TRUE(fresh.project().settings.quote.wholeSheets);
+}
+
 } // namespace
 } // namespace fos::app::test

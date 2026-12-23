@@ -20,6 +20,8 @@ const char* kQuoteHelp =
     "Without --sheets materials are priced by cut area plus the waste percentage. With --sheets the\n"
     "cutting plans are optimised (heuristic, as 'fos cut') and materials are priced per sheet used;\n"
     "the cut length of the plans feeds the per-cut-metre labour rate.\n"
+    "The project's quote terms (settings.quote) apply as in the application: own lines, discount,\n"
+    "waste per material, whole sheets and edge band rolls, rounding of the total.\n"
     "Items without a price are listed as UNPRICED and are NOT in the total (no price is invented).\n"
     "Exit code 1 when the quote is incomplete (unpriced lines) or the project has model errors.\n";
 
@@ -56,10 +58,17 @@ std::string quoteJson(const production::Quote& q) {
     j["hardwareSubtotal"] = jsonNumberText(q.hardwareSubtotal);
     j["labourSubtotal"] = jsonNumberText(q.labourSubtotal);
     j["subtotal"] = jsonNumberText(q.subtotal);
+    if (q.ownSubtotal != 0) j["ownSubtotal"] = jsonNumberText(q.ownSubtotal);
     j["markupPercent"] = q.markupPercent;
     j["markup"] = jsonNumberText(q.markup);
+    if (q.discountKind == production::DiscountKind::Percent) j["discountPercent"] = q.discountPercent;
+    if (q.discountKind != production::DiscountKind::None) j["discount"] = jsonNumberText(q.discount);
     j["taxPercent"] = q.taxPercent;
     j["tax"] = jsonNumberText(q.tax);
+    if (q.roundingStep > 0) {
+        j["roundingStep"] = q.roundingStep;
+        j["rounding"] = jsonNumberText(q.rounding);
+    }
     j["total"] = jsonNumberText(q.total);
     Json diags = Json::array();
     for (const auto& d : q.diagnostics)
@@ -116,6 +125,7 @@ int cmdQuote(const std::vector<std::string>& args, Io& io) {
     settings.currency = project.metadata.currency;
     production::QuoteOptions options;
     options.edgeBanding = project.settings.edgeBanding;
+    options.terms = project.settings.quote;
     core::Diagnostics extra;
     if (a.has("sheets")) {
         const auto plans = project::cuttingPlans(loaded->resolved, project.cutting);

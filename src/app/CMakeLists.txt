@@ -432,6 +432,7 @@ if(FOS_BUILD_TESTS)
     target_link_libraries(fos_app_gui_tests PRIVATE fos_app_gui Qt6::Test GTest::gtest)
     fos_set_warnings(fos_app_gui_tests PRIVATE)
     target_sources(fos_app_gui_tests PRIVATE tests/gui/render_picture_gui_tests.cpp)
+    target_sources(fos_app_gui_tests PRIVATE tests/gui/quote_gui_tests.cpp)
     target_sources(fos_app_gui_tests PRIVATE tests/gui/cnc_gui_tests.cpp)
     target_sources(fos_app_gui_tests PRIVATE tests/gui/worktop_gui_tests.cpp)
     # The test loads the compiled Ukrainian catalogue from the build tree.

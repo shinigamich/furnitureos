@@ -3,6 +3,7 @@
 #include "codec_common.hpp"
 #include "codec_joints.hpp"
 #include "codec_panel_ops.hpp"
+#include "codec_quote.hpp"
 #include "fos/project/codec.hpp"
 #include "fos/project/group.hpp"
 #include "fos/project/limits.hpp"
@@ -352,6 +353,7 @@ Json settingsJson(const ProjectSettings& s) {
     j["edgeBanding"] = {{"overhangPerEnd", s.edgeBanding.overhangPerEnd}, {"wastePercent", s.edgeBanding.wastePercent}};
     j["cutListGroupAcrossAssemblies"] = s.cutListGroupAcrossAssemblies;
     if (s.pricing) j["pricing"] = pricingJson(*s.pricing);
+    if (s.quote != production::QuoteTerms{}) j["quote"] = quoteTermsToJson(s.quote);
     if (s.room) j["room"] = roomToJson(*s.room);
     appendExtra(j, s.extra);
     return j;
@@ -378,6 +380,7 @@ core::Result<ProjectSettings> settingsFromJson(const Json& json, std::string_vie
         r.nested("pricing", pricing, pricingFromJson);
         if (r.ok()) s.pricing = pricing;
     }
+    r.nested("quote", s.quote, quoteTermsFromJson);
     if (r.find("room") != nullptr) {
         RoomSettings room;
         r.nested("room", room, roomFromJson);

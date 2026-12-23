@@ -244,6 +244,9 @@ struct ProjectSettings {
     /// (files without the key stay byte for byte the same). PricingSettings::currency is not
     /// stored here: the quote uses Metadata::currency (the currency of the library prices).
     std::optional<production::PricingSettings> pricing;
+    /// Own lines, discount, purchase units, rounding and customer data of the quote. Written to the
+    /// file (key "quote") only when something differs from the default.
+    production::QuoteTerms quote;
     /// Room / plan settings. nullopt = no room and NOT written (old files stay byte-identical).
     std::optional<RoomSettings> room;
     formats::Json extra = formats::Json::object();    ///< Unknown keys of the file object (preserved).

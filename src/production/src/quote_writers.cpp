@@ -42,7 +42,12 @@ Table quoteTable(const Quote& q) {
     total("Subtotal", q.subtotal,
           q.complete ? std::string{} : std::to_string(q.unpricedCount) + " unpriced line(s) not included");
     total("Markup " + quantityText(q.markupPercent) + " %", q.markup);
+    if (q.discountKind == DiscountKind::Percent)
+        total("Discount " + quantityText(q.discountPercent) + " %", -q.discount);
+    else if (q.discountKind == DiscountKind::Amount)
+        total("Discount", -q.discount);
     total("Tax " + quantityText(q.taxPercent) + " %", q.tax);
+    if (q.roundingStep > 0) total("Rounding to " + quantityText(q.roundingStep), q.rounding);
     total("TOTAL" + (q.currency.empty() ? std::string{} : " (" + q.currency + ")"), q.total);
     return t;
 }

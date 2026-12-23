@@ -26,9 +26,30 @@ Lines are grouped: materials, edge banding, hardware, bought-in items, labour, t
 * **Use cutting plan sheets** on: boards are priced per sheet from the (heuristic) cutting plans; the cut length of
   the plans feeds "labour per cut metre" (without plans that labour line is unpriced).
 
-**Export CSV…** saves the quote for a spreadsheet or your own quote template.
+**Detailed quote ▸ Export CSV…** saves the quote for a spreadsheet or your own quote template.
+
+## Own lines, discount and purchase units
+
+* **Own lines** (tab under the quote): delivery, installation, lighting, a bought sink. Each has a name, quantity, unit
+  and price, and says whether the markup applies to it. **Add…**, **Change…**, **Delete**, **Move up / down**; every
+  change can be undone. A line without a price is **UNPRICED**.
+* **Pricing settings ▸ General**: **Discount** (percent or a fixed amount, taken after the markup and before tax; an
+  amount larger than that is refused), **Round the total** (to the nearest 1, 10 or 100, shown as its own line),
+  **Charge boards by area as whole sheets**.
+* **Pricing settings ▸ Materials and edge bands**: waste for a single material (instead of the general one) and the
+  roll length of an edge band (the need is then rounded up to whole rolls; the note shows the exact need).
+
+## Quote for the customer
+
+Fill in the **Customer quote** tab under the quote (name, phone, address, quote number, date, valid until), then **Print…**,
+**Save as PDF…** or **Save as HTML…**. It lists the furniture (groups and single items), your own lines without
+prices, and the discount, tax, rounding and total: no purchase prices, markup or notes. If something is unpriced you
+are asked first and the document is marked as preliminary. **Customer data is saved in the project file** - keep that
+in mind before sending the file to someone.
+
+**Detailed quote** (top right) prints or saves the full table with all prices (PDF, HTML, CSV) - for your own use.
 
 ## Limits
 
-No rounding to purchasable units (e.g. whole rolls), no per-material waste, no discounts. Check every quote before
-sending it. A batch quote of several projects is available from the command line only: `fos batch quote`.
+Check every quote before sending it. A batch quote of several projects is available from the command line only
+(`fos batch quote`); it does not apply own lines, discount, waste per material, whole sheets, rolls or rounding.

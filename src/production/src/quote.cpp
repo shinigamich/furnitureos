@@ -6,6 +6,7 @@
 #include "fos/core/units.hpp"
 #include "fos/production/profiles.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace fos::production {
@@ -24,8 +25,12 @@ core::Result<void> checkValue(const char* field, double v, bool percent) {
     return {};
 }
 
+/// Money in whole cents (the value formatMoney shows).
+double cents(double v) noexcept { return std::round(v * 100.0) / 100.0; }
+
 struct Builder {
     Quote q;
+    bool exactCents = false; ///< Add up the displayed (2-decimal) amounts.
 
     void take(const core::Diagnostics& ds) {
         for (const auto& d : ds) {
@@ -39,6 +44,7 @@ struct Builder {
     void add(QuoteLine line, double& subtotal) {
         if (line.priced()) {
             line.amount = line.quantity * *line.unitPrice;
+            if (exactCents) line.amount = cents(line.amount);
             subtotal += line.amount;
         } else {
             line.amount = 0;
@@ -83,10 +89,29 @@ QuoteLine materialLine(const domain::Model& model, const MaterialRow& row, const
         }
         return line;
     }
-    line.quantity = row.cutAreaM2 * (1.0 + settings.wastePercent / 100.0);
+    const auto own = options.terms.materialWaste.find(row.materialId);
+    const double waste = own != options.terms.materialWaste.end() ? own->second : settings.wastePercent;
+    line.quantity = row.cutAreaM2 * (1.0 + waste / 100.0);
     line.unit = "m2";
     const std::string area = "cut area " + core::formatLength(row.cutAreaM2, 3) + " m2 + " +
-                             core::formatLength(settings.wastePercent, 3) + " % waste";
+                             core::formatLength(waste, 3) + " % waste";
+    if (options.terms.wholeSheets && mat != nullptr && row.sheetAreaM2 > 0) {
+        const double need = line.quantity;
+        const double exact = need / row.sheetAreaM2;
+        line.quantity = std::ceil(exact - 1e-9);
+        line.unit = "sheet";
+        line.note = area + " = " + core::formatLength(need, 3) + " m2, " + core::formatLength(exact, 3) +
+                    " of a " + core::formatLength(row.sheetAreaM2, 3) + " m2 sheet, rounded up to whole sheets";
+        if (detail::positiveFinite(perSheet)) {
+            line.unitPrice = perSheet;
+        } else if (detail::positiveFinite(perM2)) {
+            line.unitPrice = perM2 * row.sheetAreaM2;
+            line.note += "; sheet price = price per m2 x sheet area";
+        } else {
+            line.note += "; no price per sheet or per m2 in the library";
+        }
+        return line;
+    }
     if (mat == nullptr) {
         line.note = "material is not in the libraries";
     } else if (detail::positiveFinite(perM2)) {
@@ -99,6 +124,7 @@ QuoteLine materialLine(const domain::Model& model, const MaterialRow& row, const
     } else {
         line.note = "no price per m2 or per sheet in the library";
     }
+    if (options.terms.wholeSheets && mat != nullptr) line.note += "; no sheet size, not rounded to whole sheets";
     return line;
 }
 
@@ -147,6 +173,7 @@ const char* toString(QuoteCategory c) noexcept {
     case QuoteCategory::Labour: return "Labour";
     case QuoteCategory::BoughtIn: return "Bought-in";
     case QuoteCategory::Profile: return "Profile";
+    case QuoteCategory::Own: return "Own line";
     }
     return "Unknown";
 }
@@ -165,8 +192,43 @@ core::Result<void> checkPricingSettings(const PricingSettings& s) {
     return {};
 }
 
+core::Result<void> checkQuoteTerms(const QuoteTerms& t) {
+    constexpr double kMaxValue = 1e9;
+    const auto bad = [](const std::string& what, double v, const char* rule) {
+        return core::makeError(core::ErrorCode::InvalidArgument,
+                               what + " is " + (std::isfinite(v) ? core::formatLength(v, 6) : "not a number") +
+                                   "; it must be " + rule + ".");
+    };
+    const auto within = [](double v, double max) { return finiteNonNegative(v) && v <= max; };
+    if (t.ownLines.size() > kMaxOwnLines)
+        return core::makeError(core::ErrorCode::InvalidArgument, "A quote can have at most 1000 own lines.");
+    for (std::size_t i = 0; i < t.ownLines.size(); ++i) {
+        const OwnLine& l = t.ownLines[i];
+        if (l.name.find_first_not_of(" \t\r\n") == std::string::npos)
+            return core::makeError(core::ErrorCode::InvalidArgument,
+                                   "Own line " + std::to_string(i + 1) + " has no name.");
+        if (!within(l.quantity, kMaxValue))
+            return bad("Quantity of own line '" + l.name + "'", l.quantity, "from 0 to 1000000000");
+        if (l.price && !within(*l.price, kMaxValue))
+            return bad("Price of own line '" + l.name + "'", *l.price, "from 0 to 1000000000");
+    }
+    if (t.discountKind == DiscountKind::Percent && !within(t.discount, 100.0))
+        return bad("The discount percentage", t.discount, "from 0 to 100");
+    if (t.discountKind == DiscountKind::Amount && !within(t.discount, 1e15))
+        return bad("The discount amount", t.discount, "0 or more");
+    for (const auto& [id, v] : t.materialWaste)
+        if (!within(v, kMaxPercent)) return bad("Waste of material '" + id.str() + "'", v, "from 0 to 1000 percent");
+    for (const auto& [id, v] : t.rollLengthM)
+        if (!within(v, 1e6)) return bad("Roll length of edge band '" + id.str() + "'", v, "from 0 to 1000000 m");
+    if (t.rounding != 0 && t.rounding != 1 && t.rounding != 10 && t.rounding != 100)
+        return bad("The rounding step of the total", t.rounding, "0, 1, 10 or 100");
+    return {};
+}
+
 core::Result<Quote> quote(const domain::Model& model, const PricingSettings& settings, const QuoteOptions& options) {
     if (auto r = checkPricingSettings(settings); !r) return r.error();
+    const QuoteTerms& terms = options.terms;
+    if (auto r = checkQuoteTerms(terms); !r) return r.error();
     for (const auto& [id, u] : options.sheetUsage)
         if (u.sheets < 0 || !finiteNonNegative(u.cutLengthMm))
             return core::makeError(core::ErrorCode::InvalidArgument,
@@ -177,6 +239,9 @@ core::Result<Quote> quote(const domain::Model& model, const PricingSettings& set
     b.q.currency = settings.currency;
     b.q.markupPercent = settings.markupPercent;
     b.q.taxPercent = settings.taxPercent;
+    b.q.roundingStep = terms.rounding;
+    if (terms.discountKind != DiscountKind::None && terms.discount > 0) b.q.discountKind = terms.discountKind;
+    b.exactCents = terms.rounding > 0 || b.q.discountKind != DiscountKind::None;
 
     const MaterialReport mats = materialReport(model, options.scope);
     b.take(mats.diagnostics);
@@ -214,6 +279,14 @@ core::Result<Quote> quote(const domain::Model& model, const PricingSettings& set
             line.note = "no price per metre in the library";
         if (line.priced())
             line.note = "applied " + core::formatLength(row.appliedLengthM, 3) + " m + overhang and waste allowances";
+        const auto roll = terms.rollLengthM.find(row.edgeBandId);
+        if (roll != terms.rollLengthM.end() && roll->second > 0) {
+            const double rolls = std::ceil(row.purchaseLengthM / roll->second - 1e-9);
+            line.quantity = rolls * roll->second;
+            line.note += (line.note.empty() ? "need " : "; need ") + core::formatLength(row.purchaseLengthM, 3) +
+                         " m, bought as " + core::formatLength(rolls, 0) + " roll(s) of " +
+                         core::formatLength(roll->second, 3) + " m";
+        }
         b.add(std::move(line), b.q.edgeBandsSubtotal);
     }
 
@@ -301,12 +374,49 @@ core::Result<Quote> quote(const domain::Model& model, const PricingSettings& set
               b.q.labourSubtotal);
     }
 
+    double withoutMarkup = 0;
+    for (std::size_t i = 0; i < terms.ownLines.size(); ++i) {
+        const OwnLine& own = terms.ownLines[i];
+        QuoteLine line;
+        line.category = QuoteCategory::Own;
+        line.id = "own." + std::to_string(i + 1);
+        line.description = own.name;
+        line.quantity = own.quantity;
+        line.unit = own.unit;
+        line.unitPrice = own.price;
+        if (!own.price)
+            line.note = "no price entered";
+        else if (!own.markup)
+            line.note = "no markup";
+        b.add(std::move(line), b.q.ownSubtotal);
+        if (!own.markup) withoutMarkup += b.q.lines.back().amount;
+    }
+
     Quote& q = b.q;
     q.subtotal = q.materialsSubtotal + q.boughtInSubtotal + q.edgeBandsSubtotal + q.hardwareSubtotal +
-                 q.profilesSubtotal + q.labourSubtotal;
-    q.markup = q.subtotal * settings.markupPercent / 100.0;
-    q.tax = (q.subtotal + q.markup) * settings.taxPercent / 100.0;
-    q.total = q.subtotal + q.markup + q.tax;
+                 q.profilesSubtotal + q.labourSubtotal + q.ownSubtotal;
+    const auto money = [&](double v) { return b.exactCents ? cents(v) : v; };
+    q.markup = money((q.subtotal - withoutMarkup) * settings.markupPercent / 100.0);
+    const double beforeDiscount = money(q.subtotal + q.markup);
+    if (q.discountKind == DiscountKind::Percent) {
+        q.discountPercent = terms.discount;
+        q.discount = money(beforeDiscount * terms.discount / 100.0);
+    } else if (q.discountKind == DiscountKind::Amount) {
+        q.discount = money(terms.discount);
+        if (q.discount > beforeDiscount + 0.001)
+            return core::makeError(core::ErrorCode::InvalidArgument,
+                                   "The discount of " + formatMoney(q.discount) + " is larger than the amount of " +
+                                       formatMoney(beforeDiscount) + " before tax.");
+    }
+    q.tax = money((beforeDiscount - q.discount) * settings.taxPercent / 100.0);
+    q.total = money(beforeDiscount - q.discount + q.tax);
+    if (terms.rounding > 0) {
+        // Whole cents, half up.
+        const double exact = std::round(q.total * 100.0), step = terms.rounding * 100.0;
+        const double rounded = std::floor((exact + step / 2.0) / step) * step;
+        q.rounding = (rounded - exact) / 100.0;
+        q.total = rounded / 100.0;
+    }
     return std::move(b.q);
 }
 
