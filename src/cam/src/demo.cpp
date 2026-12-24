@@ -69,6 +69,8 @@ ToolLibrary demoToolLibrary() {
         drill(7, 12, 35, 1500, 6000), drill(8, 15, 20, 1500, 6000), drill(9, 20, 20, 1500, 6000),
         drill(10, 35, 15, 800, 3000), endMill(11, 4, 22, 3),        endMill(12, 6, 22, 3),
         endMill(13, 8, 25, 4),
+        // Pilot holes of small screws and 3 mm back grooves.
+        drill(14, 2.5, 25, 1200, 6000), endMill(15, 3, 12, 1.5),
     };
     for (const auto& t : tools) {
         // The data above is constant and valid; a rejection is a programming error.

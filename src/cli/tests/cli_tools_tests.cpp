@@ -32,14 +32,14 @@ TEST(CliTools, ExportDefaultListAndValidate) {
     const std::string file = dir.file("default.fostools");
     auto r = fos({"tools", "export-default", "-o", file});
     ASSERT_EQ(r.code, kExitOk) << r.err;
-    // demoToolLibrary(): 10 drills + 3 end mills.
-    EXPECT_TRUE(contains(r.out, "Wrote " + file + " (13 tools of the FICTIONAL demo library"));
+    // demoToolLibrary(): 11 drills + 4 end mills.
+    EXPECT_TRUE(contains(r.out, "Wrote " + file + " (15 tools of the FICTIONAL demo library"));
     EXPECT_EQ(fos({"tools", "export-default", "-o", file}).code, kExitUsageOrIo); // exists, no --force
     EXPECT_EQ(fos({"tools", "export-default", "--out", file, "--force"}).code, kExitOk);
 
     r = fos({"tools", "validate", file});
     ASSERT_EQ(r.code, kExitOk) << r.out << r.err;
-    EXPECT_TRUE(contains(r.out, ": 13 tool(s), 0 error(s), 0 warning(s)"));
+    EXPECT_TRUE(contains(r.out, ": 15 tool(s), 0 error(s), 0 warning(s)"));
 
     r = fos({"tools", "list", file});
     ASSERT_EQ(r.code, kExitOk) << r.err;

@@ -16,7 +16,7 @@ const char* kCamHelp =
     "               [--blank-allowance MM] [--tools FILE.fostools] [--stock finished|blank]\n\n"
     "Generates a 3-axis program for the operations on one face of one part, using the\n"
     "FICTIONAL 'FurnitureOS demo profile — not a real machine' and a fictional demo tool\n"
-    "library (drills 3 4 5 7 8 10 12 15 20 35 mm, end mills 4 6 8 mm). The part's length runs\n"
+    "library (drills 2.5 3 4 5 7 8 10 12 15 20 35 mm, end mills 3 4 6 8 mm). The part's length runs\n"
     "along machine +X; its minimum corner is at machine (20, 20, 0); face B up = turned over\n"
     "about the length axis. The program is simulated independently and the generic ISO\n"
     "postprocessor REFUSES output when the simulation reports an error (exit code 1).\n"

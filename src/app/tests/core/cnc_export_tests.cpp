@@ -183,7 +183,7 @@ TEST(CncExport, ToolTableFile) {
     ASSERT_TRUE(formats::saveToolTable(file, formats::toolTableFromLibrary(cncDemoTools()), {"test", "1"}).ok());
     auto tools = loadCncTools(file);
     ASSERT_TRUE(tools.ok()) << tools.error().message;
-    EXPECT_EQ(tools.value().tools().size(), 13u); // 10 drills + 3 end mills
+    EXPECT_EQ(tools.value().tools().size(), 15u); // 11 drills + 4 end mills
     EXPECT_FALSE(loadCncTools(dir.path / "none.fostools").ok());
     std::ofstream(dir.path / "bad.fostools") << "{}";
     EXPECT_FALSE(loadCncTools(dir.path / "bad.fostools").ok());
@@ -199,6 +199,32 @@ TEST(CncExport, SessionProject) {
         const auto r = makeCncResult(list, job, demo());
         EXPECT_TRUE(r.ready()) << job.name.toStdString() << ": " << r.message.toStdString();
     }
+}
+
+TEST(CncExport, DemoToolsReachPilotHolesAndNarrowGrooves) {
+    // The same library without the 2.5 mm drill and the 3 mm end mill.
+    CncSettings fewer = demo();
+    fewer.tools = cam::ToolLibrary{};
+    const cam::ToolLibrary all = cncDemoTools();
+    for (const auto& tool : all.tools()) {
+        if (tool.diameter == 2.5 || (tool.kind == cam::ToolKind::EndMill && tool.diameter == 3)) continue;
+        ASSERT_TRUE(fewer.tools.add(tool).ok());
+    }
+    int before = 0, now = 0, total = 0;
+    for (const TemplateKind kind : allTemplates()) {
+        Session s;
+        ASSERT_TRUE(s.newFromTemplate(kind).ok());
+        const auto list = cncJobs(s);
+        for (const auto& job : list.jobs) {
+            const bool a = makeCncResult(list, job, fewer).ready(), b = makeCncResult(list, job, demo()).ready();
+            EXPECT_TRUE(b || !a) << templateToken(kind) << " " << job.fileStem.toStdString(); // nothing gets worse
+            before += a;
+            now += b;
+            ++total;
+        }
+    }
+    EXPECT_LT(before, total);
+    EXPECT_EQ(now, total); // every program of the ready-made cabinets
 }
 
 } // namespace

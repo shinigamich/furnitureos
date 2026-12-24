@@ -19,7 +19,7 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 
 ## CAM
 * **No verified CNC postprocessor.** No output has been run on a physical machine. Any generated machine code must be validated and reviewed by a qualified operator (`docs/research/cam-and-postprocessors.md`).
-* The machine profile and the built-in tools are fictional. Holes in panel edges are not machined (they are listed as not possible); many back grooves and drawer parts need tools the built-in list does not have.
+* The machine profile and the built-in tools are fictional. Holes in panel edges are not machined (they are listed as not possible).
 * Proprietary machine formats (Homag, Biesse, SCM and others) are not supported.
 
 ## Project files and plugins
