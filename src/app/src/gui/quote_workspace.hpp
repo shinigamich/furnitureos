@@ -90,6 +90,7 @@ public:
     void addOwnLine();
     void changeOwnLine();
     void deleteOwnLine();
+    void duplicateOwnLine(); ///< The copy goes right below the line and is selected.
     void moveOwnLine(int delta);
     // Tests.
     int lineRows() const;

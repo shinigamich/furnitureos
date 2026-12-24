@@ -223,6 +223,15 @@ TEST(QuoteGui, KeysOfTheOwnLinesTableLeaveTheCabinetAlone) {
     auto* table = quote->findChild<QTableWidget*>(QStringLiteral("quoteOwnLines"));
     table->setFocus();
     table->selectRow(0);
+    // Ctrl+D copies the line below itself, in one undo step.
+    QTest::keyClick(table, Qt::Key_D, Qt::ControlModifier);
+    ASSERT_EQ(s.project().settings.quote.ownLines.size(), 3u);
+    EXPECT_EQ(s.project().settings.quote.ownLines[1].name, "Delivery");
+    EXPECT_EQ(s.project().settings.quote.ownLines[2].name, "Lighting");
+    EXPECT_EQ(s.project().items.size(), 1u);
+    ASSERT_TRUE(s.undo().ok());
+    ASSERT_EQ(s.project().settings.quote.ownLines.size(), 2u);
+    table->selectRow(0);
     QTest::keyClick(table, Qt::Key_Delete);
     ASSERT_EQ(s.project().settings.quote.ownLines.size(), 1u);
     EXPECT_EQ(s.project().settings.quote.ownLines[0].name, "Lighting");

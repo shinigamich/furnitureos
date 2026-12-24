@@ -427,8 +427,14 @@ void QuoteWorkspace::showEvent(QShowEvent* event) {
 bool QuoteWorkspace::eventFilter(QObject* watched, QEvent* event) {
     if (watched == ownView_ && (event->type() == QEvent::ShortcutOverride || event->type() == QEvent::KeyPress)) {
         auto* key = static_cast<QKeyEvent*>(event);
-        if (key->matches(QKeySequence::Delete)) {
+        // Not matches(QKeySequence::Delete): on Linux that includes Ctrl+D.
+        if (key->key() == Qt::Key_Delete && (key->modifiers() & ~Qt::KeypadModifier) == Qt::NoModifier) {
             if (event->type() == QEvent::KeyPress) deleteOwnLine();
+            event->accept();
+            return true;
+        }
+        if (key->key() == Qt::Key_D && key->modifiers() == Qt::ControlModifier) {
+            if (event->type() == QEvent::KeyPress) duplicateOwnLine();
             event->accept();
             return true;
         }
@@ -581,6 +587,21 @@ void QuoteWorkspace::changeOwnLine() {
 
 void QuoteWorkspace::deleteOwnLine() {
     if (const int row = currentOwnLine(); row >= 0) run(removeOwnLineCommand(static_cast<std::size_t>(row)));
+}
+
+void QuoteWorkspace::duplicateOwnLine() {
+    const int row = currentOwnLine();
+    const auto& lines = session_.project().settings.quote.ownLines;
+    if (row < 0 || row >= static_cast<int>(lines.size())) return;
+    const production::OwnLine copy = lines[static_cast<std::size_t>(row)];
+    const std::size_t end = lines.size(), below = static_cast<std::size_t>(row) + 1;
+    project::Command command = addOwnLineCommand(copy);
+    command.apply = [copy, end, below](project::Project& p) -> core::Result<project::Affected> {
+        auto added = addOwnLineCommand(copy).apply(p);
+        return !added || below == end ? added : moveOwnLineCommand(end, below).apply(p);
+    };
+    run(command);
+    if (row + 1 < ownView_->rowCount()) ownView_->selectRow(row + 1);
 }
 
 void QuoteWorkspace::moveOwnLine(int delta) {
