@@ -98,6 +98,8 @@ public:
 
 protected:
     void showEvent(QShowEvent* event) override;
+    /// Keys of the own lines table; the main window would apply them to the selected cabinet.
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     void refresh();

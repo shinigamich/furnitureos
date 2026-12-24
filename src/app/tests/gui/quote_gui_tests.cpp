@@ -207,5 +207,27 @@ TEST(QuoteGui, OwnLinesCustomerDiscountAndDocuments) {
         [&] { quote->output(true, QuoteWorkspace::Output::Pdf); });
 }
 
+TEST(QuoteGui, KeysOfTheOwnLinesTableLeaveTheCabinetAlone) {
+    MainWindow w;
+    w.show();
+    w.activateWindow();
+    ASSERT_TRUE(QTest::qWaitForWindowActive(&w));
+    Session& s = w.session();
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
+    s.selectItem(s.project().items.front().id());
+    ASSERT_TRUE(s.execute(addOwnLineCommand({"Delivery", 1, "", 30.0, false})).ok());
+    ASSERT_TRUE(s.execute(addOwnLineCommand({"Lighting", 2, "pc", 12.5, true})).ok());
+    QuoteWorkspace* quote = w.quoteWorkspace();
+    w.workspaces()->setCurrentWidget(quote);
+    settle();
+    auto* table = quote->findChild<QTableWidget*>(QStringLiteral("quoteOwnLines"));
+    table->setFocus();
+    table->selectRow(0);
+    QTest::keyClick(table, Qt::Key_Delete);
+    ASSERT_EQ(s.project().settings.quote.ownLines.size(), 1u);
+    EXPECT_EQ(s.project().settings.quote.ownLines[0].name, "Lighting");
+    EXPECT_EQ(s.project().items.size(), 1u);
+}
+
 } // namespace
 } // namespace fos::app::gui

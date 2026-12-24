@@ -14,6 +14,7 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -324,6 +325,7 @@ QuoteWorkspace::QuoteWorkspace(Session& session, QWidget* parent) : QWidget(pare
     ownView_->setSelectionBehavior(QAbstractItemView::SelectRows);
     ownView_->setSelectionMode(QAbstractItemView::SingleSelection);
     ownView_->verticalHeader()->hide();
+    ownView_->installEventFilter(this);
     ownView_->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     auto* ownButtons = new QVBoxLayout;
     ownButtons->setSpacing(2);
@@ -420,6 +422,18 @@ QuoteWorkspace::QuoteWorkspace(Session& session, QWidget* parent) : QWidget(pare
 void QuoteWorkspace::showEvent(QShowEvent* event) {
     QWidget::showEvent(event);
     if (stale_) refresh();
+}
+
+bool QuoteWorkspace::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == ownView_ && (event->type() == QEvent::ShortcutOverride || event->type() == QEvent::KeyPress)) {
+        auto* key = static_cast<QKeyEvent*>(event);
+        if (key->matches(QKeySequence::Delete)) {
+            if (event->type() == QEvent::KeyPress) deleteOwnLine();
+            event->accept();
+            return true;
+        }
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 void QuoteWorkspace::setUseCuttingPlans(bool on) {
