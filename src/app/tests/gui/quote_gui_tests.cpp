@@ -147,6 +147,11 @@ TEST(QuoteGui, OwnLinesCustomerDiscountAndDocuments) {
     EXPECT_EQ(s.project().settings.quote.customer.validUntil, "15.01.2027");
     settle();
 
+    EXPECT_EQ(quote->suggestedName(true), QStringLiteral("customer-quote 2027-014 Olena Kovalenko"));
+    type("quoteNumber", QStringLiteral("14/2027"));
+    EXPECT_EQ(quote->suggestedName(false), QStringLiteral("quote 14_2027 Olena Kovalenko"));
+    type("quoteNumber", QStringLiteral("2027-014"));
+
     const QString customer = quote->documentHtml(true);
     EXPECT_TRUE(customer.contains(QStringLiteral("Olena Kovalenko")));
     EXPECT_TRUE(customer.contains(QStringLiteral("Installation")));

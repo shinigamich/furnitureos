@@ -618,6 +618,19 @@ QString QuoteWorkspace::documentHtml(bool customer) {
                     : QuoteText::detailedHtml(session_.project(), *quote_);
 }
 
+QString QuoteWorkspace::suggestedName(bool customer) const {
+    const production::QuoteCustomer& c = session_.project().settings.quote.customer;
+    QString name = customer ? tr("customer-quote") : tr("quote");
+    for (const std::string* part : {&c.number, &c.name}) {
+        QString text = QString::fromStdString(*part).simplified().left(60);
+        for (QChar& ch : text)
+            if (ch.unicode() < 32 || QStringLiteral("<>:\"/\\|?*").contains(ch)) ch = QLatin1Char('_');
+        while (text.endsWith(QLatin1Char('.')) || text.endsWith(QLatin1Char(' '))) text.chop(1);
+        if (!text.isEmpty()) name += QLatin1Char(' ') + text;
+    }
+    return name;
+}
+
 bool QuoteWorkspace::writePdf(const QString& html, const QString& file, bool landscape) {
     QPrinter printer(QPrinter::HighResolution);
     printer.setOutputFormat(QPrinter::PdfFormat);
@@ -660,7 +673,7 @@ void QuoteWorkspace::output(bool customer, Output kind) {
         return;
     }
     const bool pdf = kind == Output::Pdf;
-    const QString name = (customer ? tr("customer-quote") : tr("quote")) +
+    const QString name = suggestedName(customer) +
                          (pdf ? QStringLiteral(".pdf") : QStringLiteral(".html"));
     const QString file = QFileDialog::getSaveFileName(this, tr("Export quote"), name,
                                                       pdf ? tr("PDF files (*.pdf)") : tr("HTML files (*.html)"));
@@ -700,7 +713,7 @@ void QuoteWorkspace::exportCsv() {
         QMessageBox::information(this, tr("Export quote"), info_->text());
         return;
     }
-    const QString file = QFileDialog::getSaveFileName(this, tr("Export quote as CSV"), tr("quote") + QStringLiteral(".csv"),
+    const QString file = QFileDialog::getSaveFileName(this, tr("Export quote as CSV"), suggestedName(false) + QStringLiteral(".csv"),
                                                       tr("CSV files (*.csv)"));
     if (file.isEmpty()) return;
     production::CsvOptions options;

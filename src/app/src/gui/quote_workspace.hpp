@@ -83,6 +83,9 @@ public:
     void output(bool customer, Output kind);
     /// The document `output` would print; empty when there is no quote.
     QString documentHtml(bool customer);
+    /// Suggested file name without extension: the quote number and the customer, when entered,
+    /// with characters that file systems refuse replaced by "_".
+    QString suggestedName(bool customer) const;
     /// Writes a document as an A4 PDF (the detailed one landscape).
     static bool writePdf(const QString& html, const QString& file, bool landscape);
 
