@@ -32,6 +32,7 @@ namespace fos::app::gui {
 
 namespace {
 constexpr const char* kFolderKey = "export/cncFolder";
+constexpr const char* kToolsKey = "export/cncToolTable";
 enum Column { ColPart, ColSize, ColCount, ColFace, ColDone, ColSkipped, ColSimulation, ColFile, ColumnCount };
 enum ToolEntry { DemoTools, FileTools, BrowseTools };
 } // namespace
@@ -195,6 +196,7 @@ CncDialog::CncDialog(CncJobList jobs, QWidget* parent) : QDialog(parent), jobs_(
             tools_->setCurrentIndex(tools_->findData(toolFile_.isEmpty() ? DemoTools : FileTools));
         } else if (kind == DemoTools && !toolFile_.isEmpty()) {
             toolFile_.clear();
+            QSettings().remove(QLatin1String(kToolsKey));
             tools_->removeItem(tools_->findData(FileTools));
             settings_.tools = cncDemoTools();
             recalculate();
@@ -209,7 +211,15 @@ CncDialog::CncDialog(CncJobList jobs, QWidget* parent) : QDialog(parent), jobs_(
 
     resize(1240, 720);
     if (table_->rowCount() > 0) table_->selectRow(0);
-    recalculate();
+    // The tool table of the last time. If it cannot be read any more the user is told, once, and the
+    // demo tools are used; the tool list always shows which of them is active.
+    const QString remembered = QSettings().value(QLatin1String(kToolsKey)).toString();
+    if (remembered.isEmpty()) {
+        recalculate();
+    } else if (!useToolTable(remembered)) {
+        QSettings().remove(QLatin1String(kToolsKey));
+        recalculate();
+    }
 }
 
 CncDialog::~CncDialog() {
@@ -231,6 +241,7 @@ bool CncDialog::useToolTable(const QString& file) {
     }
     settings_.tools = std::move(loaded).value();
     toolFile_ = file;
+    QSettings().setValue(QLatin1String(kToolsKey), file);
     const QSignalBlocker block(tools_);
     int index = tools_->findData(FileTools);
     if (index < 0) {

@@ -3,6 +3,7 @@
 // background calculation and saving.
 #include "cnc_dialog.hpp"
 #include "fos/app/session.hpp"
+#include "fos/formats/tool_table.hpp"
 #include "main_window.hpp"
 
 #include <QAction>
@@ -128,6 +129,33 @@ TEST(CncGui, ClosingOrChangingWhileCalculating) {
     QStringList texts;
     const auto timer = answerBoxes(texts);
     EXPECT_FALSE(d.useToolTable(QStringLiteral("/no/such.fostools")));
+    EXPECT_EQ(texts.size(), 1);
+}
+
+TEST(CncGui, RemembersTheToolTable) {
+    Session s;
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
+    QTemporaryDir dir;
+    const QString file = dir.filePath(QStringLiteral("workshop.fostools"));
+    ASSERT_TRUE(formats::saveToolTable(std::filesystem::path(file.toStdU16String()),
+                                       formats::toolTableFromLibrary(cncDemoTools()), {"test", "1"}).ok());
+    {
+        CncDialog d(cncJobs(s));
+        EXPECT_TRUE(d.useToolTable(file));
+    }
+    {
+        CncDialog d(cncJobs(s));
+        EXPECT_EQ(d.findChild<QComboBox*>(QStringLiteral("cncTools"))->currentText(), QStringLiteral("workshop.fostools"));
+        ASSERT_TRUE(wait(d));
+    }
+    // The file is gone: said once, then the demo tools without a question.
+    ASSERT_TRUE(QFile::remove(file));
+    QStringList texts;
+    const auto timer = answerBoxes(texts);
+    for (int i = 0; i < 2; ++i) {
+        CncDialog d(cncJobs(s));
+        EXPECT_TRUE(d.findChild<QComboBox*>(QStringLiteral("cncTools"))->currentText().contains(QStringLiteral("fictional")));
+    }
     EXPECT_EQ(texts.size(), 1);
 }
 
