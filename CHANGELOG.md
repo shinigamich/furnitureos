@@ -17,13 +17,15 @@ The release workflow publishes the section whose heading matches the tag as the 
 - **Render: decor pictures.** Put your own picture (JPG, PNG, BMP) on a board material at its real size; it follows the grain, can be mirrored or turned, and is saved with the project.
 - **Projections: openings and copies.** Openings can be dragged and resized by typing. Ctrl+drag copies a hole, groove, pocket or opening; one click mirrors it across the panel. **Copy machining to…** drills another panel the same way, or as a mirrored pair (left and right side, two doors), with a preview.
 - **CNC programs… (File menu, experimental, UNVERIFIED).** One file per part and face, with a list of what can and cannot be machined and a simulated run. Choose the finished panel or the saw blank before edge banding; `fos cam --stock finished|blank` does the same. The machine is fictional and no program has been run on a real one: a qualified operator must check every program. The tool table you choose is remembered.
-- **Worktops and plinths follow the cabinets.** *Update worktops and plinths…* rebuilds them after cabinet changes and keeps the sink and hob; *Edit worktop…* changes an existing one. Pieces changed by hand are only replaced if you agree. Worktops and plinths made with earlier versions must be added again once.
+- **Worktops and plinths follow the cabinets.** *Update worktops and plinths…* rebuilds them after cabinet changes and keeps the sink and hob; *Edit worktop…* changes an existing one. Pieces changed by hand are only replaced if you agree. Worktops and plinths made with earlier versions must be added again once. Diagnostics warns when one no longer matches its cabinets.
 - **L-shaped worktops** for two runs at a right angle, with a plain butt joint in the corner.
 - **Quotes for customers.** Own lines (delivery, installation…), a discount, waste per material, whole sheets and edge band rolls, a rounded total, and a customer version for print, PDF or HTML without purchase prices or markup. Customer details are saved in the project file. Delete and Ctrl+D work on the selected own line, and saved files are named after the quote number and customer.
 
 ### Fixed
 - Alt+H (Show all) works in the English interface; the Help menu had the same key.
 - Names of neighbouring cabinets in the plan no longer overlap.
+- Delete with a window or door selected in the plan, or in the interior and remnant lists, no longer deletes the selected cabinet.
+- `fos batch quote` says when it leaves out a project's own lines, discount or other quote terms.
 - Counts in the on-canvas value box (copies, holes) are shown without "mm".
 
 ## [0.1.0-beta.8] - 2026-12-21
