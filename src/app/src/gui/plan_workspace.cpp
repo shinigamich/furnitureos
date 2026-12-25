@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "plan_workspace.hpp"
 
+#include "delete_key.hpp"
+
 #include "flow_layout.hpp"
 #include "fos/app/edit_tools.hpp"
 #include "fos/app/plan_view.hpp"
@@ -85,6 +87,7 @@ PlanWorkspace::PlanWorkspace(Session& session, QWidget* parent) : QWidget(parent
     connect(addDoor_, &QPushButton::toggled, this, [this](bool on) { armOpening(project::RoomOpening::Kind::Door, on); });
     connect(editOpening_, &QPushButton::clicked, this,
             [this] { editOpening(QString::fromStdString(canvas_->selectedOpening())); });
+    new DeleteKeyFilter(canvas_, removeOpening_, true); // no opening selected: the selected cabinet
     connect(removeOpening_, &QPushButton::clicked, this, [this] {
         const auto r = applyRemoveOpening(session_, canvas_->selectedOpening());
         showMessage(r ? QString() : tr("Opening refused: %1").arg(QString::fromStdString(r.error().message)));

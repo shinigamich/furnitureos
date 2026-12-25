@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Delete in a list with its own "Remove" button acts on that list, never on the selected cabinet.
 #include "fos/app/interior_rows.hpp"
+#include "fos/app/room_edit.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/templates.hpp"
 #include "cutting_workspace.hpp"
 #include "main_window.hpp"
+#include "plan_canvas.hpp"
+#include "plan_workspace.hpp"
 
 #include <QApplication>
 #include <QComboBox>
@@ -86,6 +89,34 @@ TEST_F(DeleteKeyGui, RemnantTableRemovesTheRemnant) {
     pressDelete(cutting->remnants());
     EXPECT_EQ(cutting->remnants()->rowCount(), 0);
     EXPECT_EQ(s().project().items.size(), 1u);
+}
+
+TEST_F(DeleteKeyGui, PlanRemovesTheSelectedWindowThenTheCabinet) {
+    project::RoomSettings room;
+    room.width = 4000;
+    room.depth = 3000;
+    ASSERT_TRUE(applyRoomSettings(s(), room).ok());
+    project::RoomOpening window;
+    window.id = "window-1";
+    window.offset = 500;
+    window.width = 1200;
+    window.height = 1200;
+    window.sill = 900;
+    ASSERT_TRUE(applyAddOpening(s(), window).ok());
+    PlanWorkspace* plan = w.planWorkspace();
+    w.workspaces()->setCurrentWidget(plan);
+    settle();
+    s().selectItem(id);
+    plan->canvas()->setSelectedOpening("window-1");
+    emit plan->canvas()->openingSelected(QStringLiteral("window-1"));
+    pressDelete(plan->canvas());
+    ASSERT_TRUE(s().project().settings.room.has_value());
+    EXPECT_TRUE(s().project().settings.room->openings.empty());
+    ASSERT_EQ(s().project().items.size(), 1u);
+    // Without a selected opening the key still deletes the selected cabinet.
+    s().selectItem(id);
+    pressDelete(plan->canvas());
+    EXPECT_TRUE(s().project().items.empty());
 }
 
 } // namespace
