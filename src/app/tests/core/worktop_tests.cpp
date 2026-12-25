@@ -121,6 +121,30 @@ TEST(WorktopForm, UpdateRowsShowOldAndNewLengthAndApplyInOneStep) {
     EXPECT_FALSE(applyKitchenUpdate(s, {}).ok());
 }
 
+TEST(WorktopForm, WarnsWhenATopNoLongerMatchesItsCabinets) {
+    Session s;
+    const auto ids = kitchen(s);
+    ASSERT_TRUE(applyWorktop(s, defaultWorktopRequest(s.project(), ids)).ok());
+    EXPECT_TRUE(kitchenDiagnosticRows(s.project()).empty());
+    ASSERT_TRUE(s.execute(project::commands::setParameter(ids[2], "width", 900)).ok());
+    auto rows = kitchenDiagnosticRows(s.project());
+    ASSERT_EQ(rows.size(), 1u);
+    EXPECT_EQ(rows[0].severity, core::Severity::Warning);
+    EXPECT_EQ(rows[0].itemId, "worktop1");
+    EXPECT_NE(rows[0].message.find("no longer matches"), std::string::npos) << rows[0].message;
+    ASSERT_TRUE(applyKitchenUpdate(s, {}).ok());
+    EXPECT_TRUE(kitchenDiagnosticRows(s.project()).empty());
+    // A deleted cabinet is named.
+    ASSERT_TRUE(s.execute(project::commands::removeItem(ids[2])).ok());
+    rows = kitchenDiagnosticRows(s.project());
+    ASSERT_EQ(rows.size(), 1u);
+    EXPECT_NE(rows[0].message.find(ids[2]), std::string::npos) << rows[0].message;
+    ASSERT_TRUE(s.undo().ok());
+    // A piece changed by hand is the user's own decision.
+    ASSERT_TRUE(s.execute(project::commands::setParameter("worktop1", "length", 2500)).ok());
+    EXPECT_TRUE(kitchenDiagnosticRows(s.project()).empty());
+}
+
 TEST(WorktopForm, SelectedWorktopGivesItsStoredRequestAndEditReplaces) {
     Session s;
     const auto ids = kitchen(s);

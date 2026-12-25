@@ -3276,6 +3276,22 @@
         <source>Left unchanged: %1</source>
         <translation>Без змін: %1</translation>
     </message>
+    <message>
+        <source>“%1” no longer matches its cabinets. Use Edit ▸ Update worktops and plinths….</source>
+        <translation>«%1» більше не відповідає своїм шафам. Виберіть Редагування ▸ Оновити стільниці та цоколі….</translation>
+    </message>
+    <message>
+        <source>“%1” may no longer fit: a cabinet of its run was deleted (%2).</source>
+        <translation>«%1» може більше не підходити: шафу з її ряду видалено (%2).</translation>
+    </message>
+    <message>
+        <source>“%1” may no longer fit: a cabinet of its run was turned (%2).</source>
+        <translation>«%1» може більше не підходити: шафу з її ряду повернуто (%2).</translation>
+    </message>
+    <message>
+        <source>“%1” no longer fits its cabinets: %2</source>
+        <translation>«%1» більше не підходить до своїх шаф: %2</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::CommandText</name>

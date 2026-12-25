@@ -3,6 +3,7 @@
 
 #include "enum_text.hpp"
 #include "fos/app/session.hpp"
+#include "fos/app/worktop_form.hpp"
 #include "theme_manager.hpp"
 
 #include <QHeaderView>
@@ -49,6 +50,7 @@ void DiagnosticsPanel::rebuild() {
     std::vector<DiagnosticRow> rows;
     if (const project::Resolved* r = session_.resolved()) {
         rows = diagnosticRows(*r, session_.validationReport());
+        for (auto& row : kitchenDiagnosticRows(session_.project())) rows.push_back(std::move(row));
     } else if (!session_.resolveError().empty()) {
         rows.push_back({core::Severity::Error, DiagnosticSource::Generation, "project.structure",
                         session_.resolveError(), {}, {}, {}});

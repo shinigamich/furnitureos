@@ -210,6 +210,37 @@ std::vector<KitchenUpdateRow> kitchenUpdateRows(const project::Project& project)
     return rows;
 }
 
+std::vector<DiagnosticRow> kitchenDiagnosticRows(const project::Project& project) {
+    std::vector<DiagnosticRow> rows;
+    for (const project::KitchenBuildStatus& s : project::planKitchenUpdate(project)) {
+        if (!s.handEdits.empty() || s.problem == project::KitchenProblem::NoStoredSettings) continue;
+        QStringList cabinets;
+        for (const auto& c : s.cabinets) cabinets << qs(c);
+        const QString names = cabinets.join(QStringLiteral(", "));
+        QString text;
+        switch (s.problem) {
+        case project::KitchenProblem::None:
+            if (!s.changed) continue;
+            text = tr("“%1” no longer matches its cabinets. Use Edit ▸ Update worktops and plinths….").arg(qs(s.name));
+            break;
+        case project::KitchenProblem::CabinetMissing:
+            text = tr("“%1” may no longer fit: a cabinet of its run was deleted (%2).").arg(qs(s.name), names);
+            break;
+        case project::KitchenProblem::CabinetTurned:
+            text = tr("“%1” may no longer fit: a cabinet of its run was turned (%2).").arg(qs(s.name), names);
+            break;
+        case project::KitchenProblem::Refused:
+            text = tr("“%1” no longer fits its cabinets: %2").arg(qs(s.name), qs(s.message));
+            break;
+        case project::KitchenProblem::NoStoredSettings:
+        case project::KitchenProblem::Unreadable: continue;
+        }
+        rows.push_back({core::Severity::Warning, DiagnosticSource::Generation, "app.kitchen.outdated",
+                        text.toStdString(), s.key, {}, s.key});
+    }
+    return rows;
+}
+
 core::Result<void> applyKitchenUpdate(Session& session, const std::set<std::string>& overwrite) {
     if (auto r = session.execute(project::commands::updateKitchen(overwrite)); !r) return r.error();
     return {};

@@ -7,6 +7,7 @@
 /// All geometry, joints and cut-out rules are the project module's; nothing is computed here
 /// beyond formatting. Lengths are mm.
 #include "fos/app/cabinet_run_form.hpp"
+#include "fos/app/diagnostics_rows.hpp"
 #include "fos/project/kitchen_update.hpp"
 #include "fos/project/worktop.hpp"
 
@@ -97,6 +98,10 @@ struct KitchenUpdateRow {
     std::vector<Piece> pieces;
 };
 std::vector<KitchenUpdateRow> kitchenUpdateRows(const project::Project& project);
+/// Warnings for the Diagnostics panel: worktops and plinths that no longer match their cabinets, so
+/// that a wrong size is noticed before it is cut. Pieces changed by hand and pieces without stored
+/// settings are not judged. Translated messages.
+std::vector<DiagnosticRow> kitchenDiagnosticRows(const project::Project& project);
 
 /// Executes project::commands::updateKitchen (one undo step).
 core::Result<void> applyKitchenUpdate(Session& session, const std::set<std::string>& overwrite);
