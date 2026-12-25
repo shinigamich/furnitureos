@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "cutting_workspace.hpp"
 
+#include "delete_key.hpp"
+
 #include "enum_text.hpp"
 #include "form_widgets.hpp"
 #include "theme_manager.hpp"
@@ -220,6 +222,7 @@ CuttingWorkspace::CuttingWorkspace(Session& session, QWidget* parent) : QWidget(
     connect(scope_, qOverload<int>(&QComboBox::activated), this, &CuttingWorkspace::loadSettings);
     connect(apply, &QPushButton::clicked, this, &CuttingWorkspace::applySettings);
     connect(addRemnant_, &QPushButton::clicked, this, &CuttingWorkspace::addRemnant);
+    new DeleteKeyFilter(remnants_, removeRemnant_);
     connect(removeRemnant_, &QPushButton::clicked, this, &CuttingWorkspace::removeRemnant);
     connect(useDefaults_, &QPushButton::clicked, this, [this] {
         const std::string id = scope_->currentData().toString().toStdString();

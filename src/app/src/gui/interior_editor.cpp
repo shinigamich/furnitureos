@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "interior_editor.hpp"
+#include "delete_key.hpp"
 #include "theme_manager.hpp"
 
 #include "form_widgets.hpp"
@@ -328,6 +329,7 @@ InteriorEditor::InteriorEditor(Session& session, std::string itemId, std::string
         run(splitCommand(itemId_, selectedPath_, furniture::SplitDirection::Horizontal,
                          splitParts_->value()));
     });
+    new DeleteKeyFilter(tree_, removeSplit_);
     connect(removeSplit_, &QPushButton::clicked, this, [this] {
         const project::Item* item = session_.project().findItem(itemId_);
         if (item && item->cabinet())

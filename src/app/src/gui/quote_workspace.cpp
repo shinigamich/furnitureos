@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "quote_workspace.hpp"
 
+#include "delete_key.hpp"
+
 #include "fos/app/session.hpp"
 #include "fos/production/csv.hpp"
 
@@ -427,8 +429,7 @@ void QuoteWorkspace::showEvent(QShowEvent* event) {
 bool QuoteWorkspace::eventFilter(QObject* watched, QEvent* event) {
     if (watched == ownView_ && (event->type() == QEvent::ShortcutOverride || event->type() == QEvent::KeyPress)) {
         auto* key = static_cast<QKeyEvent*>(event);
-        // Not matches(QKeySequence::Delete): on Linux that includes Ctrl+D.
-        if (key->key() == Qt::Key_Delete && (key->modifiers() & ~Qt::KeypadModifier) == Qt::NoModifier) {
+        if (isDeleteKey(*key)) {
             if (event->type() == QEvent::KeyPress) deleteOwnLine();
             event->accept();
             return true;
