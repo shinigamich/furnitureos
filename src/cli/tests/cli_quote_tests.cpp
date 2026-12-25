@@ -121,6 +121,20 @@ TEST(CliQuote, BatchQuoteCountsCopies) {
     EXPECT_NEAR(std::stod(j2.at("hardwareSubtotal").get<std::string>()),
                 2 * std::stod(j1.at("hardwareSubtotal").get<std::string>()), 0.011);
     EXPECT_TRUE(contains(two.err, "Batch 'B'")) << two.err;
+    EXPECT_FALSE(contains(two.out + two.err, "cli.quote.terms_ignored"));
+
+    // A discount of the project is not part of the batch quote, and that is said.
+    auto loaded = project::loadProject(dir.path / "k.fosp");
+    ASSERT_TRUE(loaded);
+    project::Project p = loaded.value().project;
+    p.settings.quote.discountKind = production::DiscountKind::Percent;
+    p.settings.quote.discount = 10;
+    formats::SaveOptions so;
+    so.backupCount = 0;
+    ASSERT_TRUE(project::saveProject(dir.path / "k.fosp", p, so));
+    const auto three = fos({"batch", "quote", batch, "--format", "json"});
+    EXPECT_TRUE(contains(three.out + three.err, "terms_ignored")) << three.out << three.err;
+    EXPECT_EQ(formats::Json::parse(three.out).at("total"), j2.at("total"));
 }
 
 } // namespace

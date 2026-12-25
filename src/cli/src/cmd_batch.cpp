@@ -31,7 +31,8 @@ const char* kBatchHelp =
     "      Part labels naming batch, project and order copy on each part.\n"
     "  fos batch quote <file.fosbatch> [--format text|csv|json] [--sheets]\n"
     "      Quote of the merged batch (all copies) as 'fos quote'. Pricing settings and currency are\n"
-    "      those of the FIRST included project; a project with different ones is a warning.\n\n"
+    "      those of the FIRST included project; a project with different ones is a warning,\n"
+    "      and so is one with own lines, a discount or other quote terms: those are not included.\n\n"
     "Every listed project is loaded on its own: a missing or broken project, a library conflict\n"
     "(same material id with different data) or a refused material substitution is reported and\n"
     "the other projects are still produced; the command then exits 1 (INCOMPLETE BATCH).\n";
@@ -290,6 +291,14 @@ int batchQuote(const std::vector<std::string>& args, Io& io) {
                                  "); the batch quote uses those of '" + firstKey + "'.",
                              bp.key});
         }
+        // Own lines, discount, waste, purchase units and rounding belong to one project's quote.
+        production::QuoteTerms terms = bp.loaded->project.settings.quote;
+        terms.customer = {};
+        if (!(terms == production::QuoteTerms{}))
+            extra.push_back({core::Severity::Warning, "cli.quote.terms_ignored",
+                             "Project '" + bp.key + "' has own lines, a discount or other quote terms; the batch quote "
+                                 "does not include them. Use 'fos quote' for the project.",
+                             bp.key});
     }
     production::QuoteOptions options;
     options.edgeBanding = m->loaded.batch.edgeBanding;
