@@ -52,8 +52,10 @@ overhang, and each cut-out its **Run** (**Centre x** counts from that run's left
 * **Edit worktop…** (select a worktop piece): the dialog opens with the settings it was made with; move or add a
   sink or hob and **OK** replaces the pieces in one undo step.
 * **Edit ▸ Update worktops and plinths…** after changing cabinets: it shows old and new lengths, then rebuilds with
-  the same settings in one undo step. Cabinets added next to the run are not taken in: use **Edit worktop…** (a
-  plinth has to be added again).
+  the same settings in one undo step. A sink or hob stays over its cabinet; one placed over the joint of two cabinets
+  keeps its distance from the left end of the run.
+* **Cabinets added beside the run:** tick **Also cover the cabinets beside it** in the same window. Offered are cabinets
+  that touch the run in the same direction (for a worktop also at the same height); Diagnostics notes them too.
 * A piece you changed by hand is named and left alone unless you agree to overwrite it. A deleted or turned cabinet
   is named and that top stays unchanged. Worktops and plinths made by an earlier version have no stored settings and
   cannot be updated: delete and add them once.
