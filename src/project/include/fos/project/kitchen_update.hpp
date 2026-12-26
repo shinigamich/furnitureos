@@ -12,6 +12,14 @@
 /// generated (to notice later hand edits) and the orientation of every cabinet. A piece whose id
 /// is not listed in its own record (a copy made by hand) is ignored.
 ///
+/// CUT-OUTS follow the cabinet their centre lies over (same distance from its middle), so a sink
+/// stays over the sink cabinet when cabinets are added, resized or swapped. A cut-out over a joint
+/// or a gap keeps its distance from the left end of the run.
+///
+/// CABINETS BESIDE THE RUN are reported (`neighbours`) and covered only when the caller names the
+/// build in `extend`: same direction, touching the run, not covered by another worktop / plinth,
+/// and accepted by the builder (e.g. the same height for a worktop).
+///
 /// NOT UPDATABLE (never guessed): items without a record (made before this feature), a cabinet
 /// of the run that was deleted or turned since, or a request the builder now refuses. The top or
 /// plinth is then left exactly as it is.
@@ -72,6 +80,7 @@ struct KitchenBuildStatus {
     KitchenProblem problem = KitchenProblem::None;
     std::vector<std::string> cabinets; ///< Names (CabinetMissing: ids) for the problem.
     std::string message;               ///< English text of the problem.
+    std::vector<std::string> neighbours; ///< "Name (id)" of cabinets beside the run it could also cover.
     bool changed = false;              ///< Rebuilding would change the pieces.
     std::vector<KitchenPieceChange> pieces; ///< Old and new pieces (problem == None).
     std::vector<KitchenHandEdit> handEdits;
@@ -79,8 +88,9 @@ struct KitchenBuildStatus {
 };
 
 /// Every worktop and plinth of the project, in item order: the builds with a record, and one
-/// entry (NoStoredSettings) per worktop / plinth panel without one.
-std::vector<KitchenBuildStatus> planKitchenUpdate(const Project& project);
+/// entry (NoStoredSettings) per worktop / plinth panel without one. Builds whose key is in `extend`
+/// are planned over their `neighbours` too.
+std::vector<KitchenBuildStatus> planKitchenUpdate(const Project& project, const std::set<std::string>& extend = {});
 
 /// The stored request of the build `itemId` belongs to.
 struct StoredKitchenBuild {
@@ -100,8 +110,8 @@ Project withoutItems(const Project& project, const std::vector<std::string>& ite
 namespace commands {
 /// One undo step: rebuilds every build that is updatable and changed. Builds with hand edits
 /// are only rebuilt when their key is in `overwrite` (then also if the cabinets are unchanged).
-/// Error when there is nothing to rebuild; the project is unchanged on any error.
-Command updateKitchen(std::set<std::string> overwrite = {});
+/// Builds in `extend` also cover their neighbours. Error when there is nothing to rebuild; the project is unchanged on any error.
+Command updateKitchen(std::set<std::string> overwrite = {}, std::set<std::string> extend = {});
 /// One undo step: replaces the pieces of the build `itemId` belongs to by those of `request`
 /// (hand edits are replaced too; ask first, see storedKitchenBuild).
 Command replaceWorktop(std::string itemId, WorktopRequest request);

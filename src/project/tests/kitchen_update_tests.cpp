@@ -189,6 +189,92 @@ TEST(ProjectKitchenUpdate, MorePiecesKeepTheGroup) {
     EXPECT_EQ(parentGroupOf(p, "worktop.2"), "g1");
 }
 
+/// World x range of the first cut-out of `id`.
+std::pair<double, double> cutoutX(const Project& p, const std::string& id) {
+    const Resolved r = resolved(p);
+    const domain::Part* part = findPart(r, id + "/panel");
+    if (part == nullptr || !part->shape || part->shape->cutouts.empty()) {
+        ADD_FAILURE() << "no cut-out in " << id;
+        return {};
+    }
+    const geometry::Rect2 c = geometry::bounds(part->shape->cutouts[0]);
+    const double left = worldBox(p, id).min.x;
+    return {left + c.min.x, left + c.max.x};
+}
+
+void moveTo(Project& p, const std::string& id, double x) { p.findItem(id)->cabinet()->placement.origin.x = x; }
+
+TEST(ProjectKitchenUpdate, TheSinkStaysOverItsCabinet) {
+    Project p = kitchen(3);
+    WorktopRequest r = straight(3);
+    r.cutouts[0] = {WorktopCutoutKind::Sink, 910, 300, 480, 0, std::nullopt}; // cab2 (600 .. 1200), 10 right of its middle
+    ASSERT_TRUE(addWorktop(p, r).ok());
+    EXPECT_FALSE(planKitchenUpdate(p)[0].changed);
+
+    // cab1 200 wider, the others moved along: cab2 is 800 .. 1400, its middle 1100 -> sink 960 .. 1260.
+    widen(p, "cab1", 800);
+    moveTo(p, "cab2", 800);
+    moveTo(p, "cab3", 1400);
+    // Editing shows the place over the cabinet even before the update.
+    EXPECT_NEAR(storedKitchenBuild(p, "worktop").value().worktop->cutouts[0].centerX, 1110, 1e-6);
+    ASSERT_TRUE(commands::updateKitchen().apply(p).ok());
+    EXPECT_NEAR(cutoutX(p, "worktop").first, 960, 1e-6);
+    EXPECT_NEAR(cutoutX(p, "worktop").second, 1260, 1e-6);
+
+    // Two cabinets swapped: same length, but the sink moves, so the top does not match any more.
+    moveTo(p, "cab3", 800);
+    moveTo(p, "cab2", 1400); // middle 1700
+    EXPECT_TRUE(planKitchenUpdate(p)[0].changed) << planKitchenUpdate(p)[0].message;
+    ASSERT_TRUE(commands::updateKitchen().apply(p).ok());
+    EXPECT_NEAR(cutoutX(p, "worktop").first, 1560, 1e-6);
+    EXPECT_NEAR(lengthOf(p, "worktop"), 2000, 1e-9);
+}
+
+TEST(ProjectKitchenUpdate, CabinetsBesideTheRunAreCoveredWhenAsked) {
+    Project p = kitchen(2);
+    ASSERT_TRUE(addWorktop(p, straight(2)).ok()); // the sink sits on the joint at x = 600: 210 .. 990
+    EXPECT_TRUE(planKitchenUpdate(p)[0].neighbours.empty());
+    p.items.push_back(cabinetAt("right1", geometry::Transform::translation({1200, 0, 0})));
+    p.items.push_back(cabinetAt("right2", geometry::Transform::translation({1800, 0, 0}))); // reached through right1
+    p.items.push_back(cabinetAt("left", geometry::Transform::translation({-600, 0, 0})));
+    p.items.push_back(cabinetAt("apart", geometry::Transform::translation({2500, 0, 0})));  // 100 mm away
+    p.items.push_back(cabinetAt("tall", geometry::Transform::translation({-1200, 0, 0})));
+    ASSERT_TRUE(commands::setParameter("tall", furniture::param::kHeight, 2000).apply(p).ok());
+    p.items.push_back(cabinetAt("behind", geometry::Transform::translation({1200, 900, 0})));
+
+    auto s = planKitchenUpdate(p);
+    ASSERT_EQ(s.size(), 1u);
+    EXPECT_FALSE(s[0].changed) << "only offered";
+    ASSERT_EQ(s[0].neighbours.size(), 3u);
+    for (const char* id : {"(right1)", "(right2)", "(left)"})
+        EXPECT_TRUE(std::any_of(s[0].neighbours.begin(), s[0].neighbours.end(),
+                                [&](const std::string& n) { return n.find(id) != std::string::npos; }))
+            << id;
+    EXPECT_FALSE(commands::updateKitchen().apply(p).ok());
+
+    s = planKitchenUpdate(p, {"worktop"});
+    EXPECT_TRUE(s[0].changed);
+    EXPECT_NEAR(s[0].pieces.at(0).newLength, 3000, 1e-9);
+    ASSERT_TRUE(commands::updateKitchen({}, {"worktop"}).apply(p).ok());
+    EXPECT_NEAR(worldBox(p, "worktop").min.x, -600, 1e-6);
+    EXPECT_NEAR(worldBox(p, "worktop").max.x, 2400, 1e-6);
+    EXPECT_NEAR(cutoutX(p, "worktop").first, 210, 1e-6) << "a longer top does not move the sink";
+    EXPECT_NEAR(cutoutX(p, "worktop").second, 990, 1e-6);
+    s = planKitchenUpdate(p);
+    EXPECT_FALSE(s[0].changed);
+    EXPECT_TRUE(s[0].neighbours.empty());
+}
+
+TEST(ProjectKitchenUpdate, CabinetsOfAnotherTopAreNotOffered) {
+    Project p = kitchen(3);
+    ASSERT_TRUE(addWorktop(p, straight(2)).ok());
+    WorktopRequest second;
+    second.id = "other";
+    second.itemIds = {"cab3"};
+    ASSERT_TRUE(addWorktop(p, second).ok());
+    for (const auto& s : planKitchenUpdate(p)) EXPECT_TRUE(s.neighbours.empty()) << s.key;
+}
+
 TEST(ProjectKitchenUpdate, EditMovesTheSinkInOneStep) {
     Project start = kitchen(3);
     ASSERT_TRUE(addWorktop(start, straight(3)).ok());
@@ -223,6 +309,21 @@ TEST(ProjectKitchenUpdate, PlinthFollowsItsCabinets) {
     PlinthRequest r;
     r.itemIds = {"cab1", "cab2"};
     ASSERT_TRUE(addPlinth(p, r).ok());
+    // Beside the run: one on feet, then one without feet (a plinth cannot go under it).
+    Project beside = p;
+    Item feet = *p.findItem("cab1"), none = cabinetAt("none", geometry::Transform::translation({1800, 0, 0}));
+    Item copy = cabinetAt("cab3", geometry::Transform::translation({1200, 0, 0}));
+    ASSERT_TRUE(furniture::setConstruction(*copy.cabinet(), p.libraries, feet.cabinet()->construction).ok());
+    furniture::ConstructionOptions noPlinth = none.cabinet()->construction;
+    noPlinth.plinth = furniture::PlinthKind::None;
+    ASSERT_TRUE(furniture::setConstruction(*none.cabinet(), p.libraries, noPlinth).ok());
+    beside.items.push_back(copy);
+    beside.items.push_back(none);
+    const auto offered = planKitchenUpdate(beside, {"plinth"});
+    ASSERT_EQ(offered.at(0).neighbours.size(), 1u);
+    EXPECT_NE(offered[0].neighbours[0].find("(cab3)"), std::string::npos);
+    EXPECT_NEAR(offered[0].pieces.at(0).newLength, 1800, 1e-9);
+
     widen(p, "cab2", 800);
     const auto s = planKitchenUpdate(p);
     ASSERT_EQ(s.size(), 1u);
@@ -365,6 +466,29 @@ TEST(ProjectWorktopCorner, RefusesParallelAndDistantRuns) {
     Corner away = corner(true);
     for (const char* id : {"b1", "b2"}) away.project.findItem(id)->cabinet()->placement.origin.x -= 1500; // inside run 1
     EXPECT_FALSE(planWorktop(away.project, away.request).ok());
+}
+
+TEST(ProjectWorktopCorner, BothRunsGrowAtTheirFreeEnds) {
+    for (const bool right : {true, false}) {
+        SCOPED_TRACE(right);
+        Corner c = corner(right);
+        c.request.cutouts.push_back({WorktopCutoutKind::Hob, 900, 300, 400, 0, std::nullopt}); // over a2
+        ASSERT_TRUE(addWorktop(c.project, c.request).ok());
+        const auto before = cutoutX(c.project, "worktop.1");
+        c.project.items.push_back(cabinetAt("a0", geometry::Transform::translation({right ? -600.0 : 2400.0, 0, 0})));
+        geometry::Transform next = c.project.findItem(right ? "b2" : "b1")->placement();
+        next.origin.y -= 600; // further away from the corner
+        c.project.items.push_back(cabinetAt("b0", next));
+        const auto s = planKitchenUpdate(c.project);
+        ASSERT_EQ(s.size(), 1u);
+        EXPECT_EQ(s[0].neighbours.size(), 2u);
+        const std::string key = s[0].key;
+        const double one = lengthOf(c.project, "worktop.1"), two = lengthOf(c.project, "worktop.2");
+        ASSERT_TRUE(commands::updateKitchen({}, {key}).apply(c.project).ok());
+        EXPECT_NEAR(lengthOf(c.project, "worktop.1"), one + 600, 1e-6);
+        EXPECT_NEAR(lengthOf(c.project, "worktop.2"), two + 600, 1e-6);
+        EXPECT_NEAR(cutoutX(c.project, "worktop.1").first, before.first, 1e-6);
+    }
 }
 
 TEST(ProjectWorktopCorner, UpdatesAfterACabinetEdit) {

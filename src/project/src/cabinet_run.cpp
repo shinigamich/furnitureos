@@ -25,15 +25,14 @@ core::Error invalid(std::string message, std::string context = {}) {
     return core::makeError(core::ErrorCode::InvalidArgument, std::move(message), std::move(context));
 }
 
-bool sameRotation(const geometry::Transform& relative) {
+} // namespace
+
+bool sameRunRotation(const geometry::Transform& relative) {
     const auto near = [](geometry::Vec3 a, geometry::Vec3 b) {
         return std::fabs(a.x - b.x) < 1e-9 && std::fabs(a.y - b.y) < 1e-9 && std::fabs(a.z - b.z) < 1e-9;
     };
     return near(relative.xAxis, {1, 0, 0}) && near(relative.yAxis, {0, 1, 0}) && near(relative.zAxis, {0, 0, 1});
 }
-
-} // namespace
-
 core::Result<CabinetRun> analyzeRun(const Project& project, const std::vector<std::string>& itemIds,
                                     std::string_view nounView) {
     const std::string noun(nounView);
@@ -50,7 +49,7 @@ core::Result<CabinetRun> analyzeRun(const Project& project, const std::vector<st
                            id);
         if (run.cabinets.empty()) run.reference = item->placement();
         const geometry::Transform relative = run.reference.inverse() * item->placement();
-        if (!sameRotation(relative))
+        if (!sameRunRotation(relative))
             return invalid("Cabinet \"" + id + "\" is rotated differently from \"" + itemIds.front() + "\"; a " + noun +
                                " spans a straight run (corner runs need two " + noun + "s).",
                            id);

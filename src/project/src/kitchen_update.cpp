@@ -9,10 +9,12 @@
 #include "fos/furniture/panel.hpp"
 #include "fos/project/codec.hpp"
 #include "fos/project/group.hpp"
+#include "fos/project/resolve.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <tuple>
 
 namespace fos::project {
 namespace {
@@ -170,6 +172,45 @@ Json axesJson(const geometry::Transform& t) {
     return Json::array({t.xAxis.x, t.xAxis.y, t.xAxis.z, t.yAxis.x, t.yAxis.y, t.yAxis.z, t.zAxis.x, t.zAxis.y, t.zAxis.z});
 }
 
+/// For every cut-out the cabinet its centre lies over and the distance from the middle of that
+/// cabinet; null over a gap or a joint of two cabinets.
+Json anchorsJson(const Project& project, const std::vector<std::string>& cabinetIds,
+                 const std::vector<WorktopCutout>& cutouts) {
+    Json out = Json::array();
+    if (cutouts.empty()) return out;
+    const auto run = detail::analyzeRun(project, cabinetIds, "worktop");
+    for (const WorktopCutout& cutout : cutouts) {
+        Json anchor;
+        if (run) {
+            const double x = run.value().box.min.x + cutout.centerX;
+            for (const detail::RunCabinet& c : run.value().cabinets)
+                if (x > c.box.min.x + detail::kRunFlushTolerance && x < c.box.max.x - detail::kRunFlushTolerance)
+                    anchor = {{"cabinet", c.id}, {"offset", x - (c.box.min.x + c.box.max.x) / 2}};
+        }
+        out.push_back(std::move(anchor));
+    }
+    return out;
+}
+
+/// Moves every cut-out with a stored cabinet to the same place over that cabinet. Records without
+/// anchors and cut-outs without a cabinet keep their distance from the left end of the run.
+void followCabinets(const Project& project, const std::vector<std::string>& cabinetIds, const Json& anchors,
+                    std::vector<WorktopCutout>& cutouts) {
+    if (cutouts.empty()) return;
+    const auto run = detail::analyzeRun(project, cabinetIds, "worktop");
+    if (!run) return; // the planner reports why
+    for (std::size_t i = 0; i < cutouts.size() && i < anchors.size(); ++i) {
+        if (anchors[i].is_null()) continue;
+        const std::string id = anchors[i].at("cabinet").get<std::string>();
+        const double offset = anchors[i].at("offset").get<double>();
+        for (const detail::RunCabinet& c : run.value().cabinets) {
+            if (c.id != id) continue;
+            const double x = (c.box.min.x + c.box.max.x) / 2 + offset - run.value().box.min.x;
+            if (std::fabs(x - cutouts[i].centerX) > 1e-6) cutouts[i].centerX = x;
+        }
+    }
+}
+
 Json buildRecord(const Project& project, KitchenKind kind, Json request, const std::vector<std::string>& cabinetIds,
                  const std::vector<Item>& items) {
     Json cabinets = Json::array();
@@ -253,6 +294,16 @@ Stored parseStored(const Json& record) {
     return s;
 }
 
+/// parseStored() with the cut-outs moved along with their cabinets.
+Stored currentRequest(const Project& project, const Json& record) {
+    Stored s = parseStored(record);
+    if (s.kind != KitchenKind::Worktop || !record.contains("anchors")) return s;
+    const Json& anchors = record.at("anchors");
+    followCabinets(project, s.worktop.itemIds, anchors.at(0), s.worktop.cutouts);
+    if (s.worktop.corner) followCabinets(project, s.worktop.corner->itemIds, anchors.at(1), s.worktop.corner->cutouts);
+    return s;
+}
+
 /// Hand edits of the pieces. `rebuilt` = the freshly planned items (empty when not planned):
 /// a piece that moved to where a rebuild would put it moved with its cabinets.
 std::vector<KitchenHandEdit> handEditsOf(const Project& project, const Json& record, const std::vector<Item>& rebuilt) {
@@ -319,12 +370,90 @@ core::Result<Rebuild> rebuild(const Project& without, const Stored& stored) {
     return out;
 }
 
+/// Cabinets standing directly beside a run of `stored` that no build of the same kind covers.
+/// Only cabinets the builder accepts are returned; `stored` is extended by them.
+std::vector<std::string> extendRuns(const Project& project, const Project& without, Stored& stored) {
+    constexpr double kLevel = 1.0; // the builders' own tolerance for tops and floors
+    std::set<std::string> taken;
+    for (const Found& build : findBuilds(project)) {
+        if (build.record == nullptr) continue;
+        const bool plinth = build.record->value("kind", std::string()) == "plinth";
+        if (plinth != (stored.kind == KitchenKind::Plinth)) continue;
+        for (const Json& cabinet : build.record->at("cabinets")) taken.insert(cabinet.at("id").get<std::string>());
+    }
+    std::vector<std::string> added;
+    const bool worktop = stored.kind == KitchenKind::Worktop;
+    const auto idsOf = [&](Stored& s, int leg) -> std::vector<std::string>& {
+        return !worktop ? s.plinth.itemIds : leg == 0 ? s.worktop.itemIds : s.worktop.corner->itemIds;
+    };
+    for (int leg = 0; leg < (worktop && stored.worktop.corner ? 2 : 1); ++leg) {
+        std::vector<const Item*> free;
+        for (const Item& item : without.items)
+            if (item.isCabinet() && taken.count(item.id()) == 0) free.push_back(&item);
+        if (free.empty()) break;
+        const auto run = detail::analyzeRun(without, idsOf(stored, leg), "worktop");
+        if (!run) continue;
+        const geometry::Aabb box = run.value().box;
+        struct Candidate {
+            std::string id;
+            geometry::Aabb box;
+        };
+        std::vector<Candidate> candidates;
+        for (const Item* item : free) {
+            const geometry::Transform relative = run.value().reference.inverse() * item->placement();
+            if (!detail::sameRunRotation(relative) || (!worktop && std::fabs(relative.origin.z) > kLevel)) continue;
+            const auto assembly = generateItem(without, item->id());
+            if (!assembly || assembly.value().bounds().empty()) continue;
+            const geometry::Aabb b = assembly.value().bounds().transformed(relative);
+            if (worktop && std::fabs(b.max.z - box.max.z) > kLevel) continue;
+            const double shared = std::min(b.max.y, box.max.y) - std::max(b.min.y, box.min.y);
+            if (shared < std::min(b.max.y - b.min.y, box.max.y - box.min.y) / 2) continue; // another row
+            candidates.push_back({item->id(), b});
+        }
+        // Walks outwards from both ends of the run; with `check` every step must build, and a refused
+        // cabinet ends that side.
+        const auto grow = [&](bool check) -> std::pair<Stored, std::vector<std::string>> {
+            Stored grown = stored;
+            std::vector<std::string> ids;
+            for (const bool left : {false, true}) {
+                double end = left ? box.min.x : box.max.x;
+                for (bool found = true; found;) {
+                    found = false;
+                    for (const Candidate& c : candidates) {
+                        if (std::fabs((left ? c.box.max.x : c.box.min.x) - end) > detail::kRunFlushTolerance) continue;
+                        Stored next = grown;
+                        idsOf(next, leg).push_back(c.id);
+                        if (left && worktop) // cut-outs are measured from the left end of the run
+                            for (WorktopCutout& cut : leg == 0 ? next.worktop.cutouts : next.worktop.corner->cutouts)
+                                cut.centerX += end - c.box.min.x;
+                        if (check && !rebuild(without, next)) continue;
+                        grown = std::move(next);
+                        ids.push_back(c.id);
+                        end = left ? c.box.min.x : c.box.max.x;
+                        found = true;
+                        break;
+                    }
+                }
+            }
+            return {std::move(grown), std::move(ids)};
+        };
+        auto [next, ids] = grow(false); // all at once: one trial build in the usual case
+        if (ids.empty()) continue;
+        if (!rebuild(without, next)) std::tie(next, ids) = grow(true);
+        stored = std::move(next);
+        taken.insert(ids.begin(), ids.end());
+        added.insert(added.end(), ids.begin(), ids.end());
+    }
+    return added;
+}
+
 struct Evaluation {
     KitchenBuildStatus status;
     Rebuild next;
 };
 
-Evaluation evaluate(const Project& project, const Found& found) {
+/// `extend`: also cover the cabinets that were placed beside the run.
+Evaluation evaluate(const Project& project, const Found& found, bool extend) {
     Evaluation e;
     KitchenBuildStatus& s = e.status;
     s.key = found.ids.front();
@@ -340,7 +469,7 @@ Evaluation evaluate(const Project& project, const Found& found) {
     }
     try {
         const Json& record = *found.record;
-        const Stored stored = parseStored(record);
+        Stored stored = parseStored(record);
         s.kind = stored.kind;
         s.name = stored.kind == KitchenKind::Worktop ? stored.worktop.name : stored.plinth.name;
         std::vector<std::string> missing, turned;
@@ -368,7 +497,15 @@ Evaluation evaluate(const Project& project, const Found& found) {
             s.handEdits = handEditsOf(project, record, {});
             return e;
         }
-        auto next = rebuild(withoutItems(project, found.ids), stored);
+        const Project without = withoutItems(project, found.ids);
+        stored = currentRequest(without, record);
+        {
+            Stored extended = stored;
+            for (const std::string& id : extendRuns(project, without, extended))
+                s.neighbours.push_back(project.findItem(id)->name() + " (" + id + ")");
+            if (extend) stored = std::move(extended);
+        }
+        auto next = rebuild(without, stored);
         if (!next) {
             s.problem = KitchenProblem::Refused;
             s.message = next.error().message;
@@ -497,7 +634,11 @@ void stampWorktop(const Project& project, const WorktopRequest& request, const W
     }
     std::vector<std::string> cabinets = stored.itemIds;
     if (stored.corner) cabinets.insert(cabinets.end(), stored.corner->itemIds.begin(), stored.corner->itemIds.end());
-    stamp(items, buildRecord(project, KitchenKind::Worktop, requestJson(stored), cabinets, items));
+    Json record = buildRecord(project, KitchenKind::Worktop, requestJson(stored), cabinets, items);
+    record["anchors"] = Json::array({anchorsJson(project, stored.itemIds, stored.cutouts),
+                                     stored.corner ? anchorsJson(project, stored.corner->itemIds, stored.corner->cutouts)
+                                                   : Json::array()});
+    stamp(items, record);
 }
 
 void stampPlinth(const Project& project, const PlinthRequest& request, const PlinthPlan& plan,
@@ -509,9 +650,10 @@ void stampPlinth(const Project& project, const PlinthRequest& request, const Pli
 
 } // namespace detail
 
-std::vector<KitchenBuildStatus> planKitchenUpdate(const Project& project) {
+std::vector<KitchenBuildStatus> planKitchenUpdate(const Project& project, const std::set<std::string>& extend) {
     std::vector<KitchenBuildStatus> out;
-    for (const Found& found : findBuilds(project)) out.push_back(evaluate(project, found).status);
+    for (const Found& found : findBuilds(project))
+        out.push_back(evaluate(project, found, extend.count(found.ids.front()) != 0).status);
     return out;
 }
 
@@ -528,14 +670,14 @@ core::Result<StoredKitchenBuild> storedKitchenBuild(const Project& project, cons
     for (const Found& found : findBuilds(project)) {
         if (std::find(found.ids.begin(), found.ids.end(), itemId) == found.ids.end()) continue;
         try {
-            const Stored stored = parseStored(*found.record);
+            const Stored stored = currentRequest(project, *found.record);
             StoredKitchenBuild out;
             out.kind = stored.kind;
             out.key = found.ids.front();
             out.pieceIds = found.ids;
             if (stored.kind == KitchenKind::Worktop) out.worktop = stored.worktop;
             else out.plinth = stored.plinth;
-            out.handEdits = evaluate(project, found).status.handEdits;
+            out.handEdits = evaluate(project, found, false).status.handEdits;
             return out;
         } catch (const Json::exception&) {
             break;
@@ -548,10 +690,10 @@ core::Result<StoredKitchenBuild> storedKitchenBuild(const Project& project, cons
 
 namespace commands {
 
-Command updateKitchen(std::set<std::string> overwrite) {
+Command updateKitchen(std::set<std::string> overwrite, std::set<std::string> extend) {
     Command c;
     c.label = CommandLabel{"Update worktops and plinths", {}};
-    c.apply = [overwrite](Project& p) -> core::Result<Affected> {
+    c.apply = [overwrite, extend](Project& p) -> core::Result<Affected> {
         Affected affected;
         // Keys first: rebuilding one build changes the item list the others are found in.
         std::vector<std::string> keys;
@@ -559,7 +701,7 @@ Command updateKitchen(std::set<std::string> overwrite) {
         for (const std::string& key : keys) {
             for (const Found& found : findBuilds(p)) {
                 if (found.ids.front() != key) continue;
-                Evaluation e = evaluate(p, found);
+                Evaluation e = evaluate(p, found, extend.count(key) != 0);
                 const KitchenBuildStatus& s = e.status;
                 if (s.problem != KitchenProblem::None || !s.changed) break;
                 if (!s.handEdits.empty() && overwrite.count(key) == 0) break;

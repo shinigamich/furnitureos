@@ -19,6 +19,9 @@ std::string runNum(double v);
 /// Number rounded to 0.1 mm for messages.
 std::string runMm(double v);
 
+/// True when `relative` only translates (the cabinets stand in one straight run).
+bool sameRunRotation(const geometry::Transform& relative);
+
 struct RunCabinet {
     std::string id;
     const Item* item = nullptr;      ///< Points into the analysed project.
