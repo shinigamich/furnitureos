@@ -105,4 +105,41 @@ TEST(WorktopGui, CornerDialogEditAndUpdate) {
     EXPECT_EQ(update.overwrite(), std::set<std::string>{piece});
 }
 
+TEST(WorktopGui, UpdateOffersCabinetsBesideTheRun) {
+    MainWindow w;
+    w.show();
+    Session& s = w.session();
+    const TemplateSize size{600, 720, 560};
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet, size).ok());
+    ASSERT_TRUE(s.addFromTemplate(TemplateKind::BaseCabinet, size).ok());
+    std::vector<std::string> ids;
+    for (const auto& item : s.project().items) ids.push_back(item.id());
+    ASSERT_TRUE(applyWorktop(s, defaultWorktopRequest(s.project(), ids)).ok());
+    const std::string key = s.selection().itemId;
+    ASSERT_TRUE(s.addFromTemplate(TemplateKind::BaseCabinet, size).ok());
+
+    KitchenUpdateDialog dialog(s.project(), &w);
+    dialog.show();
+    auto* ok = dialog.findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
+    auto* tree = dialog.findChild<QTreeWidget*>(QStringLiteral("kitchenUpdateTree"));
+    ASSERT_NE(tree, nullptr);
+    ASSERT_EQ(tree->topLevelItemCount(), 1);
+    QTreeWidgetItem* top = tree->topLevelItem(0);
+    ASSERT_EQ(top->childCount(), 3); // the piece now, the piece when extended, the box
+    EXPECT_FALSE(ok->isEnabled());
+    EXPECT_FALSE(top->child(0)->isHidden());
+    EXPECT_TRUE(top->child(1)->isHidden());
+    top->child(2)->setCheckState(0, Qt::Checked);
+    EXPECT_TRUE(ok->isEnabled());
+    EXPECT_TRUE(top->child(0)->isHidden());
+    EXPECT_FALSE(top->child(1)->isHidden());
+    EXPECT_EQ(top->child(1)->text(1), QStringLiteral("1200 mm"));
+    EXPECT_EQ(top->child(1)->text(2), QStringLiteral("1800 mm"));
+    EXPECT_EQ(dialog.extend(), std::set<std::string>{key});
+    EXPECT_TRUE(dialog.overwrite().empty());
+    shot(dialog, "worktop-neighbours.png");
+    top->child(2)->setCheckState(0, Qt::Unchecked);
+    EXPECT_FALSE(ok->isEnabled());
+}
+
 } // namespace fos::app::gui

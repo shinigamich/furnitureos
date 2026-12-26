@@ -145,6 +145,23 @@ TEST(WorktopForm, WarnsWhenATopNoLongerMatchesItsCabinets) {
     EXPECT_TRUE(kitchenDiagnosticRows(s.project()).empty());
 }
 
+TEST(WorktopForm, ACabinetBesideTheTopIsNotedAndCoveredOnRequest) {
+    Session s;
+    const auto ids = kitchen(s);
+    ASSERT_TRUE(applyWorktop(s, defaultWorktopRequest(s.project(), {ids[0], ids[1]})).ok());
+    const auto notes = kitchenDiagnosticRows(s.project());
+    ASSERT_EQ(notes.size(), 1u);
+    EXPECT_EQ(notes[0].severity, core::Severity::Info);
+    EXPECT_NE(notes[0].message.find(ids[2]), std::string::npos) << notes[0].message;
+    const auto rows = kitchenUpdateRows(s.project(), {"worktop1"});
+    ASSERT_EQ(rows.size(), 1u);
+    EXPECT_EQ(rows[0].neighbours.size(), 1);
+    EXPECT_EQ(rows[0].pieces.at(0).after, QStringLiteral("1800 mm"));
+    EXPECT_FALSE(kitchenUpdateRows(s.project())[0].updatable);
+    ASSERT_TRUE(applyKitchenUpdate(s, {}, {"worktop1"}).ok());
+    EXPECT_TRUE(kitchenDiagnosticRows(s.project()).empty());
+}
+
 TEST(WorktopForm, SelectedWorktopGivesItsStoredRequestAndEditReplaces) {
     Session s;
     const auto ids = kitchen(s);

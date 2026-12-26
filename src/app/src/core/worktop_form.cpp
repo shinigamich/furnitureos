@@ -169,14 +169,15 @@ core::Result<void> applyWorktopEdit(Session& session, const std::string& pieceId
     return {};
 }
 
-std::vector<KitchenUpdateRow> kitchenUpdateRows(const project::Project& project) {
+std::vector<KitchenUpdateRow> kitchenUpdateRows(const project::Project& project, const std::set<std::string>& extend) {
     const auto mm = [](double v) { return v > 0 ? tr("%1 mm").arg(len(v)) : QStringLiteral("—"); };
     std::vector<KitchenUpdateRow> rows;
-    for (const project::KitchenBuildStatus& s : project::planKitchenUpdate(project)) {
+    for (const project::KitchenBuildStatus& s : project::planKitchenUpdate(project, extend)) {
         KitchenUpdateRow row;
         row.key = s.key;
         row.name = qs(s.name);
         row.handEdits = handEditLines(s.handEdits);
+        for (const auto& n : s.neighbours) row.neighbours << qs(n);
         QStringList cabinets;
         for (const auto& c : s.cabinets) cabinets << qs(c);
         const QString names = cabinets.join(QStringLiteral(", "));
@@ -214,6 +215,15 @@ std::vector<DiagnosticRow> kitchenDiagnosticRows(const project::Project& project
     std::vector<DiagnosticRow> rows;
     for (const project::KitchenBuildStatus& s : project::planKitchenUpdate(project)) {
         if (!s.handEdits.empty() || s.problem == project::KitchenProblem::NoStoredSettings) continue;
+        if (!s.neighbours.empty()) {
+            QStringList beside;
+            for (const auto& n : s.neighbours) beside << qs(n);
+            const QString note = tr("“%1” does not cover the cabinets beside it (%2). Edit ▸ Update worktops and plinths… "
+                                    "can extend it.")
+                                     .arg(qs(s.name), beside.join(QStringLiteral(", ")));
+            rows.push_back({core::Severity::Info, DiagnosticSource::Generation, "app.kitchen.not_covered",
+                            note.toStdString(), s.key, {}, s.key});
+        }
         QStringList cabinets;
         for (const auto& c : s.cabinets) cabinets << qs(c);
         const QString names = cabinets.join(QStringLiteral(", "));
@@ -241,8 +251,9 @@ std::vector<DiagnosticRow> kitchenDiagnosticRows(const project::Project& project
     return rows;
 }
 
-core::Result<void> applyKitchenUpdate(Session& session, const std::set<std::string>& overwrite) {
-    if (auto r = session.execute(project::commands::updateKitchen(overwrite)); !r) return r.error();
+core::Result<void> applyKitchenUpdate(Session& session, const std::set<std::string>& overwrite,
+                                      const std::set<std::string>& extend) {
+    if (auto r = session.execute(project::commands::updateKitchen(overwrite, extend)); !r) return r.error();
     return {};
 }
 

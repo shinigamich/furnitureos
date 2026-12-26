@@ -80,12 +80,18 @@ class KitchenUpdateDialog : public QDialog {
 public:
     explicit KitchenUpdateDialog(const project::Project& project, QWidget* parent = nullptr);
     /// Builds changed by hand whose "overwrite" box is ticked (project::commands::updateKitchen).
-    std::set<std::string> overwrite() const;
+    std::set<std::string> overwrite() const { return ticked(kOverwriteRole); }
+    /// Builds whose "also cover the cabinets beside it" box is ticked.
+    std::set<std::string> extend() const { return ticked(kExtendRole); }
 
 private:
-    void refreshOk();
+    static constexpr int kOverwriteRole = Qt::UserRole;     ///< Row index on the box "overwrite".
+    static constexpr int kExtendRole = Qt::UserRole + 1;    ///< Row index on the box "also cover".
+    static constexpr int kExtendedPiece = Qt::UserRole + 2; ///< Piece line: true = of the extended run.
+    std::set<std::string> ticked(int role) const;
+    void refresh();
 
-    std::vector<KitchenUpdateRow> rows_;
+    std::vector<KitchenUpdateRow> rows_, extended_; ///< Same order; extended_ covers the neighbours too.
     QTreeWidget* tree_;
     QDialogButtonBox* buttons_;
 };

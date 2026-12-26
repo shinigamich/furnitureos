@@ -96,14 +96,18 @@ struct KitchenUpdateRow {
     bool updatable = false; ///< Differs from its cabinets and can be rebuilt.
     QStringList handEdits;  ///< Non-empty = rebuilt only when the user agrees.
     std::vector<Piece> pieces;
+    QStringList neighbours; ///< Cabinets beside the run it could also cover.
 };
-std::vector<KitchenUpdateRow> kitchenUpdateRows(const project::Project& project);
+/// `extend`: keys of the builds planned over their neighbours too.
+std::vector<KitchenUpdateRow> kitchenUpdateRows(const project::Project& project,
+                                                const std::set<std::string>& extend = {});
 /// Warnings for the Diagnostics panel: worktops and plinths that no longer match their cabinets, so
-/// that a wrong size is noticed before it is cut. Pieces changed by hand and pieces without stored
+/// that a wrong size is noticed before it is cut, and a note about cabinets beside a run. Pieces changed by hand and pieces without stored
 /// settings are not judged. Translated messages.
 std::vector<DiagnosticRow> kitchenDiagnosticRows(const project::Project& project);
 
 /// Executes project::commands::updateKitchen (one undo step).
-core::Result<void> applyKitchenUpdate(Session& session, const std::set<std::string>& overwrite);
+core::Result<void> applyKitchenUpdate(Session& session, const std::set<std::string>& overwrite,
+                                      const std::set<std::string>& extend = {});
 
 } // namespace fos::app

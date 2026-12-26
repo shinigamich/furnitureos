@@ -408,7 +408,7 @@ void MainWindow::updateKitchenDialog() {
     }
     KitchenUpdateDialog dialog(session_.project(), this);
     if (dialog.exec() != QDialog::Accepted) return;
-    auto r = applyKitchenUpdate(session_, dialog.overwrite());
+    auto r = applyKitchenUpdate(session_, dialog.overwrite(), dialog.extend());
     if (!r) showError(tr("Update worktops and plinths"), r.error());
 }
 

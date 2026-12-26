@@ -3292,6 +3292,10 @@
         <source>“%1” no longer fits its cabinets: %2</source>
         <translation>«%1» більше не підходить до своїх шаф: %2</translation>
     </message>
+    <message>
+        <source>“%1” does not cover the cabinets beside it (%2). Edit ▸ Update worktops and plinths… can extend it.</source>
+        <translation>«%1» не накриває шафи поруч (%2). Подовжити можна командою Редагування ▸ Оновити стільниці та цоколі….</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::CommandText</name>
@@ -15695,10 +15699,6 @@ Continue?</source>
         <translation>Оновити стільниці та цоколі</translation>
     </message>
     <message>
-        <source>Worktops and plinths are rebuilt over their cabinets with the settings they were made with. Cut-outs keep their distance from the left end of their run.</source>
-        <translation>Стільниці та цоколі перебудовуються по своїх шафах із тими самими параметрами. Вирізи зберігають відстань від лівого краю свого ряду.</translation>
-    </message>
-    <message>
         <source>Worktop or plinth</source>
         <translation>Стільниця чи цоколь</translation>
     </message>
@@ -15721,6 +15721,14 @@ Continue?</source>
     <message>
         <source>Update</source>
         <translation>Оновити</translation>
+    </message>
+    <message>
+        <source>Also cover the cabinets beside it: %1</source>
+        <translation>Також накрити шафи поруч: %1</translation>
+    </message>
+    <message>
+        <source>Worktops and plinths are rebuilt over their cabinets with the settings they were made with. Sinks and hobs stay over their cabinets.</source>
+        <translation>Стільниці та цоколі перебудовуються за своїми шафами з тими налаштуваннями, з якими їх створено. Мийки та варильні поверхні залишаються над своїми шафами.</translation>
     </message>
 </context>
 <context>
