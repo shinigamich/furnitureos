@@ -20,6 +20,7 @@ The release workflow publishes the section whose heading matches the tag as the 
 - **Worktops and plinths follow the cabinets.** *Update worktops and plinths…* rebuilds them after cabinet changes, keeps the sink and hob over their cabinets and can also cover cabinets added beside the run; *Edit worktop…* changes an existing one. Pieces changed by hand are only replaced if you agree. Worktops and plinths made with earlier versions must be added again once. Diagnostics warns when one no longer matches its cabinets.
 - **L-shaped worktops** for two runs at a right angle, with a plain butt joint in the corner.
 - **Quotes for customers.** Own lines (delivery, installation…), a discount, waste per material, whole sheets and edge band rolls, a rounded total, and a customer version for print, PDF or HTML without purchase prices or markup. Customer details are saved in the project file. Delete and Ctrl+D work on the selected own line, and saved files are named after the quote number and customer.
+- **Warnings and refusals in Ukrainian.** Diagnostics and the reasons for a refused edit follow the program's language (about 575 messages); a few rare ones stay in English.
 
 ### Fixed
 - Alt+H (Show all) works in the English interface; the Help menu had the same key.

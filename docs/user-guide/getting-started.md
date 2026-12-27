@@ -32,7 +32,7 @@ ctest --test-dir build --output-on-failure      # the GUI smoke test runs under 
 ```
 
 The language follows the system locale (Ukrainian or English). Change it in **Edit ▸ Preferences** and restart.
-Messages from the engineering core in the Diagnostics panel are always English.
+Warnings and refusals are shown in Ukrainian too; a few rare ones stay in English.
 
 ## 2. Your first cabinet
 

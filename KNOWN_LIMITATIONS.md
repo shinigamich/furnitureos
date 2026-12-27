@@ -65,7 +65,7 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 ## Desktop test version (0.1.0)
 
 - **Installer and updates:** the Windows installer is not code-signed, so SmartScreen warns on first run. The update apply step (folder swap or silent installer run) has not yet been exercised on a real Windows machine.
-- **Language:** changing the language needs an app restart (only the Welcome dialog switches live). Engine messages, packing/worktop notes and generated part names stay in English.
+- **Language:** changing the language needs an app restart (only the Welcome dialog switches live). Generated part names, packing notes and rare engine messages (file formats, CNC details) stay in English.
 - **Free modelling:** the 3D view has no drag-move; move items with the Move/rotate dialog or in the Plan view. Mirror truly reflects only rectangular panels aligned with the mirror plane; cabinets and shaped panels get a mirrored position only.
 - **Drawings:** recessed grip pockets are not drawn in the 3D view and are left out of DXF export (with a warning).
 
@@ -79,7 +79,7 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 
 ## Drawing Studio drafting
 
-* Offset, trim, extend, fillet and chamfer work in paper millimetres, not model millimetres; typed values are remembered only while the program runs. Engine error messages in the status line are English only.
+* Offset, trim, extend, fillet and chamfer work in paper millimetres, not model millimetres; typed values are remembered only while the program runs.
 * Ordinate values are unsigned and one series ends on a common line 10 mm from the base. The shelf of a level mark is always drawn above the level line.
 * Picking takes the nearest object, so a dimension lying on a line can be picked instead of the line.
 
@@ -116,7 +116,6 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 * Shapes and machining are edited on flat panels square to the project axes; glass, bent and tilted panels are refused there. Notches cannot cut through curved edges.
 * An edit of a cabinet part converts the cabinet to panels first (asked once per session, one Undo brings it back).
 * *Copy machining to…* does not copy openings or the joint holes of free panels. A hole row is moved and deleted as a whole.
-* The reasons for a refused shape or machining edit are in English only.
 
 ## Room
 

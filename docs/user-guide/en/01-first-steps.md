@@ -12,8 +12,7 @@ A desktop shortcut is created by the Windows installer (the "Create a desktop sh
 the portable build has none, so make one from `furnitureos.exe` if you want it.
 
 **Language:** the program follows the system language (Ukrainian or English). To change it: **Edit ▸ Preferences ▸
-Language**, then restart. Messages from the engineering checks and generated part names ("Left side") are always
-in English.
+Language**, then restart. Generated part names ("Left side") are always in English.
 
 ## The main window
 

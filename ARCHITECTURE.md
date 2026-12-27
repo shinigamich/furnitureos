@@ -94,7 +94,9 @@ involved. Validation findings use `core::Diagnostic` with stable codes `module.t
 Exceptions only for programming errors. Never abort on bad user input or a bad file.
 
 ### 4.6 Text and localisation
-The engineering core emits English messages and stable codes. All user-facing UI strings in `app` go through
+The engineering core emits English messages and stable codes. The app shows them through `engineText()`
+(`fos/app/engine_text.hpp`), a catalogue of message patterns with translations: a new or reworded message needs an
+entry there, otherwise it stays in English. All user-facing UI strings in `app` go through
 Qt's `tr()`; translations (uk, en) live in `src/app/translations/`. Files are UTF-8.
 
 ### 4.7 Honesty rule
