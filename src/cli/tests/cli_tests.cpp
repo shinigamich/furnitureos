@@ -317,7 +317,7 @@ TEST_F(Cli, CamWritesUnverifiedProgramForTheDemoProfile) {
     EXPECT_TRUE(contains(r.out, "Simulation: 0 errors"));
     const std::string g = readFile(nc);
     EXPECT_TRUE(contains(g, "NOT VERIFIED AGAINST ANY CONTROLLER"));
-    EXPECT_TRUE(contains(g, "demo profile — not a real machine"));
+    EXPECT_TRUE(contains(g, "demo profile - not a real machine"));
     EXPECT_TRUE(contains(g, "PROFILE NOT VERIFIED"));
     EXPECT_EQ(g.substr(g.size() - 4), "M30\n");
 }

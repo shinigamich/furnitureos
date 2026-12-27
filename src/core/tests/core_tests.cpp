@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+#include "fos/core/ascii.hpp"
 #include "fos/core/diagnostic.hpp"
 #include "fos/core/id.hpp"
 #include "fos/core/log.hpp"
@@ -97,4 +98,23 @@ TEST(Units, RoundTo) {
     EXPECT_DOUBLE_EQ(roundTo(1.25, 1), 1.3);
     EXPECT_DOUBLE_EQ(roundTo(-1.25, 1), -1.3);
     EXPECT_DOUBLE_EQ(roundTo(1.234, 0), 1.0);
+}
+
+TEST(Ascii, TransliteratesUkrainian) {
+    EXPECT_EQ(toAscii("Left side 720 (A)"), "Left side 720 (A)");
+    EXPECT_EQ(toAscii("Ліва боковина"), "Liva bokovyna");
+    EXPECT_EQ(toAscii("Полиця № 2, 562×540"), "Polytsia No. 2, 562x540");
+    // Start of a word, "зг", soft sign and apostrophe, as in the official table.
+    EXPECT_EQ(toAscii("Єнакієве Їжакевич Йосипівка Юрій Яготин"), "Yenakiieve Yizhakevych Yosypivka Yurii Yahotyn");
+    EXPECT_EQ(toAscii("Згурський розгін"), "Zghurskyi rozghin");
+    EXPECT_EQ(toAscii("дерев'яний"), "derevianyi");
+    EXPECT_EQ(toAscii("Щербак ЩИТ ДСП"), "Shcherbak SHCHYT DSP");
+}
+
+TEST(Ascii, OtherTextIsPlainToo) {
+    EXPECT_EQ(toAscii("«Стіл» — 5°"), "\"Stil\" - 5deg");
+    EXPECT_EQ(toAscii("\xE6\xA9\xB1 x"), "? x");       // one character, one '?'
+    EXPECT_EQ(toAscii("a\xFF\xD0"), "a??");             // invalid UTF-8
+    EXPECT_EQ(toAscii("'A' isn't"), "'A' isn't");
+    EXPECT_EQ(toAscii(""), "");
 }

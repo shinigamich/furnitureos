@@ -10,6 +10,7 @@
 #include "fos/core/units.hpp"
 #include "fos/formats/atomic_file.hpp"
 #include "fos/formats/tool_table.hpp"
+#include "fos/core/ascii.hpp"
 
 #include <QCoreApplication>
 #include <QSet>
@@ -46,8 +47,8 @@ bool sameParts(const domain::Part& a, const domain::Part& b) {
 
 QString cncFileStem(const QString& partName, double length, double width, double thickness) {
     QString name;
-    for (const QChar c : partName.trimmed()) {
-        const bool ok = c.isLetterOrNumber() || c.isMark() || c.isSurrogate() || c == QLatin1Char('-') || c == QLatin1Char('_') ||
+    for (const QChar c : QString::fromStdString(core::toAscii(partName.trimmed().toStdString()))) {
+        const bool ok = c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('_') ||
                         c == QLatin1Char('.') || c == QLatin1Char(' ');
         name += ok ? c : QLatin1Char('_');
     }

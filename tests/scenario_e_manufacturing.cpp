@@ -99,7 +99,7 @@ TEST(ScenarioE, SidePanelFaceAAndFaceBPrograms) {
         EXPECT_FALSE(run->post.reviewWarnings.empty());
         EXPECT_EQ(text.rfind("(=====", 0), 0u); // header first
         for (const char* s : {"UNVERIFIED", "NOT VERIFIED AGAINST ANY CONTROLLER", "PROFILE NOT VERIFIED",
-                              "demo profile — not a real machine"})
+                              "demo profile - not a real machine"})
             EXPECT_TRUE(contains(text, s)) << s;
         EXPECT_LT(text.find("QUALIFIED OPERATOR"), text.find("G21"));
         EXPECT_EQ(text.substr(text.size() - 4), "M30\n");

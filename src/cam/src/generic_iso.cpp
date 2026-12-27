@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/cam/generic_iso.hpp"
 
+#include "fos/core/ascii.hpp"
 #include "fos/core/units.hpp"
 
 #include <charconv>
@@ -21,10 +22,11 @@ std::string fixed(double v, int decimals) {
     return std::string(buf, res.ptr);
 }
 
-/// Comment text without parentheses or control characters.
+/// Comment text without parentheses or control characters, in ASCII: many controls stop at or garble
+/// other bytes.
 std::string sanitize(const std::string& s) {
     std::string o;
-    for (char c : s) {
+    for (const char c : core::toAscii(s)) {
         if (c == '(') o += '[';
         else if (c == ')') o += ']';
         else if (static_cast<unsigned char>(c) < 32 || c == ';') o += ' ';

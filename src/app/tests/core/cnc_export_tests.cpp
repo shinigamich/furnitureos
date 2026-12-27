@@ -88,7 +88,7 @@ TEST(CncExport, GroupsIdenticalPartsAndSeparatesFaces) {
 }
 
 TEST(CncExport, SafeFileNames) {
-    EXPECT_EQ(cncFileStem(QStringLiteral("Полиця верхня"), 562, 540.5, 18), QStringLiteral("Полиця верхня_562x540.5x18"));
+    EXPECT_EQ(cncFileStem(QStringLiteral("Полиця верхня"), 562, 540.5, 18), QStringLiteral("Polytsia verkhnia_562x540.5x18"));
     EXPECT_EQ(cncFileStem(QStringLiteral("../a\\b:c*?\"<>|"), 1, 2, 3), QStringLiteral("_a_b_c_______1x2x3"));
     EXPECT_EQ(cncFileStem(QStringLiteral("  ... "), 1, 2, 3), QStringLiteral("part_1x2x3"));
     EXPECT_EQ(cncFileStem(QString(200, QLatin1Char('x')), 1, 2, 3).size(), 60 + 6); // "_1x2x3"

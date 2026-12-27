@@ -90,8 +90,8 @@ struct CncResult {
 /// Computes one program. Thread safe: reads only its arguments.
 CncResult makeCncResult(const CncJobList& list, const CncJob& job, const CncSettings& settings);
 
-/// "<name>_<L>x<W>x<T>": letters of any alphabet are kept, everything a file system refuses
-/// becomes '_', the name is cut to 60 characters.
+/// "<name>_<L>x<W>x<T>": the name in ASCII (core::toAscii, controls read nothing else reliably),
+/// everything a file system refuses becomes '_', the name is cut to 60 characters.
 QString cncFileStem(const QString& partName, double length, double width, double thickness);
 
 /// Files of `programs` that already exist in `folder`.
