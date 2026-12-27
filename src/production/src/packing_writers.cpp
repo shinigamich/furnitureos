@@ -3,6 +3,7 @@
 #include "fos/core/units.hpp"
 #include "fos/production/html.hpp"
 #include "fos/production/packing.hpp"
+#include "say.hpp"
 
 namespace fos::production {
 namespace {
@@ -96,30 +97,34 @@ std::string packingListText(const PackingList& list) {
     return s;
 }
 
-Table packingTable(const PackingList& list) {
+Table packingTable(const PackingList& list, const Translate& translate) {
+    const detail::Say say(translate);
+    const auto kgText = [&](const std::optional<double>& kg) { return kg ? kgCell(kg) : say.plain("unknown"); };
     Table t;
     t.header = {"Assembly", "Package", "Package size (mm)", "Package weight (kg)", "No.", "Item",
                 "Material", "L", "W", "T", "Quantity", "Weight (kg)"};
+    for (auto& h : t.header) h = say.plain(h);
     for (const auto& a : list.assemblies) {
         for (const auto& p : a.packages)
             for (const auto& part : p.parts)
-                t.rows.push_back({a.assemblyName, p.id, size3(p.length, p.width, p.height), kgCell(p.weightKg),
+                t.rows.push_back({a.assemblyName, p.id, size3(p.length, p.width, p.height), kgText(p.weightKg),
                                   std::to_string(part.partNumber), part.name, part.materialName, mm(part.length),
-                                  mm(part.width), mm(part.thickness), "1", kgCell(part.weightKg)});
+                                  mm(part.width), mm(part.thickness), "1", kgText(part.weightKg)});
         for (const auto* lines : {&a.bag.fittings, &a.bag.fasteners})
             for (const auto& l : *lines)
-                t.rows.push_back({a.assemblyName, a.bag.id, "", "unknown", "",
+                t.rows.push_back({a.assemblyName, a.bag.id, "", say.plain("unknown"), "",
                                   l.totalLengthM > 0
-                                      ? l.name + " (total length " + core::formatLength(l.totalLengthM, 3) + " m)"
+                                      ? say.plain("{0} (total length {1} m)", {l.name, core::formatLength(l.totalLengthM, 3)})
                                       : l.name,
                                   "", "", "", "",
-                                  std::to_string(l.quantity), "unknown"});
+                                  std::to_string(l.quantity), say.plain("unknown")});
     }
     return t;
 }
 
 core::Result<std::vector<std::string>> renderPackageLabelsSvg(const PackingList& list, const std::string& projectName,
-                                                              const LabelSheetOptions& o) {
+                                                              const LabelSheetOptions& o, const Translate& translate) {
+    const detail::Say say(translate);
     const auto grid = labelGrid(o);
     if (!grid) return grid.error();
     std::vector<LabelContent> cells;
@@ -130,12 +135,12 @@ core::Result<std::vector<std::string>> renderPackageLabelsSvg(const PackingList&
         for (const auto& p : a.packages) {
             LabelContent c;
             c.head = head;
-            c.title = "Package " + std::to_string(p.number) + "/" + std::to_string(a.packages.size());
-            c.id = p.id + flags(p);
-            c.size = size3(p.length, p.width, p.height) + " mm";
-            c.weight = p.weightKg ? weightText(p.weightKg) : "WEIGHT UNKNOWN";
+            c.title = say.plain("Package {0}/{1}", {std::to_string(p.number), std::to_string(a.packages.size())});
+            c.id = p.id + (p.overweight ? "  " + say.plain("OVERWEIGHT") : "") + (p.oversize ? "  " + say.plain("OVERSIZE") : "");
+            c.size = say.plain("{0} mm", {size3(p.length, p.width, p.height)});
+            c.weight = p.weightKg ? say.plain("{0} kg", {core::formatLength(*p.weightKg, 2)}) : say.plain("WEIGHT UNKNOWN");
             c.weightUnknown = !p.weightKg;
-            c.contents = "Parts:";
+            c.contents = say.plain("Parts") + ":";
             for (std::size_t i = 0; i < p.parts.size(); ++i)
                 c.contents += (i ? ", " : " ") + std::to_string(p.parts[i].partNumber);
             cells.push_back(std::move(c));
@@ -143,12 +148,12 @@ core::Result<std::vector<std::string>> renderPackageLabelsSvg(const PackingList&
         if (!a.bag.empty()) {
             LabelContent c;
             c.head = head;
-            c.title = "Hardware bag";
+            c.title = say.plain("Hardware bag");
             c.id = a.bag.id;
-            c.size = std::to_string(a.bag.fittings.size() + a.bag.fasteners.size()) + " kinds of hardware";
-            c.weight = "WEIGHT UNKNOWN";
+            c.size = say.plain("{0} kinds of hardware", {std::to_string(a.bag.fittings.size() + a.bag.fasteners.size())});
+            c.weight = say.plain("WEIGHT UNKNOWN");
             c.weightUnknown = true;
-            c.contents = std::to_string(a.bag.totalQuantity()) + " pieces";
+            c.contents = say.plain("{0} pieces", {std::to_string(a.bag.totalQuantity())});
             cells.push_back(std::move(c));
         }
     }

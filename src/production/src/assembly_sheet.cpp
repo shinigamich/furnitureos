@@ -4,6 +4,7 @@
 #include "collect.hpp"
 #include "fos/core/units.hpp"
 #include "fos/production/html.hpp"
+#include "say.hpp"
 
 #include <algorithm>
 #include <map>
@@ -58,27 +59,6 @@ std::optional<K> stepForHardwareKind(domain::HardwareKind kind) noexcept {
 }
 
 std::string n(double v) { return core::formatLength(v, 3); }
-
-/// Greedy word wrap at `maxChars` bytes (no font metrics are available; the limits used below
-/// leave room for wide glyphs at the chosen font sizes).
-std::vector<std::string> wrap(const std::string& text, std::size_t maxChars) {
-    std::vector<std::string> out;
-    std::string line;
-    std::size_t pos = 0;
-    while (pos < text.size()) {
-        std::size_t end = text.find(' ', pos);
-        if (end == std::string::npos) end = text.size();
-        const std::string word = text.substr(pos, end - pos);
-        if (!line.empty() && line.size() + 1 + word.size() > maxChars) {
-            out.push_back(line);
-            line.clear();
-        }
-        line += (line.empty() ? "" : " ") + word;
-        pos = end + 1;
-    }
-    if (!line.empty()) out.push_back(line);
-    return out;
-}
 
 } // namespace
 
@@ -184,51 +164,53 @@ AssemblySheets assemblySheets(const domain::Model& model, const Scope& scope) {
 namespace {
 
 /// Lines of a sheet shared by the text and SVG renderers: {indent level, text}.
-std::vector<std::pair<int, std::string>> sheetLines(const AssemblySheet& sheet) {
+std::vector<std::pair<int, std::string>> sheetLines(const AssemblySheet& sheet, const detail::Say& say) {
     std::vector<std::pair<int, std::string>> lines;
     for (const auto& s : sheet.steps) {
-        lines.push_back({0, "Step " + std::to_string(s.number) + ": " + s.title});
-        lines.push_back({1, s.instruction});
-        if (!s.parts.empty()) lines.push_back({1, "Parts:"});
+        lines.push_back({0, say.plain("Step {0}: {1}", {std::to_string(s.number), say.plain(s.title)})});
+        lines.push_back({1, say.plain(s.instruction)});
+        if (!s.parts.empty()) lines.push_back({1, say.plain("Parts") + ":"});
         for (const auto& p : s.parts) lines.push_back({2, "#" + std::to_string(p.partNumber) + "  " + p.name});
-        if (!s.hardware.empty()) lines.push_back({1, "Hardware:"});
+        if (!s.hardware.empty()) lines.push_back({1, say.plain("Hardware") + ":"});
         for (const auto& h : s.hardware)
-            lines.push_back({2, std::to_string(h.quantity) + " x " + h.name +
-                                    (h.unknownDefinition ? " [unknown definition]" : "")});
+            lines.push_back({2, std::to_string(h.quantity) + " x " +
+                                    (h.unknownDefinition ? say.plain("{0} [unknown definition]", {h.name}) : h.name)});
     }
     return lines;
 }
 
 } // namespace
 
-std::string assemblySheetText(const AssemblySheet& sheet) {
-    std::string s = "Assembly sheet: " + sheet.assemblyName + " (" + sheet.assemblyId.str() + ")\n";
-    s += std::string("Note: ") + kAssemblyOrderNote + "\n";
-    for (const auto& [indent, line] : sheetLines(sheet)) {
+std::string assemblySheetText(const AssemblySheet& sheet, const Translate& translate) {
+    const detail::Say say(translate);
+    std::string s = say.plain("Assembly sheet: {0}", {sheet.assemblyName}) + " (" + sheet.assemblyId.str() + ")\n";
+    s += say.plain("Note: {0}", {say.plain(kAssemblyOrderNote)}) + "\n";
+    for (const auto& [indent, line] : sheetLines(sheet, say)) {
         if (indent == 0) s += "\n";
         s += std::string(static_cast<std::size_t>(indent) * 2, ' ') + line + "\n";
     }
     return s;
 }
 
-std::string assemblySheetSvg(const AssemblySheet& sheet, const std::string& projectName) {
+std::string assemblySheetSvg(const AssemblySheet& sheet, const std::string& projectName, const Translate& translate) {
+    const detail::Say say(translate);
     const double margin = 15.0, lineH = 5.5, width = 210.0;
-    const auto lines = sheetLines(sheet);
+    const auto lines = sheetLines(sheet, say);
     double y = margin + 30.0;
     std::string body;
     auto text = [&body](double x, double yy, double size, const std::string& t, const char* extra = "") {
         body += "<text x=\"" + n(x) + "\" y=\"" + n(yy) + "\" font-size=\"" + n(size) + "\"" + extra + ">" +
                 escapeXml(t) + "</text>\n";
     };
-    text(margin, margin + 6.0, 6.0, "Assembly sheet: " + sheet.assemblyName, " font-weight=\"bold\"");
+    text(margin, margin + 6.0, 6.0, say.plain("Assembly sheet: {0}", {sheet.assemblyName}), " font-weight=\"bold\"");
     text(margin, margin + 13.0, 3.5, (projectName.empty() ? "" : projectName + " \xC2\xB7 ") + sheet.assemblyId.str());
-    const auto note = wrap(kAssemblyOrderNote, 110);
+    const auto note = detail::wrapWords(say.plain(kAssemblyOrderNote), 110);
     for (std::size_t i = 0; i < note.size(); ++i)
         text(margin, margin + 20.0 + 3.6 * static_cast<double>(i), 2.6, note[i], " font-style=\"italic\"");
     y += 3.6 * static_cast<double>(note.size());
     for (const auto& [indent, rawLine] : lines) {
-        if (indent == 1 && rawLine.size() > 90) {
-            for (const auto& part : wrap(rawLine, 90)) {
+        if (indent == 1 && detail::textLength(rawLine) > 90) {
+            for (const auto& part : detail::wrapWords(rawLine, 90)) {
                 text(margin + 6.0, y, 3.2, part);
                 y += lineH;
             }

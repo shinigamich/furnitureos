@@ -3,6 +3,7 @@
 #include "fos/production/edge_banding_jobs.hpp"
 
 #include "fos/core/units.hpp"
+#include "say.hpp"
 
 #include <algorithm>
 #include <set>
@@ -11,6 +12,8 @@ namespace fos::production {
 namespace {
 
 using core::formatLength;
+
+using detail::Say;
 
 constexpr double kPageW = 210, kPageH = 297, kMargin = 12;
 constexpr double kRowsTop = 42, kRowH = 20, kFooter = 14;
@@ -74,49 +77,50 @@ std::string diagram(const PartBandingJob& p, double top) {
     return o;
 }
 
-std::string edgeText(const BandedEdgeJob& e, int total) {
-    return std::to_string(e.step) + "/" + std::to_string(total) + " " + domain::toString(e.side) + ": edge " +
-           formatLength(e.edgeLength) + ", strip " + formatLength(e.stripLength) + " (cut edge " +
-           formatLength(e.cutEdgeLength) + ")";
+std::string edgeText(const Say& say, const BandedEdgeJob& e, int total) {
+    return say.plain("{0}/{1} {2}: edge {3}, strip {4} (cut edge {5})",
+                     {std::to_string(e.step), std::to_string(total), domain::toString(e.side), formatLength(e.edgeLength),
+                      formatLength(e.stripLength), formatLength(e.cutEdgeLength)});
 }
 
-std::string partRow(const PartBandingJob& p, double top) {
+std::string partRow(const Say& say, const PartBandingJob& p, double top) {
     const double x = kMargin + kDiagW + 8;
     std::string o = diagram(p, top);
     o += text(x, top + 5, 3.4,
-              "#" + std::to_string(p.partNumber) + " " + p.partName + " (" + p.partId.str() + ")  cut " +
-                  formatLength(p.cutLength) + " x " + formatLength(p.cutWidth) +
-                  (p.otherBands ? "  - other edges: other band" : ""),
+              "#" + std::to_string(p.partNumber) + " " + p.partName + " (" + p.partId.str() + ")  " +
+                  say.plain("cut {0} x {1}", {formatLength(p.cutLength), formatLength(p.cutWidth)}) +
+                  (p.otherBands ? "  - " + say.plain("other edges: other band") : ""),
               true);
     for (std::size_t i = 0; i < p.edges.size(); ++i)
         o += text(x + (i % 2 == 0 ? 0.0 : 70.0), top + 10 + 4.5 * static_cast<double>(i / 2), 2.9,
-                  edgeText(p.edges[i], p.stepsTotal));
+                  edgeText(say, p.edges[i], p.stepsTotal));
     return o + line(kMargin, top + kRowH, kPageW - kMargin, top + kRowH, 0.1);
 }
 
-std::string contourRow(const ContourBandingJob& c, const domain::EdgeBandId& band, double top) {
+std::string contourRow(const Say& say, const ContourBandingJob& c, const domain::EdgeBandId& band, double top) {
     std::string o = text(kMargin, top + 5, 3.4,
                          "#" + std::to_string(c.partNumber) + " " + c.partName + " (" + c.partId.str() +
-                             ")  blank " + formatLength(c.cutLength) + " x " + formatLength(c.cutWidth) + "  - " +
-                             (c.routed ? "SHAPED" : "per-segment bands") + ": " + kContourBandingNote,
+                             ")  " + say.plain("blank {0} x {1}", {formatLength(c.cutLength), formatLength(c.cutWidth)}) +
+                             "  - " + say.plain(c.routed ? "SHAPED" : "per-segment bands") + ": " +
+                             say.plain(kContourBandingNote),
                          true);
     std::vector<std::string> items;
     for (const auto& s : c.strips)
         if (s.edgeBandId == band)
-            items.push_back(formatLength(s.length) + " (strip " + formatLength(s.stripLength) + ")");
-    if (!c.lengthsAvailable) items.push_back("lengths unavailable - outline invalid, see diagnostics");
+            items.push_back(say.plain("{0} (strip {1})", {formatLength(s.length), formatLength(s.stripLength)}));
+    if (!c.lengthsAvailable) items.push_back(say.plain("lengths unavailable - outline invalid, see diagnostics"));
     for (std::size_t lineNo = 0; lineNo < 2 && lineNo * kStripsPerLine < items.size(); ++lineNo) {
-        std::string s = lineNo == 0 ? "strips: " : "";
+        std::string s = lineNo == 0 ? say.plain("strips") + ": " : "";
         const std::size_t end = std::min(items.size(), (lineNo + 1) * kStripsPerLine);
         for (std::size_t i = lineNo * kStripsPerLine; i < end; ++i) s += (i % kStripsPerLine ? "; " : "") + items[i];
         if (lineNo == 1 && items.size() > end)
-            s += "; +" + std::to_string(items.size() - end) + " more (see text / CSV)";
+            s += "; " + say.plain("+{0} more (see text / CSV)", {std::to_string(items.size() - end)});
         o += text(kMargin + 4, top + 10 + 4.5 * static_cast<double>(lineNo), 2.9, s);
     }
     return o + line(kMargin, top + kRowH, kPageW - kMargin, top + kRowH, 0.1);
 }
 
-std::string page(const std::string& header, const std::vector<std::string>& rows, std::size_t index,
+std::string page(const Say& say, const std::string& header, const std::vector<std::string>& rows, std::size_t index,
                  std::size_t count) {
     std::string o = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                     "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"210mm\" height=\"297mm\" viewBox=\"0 0 210 297\""
@@ -124,13 +128,14 @@ std::string page(const std::string& header, const std::vector<std::string>& rows
     o += header;
     for (std::size_t i = 0; i < rows.size(); ++i) o += rows[i];
     o += text(kPageW - kMargin, kPageH - kMargin / 2, 2.8,
-              "page " + std::to_string(index + 1) + " / " + std::to_string(count), false, "end");
+              say.plain("page {0} / {1}", {std::to_string(index + 1), std::to_string(count)}), false, "end");
     return o + "</svg>\n";
 }
 
 } // namespace
 
-std::vector<EdgeBandJobSheet> edgeBandingJobSheetsSvg(const EdgeBandingJobs& jobs) {
+std::vector<EdgeBandJobSheet> edgeBandingJobSheetsSvg(const EdgeBandingJobs& jobs, const Translate& translate) {
+    const Say say(translate);
     // Band order: groups order, then bands used only by shaped parts (contourTotals order).
     std::vector<domain::EdgeBandId> bands;
     std::set<domain::EdgeBandId> seen;
@@ -151,25 +156,26 @@ std::vector<EdgeBandJobSheet> edgeBandingJobSheetsSvg(const EdgeBandingJobs& job
         const bool missing = g ? g->missing : ct->missing;
         const std::string name = g ? g->name : ct->name;
 
-        std::string title = "Edge banding - " + band.str() + (missing ? " (MISSING from the model)" : " '" + name + "'");
-        if (g && !g->missing) title += "  " + formatLength(g->thickness) + " x " + formatLength(g->width) + " mm";
-        std::string totals = "Overhang " + formatLength(jobs.overhangPerEnd) + " mm per strip end.";
+        std::string title = say.plain("Edge banding") + " - " +
+                            (missing ? say.plain("{0} (MISSING from the model)", {band.str()}) : band.str() + " '" + name + "'");
+        if (g && !g->missing) title += "  " + say.plain("{0} x {1} mm", {formatLength(g->thickness), formatLength(g->width)});
+        std::string totals = say.plain("Overhang {0} mm per strip end.", {formatLength(jobs.overhangPerEnd)});
         if (g)
-            totals += "  Straight: " + std::to_string(g->parts.size()) + " part(s), " + std::to_string(g->edgeCount) +
-                      " edge(s), " + formatLength(g->totalEdgeLength / 1000, 3) + " m, incl. overhang " +
-                      formatLength(g->totalStripLength / 1000, 3) + " m.";
+            totals += "  " + say.plain("Straight: {0} part(s), {1} edge(s), {2} m, incl. overhang {3} m.",
+                                       {std::to_string(g->parts.size()), std::to_string(g->edgeCount),
+                                        formatLength(g->totalEdgeLength / 1000, 3),
+                                        formatLength(g->totalStripLength / 1000, 3)});
         if (ct)
-            totals += "  Contour: " + std::to_string(ct->stripCount) + " strip(s), " +
-                      formatLength(ct->totalLength / 1000, 3) + " m, incl. overhang " +
-                      formatLength(ct->totalStripLength / 1000, 3) + " m.";
-        const std::string note = kBandingOrderNote;
-        const auto cutAt = note.find(", so ");
+            totals += "  " + say.plain("Contour: {0} strip(s), {1} m, incl. overhang {2} m.",
+                                       {std::to_string(ct->stripCount), formatLength(ct->totalLength / 1000, 3),
+                                        formatLength(ct->totalStripLength / 1000, 3)});
+        const auto note = detail::wrapWords(say.plain(kBandingOrderNote), 120);
         std::string header = text(kMargin, 18, 5.5, title, true) + text(kMargin, 25, 3.2, totals) +
-                             text(kMargin, 31, 2.8, note.substr(0, cutAt + 1)) +
-                             text(kMargin, 35, 2.8, cutAt == std::string::npos ? "" : note.substr(cutAt + 2)) +
+                             text(kMargin, 31, 2.8, note.empty() ? "" : note[0]) +
+                             text(kMargin, 35, 2.8, note.size() > 1 ? note[1] : "") +
                              line(kMargin, 38, kPageW - kMargin, 38, 0.3);
-        if (const std::string milling = preMillJobNote(g ? g->preMill : ct->preMill); !milling.empty())
-            header += text(kMargin, 41.4, 2.8, milling, true);
+        if (const double preMill = g ? g->preMill : ct->preMill; preMill > 0)
+            header += text(kMargin, 41.4, 2.8, say.plain(kPreMillJobNote, {formatLength(preMill)}), true);
 
         std::vector<std::vector<std::string>> pages(1);
         auto add = [&](auto&& render) {
@@ -178,15 +184,15 @@ std::vector<EdgeBandJobSheet> edgeBandingJobSheetsSvg(const EdgeBandingJobs& job
             pages.back().push_back(render(top));
         };
         if (g)
-            for (const auto& p : g->parts) add([&](double top) { return partRow(p, top); });
+            for (const auto& p : g->parts) add([&](double top) { return partRow(say, p, top); });
         for (const auto& c : jobs.contour) {
             bool uses = false;
             for (const auto& s : c.segments) uses = uses || s.edgeBandId == band;
-            if (uses) add([&](double top) { return contourRow(c, band, top); });
+            if (uses) add([&](double top) { return contourRow(say, c, band, top); });
         }
         EdgeBandJobSheet sheet;
         sheet.edgeBandId = band;
-        for (std::size_t i = 0; i < pages.size(); ++i) sheet.pages.push_back(page(header, pages[i], i, pages.size()));
+        for (std::size_t i = 0; i < pages.size(); ++i) sheet.pages.push_back(page(say, header, pages[i], i, pages.size()));
         out.push_back(std::move(sheet));
     }
     return out;

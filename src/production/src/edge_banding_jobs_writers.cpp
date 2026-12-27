@@ -3,6 +3,7 @@
 #include "fos/production/edge_banding_jobs.hpp"
 
 #include "fos/core/units.hpp"
+#include "say.hpp"
 
 #include <cstdio>
 
@@ -55,8 +56,7 @@ std::string optNum(const std::optional<double>& v) { return v ? num(*v) : "null"
 
 std::string preMillJobNote(double preMill) {
     if (!(preMill > 0)) return {};
-    return "Pre-milling " + formatLength(preMill) +
-           " mm per edge: set the edgebander to it; the cut sizes include this allowance.";
+    return detail::Say({}).plain(kPreMillJobNote, {formatLength(preMill)});
 }
 
 std::string edgeBandingJobsText(const EdgeBandingJobs& jobs) {
@@ -106,16 +106,18 @@ std::string edgeBandingJobsText(const EdgeBandingJobs& jobs) {
     return s;
 }
 
-Table edgeBandingJobsTable(const EdgeBandingJobs& jobs) {
+Table edgeBandingJobsTable(const EdgeBandingJobs& jobs, const Translate& translate) {
+    const detail::Say say(translate);
     Table t;
     t.header = {"Band",      "Band name", "Band thickness", "Band width", "Kind",         "No.",         "Part ID", "Part",
                 "Cut length", "Cut width", "Edge",           "Step",       "Cut edge length", "Edge length", "Strip length"};
+    for (auto& h : t.header) h = say.plain(h);
     for (const auto& g : jobs.groups) {
         const std::string th = g.missing ? "" : formatLength(g.thickness);
         const std::string wd = g.missing ? "" : formatLength(g.width);
         for (const auto& p : g.parts)
             for (const auto& e : p.edges)
-                t.rows.push_back({g.edgeBandId.str(), g.name, th, wd, "edge", std::to_string(p.partNumber),
+                t.rows.push_back({g.edgeBandId.str(), g.name, th, wd, say.plain("edge"), std::to_string(p.partNumber),
                                   p.partId.str(), p.partName, formatLength(p.cutLength), formatLength(p.cutWidth),
                                   domain::toString(e.side),
                                   std::to_string(e.step) + "/" + std::to_string(p.stepsTotal),
@@ -128,21 +130,21 @@ Table edgeBandingJobsTable(const EdgeBandingJobs& jobs) {
             std::string name, th, wd;
             for (const auto& tot : jobs.contourTotals)
                 if (tot.edgeBandId == st.edgeBandId) name = tot.name;
-            t.rows.push_back({st.edgeBandId.str(), name, "", "", "contour", std::to_string(c.partNumber),
+            t.rows.push_back({st.edgeBandId.str(), name, "", "", say.plain("contour"), std::to_string(c.partNumber),
                               c.partId.str(), c.partName, formatLength(c.cutLength), formatLength(c.cutWidth),
-                              "strip" + std::to_string(++n), "", "", formatLength(st.length),
+                              say.plain("strip{0}", {std::to_string(++n)}), "", "", formatLength(st.length),
                               formatLength(st.stripLength)});
         }
         if (!c.lengthsAvailable)
-            t.rows.push_back({c.segments.front().edgeBandId.str(), "", "", "", "contour", std::to_string(c.partNumber),
+            t.rows.push_back({c.segments.front().edgeBandId.str(), "", "", "", say.plain("contour"), std::to_string(c.partNumber),
                               c.partId.str(), c.partName, formatLength(c.cutLength), formatLength(c.cutWidth),
-                              "lengths unavailable", "", "", "", ""});
+                              say.plain("lengths unavailable"), "", "", "", ""});
     }
     bool anyPreMill = false;
     for (const auto& g : jobs.groups) anyPreMill = anyPreMill || g.preMill > 0;
     for (const auto& c : jobs.contourTotals) anyPreMill = anyPreMill || c.preMill > 0;
     if (anyPreMill) {
-        t.header.push_back("Pre-milling");
+        t.header.push_back(say.plain("Pre-milling"));
         for (auto& row : t.rows) {
             double v = 0;
             for (const auto& g : jobs.groups)

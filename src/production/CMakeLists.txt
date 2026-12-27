@@ -16,7 +16,7 @@ fos_add_module(production
             src/label_svg.cpp src/code128.cpp src/cost.cpp src/tables.cpp src/csv.cpp src/html.cpp src/text.cpp
             src/shape.cpp src/quote.cpp src/quote_writers.cpp src/packing.cpp src/packing_writers.cpp
             src/assembly_sheet.cpp src/edge_banding_jobs.cpp src/edge_banding_jobs_writers.cpp src/edge_banding_jobs_svg.cpp
-            src/job_pack.cpp src/job_pack_sections.cpp src/profiles.cpp
+            src/job_pack.cpp src/job_pack_sections.cpp src/profiles.cpp src/say.cpp
             ${_production_linear_sources}
     DEPS fos::core fos::geometry fos::domain ${_production_linear_deps})
 fos_add_tests(production

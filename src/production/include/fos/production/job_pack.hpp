@@ -22,6 +22,7 @@
 #include "fos/production/packing.hpp"
 #include "fos/production/profiles.hpp"
 #include "fos/production/tables.hpp"
+#include "fos/production/translate.hpp"
 #include "fos/production/reports.hpp"
 
 #include <functional>
@@ -80,7 +81,7 @@ struct JobPackOptions {
     std::string lang = "en"; ///< HTML language code.
     /// Translates the other fixed texts, notes and findings: gets the English text (with "{0}",
     /// "{1}" where values go) and returns the text to print. Empty = English.
-    std::function<std::string(const std::string&)> translate;
+    Translate translate;
 };
 
 /// Builds the job pack of the whole model. Errors (InvalidArgument): empty `sections`, an item

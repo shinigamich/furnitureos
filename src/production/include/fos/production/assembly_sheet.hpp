@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include "fos/production/common.hpp"
+#include "fos/production/translate.hpp"
 
 /// Assembly sheets: an ordered step list per assembly (item) for the person who assembles a
 /// flat-pack delivery.
@@ -74,10 +75,10 @@ extern const char* const kAssemblyOrderNote;
 AssemblySheets assemblySheets(const domain::Model& model, const Scope& scope = {});
 
 /// Plain text of one sheet (title, caveat, numbered steps with parts and hardware counts).
-std::string assemblySheetText(const AssemblySheet& sheet);
+std::string assemblySheetText(const AssemblySheet& sheet, const Translate& translate = {});
 
 /// Standalone UTF-8 SVG of one sheet, A4 width (210 mm, 1 user unit = 1 mm); the height grows
 /// with the number of lines (min. 297 mm). Text only: no exploded views are drawn.
-std::string assemblySheetSvg(const AssemblySheet& sheet, const std::string& projectName);
+std::string assemblySheetSvg(const AssemblySheet& sheet, const std::string& projectName, const Translate& translate = {});
 
 } // namespace fos::production

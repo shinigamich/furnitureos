@@ -3,6 +3,7 @@
 #include "fos/core/result.hpp"
 #include "fos/production/common.hpp"
 #include "fos/production/labels.hpp"
+#include "fos/production/translate.hpp"
 
 #include <optional>
 
@@ -115,7 +116,7 @@ std::string packingListText(const PackingList& list);
 /// One row per packed panel plus one row per hardware-bag line. Columns: Assembly, Package,
 /// Package size (mm), Package weight (kg), No., Item, Material, L, W, T, Quantity, Weight (kg).
 /// Unknown weights are the text "unknown".
-Table packingTable(const PackingList& list);
+Table packingTable(const PackingList& list, const Translate& translate = {});
 
 /// Package labels (one per package, plus one per non-empty hardware bag) as SVG pages laid out
 /// with the part-label sheet geometry (`LabelSheetOptions`, `labelGrid`). A label shows the
@@ -123,6 +124,7 @@ Table packingTable(const PackingList& list);
 /// "WEIGHT UNKNOWN") and the part numbers it contains. Same SVG conventions as
 /// renderLabelSheetsSvg (mm units, XML-escaped text clipped to the label).
 core::Result<std::vector<std::string>> renderPackageLabelsSvg(const PackingList& list, const std::string& projectName,
-                                                              const LabelSheetOptions& options = {});
+                                                              const LabelSheetOptions& options = {},
+                                                              const Translate& translate = {});
 
 } // namespace fos::production

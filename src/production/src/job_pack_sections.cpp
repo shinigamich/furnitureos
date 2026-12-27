@@ -23,7 +23,7 @@ std::string td(const std::string& escapedCell, const char* cls = nullptr) {
 }
 
 std::string preMillHtml(const Say& say, double preMill) {
-    return preMill > 0 ? "<p class=\"note\">" + say(preMillJobNote(preMill)) + "</p>\n" : std::string();
+    return preMill > 0 ? "<p class=\"note\">" + say(kPreMillJobNote, {core::formatLength(preMill)}) + "</p>\n" : std::string();
 }
 
 std::string bandTitle(const Say& say, const domain::EdgeBandId& id, const std::string& name, bool missing) {
@@ -31,22 +31,6 @@ std::string bandTitle(const Say& say, const domain::EdgeBandId& id, const std::s
 }
 
 } // namespace
-
-std::string Say::operator()(const std::string& text, std::initializer_list<std::string> values) const {
-    const std::string form = escapeXml(translate_ ? translate_(text) : text);
-    std::string out;
-    for (std::size_t i = 0; i < form.size(); ++i) {
-        const bool insert = form[i] == '{' && i + 2 < form.size() && form[i + 2] == '}' && form[i + 1] >= '0' &&
-                            static_cast<std::size_t>(form[i + 1] - '0') < values.size();
-        if (!insert) {
-            out += form[i];
-            continue;
-        }
-        out += escapeXml(*(values.begin() + (form[i + 1] - '0')));
-        i += 2;
-    }
-    return out;
-}
 
 std::string emptyNote(const Say& say) { return "<p class=\"empty\">" + say("none") + "</p>\n"; }
 

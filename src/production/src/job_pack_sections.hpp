@@ -5,24 +5,13 @@
 #include "fos/production/assembly_sheet.hpp"
 #include "fos/production/edge_banding_jobs.hpp"
 #include "fos/production/packing.hpp"
+#include "say.hpp"
 
-#include <functional>
-#include <initializer_list>
 #include <string>
-#include <utility>
 
 namespace fos::production::jobpack {
 
-/// The fixed texts of the document: translated (JobPackOptions::translate), then escaped, then
-/// "{0}".."{9}" replaced by the escaped values.
-class Say {
-public:
-    explicit Say(std::function<std::string(const std::string&)> translate) : translate_(std::move(translate)) {}
-    std::string operator()(const std::string& text, std::initializer_list<std::string> values = {}) const;
-
-private:
-    std::function<std::string(const std::string&)> translate_;
-};
+using detail::Say;
 
 /// "<p class=\"empty\">none</p>".
 std::string emptyNote(const Say& say);

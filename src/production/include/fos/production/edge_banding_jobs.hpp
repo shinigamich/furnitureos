@@ -7,6 +7,7 @@
 /// separately for contour banding. Pure function of a read-only model; all lengths in mm.
 #include "fos/production/common.hpp"
 #include "fos/production/reports.hpp"
+#include "fos/production/translate.hpp"
 
 #include <optional>
 #include <string>
@@ -21,6 +22,9 @@ inline constexpr const char* kBandingOrderNote =
     "edges, so the short-edge band overlaps the ends of the long-edge band.";
 
 /// How shaped parts are banded: they cannot run through a straight edge bander.
+/// {0} = allowance in mm.
+inline constexpr const char* kPreMillJobNote =
+    "Pre-milling {0} mm per edge: set the edgebander to it; the cut sizes include this allowance.";
 inline constexpr const char* kContourBandingNote = "contour banding - manual / edge bander with contour unit";
 
 /// One banded straight edge of a rectangular part.
@@ -134,7 +138,7 @@ std::string edgeBandingJobsText(const EdgeBandingJobs& jobs);
 /// Columns: Band, Band name, Band thickness, Band width, Kind, No., Part ID, Part, Cut length,
 /// Cut width, Edge, Step, Cut edge length, Edge length, Strip length; and, only when a band has a
 /// pre-milling allowance, a last column Pre-milling (mm; empty for bands without one).
-Table edgeBandingJobsTable(const EdgeBandingJobs& jobs);
+Table edgeBandingJobsTable(const EdgeBandingJobs& jobs, const Translate& translate = {});
 
 /// JSON document (UTF-8, numbers in mm, keys in camelCase), deterministic. Groups and contour
 /// totals have "preMillAllowance" only when it is not 0.
@@ -148,6 +152,6 @@ struct EdgeBandJobSheet {
     domain::EdgeBandId edgeBandId;
     std::vector<std::string> pages; ///< SVG documents.
 };
-std::vector<EdgeBandJobSheet> edgeBandingJobSheetsSvg(const EdgeBandingJobs& jobs);
+std::vector<EdgeBandJobSheet> edgeBandingJobSheetsSvg(const EdgeBandingJobs& jobs, const Translate& translate = {});
 
 } // namespace fos::production
