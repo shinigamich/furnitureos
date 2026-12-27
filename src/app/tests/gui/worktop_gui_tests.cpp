@@ -142,4 +142,38 @@ TEST(WorktopGui, UpdateOffersCabinetsBesideTheRun) {
     EXPECT_FALSE(ok->isEnabled());
 }
 
+TEST(WorktopGui, UpdateRebuildsAfterACabinetWasReplaced) {
+    MainWindow w;
+    w.show();
+    Session& s = w.session();
+    const TemplateSize size{600, 720, 560};
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet, size).ok());
+    ASSERT_TRUE(s.addFromTemplate(TemplateKind::BaseCabinet, size).ok());
+    ASSERT_TRUE(s.addFromTemplate(TemplateKind::BaseCabinet, size).ok());
+    std::vector<std::string> ids;
+    for (const auto& item : s.project().items) ids.push_back(item.id());
+    ASSERT_TRUE(applyWorktop(s, defaultWorktopRequest(s.project(), ids)).ok());
+    const std::string key = s.selection().itemId;
+    ASSERT_TRUE(s.execute(project::commands::removeItem(ids.back())).ok());
+
+    KitchenUpdateDialog dialog(s.project(), &w);
+    dialog.show();
+    auto* ok = dialog.findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok);
+    QTreeWidgetItem* top = dialog.findChild<QTreeWidget*>(QStringLiteral("kitchenUpdateTree"))->topLevelItem(0);
+    ASSERT_EQ(top->childCount(), 2); // the piece and the box
+    EXPECT_EQ(top->child(0)->text(1), QStringLiteral("1800 mm"));
+    EXPECT_EQ(top->child(0)->text(2), QStringLiteral("1200 mm"));
+    EXPECT_FALSE(ok->isEnabled());
+    EXPECT_TRUE(top->text(3).startsWith(QStringLiteral("Left unchanged")));
+    top->child(1)->setCheckState(0, Qt::Checked);
+    EXPECT_TRUE(ok->isEnabled());
+    EXPECT_EQ(top->text(3), QStringLiteral("Will be updated"));
+    EXPECT_EQ(dialog.adapt(), std::set<std::string>{key});
+    shot(dialog, "worktop-deleted-cabinet.png");
+    const auto steps = s.document().undoCount();
+    ASSERT_TRUE(applyKitchenUpdate(s, dialog.overwrite(), dialog.extend(), dialog.adapt()).ok());
+    EXPECT_EQ(s.document().undoCount(), steps + 1);
+    EXPECT_EQ(kitchenUpdateRows(s.project()).at(0).updatable, false);
+}
+
 } // namespace fos::app::gui

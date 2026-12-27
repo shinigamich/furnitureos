@@ -20,9 +20,15 @@
 /// build in `extend`: same direction, touching the run, not covered by another worktop / plinth,
 /// and accepted by the builder (e.g. the same height for a worktop).
 ///
-/// NOT UPDATABLE (never guessed): items without a record (made before this feature), a cabinet
-/// of the run that was deleted or turned since, or a request the builder now refuses. The top or
-/// plinth is then left exactly as it is.
+/// DELETED CABINETS. A build that lost a cabinet is only rebuilt when the caller names it in
+/// `adapt`: over the remaining cabinets and over the cabinets now standing in the place of the
+/// deleted ones (`replacements`: under the old pieces, same direction and row, not covered by
+/// another build). A cut-out over a deleted cabinet moves to its replacement, or is left out
+/// (`lostCutouts`).
+///
+/// NOT UPDATABLE (never guessed): items without a record (made before this feature), a run (or a
+/// side of an L) without any cabinet left, a cabinet that was turned since, or a request the
+/// builder now refuses. The top or plinth is then left exactly as it is.
 ///
 /// HAND EDITS. A piece whose size / position parameters, shape, machining, material or edges,
 /// or placement differ from what was generated (or that was deleted) is only overwritten when
@@ -80,9 +86,13 @@ struct KitchenBuildStatus {
     KitchenProblem problem = KitchenProblem::None;
     std::vector<std::string> cabinets; ///< Names (CabinetMissing: ids) for the problem.
     std::string message;               ///< English text of the problem.
+    bool adaptable = false; ///< CabinetMissing: `pieces` shows what `adapt` in updateKitchen would build.
+    std::vector<std::string> replacements; ///< "Name (id)" of cabinets in the place of deleted ones.
+    int lostCutouts = 0; ///< Cut-outs over deleted cabinets that `adapt` leaves out.
+    std::string refusal; ///< CabinetMissing and not adaptable: why the rest cannot be covered (may be empty).
     std::vector<std::string> neighbours; ///< "Name (id)" of cabinets beside the run it could also cover.
     bool changed = false;              ///< Rebuilding would change the pieces.
-    std::vector<KitchenPieceChange> pieces; ///< Old and new pieces (problem == None).
+    std::vector<KitchenPieceChange> pieces; ///< Old and new pieces (problem == None or adaptable).
     std::vector<KitchenHandEdit> handEdits;
     core::Diagnostics notes; ///< Notes of the rebuilt plan.
 };
@@ -92,7 +102,8 @@ struct KitchenBuildStatus {
 /// are planned over their `neighbours` too.
 std::vector<KitchenBuildStatus> planKitchenUpdate(const Project& project, const std::set<std::string>& extend = {});
 
-/// The stored request of the build `itemId` belongs to.
+/// The stored request of the build `itemId` belongs to; deleted cabinets are left out or replaced
+/// as described above when some of the run is left.
 struct StoredKitchenBuild {
     KitchenKind kind = KitchenKind::Worktop;
     std::string key;
@@ -110,8 +121,10 @@ Project withoutItems(const Project& project, const std::vector<std::string>& ite
 namespace commands {
 /// One undo step: rebuilds every build that is updatable and changed. Builds with hand edits
 /// are only rebuilt when their key is in `overwrite` (then also if the cabinets are unchanged).
-/// Builds in `extend` also cover their neighbours. Error when there is nothing to rebuild; the project is unchanged on any error.
-Command updateKitchen(std::set<std::string> overwrite = {}, std::set<std::string> extend = {});
+/// Builds in `extend` also cover their neighbours; builds that lost a cabinet are only rebuilt when
+/// their key is in `adapt`. Error when there is nothing to rebuild; the project is unchanged on any error.
+Command updateKitchen(std::set<std::string> overwrite = {}, std::set<std::string> extend = {},
+                      std::set<std::string> adapt = {});
 /// One undo step: replaces the pieces of the build `itemId` belongs to by those of `request`
 /// (hand edits are replaced too; ask first, see storedKitchenBuild).
 Command replaceWorktop(std::string itemId, WorktopRequest request);

@@ -96,6 +96,9 @@ struct KitchenUpdateRow {
     bool updatable = false; ///< Differs from its cabinets and can be rebuilt.
     QStringList handEdits;  ///< Non-empty = rebuilt only when the user agrees.
     std::vector<Piece> pieces;
+    /// A cabinet of the run was deleted and the rest can be covered: what rebuilding would do (the
+    /// text of the box the user must tick). Empty = nothing to agree to.
+    QString adapt;
     QStringList neighbours; ///< Cabinets beside the run it could also cover.
 };
 /// `extend`: keys of the builds planned over their neighbours too.
@@ -108,6 +111,6 @@ std::vector<DiagnosticRow> kitchenDiagnosticRows(const project::Project& project
 
 /// Executes project::commands::updateKitchen (one undo step).
 core::Result<void> applyKitchenUpdate(Session& session, const std::set<std::string>& overwrite,
-                                      const std::set<std::string>& extend = {});
+                                      const std::set<std::string>& extend = {}, const std::set<std::string>& adapt = {});
 
 } // namespace fos::app

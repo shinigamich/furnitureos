@@ -142,6 +142,118 @@ TEST(ProjectKitchenUpdate, MissingTurnedAndOldTopsAreNamedAndLeftAlone) {
     EXPECT_FALSE(storedKitchenBuild(old, "worktop").ok());
 }
 
+geometry::Rect2 cutOut(const Project& p, const std::string& id) {
+    const Resolved r = resolved(p);
+    const domain::Part* part = findPart(r, id + "/panel");
+    EXPECT_TRUE(part != nullptr && part->shape.has_value() && part->shape->cutouts.size() == 1u);
+    if (part == nullptr || !part->shape || part->shape->cutouts.empty()) return {};
+    return geometry::bounds(part->shape->cutouts.at(0));
+}
+
+TEST(ProjectKitchenUpdate, DeletedCabinetIsLeftOutOnlyWhenAgreed) {
+    Project p = kitchen(3);
+    WorktopRequest r = straight(3);
+    r.cutouts[0] = {WorktopCutoutKind::Sink, 1500, 400, 400, 0, std::nullopt}; // over cab3
+    ASSERT_TRUE(addWorktop(p, r).ok());
+    ASSERT_TRUE(commands::removeItem("cab1").apply(p).ok());
+    auto s = planKitchenUpdate(p);
+    ASSERT_EQ(s.size(), 1u);
+    EXPECT_EQ(s[0].problem, KitchenProblem::CabinetMissing);
+    ASSERT_TRUE(s[0].adaptable) << s[0].refusal;
+    EXPECT_TRUE(s[0].replacements.empty());
+    EXPECT_EQ(s[0].lostCutouts, 0);
+    ASSERT_EQ(s[0].pieces.size(), 1u);
+    EXPECT_NEAR(s[0].pieces[0].newLength, 1200, 1e-9);
+    EXPECT_FALSE(commands::updateKitchen().apply(p).ok()); // not agreed
+    EXPECT_NEAR(lengthOf(p, "worktop"), 1800, 1e-9);
+
+    const auto edit = storedKitchenBuild(p, "worktop"); // Edit worktop: the cabinets that are left
+    ASSERT_TRUE(edit.ok()) << edit.error().message;
+    EXPECT_EQ(edit.value().worktop->itemIds, (std::vector<std::string>{"cab2", "cab3"}));
+
+    ASSERT_TRUE(commands::updateKitchen({}, {}, {"worktop"}).apply(p).ok());
+    EXPECT_NEAR(lengthOf(p, "worktop"), 1200, 1e-9);
+    EXPECT_NEAR(worldBox(p, "worktop").min.x, 600, 1e-6);
+    EXPECT_NEAR(cutOut(p, "worktop").min.x, 900 - 200, 1e-6); // the sink stays over cab3
+    s = planKitchenUpdate(p);
+    EXPECT_EQ(s[0].problem, KitchenProblem::None);
+    EXPECT_FALSE(s[0].changed);
+}
+
+TEST(ProjectKitchenUpdate, ReplacedCabinetTakesOverThePlaceAndTheSink) {
+    for (const int gone : {1, 2, 3}) {
+        Project p = kitchen(3);
+        WorktopRequest r = straight(3);
+        r.cutouts[0] = {WorktopCutoutKind::Sink, 600.0 * gone - 300, 400, 400, 0, std::nullopt};
+        ASSERT_TRUE(addWorktop(p, r).ok());
+        const double before = cutOut(p, "worktop").min.x;
+        ASSERT_TRUE(commands::removeItem("cab" + std::to_string(gone)).apply(p).ok());
+        p.items.push_back(cabinetAt("fresh", geometry::Transform::translation({600.0 * (gone - 1), 0, 0})));
+        const auto s = planKitchenUpdate(p);
+        ASSERT_TRUE(s[0].adaptable) << s[0].refusal;
+        ASSERT_EQ(s[0].replacements.size(), 1u);
+        EXPECT_NE(s[0].replacements[0].find("fresh"), std::string::npos);
+        EXPECT_TRUE(s[0].neighbours.empty());
+        EXPECT_EQ(s[0].lostCutouts, 0);
+        ASSERT_TRUE(commands::updateKitchen({}, {}, {"worktop"}).apply(p).ok());
+        EXPECT_NEAR(lengthOf(p, "worktop"), 1800, 1e-9);
+        EXPECT_NEAR(cutOut(p, "worktop").min.x, before, 1e-6) << gone;
+        EXPECT_FALSE(planKitchenUpdate(p)[0].changed);
+    }
+}
+
+TEST(ProjectKitchenUpdate, SinkOverADeletedCabinetIsLeftOut) {
+    Project p = kitchen(3);
+    WorktopRequest r = straight(3);
+    r.cutouts[0] = {WorktopCutoutKind::Sink, 1500, 400, 400, 0, std::nullopt};
+    ASSERT_TRUE(addWorktop(p, r).ok());
+    ASSERT_TRUE(commands::removeItem("cab3").apply(p).ok());
+    // A cabinet turned to another wall does not take the place.
+    p.items.push_back(cabinetAt("other", geometry::Transform{{0, 1, 0}, {-1, 0, 0}, {0, 0, 1}, {1800, 0, 0}}));
+    auto s = planKitchenUpdate(p);
+    ASSERT_TRUE(s[0].adaptable) << s[0].refusal;
+    EXPECT_TRUE(s[0].replacements.empty());
+    EXPECT_EQ(s[0].lostCutouts, 1);
+    ASSERT_TRUE(commands::updateKitchen({}, {}, {"worktop"}).apply(p).ok());
+    EXPECT_NEAR(lengthOf(p, "worktop"), 1200, 1e-9);
+    const Resolved now = resolved(p);
+    const domain::Part* part = findPart(now, "worktop/panel");
+    ASSERT_NE(part, nullptr);
+    EXPECT_TRUE(!part->shape || part->shape->cutouts.empty());
+}
+
+TEST(ProjectKitchenUpdate, NothingLeftOrTurnedIsNeverRebuilt) {
+    Project p = kitchen(2);
+    ASSERT_TRUE(addWorktop(p, straight(2)).ok());
+    Project turned = p;
+    ASSERT_TRUE(commands::removeItem("cab1").apply(turned).ok());
+    turned.findItem("cab2")->cabinet()->placement =
+        geometry::Transform{{0, 1, 0}, {-1, 0, 0}, {0, 0, 1}, {1200, 0, 0}};
+    EXPECT_FALSE(planKitchenUpdate(turned)[0].adaptable);
+    ASSERT_TRUE(commands::removeItem("cab1").apply(p).ok());
+    ASSERT_TRUE(commands::removeItem("cab2").apply(p).ok());
+    EXPECT_FALSE(planKitchenUpdate(p)[0].adaptable);
+    EXPECT_FALSE(commands::updateKitchen({}, {}, {"worktop"}).apply(p).ok());
+}
+
+TEST(ProjectKitchenUpdate, PlinthLosesACabinetToo) {
+    Project p = kitchen(3);
+    for (Item& item : p.items) {
+        furniture::ConstructionOptions o = item.cabinet()->construction;
+        o.plinth = furniture::PlinthKind::Feet;
+        ASSERT_TRUE(furniture::setConstruction(*item.cabinet(), p.libraries, o).ok());
+    }
+    PlinthRequest r;
+    r.itemIds = {"cab1", "cab2", "cab3"};
+    ASSERT_TRUE(addPlinth(p, r).ok());
+    const std::string id = planKitchenUpdate(p).at(0).key;
+    const double before = lengthOf(p, id);
+    ASSERT_TRUE(commands::removeItem("cab3").apply(p).ok());
+    ASSERT_TRUE(planKitchenUpdate(p).at(0).adaptable) << planKitchenUpdate(p).at(0).refusal;
+    ASSERT_TRUE(commands::updateKitchen({}, {}, {id}).apply(p).ok());
+    EXPECT_NEAR(lengthOf(p, id), before - 600, 1e-9);
+}
+
 TEST(ProjectKitchenUpdate, HandEditsAreOnlyOverwrittenWhenNamed) {
     Project p = kitchen(2);
     ASSERT_TRUE(addWorktop(p, straight(2)).ok());
@@ -489,6 +601,30 @@ TEST(ProjectWorktopCorner, BothRunsGrowAtTheirFreeEnds) {
         EXPECT_NEAR(lengthOf(c.project, "worktop.2"), two + 600, 1e-6);
         EXPECT_NEAR(cutoutX(c.project, "worktop.1").first, before.first, 1e-6);
     }
+}
+
+TEST(ProjectWorktopCorner, DeletedAndReplacedCabinetsOfOneSide) {
+    Corner c = corner(true);
+    ASSERT_TRUE(addWorktop(c.project, c.request).ok());
+    const double first = lengthOf(c.project, "worktop.1"), second = lengthOf(c.project, "worktop.2");
+    const geometry::Transform place = c.project.findItem("b2")->placement();
+    ASSERT_TRUE(commands::removeItem("b2").apply(c.project).ok());
+
+    Project replaced = c.project;
+    replaced.items.push_back(cabinetAt("fresh", place));
+    auto s = planKitchenUpdate(replaced);
+    ASSERT_EQ(s.size(), 1u);
+    ASSERT_TRUE(s[0].adaptable) << s[0].refusal;
+    ASSERT_EQ(s[0].replacements.size(), 1u);
+    ASSERT_TRUE(commands::updateKitchen({}, {}, {s[0].key}).apply(replaced).ok());
+    EXPECT_NEAR(lengthOf(replaced, "worktop.1"), first, 1e-9);
+    EXPECT_NEAR(lengthOf(replaced, "worktop.2"), second, 1e-9);
+
+    s = planKitchenUpdate(c.project);
+    ASSERT_TRUE(s[0].adaptable) << s[0].refusal;
+    ASSERT_TRUE(commands::updateKitchen({}, {}, {s[0].key}).apply(c.project).ok());
+    EXPECT_NEAR(lengthOf(c.project, "worktop.1"), first, 1e-9);
+    EXPECT_NEAR(lengthOf(c.project, "worktop.2"), second - 600, 1e-9);
 }
 
 TEST(ProjectWorktopCorner, UpdatesAfterACabinetEdit) {

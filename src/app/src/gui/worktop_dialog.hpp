@@ -83,11 +83,14 @@ public:
     std::set<std::string> overwrite() const { return ticked(kOverwriteRole); }
     /// Builds whose "also cover the cabinets beside it" box is ticked.
     std::set<std::string> extend() const { return ticked(kExtendRole); }
+    /// Builds that lost a cabinet whose "rebuild over the cabinets that are left" box is ticked.
+    std::set<std::string> adapt() const { return ticked(kAdaptRole); }
 
 private:
     static constexpr int kOverwriteRole = Qt::UserRole;     ///< Row index on the box "overwrite".
     static constexpr int kExtendRole = Qt::UserRole + 1;    ///< Row index on the box "also cover".
     static constexpr int kExtendedPiece = Qt::UserRole + 2; ///< Piece line: true = of the extended run.
+    static constexpr int kAdaptRole = Qt::UserRole + 3;     ///< Row index on the box "rebuild".
     std::set<std::string> ticked(int role) const;
     void refresh();
 

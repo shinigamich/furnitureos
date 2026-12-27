@@ -377,6 +377,7 @@ KitchenUpdateDialog::KitchenUpdateDialog(const project::Project& project, QWidge
             box->setCheckState(0, Qt::Unchecked);
             box->setFirstColumnSpanned(true);
         };
+        if (!row.adapt.isEmpty()) addBox(row.adapt, kAdaptRole);
         if (!row.neighbours.isEmpty())
             addBox(tr("Also cover the cabinets beside it: %1").arg(row.neighbours.join(QStringLiteral(", "))), kExtendRole);
         for (const QString& line : row.handEdits) {
@@ -416,19 +417,21 @@ std::set<std::string> KitchenUpdateDialog::ticked(int role) const {
 }
 
 void KitchenUpdateDialog::refresh() {
-    const std::set<std::string> agreed = overwrite(), grown = extend();
+    const std::set<std::string> agreed = overwrite(), grown = extend(), rebuilt = adapt();
     const QSignalBlocker block(tree_); // the texts set here are not user input
     bool any = false;
     for (std::size_t i = 0; i < rows_.size(); ++i) {
         const bool extended = grown.count(rows_[i].key) != 0;
         const KitchenUpdateRow& row = extended ? extended_[i] : rows_[i];
         QTreeWidgetItem* top = tree_->topLevelItem(static_cast<int>(i));
-        top->setText(3, row.state);
-        top->setToolTip(3, row.state);
+        const bool waits = !row.adapt.isEmpty() && rebuilt.count(row.key) == 0; // for the user's agreement
+        const QString state = row.adapt.isEmpty() || waits ? row.state : tr("Will be updated");
+        top->setText(3, state);
+        top->setToolTip(3, state);
         for (int c = 0; c < top->childCount(); ++c)
             if (const QVariant piece = top->child(c)->data(0, kExtendedPiece); piece.isValid())
                 top->child(c)->setHidden(piece.toBool() != extended);
-        any = any || (row.updatable && (row.handEdits.isEmpty() || agreed.count(row.key) != 0));
+        any = any || (row.updatable && !waits && (row.handEdits.isEmpty() || agreed.count(row.key) != 0));
     }
     buttons_->button(QDialogButtonBox::Ok)->setEnabled(any);
 }

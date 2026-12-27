@@ -198,6 +198,21 @@ std::vector<KitchenUpdateRow> kitchenUpdateRows(const project::Project& project,
             break;
         case project::KitchenProblem::CabinetMissing:
             row.state = tr("Left unchanged: cabinet deleted: %1").arg(names);
+            if (!s.adaptable) {
+                if (!s.refusal.empty()) row.state += QStringLiteral(". ") + engineText(s.refusal);
+                break;
+            }
+            row.updatable = true;
+            if (s.replacements.empty()) {
+                row.adapt = tr("Rebuild over the cabinets that are left");
+            } else {
+                QStringList now;
+                for (const auto& n : s.replacements) now << qs(n);
+                row.adapt = tr("Rebuild over the cabinets that are left and the ones now in that place: %1")
+                                .arg(now.join(QStringLiteral(", ")));
+            }
+            if (s.lostCutouts > 0)
+                row.adapt += QStringLiteral(". ") + tr("Cut-outs over the deleted cabinets left out: %1").arg(s.lostCutouts);
             break;
         case project::KitchenProblem::CabinetTurned:
             row.state = tr("Left unchanged: cabinet turned: %1").arg(names);
@@ -237,6 +252,7 @@ std::vector<DiagnosticRow> kitchenDiagnosticRows(const project::Project& project
             break;
         case project::KitchenProblem::CabinetMissing:
             text = tr("“%1” may no longer fit: a cabinet of its run was deleted (%2).").arg(qs(s.name), names);
+            if (s.adaptable) text += QLatin1Char(' ') + tr("Edit ▸ Update worktops and plinths… can rebuild it.");
             break;
         case project::KitchenProblem::CabinetTurned:
             text = tr("“%1” may no longer fit: a cabinet of its run was turned (%2).").arg(qs(s.name), names);
@@ -254,8 +270,8 @@ std::vector<DiagnosticRow> kitchenDiagnosticRows(const project::Project& project
 }
 
 core::Result<void> applyKitchenUpdate(Session& session, const std::set<std::string>& overwrite,
-                                      const std::set<std::string>& extend) {
-    if (auto r = session.execute(project::commands::updateKitchen(overwrite, extend)); !r) return r.error();
+                                      const std::set<std::string>& extend, const std::set<std::string>& adapt) {
+    if (auto r = session.execute(project::commands::updateKitchen(overwrite, extend, adapt)); !r) return r.error();
     return {};
 }
 

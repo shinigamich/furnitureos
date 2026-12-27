@@ -370,46 +370,160 @@ core::Result<Rebuild> rebuild(const Project& without, const Stored& stored) {
     return out;
 }
 
-/// Cabinets standing directly beside a run of `stored` that no build of the same kind covers.
-/// Only cabinets the builder accepts are returned; `stored` is extended by them.
-std::vector<std::string> extendRuns(const Project& project, const Project& without, Stored& stored) {
-    constexpr double kLevel = 1.0; // the builders' own tolerance for tops and floors
+/// Cabinets covered by the builds of one kind.
+std::set<std::string> coveredCabinets(const Project& project, KitchenKind kind) {
     std::set<std::string> taken;
     for (const Found& build : findBuilds(project)) {
         if (build.record == nullptr) continue;
         const bool plinth = build.record->value("kind", std::string()) == "plinth";
-        if (plinth != (stored.kind == KitchenKind::Plinth)) continue;
+        if (plinth != (kind == KitchenKind::Plinth)) continue;
         for (const Json& cabinet : build.record->at("cabinets")) taken.insert(cabinet.at("id").get<std::string>());
     }
+    return taken;
+}
+
+struct Candidate {
+    std::string id;
+    geometry::Aabb box; ///< In the frame of the run.
+};
+
+/// Cabinets not in `taken` that stand in the row of `run`: same direction, height and depth range.
+std::vector<Candidate> rowCandidates(const Project& project, const detail::CabinetRun& run, bool worktop,
+                                     const std::set<std::string>& taken) {
+    constexpr double kLevel = 1.0; // the builders' own tolerance for tops and floors
+    std::vector<Candidate> out;
+    for (const Item& item : project.items) {
+        if (!item.isCabinet() || taken.count(item.id()) != 0) continue;
+        const geometry::Transform relative = run.reference.inverse() * item.placement();
+        if (!detail::sameRunRotation(relative) || (!worktop && std::fabs(relative.origin.z) > kLevel)) continue;
+        const auto assembly = generateItem(project, item.id());
+        if (!assembly || assembly.value().bounds().empty()) continue;
+        const geometry::Aabb b = assembly.value().bounds().transformed(relative);
+        if (worktop && std::fabs(b.max.z - run.box.max.z) > kLevel) continue;
+        const double shared = std::min(b.max.y, run.box.max.y) - std::max(b.min.y, run.box.min.y);
+        if (shared < std::min(b.max.y - b.min.y, run.box.max.y - run.box.min.y) / 2) continue; // another row
+        out.push_back({item.id(), b});
+    }
+    return out;
+}
+
+/// What became of a build that lost cabinets.
+struct Adapted {
+    std::vector<std::string> replacements; ///< Item ids.
+    int lostCutouts = 0;
+};
+
+/// Rewrites `stored` (as parsed from `record`) for the cabinets that are left and the ones now in the
+/// place of deleted ones, and moves the cut-outs along. nullopt = a run has no cabinet left.
+std::optional<Adapted> adaptToMissing(const Project& project, const Found& found, Stored& stored) {
+    const Json& record = *found.record;
+    const bool worktop = stored.kind == KitchenKind::Worktop;
+    const bool corner = worktop && stored.worktop.corner.has_value();
+    const Project without = withoutItems(project, found.ids);
+    std::set<std::string> taken = coveredCabinets(project, stored.kind);
+    Adapted out;
+    for (int leg = 0; leg < (corner ? 2 : 1); ++leg) {
+        std::vector<std::string>& ids =
+            !worktop ? stored.plinth.itemIds : leg == 0 ? stored.worktop.itemIds : stored.worktop.corner->itemIds;
+        std::vector<std::string> left, missing;
+        for (const std::string& id : ids) {
+            const Item* item = without.findItem(id);
+            (item != nullptr && item->isCabinet() ? left : missing).push_back(id);
+        }
+        if (left.empty()) return std::nullopt;
+        std::vector<Candidate> replacements;
+        std::optional<double> oldStart; ///< Old left end of the run, in the frame of the remaining cabinets.
+        double newStart = 0, newEnd = 0;
+        if (!missing.empty()) {
+            const auto run = detail::analyzeRun(without, left, worktop ? "worktop" : "plinth");
+            if (!run) {
+                ids = left; // the builder reports why
+                continue;
+            }
+            geometry::Aabb old;
+            for (const std::string& id : found.ids) {
+                const auto piece = generateItem(project, id);
+                if (!piece || piece.value().bounds().empty()) continue;
+                const geometry::Aabb b = piece.value().bounds().transformed(run.value().reference.inverse() *
+                                                                            project.findItem(id)->placement());
+                old.expand(b.min);
+                old.expand(b.max);
+            }
+            newStart = run.value().box.min.x;
+            newEnd = run.value().box.max.x;
+            if (!old.empty()) {
+                if (worktop && !corner) oldStart = old.min.x + stored.worktop.leftOverhang;
+                for (Candidate& c : rowCandidates(without, run.value(), worktop, taken)) {
+                    const double middle = (c.box.min.x + c.box.max.x) / 2;
+                    if (middle <= old.min.x || middle >= old.max.x) continue;
+                    newStart = std::min(newStart, c.box.min.x);
+                    newEnd = std::max(newEnd, c.box.max.x);
+                    left.push_back(c.id);
+                    taken.insert(c.id);
+                    out.replacements.push_back(c.id);
+                    replacements.push_back(std::move(c));
+                }
+            }
+            ids = left;
+        }
+        if (!worktop) continue;
+
+        std::vector<WorktopCutout>& cutouts = leg == 0 ? stored.worktop.cutouts : stored.worktop.corner->cutouts;
+        Json anchors = record.contains("anchors") ? record.at("anchors").at(static_cast<std::size_t>(leg)) : Json::array();
+        std::vector<WorktopCutout> kept;
+        Json keptAnchors = Json::array();
+        for (std::size_t i = 0; i < cutouts.size(); ++i) {
+            WorktopCutout cut = cutouts[i];
+            Json anchor = i < anchors.size() ? anchors[i] : Json();
+            bool lost = false;
+            if (missing.empty()) {
+                // This run is complete: the cut-outs follow as usual.
+            } else if (anchor.is_null()) {
+                // Over a joint or a gap: stays where it is, when that place is known and still covered.
+                if (oldStart) cut.centerX += *oldStart - newStart;
+                lost = !oldStart || cut.centerX <= 0 || cut.centerX >= newEnd - newStart;
+            } else if (std::find(missing.begin(), missing.end(), anchor.at("cabinet").get<std::string>()) != missing.end()) {
+                const Candidate* now = missing.size() == 1 && replacements.size() == 1 ? &replacements.front() : nullptr;
+                if (now == nullptr && oldStart) {
+                    const double middle = *oldStart + cut.centerX - anchor.at("offset").get<double>();
+                    for (const Candidate& c : replacements)
+                        if (middle > c.box.min.x && middle < c.box.max.x) now = &c;
+                }
+                lost = now == nullptr;
+                if (now != nullptr) anchor["cabinet"] = now->id;
+            }
+            if (lost) {
+                ++out.lostCutouts;
+                continue;
+            }
+            kept.push_back(cut);
+            keptAnchors.push_back(std::move(anchor));
+        }
+        cutouts = std::move(kept);
+        followCabinets(without, ids, keptAnchors, cutouts);
+    }
+    return out;
+}
+
+/// Cabinets standing directly beside a run of `stored` that no build of the same kind covers.
+/// Only cabinets the builder accepts are returned; `stored` is extended by them.
+std::vector<std::string> extendRuns(const Project& project, const Project& without, Stored& stored) {
+    std::set<std::string> taken = coveredCabinets(project, stored.kind);
     std::vector<std::string> added;
     const bool worktop = stored.kind == KitchenKind::Worktop;
     const auto idsOf = [&](Stored& s, int leg) -> std::vector<std::string>& {
         return !worktop ? s.plinth.itemIds : leg == 0 ? s.worktop.itemIds : s.worktop.corner->itemIds;
     };
-    for (int leg = 0; leg < (worktop && stored.worktop.corner ? 2 : 1); ++leg) {
-        std::vector<const Item*> free;
-        for (const Item& item : without.items)
-            if (item.isCabinet() && taken.count(item.id()) == 0) free.push_back(&item);
-        if (free.empty()) break;
+    const int legs = worktop && stored.worktop.corner ? 2 : 1;
+    for (int leg = 0; leg < legs; ++leg) taken.insert(idsOf(stored, leg).begin(), idsOf(stored, leg).end());
+    for (int leg = 0; leg < legs; ++leg) {
+        if (std::none_of(without.items.begin(), without.items.end(),
+                         [&](const Item& i) { return i.isCabinet() && taken.count(i.id()) == 0; }))
+            break;
         const auto run = detail::analyzeRun(without, idsOf(stored, leg), "worktop");
         if (!run) continue;
         const geometry::Aabb box = run.value().box;
-        struct Candidate {
-            std::string id;
-            geometry::Aabb box;
-        };
-        std::vector<Candidate> candidates;
-        for (const Item* item : free) {
-            const geometry::Transform relative = run.value().reference.inverse() * item->placement();
-            if (!detail::sameRunRotation(relative) || (!worktop && std::fabs(relative.origin.z) > kLevel)) continue;
-            const auto assembly = generateItem(without, item->id());
-            if (!assembly || assembly.value().bounds().empty()) continue;
-            const geometry::Aabb b = assembly.value().bounds().transformed(relative);
-            if (worktop && std::fabs(b.max.z - box.max.z) > kLevel) continue;
-            const double shared = std::min(b.max.y, box.max.y) - std::max(b.min.y, box.min.y);
-            if (shared < std::min(b.max.y - b.min.y, box.max.y - box.min.y) / 2) continue; // another row
-            candidates.push_back({item->id(), b});
-        }
+        const std::vector<Candidate> candidates = rowCandidates(without, run.value(), worktop, taken);
         // Walks outwards from both ends of the run; with `check` every step must build, and a refused
         // cabinet ends that side.
         const auto grow = [&](bool check) -> std::pair<Stored, std::vector<std::string>> {
@@ -495,10 +609,18 @@ Evaluation evaluate(const Project& project, const Found& found, bool extend) {
             for (const auto& n : s.cabinets) names += (names.empty() ? "" : ", ") + n;
             s.message = (missing.empty() ? "Turned since it was made: " : "Deleted since it was made: ") + names + ".";
             s.handEdits = handEditsOf(project, record, {});
-            return e;
+            if (s.problem == KitchenProblem::CabinetTurned || !turned.empty()) return e;
         }
         const Project without = withoutItems(project, found.ids);
-        stored = currentRequest(without, record);
+        if (missing.empty()) {
+            stored = currentRequest(without, record);
+        } else {
+            const auto adapted = adaptToMissing(project, found, stored);
+            if (!adapted) return e;
+            for (const std::string& id : adapted->replacements)
+                s.replacements.push_back(project.findItem(id)->name() + " (" + id + ")");
+            s.lostCutouts = adapted->lostCutouts;
+        }
         {
             Stored extended = stored;
             for (const std::string& id : extendRuns(project, without, extended))
@@ -506,6 +628,10 @@ Evaluation evaluate(const Project& project, const Found& found, bool extend) {
             if (extend) stored = std::move(extended);
         }
         auto next = rebuild(without, stored);
+        if (!next && !missing.empty()) {
+            s.refusal = next.error().message;
+            return e;
+        }
         if (!next) {
             s.problem = KitchenProblem::Refused;
             s.message = next.error().message;
@@ -516,7 +642,8 @@ Evaluation evaluate(const Project& project, const Found& found, bool extend) {
         s.notes = e.next.notes;
         s.handEdits = handEditsOf(project, record, e.next.items);
 
-        s.changed = e.next.items.size() != found.ids.size();
+        s.adaptable = !missing.empty();
+        s.changed = s.adaptable || e.next.items.size() != found.ids.size();
         for (const Item& item : e.next.items) {
             const Item* old = project.findItem(item.id());
             KitchenPieceChange c;
@@ -670,7 +797,12 @@ core::Result<StoredKitchenBuild> storedKitchenBuild(const Project& project, cons
     for (const Found& found : findBuilds(project)) {
         if (std::find(found.ids.begin(), found.ids.end(), itemId) == found.ids.end()) continue;
         try {
-            const Stored stored = currentRequest(project, *found.record);
+            Stored stored = parseStored(*found.record);
+            const auto& cabinets = found.record->at("cabinets");
+            const bool complete = std::all_of(cabinets.begin(), cabinets.end(), [&](const Json& cabinet) {
+                return project.findItem(cabinet.at("id").get<std::string>()) != nullptr;
+            });
+            if (complete || !adaptToMissing(project, found, stored)) stored = currentRequest(project, *found.record);
             StoredKitchenBuild out;
             out.kind = stored.kind;
             out.key = found.ids.front();
@@ -690,10 +822,10 @@ core::Result<StoredKitchenBuild> storedKitchenBuild(const Project& project, cons
 
 namespace commands {
 
-Command updateKitchen(std::set<std::string> overwrite, std::set<std::string> extend) {
+Command updateKitchen(std::set<std::string> overwrite, std::set<std::string> extend, std::set<std::string> adapt) {
     Command c;
     c.label = CommandLabel{"Update worktops and plinths", {}};
-    c.apply = [overwrite, extend](Project& p) -> core::Result<Affected> {
+    c.apply = [overwrite, extend, adapt](Project& p) -> core::Result<Affected> {
         Affected affected;
         // Keys first: rebuilding one build changes the item list the others are found in.
         std::vector<std::string> keys;
@@ -703,7 +835,8 @@ Command updateKitchen(std::set<std::string> overwrite, std::set<std::string> ext
                 if (found.ids.front() != key) continue;
                 Evaluation e = evaluate(p, found, extend.count(key) != 0);
                 const KitchenBuildStatus& s = e.status;
-                if (s.problem != KitchenProblem::None || !s.changed) break;
+                const bool planned = s.problem == KitchenProblem::None || (s.adaptable && adapt.count(key) != 0);
+                if (!planned || !s.changed) break;
                 if (!s.handEdits.empty() && overwrite.count(key) == 0) break;
                 const Json record = *found.record; // swapPieces erases the items that hold it
                 swapPieces(p, found.ids, &record, std::move(e.next), affected);

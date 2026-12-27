@@ -3296,6 +3296,22 @@
         <source>“%1” does not cover the cabinets beside it (%2). Edit ▸ Update worktops and plinths… can extend it.</source>
         <translation>«%1» не накриває шафи поруч (%2). Подовжити можна командою Редагування ▸ Оновити стільниці та цоколі….</translation>
     </message>
+    <message>
+        <source>Rebuild over the cabinets that are left</source>
+        <translation>Перебудувати над шафами, що залишилися</translation>
+    </message>
+    <message>
+        <source>Rebuild over the cabinets that are left and the ones now in that place: %1</source>
+        <translation>Перебудувати над шафами, що залишилися, і тими, що тепер стоять на тому місці: %1</translation>
+    </message>
+    <message>
+        <source>Cut-outs over the deleted cabinets left out: %1</source>
+        <translation>Вирізів над видаленими шафами не буде: %1</translation>
+    </message>
+    <message>
+        <source>Edit ▸ Update worktops and plinths… can rebuild it.</source>
+        <translation>Перебудувати можна командою Редагування ▸ Оновити стільниці та цоколі….</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::CommandText</name>
@@ -15733,6 +15749,10 @@ Continue?</source>
     <message>
         <source>Worktops and plinths are rebuilt over their cabinets with the settings they were made with. Sinks and hobs stay over their cabinets.</source>
         <translation>Стільниці та цоколі перебудовуються за своїми шафами з тими налаштуваннями, з якими їх створено. Мийки та варильні поверхні залишаються над своїми шафами.</translation>
+    </message>
+    <message>
+        <source>Will be updated</source>
+        <translation>Буде оновлено</translation>
     </message>
 </context>
 <context>
