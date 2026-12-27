@@ -56,8 +56,12 @@ overhang, and each cut-out its **Run** (**Centre x** counts from that run's left
   keeps its distance from the left end of the run.
 * **Cabinets added beside the run:** tick **Also cover the cabinets beside it** in the same window. Offered are cabinets
   that touch the run in the same direction (for a worktop also at the same height); Diagnostics notes them too.
-* A piece you changed by hand is named and left alone unless you agree to overwrite it. A deleted or turned cabinet
-  is named and that top stays unchanged. Worktops and plinths made by an earlier version have no stored settings and
+* A piece you changed by hand is named and left alone unless you agree to overwrite it. A turned cabinet
+  is named and that top stays unchanged.
+* **Cabinet deleted or replaced:** the window names it and shows the new length; tick **Rebuild over the cabinets that
+  are left** to agree. A new cabinet in the same place takes over that part of the top and its sink or hob; without one
+  the cut-out is left out, and the window says so.
+* Worktops and plinths made by an earlier version have no stored settings and
   cannot be updated: delete and add them once.
 
 ## The Plan (room layout)
