@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/cutting_rows.hpp"
 
+#include <QCoreApplication>
+
 #include <algorithm>
 
 namespace fos::app {
@@ -67,6 +69,18 @@ std::string nextRemnantId(const std::vector<project::Remnant>& remnants) {
         if (std::none_of(remnants.begin(), remnants.end(), [&](const project::Remnant& r) { return r.id == id; }))
             return id;
     }
+}
+
+cutting::SvgOptions sheetSvgOptions() {
+    const auto text = [](const char* source) { return QCoreApplication::translate("fos::app::SheetSvg", source).toStdString(); };
+    cutting::SvgOptions o;
+    o.texts.title = text(QT_TRANSLATE_NOOP("fos::app::SheetSvg", "sheet {1} mm, kerf {2} mm, utilisation {3} % of sheet / {4} % of usable area"));
+    o.texts.piece = text(QT_TRANSLATE_NOOP("fos::app::SheetSvg", "Piece (↻ = rotated)"));
+    o.texts.kerf = text(QT_TRANSLATE_NOOP("fos::app::SheetSvg", "Saw kerf"));
+    o.texts.remnant = text(QT_TRANSLATE_NOOP("fos::app::SheetSvg", "Reusable remnant"));
+    o.texts.waste = text(QT_TRANSLATE_NOOP("fos::app::SheetSvg", "Waste"));
+    o.texts.trim = text(QT_TRANSLATE_NOOP("fos::app::SheetSvg", "Edge trim"));
+    return o;
 }
 
 } // namespace fos::app

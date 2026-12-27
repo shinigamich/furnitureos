@@ -6,12 +6,15 @@
 #include "fos/app/engine_text.hpp"
 #include "fos/app/generated_text.hpp"
 #include "fos/app/interior_rows.hpp"
+#include "fos/app/job_pack_export.hpp"
+#include "fos/app/parameter_rows.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/templates.hpp"
 #include "fos/app/worktop_form.hpp"
 #include "fos/project/explode.hpp"
 
 #include <QCoreApplication>
+#include <QFile>
 #include <QGuiApplication>
 #include <QPixmap>
 #include <QRegularExpression>
@@ -54,6 +57,42 @@ void expectUkrainian(const std::string& message) {
     QString sentence = text;
     sentence.remove(QRegularExpression(QStringLiteral(u"\u00ab[^\u00bb]*\u00bb")));
     EXPECT_TRUE(isUkrainian(text) && !sentence.contains(english)) << message << "\n" << text.toStdString();
+}
+
+TEST_F(EngineTextUk, JobPackIsPrintedInUkrainian) {
+    Session s;
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
+    const auto html = jobPackHtml(s, JobPackRequest{});
+    ASSERT_TRUE(html.ok()) << html.error().message;
+    QString text = QString::fromStdString(html.value());
+    if (const QString dir = qEnvironmentVariable("FOS_APP_SHOT_DIR"); !dir.isEmpty()) {
+        QFile f(dir + QStringLiteral("/uk-jobpack.html"));
+        ASSERT_TRUE(f.open(QIODevice::WriteOnly));
+        f.write(text.toUtf8());
+    }
+    EXPECT_TRUE(text.contains(QStringLiteral("<html lang=\"uk\">")));
+    text.remove(QRegularExpression(QStringLiteral("<style.*</style>"), QRegularExpression::DotMatchesEverythingOption));
+    text.replace(QRegularExpression(QStringLiteral("<[^>]*>")), QStringLiteral("\n"));
+    // What is left in Latin letters are ids, catalogue codes and units of measure.
+    QStringList english;
+    for (auto it = QRegularExpression(QStringLiteral("(?<![\\w./:-])[A-Za-z]{4,}(?![\\w./:-])")).globalMatch(text); it.hasNext();)
+        english << it.next().captured();
+    english.removeDuplicates();
+    EXPECT_TRUE(english.isEmpty()) << english.join(QStringLiteral(", ")).toStdString();
+}
+
+TEST_F(EngineTextUk, ParameterTitlesAndDescriptions) {
+    Session s;
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
+    int rows = 0;
+    for (const auto& g : parameterGroups(std::get<furniture::CabinetDefinition>(s.project().items.front().definition)))
+        for (const auto& row : g.rows) {
+            ++rows;
+            EXPECT_TRUE(isUkrainian(parameterTitle(row.name))) << row.name;
+            EXPECT_TRUE(row.description.empty() || isUkrainian(descriptionText(row))) << row.description;
+        }
+    EXPECT_GT(rows, 25);
+    EXPECT_EQ(parameterTitle("my_offset"), QStringLiteral("my_offset"));
 }
 
 TEST_F(EngineTextUk, DiagnosticsOfTheTemplates) {

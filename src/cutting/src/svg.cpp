@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <map>
+#include <utility>
 
 namespace fos::cutting {
 namespace {
@@ -136,28 +137,34 @@ std::string renderSheetSvg(const Job& job, const SheetLayout& sheet, const SvgOp
     if (options.legend) {
         const double f = legendFont;
         const double y0 = W + f * 0.4;
-        const std::string title = job.name + (job.name.empty() ? "" : " \xE2\x80\x94 ") + "stock " + sheet.stockId + " " +
-                                  sizeText(L, W) + " mm, kerf " + formatLength(job.kerf) + " mm, utilisation " +
-                                  formatLength(sheet.utilisationOfSheetPct) + " % of sheet / " +
-                                  formatLength(sheet.utilisationOfUsablePct) + " % of usable area";
+        std::string title = job.name + (job.name.empty() ? "" : " \xE2\x80\x94 ");
+        const std::string values[] = {sheet.stockId, sizeText(L, W), formatLength(job.kerf),
+                                      formatLength(sheet.utilisationOfSheetPct), formatLength(sheet.utilisationOfUsablePct)};
+        const std::string& form = options.texts.title;
+        for (std::size_t i = 0; i < form.size(); ++i) {
+            const bool insert = form[i] == '{' && i + 2 < form.size() && form[i + 2] == '}' && form[i + 1] >= '0' && form[i + 1] < '5';
+            if (insert) title += values[form[i + 1] - '0'];
+            else title += form[i];
+            if (insert) i += 2;
+        }
         s += "<g class=\"fos-legend\">\n";
         // Shrink the title so that it stays within the sheet length (about 0.55 em per character).
         const double titleFont = std::min(f, L / (0.55 * static_cast<double>(codePoints(title))));
         s += "<text font-size=\"" + num(titleFont) + "\" x=\"0\" y=\"" + num(y0 + f) + "\">" + xmlEscape(title) +
              "</text>\n";
-        const char* const entries[][2] = {{"fos-piece", "Piece (\xE2\x86\xBB = rotated)"},
-                                          {"fos-kerf", "Saw kerf"},
-                                          {"fos-remnant", "Reusable remnant"},
-                                          {"fos-waste", "Waste"},
-                                          {"fos-trim", "Edge trim"}};
+        const std::pair<const char*, const std::string&> entries[] = {{"fos-piece", options.texts.piece},
+                                                                      {"fos-kerf", options.texts.kerf},
+                                                                      {"fos-remnant", options.texts.remnant},
+                                                                      {"fos-waste", options.texts.waste},
+                                                                      {"fos-trim", options.texts.trim}};
         const double step = L / 5.0;
         const double yBox = y0 + f * 1.9;
         for (std::size_t i = 0; i < 5; ++i) {
             const double x = static_cast<double>(i) * step;
-            s += std::string("<rect class=\"") + entries[i][0] + "\" x=\"" + num(x + 1) + "\" y=\"" + num(yBox) +
+            s += std::string("<rect class=\"") + entries[i].first + "\" x=\"" + num(x + 1) + "\" y=\"" + num(yBox) +
                  "\" width=\"" + num(f * 1.8) + "\" height=\"" + num(f * 1.2) + "\"/>\n";
             s += "<text font-size=\"" + num(f * 0.9) + "\" x=\"" + num(x + f * 2.2) + "\" y=\"" + num(yBox + f) +
-                 "\">" + xmlEscape(entries[i][1]) + "</text>\n";
+                 "\">" + xmlEscape(entries[i].second) + "</text>\n";
         }
         s += "</g>\n";
     }

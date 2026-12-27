@@ -14518,6 +14518,10 @@ Circle: X, Y = centre, Radius.</source>
 <context>
     <name>fos::app::gui::Tools3dController</name>
     <message>
+        <source>%1 (%2 mm)</source>
+        <translation>%1 (%2 мм)</translation>
+    </message>
+    <message>
         <source>&amp;Select</source>
         <translation>&amp;Вибір</translation>
     </message>
@@ -18406,6 +18410,1014 @@ Continue?</source>
     <message>
         <source>{0} panel</source>
         <translation>{0}: вставка рамки</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::ParameterTitle</name>
+    <message>
+        <source>Width</source>
+        <translation>Ширина</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Висота</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Глибина</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Довжина</translation>
+    </message>
+    <message>
+        <source>Position X</source>
+        <translation>Положення X</translation>
+    </message>
+    <message>
+        <source>Position Y</source>
+        <translation>Положення Y</translation>
+    </message>
+    <message>
+        <source>Position Z</source>
+        <translation>Положення Z</translation>
+    </message>
+    <message>
+        <source>Board thickness</source>
+        <translation>Товщина плити</translation>
+    </message>
+    <message>
+        <source>Back thickness</source>
+        <translation>Товщина задньої стінки</translation>
+    </message>
+    <message>
+        <source>Front thickness</source>
+        <translation>Товщина фасаду</translation>
+    </message>
+    <message>
+        <source>Plinth height</source>
+        <translation>Висота цоколя</translation>
+    </message>
+    <message>
+        <source>Plinth setback</source>
+        <translation>Заглиблення цоколя</translation>
+    </message>
+    <message>
+        <source>Back inset</source>
+        <translation>Відступ задньої стінки</translation>
+    </message>
+    <message>
+        <source>Groove depth</source>
+        <translation>Глибина паза</translation>
+    </message>
+    <message>
+        <source>Groove from the rear</source>
+        <translation>Паз від заднього краю</translation>
+    </message>
+    <message>
+        <source>Groove clearance</source>
+        <translation>Зазор у глибині паза</translation>
+    </message>
+    <message>
+        <source>Groove extra width</source>
+        <translation>Запас ширини паза</translation>
+    </message>
+    <message>
+        <source>Rail width</source>
+        <translation>Ширина царги</translation>
+    </message>
+    <message>
+        <source>Shelf setback</source>
+        <translation>Відступ полиці</translation>
+    </message>
+    <message>
+        <source>Shelf side clearance</source>
+        <translation>Зазор полиці збоку</translation>
+    </message>
+    <message>
+        <source>Front shelf pin</source>
+        <translation>Передній полицетримач</translation>
+    </message>
+    <message>
+        <source>Rear shelf pin</source>
+        <translation>Задній полицетримач</translation>
+    </message>
+    <message>
+        <source>Front reveal</source>
+        <translation>Відступ фасаду від краю</translation>
+    </message>
+    <message>
+        <source>Gap between fronts</source>
+        <translation>Зазор між фасадами</translation>
+    </message>
+    <message>
+        <source>Gap behind the front</source>
+        <translation>Зазор за фасадом</translation>
+    </message>
+    <message>
+        <source>Inset front gap</source>
+        <translation>Зазор вкладного фасаду</translation>
+    </message>
+    <message>
+        <source>Hinge from the end</source>
+        <translation>Завіса від краю</translation>
+    </message>
+    <message>
+        <source>Hinge to shelf</source>
+        <translation>Від завіси до полиці</translation>
+    </message>
+    <message>
+        <source>Handle from the edge</source>
+        <translation>Ручка від бокового краю</translation>
+    </message>
+    <message>
+        <source>Handle from the end</source>
+        <translation>Ручка від верху / низу</translation>
+    </message>
+    <message>
+        <source>First fastener</source>
+        <translation>Перше кріплення від краю</translation>
+    </message>
+    <message>
+        <source>Fastener spacing</source>
+        <translation>Крок кріплень</translation>
+    </message>
+    <message>
+        <source>Carcass bottom</source>
+        <translation>Низ корпусу</translation>
+    </message>
+    <message>
+        <source>Carcass height</source>
+        <translation>Висота корпусу</translation>
+    </message>
+    <message>
+        <source>Inner width</source>
+        <translation>Внутрішня ширина</translation>
+    </message>
+    <message>
+        <source>Side bottom</source>
+        <translation>Низ боковин</translation>
+    </message>
+    <message>
+        <source>Side top</source>
+        <translation>Верх боковин</translation>
+    </message>
+    <message>
+        <source>Side height</source>
+        <translation>Висота боковин</translation>
+    </message>
+    <message>
+        <source>Top length</source>
+        <translation>Довжина кришки</translation>
+    </message>
+    <message>
+        <source>Top position X</source>
+        <translation>Положення кришки X</translation>
+    </message>
+    <message>
+        <source>Bottom length</source>
+        <translation>Довжина дна</translation>
+    </message>
+    <message>
+        <source>Bottom position X</source>
+        <translation>Положення дна X</translation>
+    </message>
+    <message>
+        <source>Interior bottom</source>
+        <translation>Низ внутрішнього об&apos;єму</translation>
+    </message>
+    <message>
+        <source>Interior top</source>
+        <translation>Верх внутрішнього об&apos;єму</translation>
+    </message>
+    <message>
+        <source>Inner height</source>
+        <translation>Внутрішня висота</translation>
+    </message>
+    <message>
+        <source>Back in the groove</source>
+        <translation>Захід стінки в паз</translation>
+    </message>
+    <message>
+        <source>Back width</source>
+        <translation>Ширина задньої стінки</translation>
+    </message>
+    <message>
+        <source>Back height</source>
+        <translation>Висота задньої стінки</translation>
+    </message>
+    <message>
+        <source>Back position X</source>
+        <translation>Положення стінки X</translation>
+    </message>
+    <message>
+        <source>Back position Z</source>
+        <translation>Положення стінки Z</translation>
+    </message>
+    <message>
+        <source>Back rear face Y</source>
+        <translation>Задня поверхня стінки Y</translation>
+    </message>
+    <message>
+        <source>Interior depth</source>
+        <translation>Внутрішня глибина</translation>
+    </message>
+    <message>
+        <source>Shelf depth</source>
+        <translation>Глибина полиць</translation>
+    </message>
+    <message>
+        <source>Groove centre line</source>
+        <translation>Вісь паза</translation>
+    </message>
+    <message>
+        <source>Groove width</source>
+        <translation>Ширина паза</translation>
+    </message>
+    <message>
+        <source>Overlay at the side</source>
+        <translation>Накладання на боковину</translation>
+    </message>
+    <message>
+        <source>Overlay in the middle</source>
+        <translation>Накладання на перегородку</translation>
+    </message>
+    <message>
+        <source>Blind part width</source>
+        <translation>Ширина глухої частини</translation>
+    </message>
+    <message>
+        <source>Second leg length</source>
+        <translation>Довжина другого крила</translation>
+    </message>
+    <message>
+        <source>Second leg depth</source>
+        <translation>Глибина другого крила</translation>
+    </message>
+    <message>
+        <source>Niche height</source>
+        <translation>Висота ніші</translation>
+    </message>
+    <message>
+        <source>Appliance gap width</source>
+        <translation>Ширина місця для техніки</translation>
+    </message>
+    <message>
+        <source>Shelf corner radius</source>
+        <translation>Радіус кутів полиць</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::ParameterText</name>
+    <message>
+        <source>Overall width</source>
+        <translation>Загальна ширина</translation>
+    </message>
+    <message>
+        <source>Overall height including the plinth</source>
+        <translation>Загальна висота разом із цоколем</translation>
+    </message>
+    <message>
+        <source>Carcass depth (front edge to rear edge of the sides)</source>
+        <translation>Глибина корпусу (від переднього до заднього краю боковин)</translation>
+    </message>
+    <message>
+        <source>Carcass board thickness (synchronised from the carcass material)</source>
+        <translation>Товщина плити корпусу (береться з матеріалу корпусу)</translation>
+    </message>
+    <message>
+        <source>Back panel thickness (synchronised from the back material)</source>
+        <translation>Товщина задньої стінки (береться з її матеріалу)</translation>
+    </message>
+    <message>
+        <source>Front thickness (synchronised from the front material)</source>
+        <translation>Товщина фасаду (береться з його матеріалу)</translation>
+    </message>
+    <message>
+        <source>Height of the plinth / feet space below the carcass</source>
+        <translation>Висота цоколя або місця для ніжок під корпусом</translation>
+    </message>
+    <message>
+        <source>Plinth panel front face behind the carcass front</source>
+        <translation>На скільки цокольна планка глибше за передній край корпусу</translation>
+    </message>
+    <message>
+        <source>Overlay back: inset from the outer carcass edges</source>
+        <translation>Накладна задня стінка: відступ від зовнішніх країв корпусу</translation>
+    </message>
+    <message>
+        <source>Grooved back: groove depth</source>
+        <translation>Задня стінка в пазу: глибина паза</translation>
+    </message>
+    <message>
+        <source>Grooved back: rear face of the back panel in front of the rear carcass edge</source>
+        <translation>Задня стінка в пазу: відстань від заднього краю корпусу до задньої поверхні стінки</translation>
+    </message>
+    <message>
+        <source>Grooved back: clearance between each back edge and the groove bottom</source>
+        <translation>Задня стінка в пазу: зазор між краєм стінки і дном паза</translation>
+    </message>
+    <message>
+        <source>Grooved back: groove width in excess of the back thickness</source>
+        <translation>Задня стінка в пазу: на скільки паз ширший за товщину стінки</translation>
+    </message>
+    <message>
+        <source>Width of the stretcher rails</source>
+        <translation>Ширина царг</translation>
+    </message>
+    <message>
+        <source>Adjustable shelf front edge behind the carcass front</source>
+        <translation>На скільки передній край знімної полиці глибше за передній край корпусу</translation>
+    </message>
+    <message>
+        <source>Clearance between an adjustable shelf and each supporting panel</source>
+        <translation>Зазор між знімною полицею і кожною панеллю, на яку вона спирається</translation>
+    </message>
+    <message>
+        <source>Front shelf pin behind the shelf front edge</source>
+        <translation>Відстань переднього полицетримача від переднього краю полиці</translation>
+    </message>
+    <message>
+        <source>Rear shelf pin in front of the shelf rear edge</source>
+        <translation>Відстань заднього полицетримача від заднього краю полиці</translation>
+    </message>
+    <message>
+        <source>Full overlay: front edge inside the outer cabinet envelope</source>
+        <translation>Накладний фасад: відступ краю фасаду від зовнішнього краю шафи</translation>
+    </message>
+    <message>
+        <source>Gap between two adjacent fronts</source>
+        <translation>Зазор між двома сусідніми фасадами</translation>
+    </message>
+    <message>
+        <source>Gap between the carcass front and the inner face of overlay fronts</source>
+        <translation>Зазор між корпусом і внутрішньою поверхнею накладного фасаду</translation>
+    </message>
+    <message>
+        <source>Inset fronts: gap to the surrounding panels</source>
+        <translation>Вкладний фасад: зазор до навколишніх панелей</translation>
+    </message>
+    <message>
+        <source>Top / bottom hinge centre from the door end</source>
+        <translation>Відстань центра верхньої та нижньої завіси від краю дверей</translation>
+    </message>
+    <message>
+        <source>Least distance from an intermediate hinge centre to a shelf face on the same side panel (generic rule of thumb keeping the mounting plate and its holes clear of the shelf and its supports)</source>
+        <translation>Найменша відстань від центра середньої завіси до полиці на тій самій боковині (загальне правило: планка завіси та її отвори не мають зачіпати полицю)</translation>
+    </message>
+    <message>
+        <source>Door handle centre from the free door edge</source>
+        <translation>Відстань центра ручки від вільного бокового краю дверей</translation>
+    </message>
+    <message>
+        <source>Door handle centre from the door top / bottom (HandlePosition Top / Bottom)</source>
+        <translation>Відстань центра ручки від верху або низу дверей</translation>
+    </message>
+    <message>
+        <source>First / last joint fastener from the joint ends (at most a quarter of the joint)</source>
+        <translation>Відстань першого й останнього кріплення від кінців з&apos;єднання (щонайбільше чверть з&apos;єднання)</translation>
+    </message>
+    <message>
+        <source>Largest joint fastener spacing</source>
+        <translation>Найбільша відстань між кріпленнями</translation>
+    </message>
+    <message>
+        <source>Height of the underside of the bottom panel</source>
+        <translation>Висота нижньої поверхні дна</translation>
+    </message>
+    <message>
+        <source>Height of the carcass box</source>
+        <translation>Висота корпусу без цоколя</translation>
+    </message>
+    <message>
+        <source>Clear width between the sides</source>
+        <translation>Ширина у світлі між боковинами</translation>
+    </message>
+    <message>
+        <source>Height of the lower end of the sides</source>
+        <translation>Висота нижнього кінця боковин</translation>
+    </message>
+    <message>
+        <source>Height of the upper end of the sides</source>
+        <translation>Висота верхнього кінця боковин</translation>
+    </message>
+    <message>
+        <source>Length of the sides</source>
+        <translation>Довжина боковин</translation>
+    </message>
+    <message>
+        <source>Length of the top panel / rails</source>
+        <translation>Довжина кришки або царг</translation>
+    </message>
+    <message>
+        <source>Left end of the top panel / rails</source>
+        <translation>Лівий кінець кришки або царг</translation>
+    </message>
+    <message>
+        <source>Length of the bottom panel</source>
+        <translation>Довжина дна</translation>
+    </message>
+    <message>
+        <source>Left end of the bottom panel</source>
+        <translation>Лівий кінець дна</translation>
+    </message>
+    <message>
+        <source>Height of the upper face of the bottom panel</source>
+        <translation>Висота верхньої поверхні дна</translation>
+    </message>
+    <message>
+        <source>Height of the underside of the top panel / rails</source>
+        <translation>Висота нижньої поверхні кришки або царг</translation>
+    </message>
+    <message>
+        <source>Clear height between bottom and top</source>
+        <translation>Висота у світлі між дном і кришкою</translation>
+    </message>
+    <message>
+        <source>Depth by which a grooved back enters each groove</source>
+        <translation>На скільки задня стінка заходить у кожен паз</translation>
+    </message>
+    <message>
+        <source>Back panel size along the cabinet width</source>
+        <translation>Розмір задньої стінки вздовж ширини шафи</translation>
+    </message>
+    <message>
+        <source>Back panel size along the cabinet height</source>
+        <translation>Розмір задньої стінки вздовж висоти шафи</translation>
+    </message>
+    <message>
+        <source>Left edge of the back panel</source>
+        <translation>Лівий край задньої стінки</translation>
+    </message>
+    <message>
+        <source>Lower edge of the back panel</source>
+        <translation>Нижній край задньої стінки</translation>
+    </message>
+    <message>
+        <source>Depth coordinate of the rear face of the back panel</source>
+        <translation>Положення задньої поверхні стінки за глибиною</translation>
+    </message>
+    <message>
+        <source>Usable depth in front of the back panel</source>
+        <translation>Корисна глибина перед задньою стінкою</translation>
+    </message>
+    <message>
+        <source>Depth (part width) of adjustable shelves</source>
+        <translation>Глибина (ширина деталі) знімних полиць</translation>
+    </message>
+    <message>
+        <source>Depth coordinate of the back groove centre line</source>
+        <translation>Положення осьової лінії паза за глибиною</translation>
+    </message>
+    <message>
+        <source>Width of the back groove</source>
+        <translation>Ширина паза під задню стінку</translation>
+    </message>
+    <message>
+        <source>Full overlay: how far a front covers an outer carcass panel</source>
+        <translation>Накладний фасад: на скільки він закриває крайню панель корпусу</translation>
+    </message>
+    <message>
+        <source>How far a front covers a panel shared with a neighbouring front</source>
+        <translation>На скільки фасад закриває панель, спільну із сусіднім фасадом</translation>
+    </message>
+    <message>
+        <source>Clear height of the appliance niche (generic value: check the appliance&apos;s installation sheet)</source>
+        <translation>Висота у світлі ніші для техніки (умовне значення: перевірте інструкцію з монтажу техніки)</translation>
+    </message>
+    <message>
+        <source>Clear width of the appliance gap (generic value: check the appliance&apos;s installation sheet)</source>
+        <translation>Ширина у світлі місця для техніки (умовне значення: перевірте інструкцію з монтажу техніки)</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::SheetSvg</name>
+    <message>
+        <source>sheet {1} mm, kerf {2} mm, utilisation {3} % of sheet / {4} % of usable area</source>
+        <translation>лист {1} мм, пропил {2} мм, використано {3} % листа / {4} % корисної площі</translation>
+    </message>
+    <message>
+        <source>Piece (↻ = rotated)</source>
+        <translation>Деталь (↻ = повернуто)</translation>
+    </message>
+    <message>
+        <source>Saw kerf</source>
+        <translation>Пропил</translation>
+    </message>
+    <message>
+        <source>Reusable remnant</source>
+        <translation>Діловий залишок</translation>
+    </message>
+    <message>
+        <source>Waste</source>
+        <translation>Відходи</translation>
+    </message>
+    <message>
+        <source>Edge trim</source>
+        <translation>Обрізка краю</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::JobPack</name>
+    <message>
+        <source>none</source>
+        <translation>немає</translation>
+    </message>
+    <message>
+        <source>Job pack</source>
+        <translation>Комплект документів</translation>
+    </message>
+    <message>
+        <source>Part list</source>
+        <translation>Перелік деталей</translation>
+    </message>
+    <message>
+        <source>Cut list</source>
+        <translation>Перелік розкрою</translation>
+    </message>
+    <message>
+        <source>Bought-in items</source>
+        <translation>Покупні вироби</translation>
+    </message>
+    <message>
+        <source>Edge-banding jobs</source>
+        <translation>Кромкування</translation>
+    </message>
+    <message>
+        <source>Hardware</source>
+        <translation>Фурнітура</translation>
+    </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Профілі</translation>
+    </message>
+    <message>
+        <source>Packing list</source>
+        <translation>Пакувальний лист</translation>
+    </message>
+    <message>
+        <source>Assembly sheets</source>
+        <translation>Схеми складання</translation>
+    </message>
+    <message>
+        <source>Cutting plans</source>
+        <translation>Карти розкрою</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>Попередження</translation>
+    </message>
+    <message>
+        <source>{0} (MISSING material)</source>
+        <translation>{0} (МАТЕРІАЛУ НЕМАЄ)</translation>
+    </message>
+    <message>
+        <source>{0} (MISSING edge band)</source>
+        <translation>{0} (КРАЙКИ НЕМАЄ)</translation>
+    </message>
+    <message>
+        <source>{0} (UNKNOWN DEFINITION)</source>
+        <translation>{0} (НЕВІДОМА ФУРНІТУРА)</translation>
+    </message>
+    <message>
+        <source> - {0} mm</source>
+        <translation> - {0} мм</translation>
+    </message>
+    <message>
+        <source> - {0} x {1} mm</source>
+        <translation> - {0} × {1} мм</translation>
+    </message>
+    <message>
+        <source>{0} piece(s), cut area {1} m2</source>
+        <translation>{0} шт., площа розпилу {1} м²</translation>
+    </message>
+    <message>
+        <source>{0} ({1} m2)</source>
+        <translation>{0} ({1} м²)</translation>
+    </message>
+    <message>
+        <source>{0} ({1} m)</source>
+        <translation>{0} ({1} м)</translation>
+    </message>
+    <message>
+        <source>{0} m2</source>
+        <translation>{0} м²</translation>
+    </message>
+    <message>
+        <source>{0} m</source>
+        <translation>{0} м</translation>
+    </message>
+    <message>
+        <source>{0} kg</source>
+        <translation>{0} кг</translation>
+    </message>
+    <message>
+        <source>weight unknown</source>
+        <translation>вага невідома</translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation>Проєкт</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Дата</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation>Автор</translation>
+    </message>
+    <message>
+        <source>Items</source>
+        <translation>Вироби</translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <translation>Виріб</translation>
+    </message>
+    <message>
+        <source>Item ID</source>
+        <translation>ID виробу</translation>
+    </message>
+    <message>
+        <source>No.</source>
+        <translation>№</translation>
+    </message>
+    <message>
+        <source>Qty</source>
+        <translation>К-сть</translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation>Деталі</translation>
+    </message>
+    <message>
+        <source>W x D x H (mm)</source>
+        <translation>Ш × Г × В (мм)</translation>
+    </message>
+    <message>
+        <source>Totals</source>
+        <translation>Підсумки</translation>
+    </message>
+    <message>
+        <source>Parts (incl. bought-in)</source>
+        <translation>Деталей (разом із покупними)</translation>
+    </message>
+    <message>
+        <source>Materials</source>
+        <translation>Матеріалів</translation>
+    </message>
+    <message>
+        <source>Finished panel area</source>
+        <translation>Чиста площа деталей</translation>
+    </message>
+    <message>
+        <source>Cut area</source>
+        <translation>Площа розпилу</translation>
+    </message>
+    <message>
+        <source>Edge banding applied</source>
+        <translation>Наклеєно крайки</translation>
+    </message>
+    <message>
+        <source>Hardware pieces</source>
+        <translation>Одиниць фурнітури</translation>
+    </message>
+    <message>
+        <source>Profile pieces</source>
+        <translation>Відрізків профілю</translation>
+    </message>
+    <message>
+        <source>Operations</source>
+        <translation>Операцій</translation>
+    </message>
+    <message>
+        <source>Cutting-plan sheets</source>
+        <translation>Листів у картах розкрою</translation>
+    </message>
+    <message>
+        <source>Contents</source>
+        <translation>Зміст</translation>
+    </message>
+    <message>
+        <source>Ordered finished to size from the supplier; not cut, banded or machined in the workshop. Sizes in mm.</source>
+        <translation>Замовляються готовими за розміром у постачальника; у майстерні не пиляються, не кромкуються й не обробляються. Розміри в мм.</translation>
+    </message>
+    <message>
+        <source>Total length (m) is given for linear fittings cut to length (rails, tracks).</source>
+        <translation>Загальну довжину (м) вказано для погонажної фурнітури, яку відрізають за розміром (штанги, напрямні).</translation>
+    </message>
+    <message>
+        <source>Lengths in mm are long-point lengths (outside of the mitres). Total length and bars per section; the bar count is a lower bound before saw kerf.</source>
+        <translation>Довжини в мм — по довшому боку (зовнішній бік скосів). Загальна довжина й кількість хлистів за перерізом; кількість хлистів — нижня межа без урахування пропилу.</translation>
+    </message>
+    <message>
+        <source>Per section</source>
+        <translation>За перерізом</translation>
+    </message>
+    <message>
+        <source>error</source>
+        <translation>помилка</translation>
+    </message>
+    <message>
+        <source>warning</source>
+        <translation>попередження</translation>
+    </message>
+    <message>
+        <source>Suggested order (common practice, not a machine requirement): long edges first, then short edges, so the short-edge band overlaps the ends of the long-edge band.</source>
+        <translation>Порядок (звична практика, а не вимога верстата): спершу довгі торці, потім короткі, щоб крайка короткого торця закривала кінці крайки довгого.</translation>
+    </message>
+    <message>
+        <source>Overhang per strip end: {0} mm. Lengths in mm.</source>
+        <translation>Запас на кожному кінці смуги: {0} мм. Довжини в мм.</translation>
+    </message>
+    <message>
+        <source>{0} edge(s), applied {1} m, strips incl. overhang {2} m</source>
+        <translation>Торців: {0}, наклеєно {1} м, смуги із запасом {2} м</translation>
+    </message>
+    <message>
+        <source>{0} contour strip(s), applied {1} m, strips {2} m</source>
+        <translation>Смуг по контуру: {0}, наклеєно {1} м, смуги {2} м</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation>Деталь</translation>
+    </message>
+    <message>
+        <source>Part ID</source>
+        <translation>ID деталі</translation>
+    </message>
+    <message>
+        <source>Cut L x W</source>
+        <translation>Розпил Д × Ш</translation>
+    </message>
+    <message>
+        <source>Edge</source>
+        <translation>Торець</translation>
+    </message>
+    <message>
+        <source>Step</source>
+        <translation>Крок</translation>
+    </message>
+    <message>
+        <source>Cut edge</source>
+        <translation>Торець розпилу</translation>
+    </message>
+    <message>
+        <source>Edge length</source>
+        <translation>Довжина торця</translation>
+    </message>
+    <message>
+        <source>Strip length</source>
+        <translation>Довжина смуги</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Примітка</translation>
+    </message>
+    <message>
+        <source>other edges carry another band</source>
+        <translation>на інших торцях інша крайка</translation>
+    </message>
+    <message>
+        <source>Shaped parts</source>
+        <translation>Фігурні деталі</translation>
+    </message>
+    <message>
+        <source>contour banding - manual / edge bander with contour unit</source>
+        <translation>кромкування по контуру — вручну або верстатом для криволінійних торців</translation>
+    </message>
+    <message>
+        <source>Blank L x W</source>
+        <translation>Заготовка Д × Ш</translation>
+    </message>
+    <message>
+        <source>Band</source>
+        <translation>Крайка</translation>
+    </message>
+    <message>
+        <source>Strip</source>
+        <translation>Смуга</translation>
+    </message>
+    <message>
+        <source>Applied length</source>
+        <translation>Наклеєна довжина</translation>
+    </message>
+    <message>
+        <source>lengths unavailable (see warnings)</source>
+        <translation>довжини невідомі (див. попередження)</translation>
+    </message>
+    <message>
+        <source>Packages: panels stacked flat, largest at the bottom (simple first-fit heuristic); size = largest panel + 2 x {0} mm padding; weight limit {1} kg. Weights are panels only, from material densities; never estimated.</source>
+        <translation>Пакунки: панелі складено плазом, найбільша знизу (простий підбір); розмір = найбільша панель + 2 × {0} мм захисту; межа ваги {1} кг. Вага — лише панелей, за густиною матеріалів; приблизно не оцінюється.</translation>
+    </message>
+    <message>
+        <source>OVERWEIGHT</source>
+        <translation>ЗАВАЖКИЙ</translation>
+    </message>
+    <message>
+        <source>OVERSIZE</source>
+        <translation>ЗАВЕЛИКИЙ</translation>
+    </message>
+    <message>
+        <source>Package</source>
+        <translation>Пакунок</translation>
+    </message>
+    <message>
+        <source>Size L x W x H (mm)</source>
+        <translation>Розмір Д × Ш × В (мм)</translation>
+    </message>
+    <message>
+        <source>Weight</source>
+        <translation>Вага</translation>
+    </message>
+    <message>
+        <source>Panel</source>
+        <translation>Панель</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Матеріал</translation>
+    </message>
+    <message>
+        <source>L x W x T (mm)</source>
+        <translation>Д × Ш × Т (мм)</translation>
+    </message>
+    <message>
+        <source>Panel weight</source>
+        <translation>Вага панелі</translation>
+    </message>
+    <message>
+        <source>Packed</source>
+        <translation>Спаковано</translation>
+    </message>
+    <message>
+        <source>Hardware bag {0}</source>
+        <translation>Пакет із фурнітурою {0}</translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation>Група</translation>
+    </message>
+    <message>
+        <source>Article</source>
+        <translation>Артикул</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>Вид</translation>
+    </message>
+    <message>
+        <source>Total length (m)</source>
+        <translation>Загальна довжина (м)</translation>
+    </message>
+    <message>
+        <source>Fittings</source>
+        <translation>Фурнітура</translation>
+    </message>
+    <message>
+        <source>Fasteners</source>
+        <translation>Кріплення</translation>
+    </message>
+    <message>
+        <source>Hinge</source>
+        <translation>Завіса</translation>
+    </message>
+    <message>
+        <source>MountingPlate</source>
+        <translation>Монтажна планка</translation>
+    </message>
+    <message>
+        <source>DrawerSlide</source>
+        <translation>Напрямна</translation>
+    </message>
+    <message>
+        <source>Handle</source>
+        <translation>Ручка</translation>
+    </message>
+    <message>
+        <source>ShelfSupport</source>
+        <translation>Полицетримач</translation>
+    </message>
+    <message>
+        <source>Confirmat</source>
+        <translation>Конфірмат</translation>
+    </message>
+    <message>
+        <source>Dowel</source>
+        <translation>Шкант</translation>
+    </message>
+    <message>
+        <source>CamConnector</source>
+        <translation>Ексцентрик</translation>
+    </message>
+    <message>
+        <source>Screw</source>
+        <translation>Шуруп</translation>
+    </message>
+    <message>
+        <source>Foot</source>
+        <translation>Ніжка</translation>
+    </message>
+    <message>
+        <source>Leg</source>
+        <translation>Опора</translation>
+    </message>
+    <message>
+        <source>Suspension</source>
+        <translation>Навіс</translation>
+    </message>
+    <message>
+        <source>SlidingSystem</source>
+        <translation>Розсувна система</translation>
+    </message>
+    <message>
+        <source>LiftMechanism</source>
+        <translation>Підіймач</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Інше</translation>
+    </message>
+    <message>
+        <source>Generic step order derived from part roles and hardware kinds (carcass, back, shelves/dividers, drawer boxes, fronts, handles); not a verified assembly instruction for this design.</source>
+        <translation>Загальний порядок кроків за призначенням деталей і видами фурнітури (корпус, задня стінка, полиці й перегородки, короби, фасади, ручки); це не перевірена інструкція саме для цього виробу.</translation>
+    </message>
+    <message>
+        <source>Carcass</source>
+        <translation>Корпус</translation>
+    </message>
+    <message>
+        <source>Back panel</source>
+        <translation>Задня стінка</translation>
+    </message>
+    <message>
+        <source>Shelves and dividers</source>
+        <translation>Полиці й перегородки</translation>
+    </message>
+    <message>
+        <source>Drawer boxes</source>
+        <translation>Короби шухляд</translation>
+    </message>
+    <message>
+        <source>Doors and drawer fronts</source>
+        <translation>Двері й фасади шухляд</translation>
+    </message>
+    <message>
+        <source>Handles</source>
+        <translation>Ручки</translation>
+    </message>
+    <message>
+        <source>Other parts</source>
+        <translation>Інші деталі</translation>
+    </message>
+    <message>
+        <source>Join the sides, bottom and top (and rails / plinth) with the listed fasteners; fit feet or legs. Check that the carcass is square (equal diagonals).</source>
+        <translation>З&apos;єднайте боковини, дно й кришку (а також царги і цоколь) вказаним кріпленням; встановіть ніжки. Перевірте, що корпус прямокутний (однакові діагоналі).</translation>
+    </message>
+    <message>
+        <source>Fit the back panel; it holds the carcass square, so check the diagonals first.</source>
+        <translation>Встановіть задню стінку; вона тримає прямі кути корпусу, тож спершу перевірте діагоналі.</translation>
+    </message>
+    <message>
+        <source>Insert the shelf supports, then fit the shelves and dividers.</source>
+        <translation>Вставте полицетримачі, потім поставте полиці й перегородки.</translation>
+    </message>
+    <message>
+        <source>Assemble the drawer boxes and mount the drawer slides.</source>
+        <translation>Складіть короби шухляд і встановіть напрямні.</translation>
+    </message>
+    <message>
+        <source>Mount hinges / fittings, hang the doors and drawer fronts and adjust the gaps.</source>
+        <translation>Встановіть завіси й фурнітуру, навісьте двері та фасади шухляд і відрегулюйте зазори.</translation>
+    </message>
+    <message>
+        <source>Fit the handles.</source>
+        <translation>Встановіть ручки.</translation>
+    </message>
+    <message>
+        <source>Fit the remaining parts and hardware.</source>
+        <translation>Встановіть решту деталей і фурнітури.</translation>
+    </message>
+    <message>
+        <source>Layouts are produced by HEURISTIC optimisers (guillotine for rectangular parts, true-shape nesting for shaped parts); they are in general not optimal.</source>
+        <translation>Карти складено евристичними оптимізаторами (гільйотинний розкрій для прямокутних деталей, розкладка за контуром для фігурних); загалом вони не оптимальні.</translation>
+    </message>
+    <message>
+        <source>Material {0}: optimisation failed, see warnings.</source>
+        <translation>Матеріал {0}: розкрій не вдався, див. попередження.</translation>
+    </message>
+    <message>
+        <source>Material {0}: nesting of shaped parts failed, see warnings.</source>
+        <translation>Матеріал {0}: розкладка фігурних деталей не вдалася, див. попередження.</translation>
+    </message>
+    <message>
+        <source>{0} - sheet {1} of {2}: {3} x {4} mm, {5} pieces, utilisation {6} %</source>
+        <translation>{0} — лист {1} з {2}: {3} × {4} мм, деталей {5}, використано {6} %</translation>
+    </message>
+    <message>
+        <source>{0} - shaped parts, nest sheet {1} of {2}, {3} part(s)</source>
+        <translation>{0} — фігурні деталі, лист {1} з {2}, деталей {3}</translation>
     </message>
 </context>
 </TS>

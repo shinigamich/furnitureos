@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/batch_editor.hpp"
+#include "fos/app/cutting_rows.hpp"
 
 #include "fos/app/production_text.hpp"
 #include "fos/cutting/svg.hpp"
@@ -290,7 +291,7 @@ core::Result<std::vector<fs::path>> exportBatchCuttingPlans(const BatchEvaluatio
             if (plan.result)
                 for (std::size_t i = 0; i < plan.result->sheets.size(); ++i)
                     files.emplace_back(dir / (stem + "-sheet-" + std::to_string(i + 1) + ".svg"),
-                                       cutting::renderSheetSvg(plan.job, plan.result->sheets[i]));
+                                       cutting::renderSheetSvg(plan.job, plan.result->sheets[i], sheetSvgOptions()));
         }
         if (material.nesting) {
             const auto& plan = plans.nestingPlans[*material.nesting];

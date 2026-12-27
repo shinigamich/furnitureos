@@ -22,6 +22,21 @@ TEST(Svg, EscapesXmlSpecialCharacters) {
     EXPECT_EQ(xmlEscape(std::string("a\x01" "b")), "a b");
 }
 
+TEST(Svg, TitleAndLegendTextsCanBeReplacedAndAreEscaped) {
+    Job job = makeJob(2000, 1000, 4);
+    addPiece(job, "side", 1500, 600, 1, false);
+    const CuttingResult r = solve(job);
+    ASSERT_EQ(r.sheets.size(), 1u);
+    SvgOptions o;
+    o.texts.title = "Blatt {1}, {2} & {7} {x}";
+    o.texts.piece = "Teil <1>";
+    const std::string svg = renderSheetSvg(job, r.sheets[0], o);
+    EXPECT_NE(svg.find("2000 \xC3\x97 1000, 4 &amp; {7} {x}"), std::string::npos) << svg;
+    EXPECT_NE(svg.find("Teil &lt;1&gt;"), std::string::npos);
+    EXPECT_EQ(svg.find("utilisation"), std::string::npos);
+    EXPECT_NE(svg.find("Saw kerf"), std::string::npos); // untouched texts stay English
+}
+
 TEST(Svg, ExactMillimetreViewBoxWithoutLegend) {
     Job job = makeJob(2000, 1000, 4);
     job.trim = Trim{10, 10, 10, 10};

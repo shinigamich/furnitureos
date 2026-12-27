@@ -3,6 +3,7 @@
 /// \file
 /// Cutting workspace view-model. Every number is taken from project::cuttingPlans()
 /// (cutting module, a HEURISTIC optimiser); nothing is computed here.
+#include "fos/cutting/svg.hpp"
 #include "fos/project/commands.hpp"
 #include "fos/project/outputs.hpp"
 
@@ -54,5 +55,8 @@ bool hasOwnCuttingSettings(const project::Project& project, const std::string& m
 project::Command useDefaultCuttingSettingsCommand(const std::string& materialId);
 /// Smallest unused remnant id "R<n>" (n = 1, 2, ...).
 std::string nextRemnantId(const std::vector<project::Remnant>& remnants);
+
+/// Sheet drawings with their title and legend in the language of the application.
+cutting::SvgOptions sheetSvgOptions();
 
 } // namespace fos::app

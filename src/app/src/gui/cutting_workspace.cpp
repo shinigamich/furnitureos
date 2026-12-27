@@ -394,7 +394,7 @@ void CuttingWorkspace::showSheet() {
     }
     const project::CuttingPlan& plan = *plans.guillotineFor(material);
     const auto& sheet = plan.result->sheets[index];
-    view_->setSvg(QByteArray::fromStdString(cutting::renderSheetSvg(plan.job, sheet)));
+    view_->setSvg(QByteArray::fromStdString(cutting::renderSheetSvg(plan.job, sheet, sheetSvgOptions())));
     sheetInfo_->setText(tr("Sheet %1 × %2 mm, %3 parts; utilisation %4 % of the sheet (%5 % of the usable area); "
                            "cut length %6 m.")
                             .arg(num(sheet.sheetLength), num(sheet.sheetWidth))

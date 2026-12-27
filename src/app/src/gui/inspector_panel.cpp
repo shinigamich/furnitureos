@@ -200,10 +200,15 @@ void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& ite
             v->addLayout(line);
             auto* error = makeErrorLabel(field);
             v->addWidget(error);
-            QString caption = name;
+            // The title in words, below it the name used in expressions.
+            const QString title = parameterTitle(row.name);
+            QString caption = title.toHtmlEscaped();
+            if (title != name && title.compare(name, Qt::CaseInsensitive) != 0)
+                caption += QStringLiteral("<br><small>%1</small>").arg(name.toHtmlEscaped());
             if (row.derived) caption += row.pinned ? tr(" (pinned)") : tr(" (derived)");
             auto* label = new QLabel(caption, box);
-            QString tip = QString::fromStdString(row.description);
+            label->setTextFormat(Qt::RichText);
+            QString tip = descriptionText(row);
             if (row.derived && !row.pinned) tip += (tip.isEmpty() ? QString() : QStringLiteral("\n")) +
                                                    tr("Derived from other parameters; entering a value pins it.");
             label->setToolTip(tip);
@@ -218,8 +223,9 @@ void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& ite
             connect(edit, &QLineEdit::returnPressed, this, [this, itemId, n = row.name, edit] {
                 commitParameter(itemId, n, edit);
             });
-            rowsForFilter.emplace_back(field, name);
-            rowsForFilter.emplace_back(label, name);
+            const QString searched = title + QLatin1Char('\n') + name;
+            rowsForFilter.emplace_back(field, searched);
+            rowsForFilter.emplace_back(label, searched);
         }
         layout->addWidget(box);
     }

@@ -44,6 +44,12 @@ std::vector<ParameterGroup> parameterGroups(const furniture::CabinetDefinition& 
 /// Rows of a free panel (no standard/derived distinction; graph name order inside groups).
 std::vector<ParameterGroup> parameterGroups(const furniture::PanelDefinition& panel);
 
+/// What the parameter is, in words ("Plinth setback"); the name itself for parameters added by the
+/// user. Expressions use the name, so show both.
+QString parameterTitle(const std::string& name);
+/// ParameterRow::description in the language of the application.
+QString descriptionText(const ParameterRow& row);
+
 /// Translated group caption ("Lengths", "Counts", ...).
 QString kindTitle(parametric::ParameterKind kind);
 /// Unit shown after the value: "mm" for Length, "°" for Angle, empty otherwise.

@@ -275,7 +275,7 @@ void Tools3dController::refreshMaterials() {
     QSignalBlocker block(material_);
     material_->clear();
     for (const auto& m : session_.project().libraries.materials)
-        material_->addItem(QStringLiteral("%1 (%2 mm)").arg(generatedText(m.name)).arg(m.thickness),
+        material_->addItem(tr("%1 (%2 mm)").arg(generatedText(m.name)).arg(m.thickness),
                            QString::fromStdString(m.id.str()));
     int index = material_->findData(current);
     if (index < 0) index = material_->findData(QString::fromLatin1(project::defaults::kParticleboard18));
