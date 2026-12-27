@@ -21,12 +21,14 @@ The release workflow publishes the section whose heading matches the tag as the 
 - **L-shaped worktops** for two runs at a right angle, with a plain butt joint in the corner.
 - **Quotes for customers.** Own lines (delivery, installation…), a discount, waste per material, whole sheets and edge band rolls, a rounded total, and a customer version for print, PDF or HTML without purchase prices or markup. Customer details are saved in the project file. Delete and Ctrl+D work on the selected own line, and saved files are named after the quote number and customer.
 - **Warnings and refusals in Ukrainian.** Diagnostics and the reasons for a refused edit follow the program's language (about 575 messages); a few rare ones stay in English.
+- **Ukrainian names of parts, standard boards, edge bands and fittings** in cut lists, labels, drawings and quotes. The project file keeps the original names, so files open the same in both languages.
 
 ### Fixed
 - Alt+H (Show all) works in the English interface; the Help menu had the same key.
 - Names of neighbouring cabinets in the plan no longer overlap.
 - Delete with a window or door selected in the plan, or in the interior and remnant lists, no longer deletes the selected cabinet.
 - `fos batch quote` says when it leaves out a project's own lines, discount or other quote terms.
+- CNC programs and their file names are written in plain ASCII: Ukrainian names are transliterated ("Polytsia"), because many machine controls cannot read other letters.
 - Counts in the on-canvas value box (copies, holes) are shown without "mm".
 
 ## [0.1.0-beta.8] - 2026-12-21

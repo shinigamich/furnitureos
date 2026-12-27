@@ -65,7 +65,7 @@ Honesty rule (ARCHITECTURE.md 4.7): nothing is labelled as working unless it is 
 ## Desktop test version (0.1.0)
 
 - **Installer and updates:** the Windows installer is not code-signed, so SmartScreen warns on first run. The update apply step (folder swap or silent installer run) has not yet been exercised on a real Windows machine.
-- **Language:** changing the language needs an app restart (only the Welcome dialog switches live). Generated part names, packing notes and rare engine messages (file formats, CNC details) stay in English.
+- **Language:** changing the language needs an app restart (only the Welcome dialog switches live). Packing notes, the command line tool and rare engine messages (file formats, CNC details) stay in English.
 - **Free modelling:** the 3D view has no drag-move; move items with the Move/rotate dialog or in the Plan view. Mirror truly reflects only rectangular panels aligned with the mirror plane; cabinets and shaped panels get a mirrored position only.
 - **Drawings:** recessed grip pockets are not drawn in the 3D view and are left out of DXF export (with a warning).
 

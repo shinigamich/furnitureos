@@ -187,7 +187,6 @@ envelope checks, CLI exit 1 on incomplete output, single bounded plugin read, pi
   front ends must show the diagnostics (the app and `fos set` do).
 * Interference depth is reported as minimum separation distance in validation but as overlap extent in the
   furniture self-check — both correct, worded differently.
-* Part names from the generator are English only; the app cannot translate them yet.
 * `formats::importLibrary` has no size limit of its own (plugins check size before reading).
 * `core::Error` has no stable machine code field; `core::Diagnostic` carries a single entity id.
 * Geometry: contours are lines and arcs only (no splines); some checks still have brute-force complexity.
