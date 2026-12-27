@@ -17,10 +17,14 @@
 /// nesting::renderNestSvg). Pure function of its inputs: identical inputs give byte-identical
 /// output (no clock, no addresses, no hash-map iteration order).
 #include "fos/core/result.hpp"
+#include "fos/production/bought_in.hpp"
 #include "fos/production/common.hpp"
 #include "fos/production/packing.hpp"
+#include "fos/production/profiles.hpp"
+#include "fos/production/tables.hpp"
 #include "fos/production/reports.hpp"
 
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -69,6 +73,14 @@ struct JobPackOptions {
     std::vector<std::string> planNotes; ///< Escaped paragraphs above the drawings (e.g. "heuristic layout").
     /// Extra findings for the Warnings section (e.g. cutting-plan diagnostics), after the report ones.
     core::Diagnostics extraDiagnostics;
+    /// Column titles and terms of the part, cut and hardware tables.
+    Localisation tables;
+    ProfileBillHeaders profileHeaders;
+    std::function<Table(const BoughtInList&)> boughtInTable; ///< Empty = production::boughtInTable.
+    std::string lang = "en"; ///< HTML language code.
+    /// Translates the other fixed texts, notes and findings: gets the English text (with "{0}",
+    /// "{1}" where values go) and returns the text to print. Empty = English.
+    std::function<std::string(const std::string&)> translate;
 };
 
 /// Builds the job pack of the whole model. Errors (InvalidArgument): empty `sections`, an item

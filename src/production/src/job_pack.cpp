@@ -54,6 +54,7 @@ const char* const kStyle =
     "th,td{border:0.2mm solid #444;padding:0.8mm 1.2mm;text-align:left;vertical-align:top}"
     "th{background:#eee}tr,li,.plan{page-break-inside:avoid;break-inside:avoid}"
     ".meta{width:auto}.meta td{border:none;padding:0.5mm 4mm 0.5mm 0}"
+    ".wide{font-size:7pt}.wide th,.wide td{padding:0.6mm 0.7mm}"
     ".empty{color:#555;font-style:italic}.note{color:#333;font-style:italic}.c{text-align:center}"
     ".box{display:inline-block;width:3.5mm;height:3.5mm;border:0.3mm solid #000}"
     ".plan svg{max-width:100%;height:auto;max-height:170mm}.toc a{color:#000}"
@@ -63,11 +64,20 @@ const char* const kStyle =
 
 std::string esc(std::string_view s) { return escapeXml(s); }
 
-/// Table or the "none" note.
-std::string tableOrNone(const Table& t) { return t.rows.empty() ? jobpack::emptyNote() : tableHtml(t); }
+/// Tables with many columns in small print, so that they fit on A4 landscape.
+std::string fittedTable(const Table& t) {
+    std::string html = tableHtml(t);
+    if (t.header.size() > 12) html.replace(0, std::string("<table>").size(), "<table class=\"wide\">");
+    return html;
+}
 
-std::string cutListByMaterial(const CutList& cuts) {
-    if (cuts.rows.empty()) return jobpack::emptyNote();
+/// Table or the "none" note.
+std::string tableOrNone(const jobpack::Say& say, const Table& t) {
+    return t.rows.empty() ? jobpack::emptyNote(say) : fittedTable(t);
+}
+
+std::string cutListByMaterial(const jobpack::Say& say, const CutList& cuts, const JobPackOptions& o) {
+    if (cuts.rows.empty()) return jobpack::emptyNote(say);
     std::string out;
     std::size_t i = 0;
     while (i < cuts.rows.size()) {
@@ -80,10 +90,11 @@ std::string cutListByMaterial(const CutList& cuts) {
             pieces += r.quantity;
             areaM2 += r.quantity * r.cutLength * r.cutWidth / 1e6;
         }
-        out += "<h3>" + esc(first.materialMissing ? first.materialId.str() + " (MISSING material)"
-                                                  : first.materialName + " (" + first.materialId.str() + ")") +
-               esc(" - " + core::formatLength(first.thickness) + " mm") + "</h3>\n<p>" + std::to_string(pieces) +
-               " piece(s), cut area " + esc(core::formatLength(areaM2, 4)) + " m2</p>\n" + tableHtml(cutListTable(one));
+        out += "<h3>" + (first.materialMissing ? say("{0} (MISSING material)", {first.materialId.str()})
+                                         : esc(first.materialName + " (" + first.materialId.str() + ")")) +
+               say(" - {0} mm", {core::formatLength(first.thickness)}) + "</h3>\n<p>" +
+               say("{0} piece(s), cut area {1} m2", {std::to_string(pieces), core::formatLength(areaM2, 4)}) + "</p>\n" +
+               fittedTable(cutListTable(one, o.tables));
     }
     return out;
 }
@@ -99,6 +110,7 @@ std::string extractSvg(const std::string& svg) {
 struct Pack {
     const domain::Model& model;
     const JobPackOptions& o;
+    const jobpack::Say& say;
     core::Diagnostics diagnostics;
     std::set<std::tuple<std::string, std::string, std::string>> seen;
 
@@ -112,17 +124,19 @@ struct Pack {
                       const std::vector<JobPackSection>& sections) const {
         std::string out = "<table class=\"meta\">\n";
         auto meta = [&](const char* k, const std::string& v) {
-            if (!v.empty()) out += "<tr><td>" + std::string(k) + "</td><td><strong>" + esc(v) + "</strong></td></tr>\n";
+            if (!v.empty()) out += "<tr><td>" + say(k) + "</td><td><strong>" + esc(v) + "</strong></td></tr>\n";
         };
         meta("Project", o.projectName);
         meta("Date", o.date);
         meta("Author", o.author);
-        out += "</table>\n<h3>Items</h3>\n";
+        out += "</table>\n<h3>" + say("Items") + "</h3>\n";
         if (summary.assemblies.empty()) {
-            out += jobpack::emptyNote();
+            out += jobpack::emptyNote(say);
         } else {
-            out += "<table>\n<thead><tr><th>No.</th><th>Item</th><th>Item ID</th><th>Qty</th><th>Parts</th>"
-                   "<th>Hardware</th><th>W x D x H (mm)</th></tr></thead>\n<tbody>\n";
+            out += "<table>\n<thead><tr>";
+            for (const char* h : {"No.", "Item", "Item ID", "Qty", "Parts", "Hardware", "W x D x H (mm)"})
+                out += "<th>" + say(h) + "</th>";
+            out += "</tr></thead>\n<tbody>\n";
             int n = 0;
             for (const auto& a : summary.assemblies) {
                 const auto q = o.itemQuantities.find(a.id);
@@ -135,37 +149,37 @@ struct Pack {
             }
             out += "</tbody>\n</table>\n";
         }
-        out += "<h3>Totals</h3>\n<table class=\"meta\">\n";
+        out += "<h3>" + say("Totals") + "</h3>\n<table class=\"meta\">\n";
         auto total = [&](const char* k, const std::string& v) {
-            out += "<tr><td>" + std::string(k) + "</td><td><strong>" + esc(v) + "</strong></td></tr>\n";
+            out += "<tr><td>" + say(k) + "</td><td><strong>" + v + "</strong></td></tr>\n";
         };
         total("Items", std::to_string(summary.assemblyCount));
         total("Parts (incl. bought-in)", std::to_string(summary.partCount));
-        total("Bought-in items", std::to_string(boughtIn.itemCount) + " (" +
-                                     core::formatLength(boughtIn.totalAreaM2, 4) + " m2)");
+        total("Bought-in items", say("{0} ({1} m2)", {std::to_string(boughtIn.itemCount),
+                                                    core::formatLength(boughtIn.totalAreaM2, 4)}));
         total("Materials", std::to_string(summary.materialCount));
-        total("Finished panel area", core::formatLength(summary.finishedAreaM2, 4) + " m2");
-        total("Cut area", core::formatLength(summary.cutAreaM2, 4) + " m2");
-        total("Edge banding applied", core::formatLength(summary.edgeBandingAppliedM, 3) + " m");
+        total("Finished panel area", say("{0} m2", {core::formatLength(summary.finishedAreaM2, 4)}));
+        total("Cut area", say("{0} m2", {core::formatLength(summary.cutAreaM2, 4)}));
+        total("Edge banding applied", say("{0} m", {core::formatLength(summary.edgeBandingAppliedM, 3)}));
         total("Hardware pieces", std::to_string(summary.hardwareQuantity));
         if (hasProfiles(model)) { // ADR-0010: only with profiles (documents without them unchanged)
             const auto bill = profileBill(model);
-            total("Profile pieces", std::to_string(bill.totalPieces) + " (" + core::formatLength(bill.totalLengthM, 3) +
-                                        " m)");
+            total("Profile pieces", say("{0} ({1} m)", {std::to_string(bill.totalPieces),
+                                                       core::formatLength(bill.totalLengthM, 3)}));
         }
         total("Operations", std::to_string(summary.operationCount));
         if (o.cuttingPlans.size() > 0) total("Cutting-plan sheets", std::to_string(o.cuttingPlans.size()));
-        out += "</table>\n<h3>Contents</h3>\n<ol class=\"toc\">\n";
+        out += "</table>\n<h3>" + say("Contents") + "</h3>\n<ol class=\"toc\">\n";
         for (const auto s : sections)
             if (s != JobPackSection::Cover)
-                out += "<li><a href=\"#" + std::string(toString(s)) + "\">" + title(s) + "</a></li>\n";
+                out += "<li><a href=\"#" + std::string(toString(s)) + "\">" + say(title(s)) + "</a></li>\n";
         return out + "</ol>\n";
     }
 
     std::string plans() const {
         std::string out;
-        for (const auto& n : o.planNotes) out += "<p class=\"note\">" + esc(n) + "</p>\n";
-        if (o.cuttingPlans.empty()) return out + jobpack::emptyNote();
+        for (const auto& n : o.planNotes) out += "<p class=\"note\">" + say(n) + "</p>\n";
+        if (o.cuttingPlans.empty()) return out + jobpack::emptyNote(say);
         for (const auto& p : o.cuttingPlans)
             out += "<div class=\"plan\"><h3>" + esc(p.caption) + "</h3>\n" + extractSvg(p.svg) + "\n</div>\n";
         return out;
@@ -230,7 +244,8 @@ core::Result<std::string> jobPackHtml(const domain::Model& model, const JobPackO
         packing = std::move(pl.value());
     }
 
-    Pack pack{model, o, {}, {}};
+    const jobpack::Say say(o.translate);
+    Pack pack{model, o, say, {}, {}};
     const auto summary = projectSummary(model);
     const auto parts = partList(model);
     const auto boughtIn = boughtInList(model);
@@ -238,60 +253,64 @@ core::Result<std::string> jobPackHtml(const domain::Model& model, const JobPackO
     // cut list, edge-banding jobs and packing list repeat (the exact duplicates are dropped).
     pack.collect(parts.diagnostics);
 
-    std::string out = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>" +
-                      esc(o.projectName.empty() ? std::string("Job pack") : "Job pack - " + o.projectName) +
+    std::string out = "<!DOCTYPE html>\n<html lang=\"" + esc(o.lang) + "\">\n<head>\n<meta charset=\"utf-8\">\n<title>" +
+                      say("Job pack") + esc(o.projectName.empty() ? std::string() : " - " + o.projectName) +
                       "</title>\n<style>" + kStyle + "</style>\n</head>\n<body>\n";
     std::string body;
     for (const auto s : sections) {
         std::string content;
         switch (s) {
         case JobPackSection::Cover: content = pack.cover(summary, boughtIn, sections); break;
-        case JobPackSection::Parts: content = tableOrNone(partListTable(parts)); break;
+        case JobPackSection::Parts: content = tableOrNone(say, partListTable(parts, o.tables)); break;
         case JobPackSection::CutList: {
             const auto cuts = cutList(model, o.cutList);
             pack.collect(cuts.diagnostics);
-            if (const auto note = preMillNote(cuts); !note.empty())
+            if (const auto note = preMillNote(cuts, o.tables.terms); !note.empty())
                 content = "<p class=\"note\">" + esc(note) + "</p>\n";
-            content += cutListByMaterial(cuts);
+            content += cutListByMaterial(say, cuts, o);
             break;
         }
         case JobPackSection::BoughtIn:
             pack.collect(boughtIn.diagnostics);
-            content = "<p class=\"note\">Ordered finished to size from the supplier; not cut, banded or machined in "
-                      "the workshop. Sizes in mm.</p>\n" +
-                      tableOrNone(boughtInTable(boughtIn));
+            content = "<p class=\"note\">" +
+                      say("Ordered finished to size from the supplier; not cut, banded or machined in the workshop. "
+                          "Sizes in mm.") +
+                      "</p>\n" +
+                      tableOrNone(say, o.boughtInTable ? o.boughtInTable(boughtIn) : boughtInTable(boughtIn));
             break;
         case JobPackSection::EdgeBanding: {
             const auto jobs = edgeBandingJobs(model, o.edgeBanding);
             pack.collect(jobs.diagnostics);
-            content = jobpack::edgeBandingJobsHtml(jobs);
+            content = jobpack::edgeBandingJobsHtml(say, jobs);
             break;
         }
         case JobPackSection::Hardware: {
             const auto hw = hardwareReport(model);
             pack.collect(hw.diagnostics);
-            content = "<p class=\"note\">Total length (m) is given for linear fittings cut to length (rails, "
-                      "tracks).</p>\n" +
-                      tableOrNone(hardwareTable(hw));
+            content = "<p class=\"note\">" +
+                      say("Total length (m) is given for linear fittings cut to length (rails, tracks).") + "</p>\n" +
+                      tableOrNone(say, hardwareTable(hw, o.tables));
             break;
         }
         case JobPackSection::Profiles: {
             const auto bill = profileBill(model);
             pack.collect(bill.diagnostics);
-            content = "<p class=\"note\">Lengths in mm are long-point lengths (outside of the mitres). Total length "
-                      "and bars per section; the bar count is a lower bound before saw kerf.</p>\n" +
-                      tableOrNone(profilePiecesTable(bill)) + "<h3>Per section</h3>\n" +
-                      tableOrNone(profileSectionsTable(bill));
+            content = "<p class=\"note\">" +
+                      say("Lengths in mm are long-point lengths (outside of the mitres). Total length and bars per "
+                          "section; the bar count is a lower bound before saw kerf.") +
+                      "</p>\n" +
+                      tableOrNone(say, profilePiecesTable(bill, o.profileHeaders)) + "<h3>" + say("Per section") + "</h3>\n" +
+                      tableOrNone(say, profileSectionsTable(bill, o.profileHeaders));
             break;
         }
         case JobPackSection::Packing:
             pack.collect(packing->diagnostics);
-            content = jobpack::packingHtml(*packing);
+            content = jobpack::packingHtml(say, *packing);
             break;
         case JobPackSection::Assembly: {
             const auto sheets = assemblySheets(model);
             pack.collect(sheets.diagnostics);
-            content = jobpack::assemblySheetsHtml(sheets);
+            content = jobpack::assemblySheetsHtml(say, sheets);
             break;
         }
         case JobPackSection::Plans: content = pack.plans(); break;
@@ -300,14 +319,13 @@ core::Result<std::string> jobPackHtml(const domain::Model& model, const JobPackO
             if (pack.diagnostics.empty()) continue;
             content = "<ul>\n";
             for (const auto& d : pack.diagnostics)
-                content += "<li>[" + std::string(d.severity == core::Severity::Error ? "error" : "warning") + "] " +
-                           esc(d.message) + "</li>\n";
+                content += "<li>[" + say(d.severity == core::Severity::Error ? "error" : "warning") + "] " + say(d.message) + "</li>\n";
             content += "</ul>\n";
             break;
         }
         }
         const char* heading = s == JobPackSection::Cover ? "h1" : "h2";
-        body += "<section id=\"" + std::string(toString(s)) + "\">\n<" + heading + ">" + title(s) + "</" + heading +
+        body += "<section id=\"" + std::string(toString(s)) + "\">\n<" + heading + ">" + say(title(s)) + "</" + heading +
                 ">\n" + content + "</section>\n";
     }
     return out + body + "</body>\n</html>\n";

@@ -155,6 +155,37 @@ TEST(JobPack, PlansSectionWithoutImagesSaysNone) {
     EXPECT_NE(r.value().find("<p class=\"empty\">none</p>"), std::string::npos);
 }
 
+TEST(JobPack, FixedTextsAreTranslatedWithEscapedValues) {
+    JobPackOptions o;
+    o.lang = "de";
+    o.projectName = "K {0} <x>";
+    o.translate = [](const std::string& t) {
+        if (t == "Job pack") return std::string("Mappe & Co");
+        if (t == "{0} m2") return std::string("{0} qm");
+        if (t == "Totals") return std::string("Summen");
+        return t;
+    };
+    auto r = jobPackHtml(jobModel(), o);
+    ASSERT_TRUE(r);
+    const std::string& h = r.value();
+    EXPECT_NE(h.find("<html lang=\"de\">"), std::string::npos);
+    EXPECT_NE(h.find("<title>Mappe &amp; Co - K {0} &lt;x&gt;</title>"), std::string::npos);
+    EXPECT_NE(h.find("<h3>Summen</h3>"), std::string::npos);
+    EXPECT_NE(h.find(" qm</strong>"), std::string::npos);
+    EXPECT_NE(h.find("Contents"), std::string::npos); // not translated: English
+}
+
+TEST(JobPack, TablesWithManyColumnsAreInSmallPrint) {
+    JobPackOptions o;
+    o.sections = {JobPackSection::Parts, JobPackSection::Hardware};
+    auto r = jobPackHtml(jobModel(), o);
+    ASSERT_TRUE(r);
+    const std::string& h = r.value();
+    const auto parts = h.find("<table class=\"wide\">");
+    ASSERT_NE(parts, std::string::npos);
+    EXPECT_EQ(h.find("<table class=\"wide\">", parts + 1), std::string::npos); // hardware: normal print
+}
+
 TEST(JobPack, InvalidOptionsAreErrors) {
     const auto m = jobModel();
     JobPackOptions o;
