@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The shipped Ukrainian texts of engine messages, with messages the engine really makes.
+#include "diagnostics_panel.hpp"
+#include "fos/app/diagnostics_rows.hpp"
+#include "fos/app/engine_text.hpp"
+#include "fos/app/interior_rows.hpp"
+#include "fos/app/session.hpp"
+#include "fos/app/templates.hpp"
+#include "fos/app/worktop_form.hpp"
+
+#include <QCoreApplication>
+#include <QGuiApplication>
+#include <QPixmap>
+#include <QRegularExpression>
+#include <QTranslator>
+
+#include <gtest/gtest.h>
+
+namespace fos::app::gui {
+namespace {
+
+class EngineTextUk : public testing::Test {
+protected:
+    void SetUp() override {
+        ASSERT_TRUE(translator_.load(QStringLiteral("furnitureos_uk"), QStringLiteral(FOS_APP_QM_DIR)));
+        QCoreApplication::installTranslator(&translator_);
+    }
+    void TearDown() override { QCoreApplication::removeTranslator(&translator_); }
+
+private:
+    QTranslator translator_;
+};
+
+bool isUkrainian(const QString& text) { return text.contains(QRegularExpression(QStringLiteral("[а-яіїєґА-ЯІЇЄҐ]{3}"))); }
+
+TEST_F(EngineTextUk, EveryPatternIsTranslatedAndKeepsItsInserts) {
+    const QRegularExpression insert(QStringLiteral("\\{(\\d+)[|}]"));
+    for (const QString& pattern : engineTextPatterns()) {
+        const QString uk = QCoreApplication::translate("fos::app::EngineText", pattern.toUtf8().constData());
+        EXPECT_TRUE(uk != pattern && isUkrainian(uk)) << pattern.toStdString();
+        for (auto it = insert.globalMatch(uk); it.hasNext();)
+            EXPECT_TRUE(pattern.contains(QStringLiteral("{%1}").arg(it.next().captured(1)))) << uk.toStdString();
+        EXPECT_EQ(uk.count(QLatin1Char('{')), uk.count(QLatin1Char('}'))) << uk.toStdString();
+    }
+}
+
+/// Ukrainian, with no English sentence left inside (names and parameters may be English).
+void expectUkrainian(const std::string& message) {
+    static const QRegularExpression english(QStringLiteral("\\b(is|has|the|must|with|cannot|does)\\b"));
+    const QString text = engineText(message);
+    QString sentence = text;
+    sentence.remove(QRegularExpression(QStringLiteral(u"\u00ab[^\u00bb]*\u00bb")));
+    EXPECT_TRUE(isUkrainian(text) && !sentence.contains(english)) << message << "\n" << text.toStdString();
+}
+
+TEST_F(EngineTextUk, DiagnosticsOfTheTemplates) {
+    int all = 0;
+    for (const TemplateKind kind : allTemplates()) {
+        Session s;
+        s.setEngineeringChecks(true);
+        ASSERT_TRUE(s.newFromTemplate(kind).ok());
+        for (const auto& row : diagnosticRows(*s.resolved(), s.validationReport())) {
+            ++all;
+            expectUkrainian(row.message);
+        }
+    }
+    EXPECT_GT(all, 50);
+}
+
+TEST_F(EngineTextUk, RefusedEdits) {
+    Session s;
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
+    const std::string id = s.project().items.front().id();
+    const auto refused = [&](const project::Command& command) {
+        const auto r = s.execute(command);
+        ASSERT_FALSE(r.ok());
+        expectUkrainian(r.error().message);
+    };
+    for (const auto& [name, value] : std::initializer_list<std::pair<const char*, double>>{
+             {"width", 20}, {"width", -5}, {"height", 100}, {"depth", 15}, {"depth", 120}, {"shelf_setback", 900},
+             {"plinth_height", -4}, {"front_gap", 500}, {"nothing", 5}})
+        refused(project::commands::setParameter(id, name, value));
+    for (const char* expression : {"width +", "width / 0", "foo * 2"})
+        refused(project::commands::setParameterExpression(id, "width", expression));
+    refused(project::commands::setShelfCount(id, {}, 60));
+    refused(splitCommand(id, "", furniture::SplitDirection::Vertical, 60));
+    refused(project::commands::removeItem("nowhere"));
+    EXPECT_EQ(engineText(s.execute(project::commands::setParameter(id, "width", 20)).error().message),
+              QStringLiteral("Недопустимі розміри. Внутрішня ширина має бути більша за 0: ширина 20 мм мінус дві боковини "
+                             "по 18 мм дає -16 мм."));
+}
+
+TEST_F(EngineTextUk, WorktopRefusalChoosesTheWordForms) {
+    Session s;
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
+    auto request = defaultWorktopRequest(s.project(), {s.project().items.front().id()});
+    request.cutouts.push_back({project::WorktopCutoutKind::Hob, 100, 500, 500, 0, std::nullopt});
+    const auto r = applyWorktop(s, request);
+    ASSERT_FALSE(r.ok());
+    EXPECT_EQ(engineText(r.error().message),
+              QStringLiteral("Виріз під варильну поверхню № 1 (центр x = 100 мм): до лівого кінця стільниці -150 мм; "
+                             "залиште щонайменше 100 мм (практичне правило)."));
+}
+
+TEST_F(EngineTextUk, DiagnosticsPanel) {
+    if (QGuiApplication::platformName() == QLatin1String("offscreen")) GTEST_SKIP();
+    Session s;
+    s.setEngineeringChecks(true);
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::OpenShelving).ok());
+    DiagnosticsPanel panel(s);
+    panel.resize(1100, 360);
+    panel.show();
+    QCoreApplication::processEvents();
+    if (const QString dir = qEnvironmentVariable("FOS_APP_SHOT_DIR"); !dir.isEmpty()) {
+        EXPECT_TRUE(panel.grab().save(dir + QStringLiteral("/diagnostics_uk.png")));
+    }
+}
+
+} // namespace
+} // namespace fos::app::gui

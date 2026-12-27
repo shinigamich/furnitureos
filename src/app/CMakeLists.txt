@@ -18,6 +18,7 @@ add_library(fos_app_core STATIC
     src/core/recovery_store.cpp
     src/core/templates.cpp
     src/core/command_text.cpp
+    src/core/engine_text.cpp
     src/core/session.cpp
     src/core/edit_tools.cpp
     src/core/edit_layout.cpp
@@ -140,6 +141,7 @@ if(FOS_BUILD_TESTS)
         tests/core/workshop_offcuts_tests.cpp
         tests/core/appliance_tests.cpp
         tests/core/worktop_tests.cpp
+        tests/core/engine_text_tests.cpp
         tests/core/plinth_tests.cpp
         tests/core/packing_tests.cpp
         tests/core/plan_view_tests.cpp
@@ -173,6 +175,7 @@ if(FOS_BUILD_TESTS)
         tests/core/part_editing_tests.cpp
         tests/core/profile_tools_tests.cpp)
     target_link_libraries(fos_app_core_tests PRIVATE fos::app_core Qt6::Test GTest::gtest GTest::gmock)
+    target_compile_definitions(fos_app_core_tests PRIVATE FOS_SOURCE_ROOT="${PROJECT_SOURCE_DIR}/src")
     fos_set_warnings(fos_app_core_tests PRIVATE)
     gtest_discover_tests(fos_app_core_tests DISCOVERY_TIMEOUT 60
         PROPERTIES ENVIRONMENT "${FOS_QT_TEST_PLATFORM_ENV}")
@@ -433,6 +436,7 @@ if(FOS_BUILD_TESTS)
     fos_set_warnings(fos_app_gui_tests PRIVATE)
     target_sources(fos_app_gui_tests PRIVATE tests/gui/render_picture_gui_tests.cpp)
     target_sources(fos_app_gui_tests PRIVATE tests/gui/delete_key_gui_tests.cpp)
+    target_sources(fos_app_gui_tests PRIVATE tests/gui/engine_text_gui_tests.cpp)
     target_sources(fos_app_gui_tests PRIVATE tests/gui/quote_gui_tests.cpp)
     target_sources(fos_app_gui_tests PRIVATE tests/gui/cnc_gui_tests.cpp)
     target_sources(fos_app_gui_tests PRIVATE tests/gui/worktop_gui_tests.cpp)

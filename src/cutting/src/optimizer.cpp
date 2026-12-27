@@ -154,11 +154,11 @@ std::string noFitMessage(const Job& job, const Piece& p) {
         if (u.area() > largest.area()) largest = u;
         if (p.width <= u.length + core::kLengthEps && p.length <= u.width + core::kLengthEps) fitsRotated = true;
     }
-    std::string m = "Piece " + pieceName(p) + " " + sizeText(p.length, p.width) + " does not fit the usable area ";
+    std::string m = "Piece " + pieceName(p) + " " + sizeText(p.length, p.width);
     if (types == 1)
-        m += sizeText(largest.length, largest.width) + " of any stock sheet";
+        m += " does not fit the usable area " + sizeText(largest.length, largest.width) + " of any stock sheet";
     else
-        m += "of any stock sheet (largest usable area " + sizeText(largest.length, largest.width) + ")";
+        m += " does not fit the usable area of any stock sheet (largest usable area " + sizeText(largest.length, largest.width) + ")";
     if (!p.canRotate && fitsRotated)
         m += "; it would fit turned by 90\xC2\xB0, but rotation is not allowed for this piece (grain)";
     return m + ".";

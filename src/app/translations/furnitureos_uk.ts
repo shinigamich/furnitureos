@@ -5815,8 +5815,8 @@
         <translation>Код</translation>
     </message>
     <message>
-        <source>Messages from the engineering core are in English.</source>
-        <translation>Повідомлення інженерного ядра — англійською мовою.</translation>
+        <source>Some messages from the engineering core are in English.</source>
+        <translation>Деякі повідомлення інженерного ядра — англійською мовою.</translation>
     </message>
     <message>
         <source>Generation</source>
@@ -11536,8 +11536,8 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
         <translation>Канал оновлень:</translation>
     </message>
     <message>
-        <source>A new language is used after the application restarts; you are asked whether to restart now. Messages from the engineering core (diagnostics) are always in English.</source>
-        <translation>Нова мова застосовується після перезапуску програми; вас буде запитано, чи перезапустити зараз. Повідомлення інженерного ядра (діагностика) завжди англійською.</translation>
+        <source>A new language is used after the application restarts; you are asked whether to restart now. Some rare messages from the engineering core stay in English.</source>
+        <translation>Нова мова застосовується після перезапуску програми; вас буде запитано, чи перезапустити зараз. Окремі рідкісні повідомлення інженерного ядра лишаються англійською.</translation>
     </message>
     <message>
         <source>General</source>
@@ -15760,6 +15760,2313 @@ Continue?</source>
     <message>
         <source>Unit:</source>
         <translation>Одиниця:</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::EngineText</name>
+    <message>
+        <source>Part &apos;{0}&apos; ({1})</source>
+        <translation>Деталь «{0}» ({1})</translation>
+    </message>
+    <message>
+        <source>assembly &apos;{0}&apos;</source>
+        <translation>виріб «{0}»</translation>
+    </message>
+    <message>
+        <source>Part &apos;{0}&apos;</source>
+        <translation>Деталь «{0}»</translation>
+    </message>
+    <message>
+        <source>Section &apos;{0}&apos; of cabinet &apos;{1}&apos;</source>
+        <translation>Секція «{0|root=коренева}» шафи «{1}»</translation>
+    </message>
+    <message>
+        <source>Section &apos;{0}&apos;</source>
+        <translation>Секція «{0|root=коренева}»</translation>
+    </message>
+    <message>
+        <source>Appliance niche &apos;{0}&apos; of cabinet &apos;{1}&apos;</source>
+        <translation>Ніша для техніки «{0}» шафи «{1}»</translation>
+    </message>
+    <message>
+        <source>Inner drawers of section &apos;{0}&apos; of cabinet &apos;{1}&apos;</source>
+        <translation>Внутрішні шухляди секції «{0}» шафи «{1}»</translation>
+    </message>
+    <message>
+        <source>{0} cut-out #{1} (centre x = {2} mm)</source>
+        <translation>виріз під {0|sink=мийку|hob=варильну поверхню} № {1} (центр x = {2} мм)</translation>
+    </message>
+    <message>
+        <source>A {0} needs at least one cabinet item id.</source>
+        <translation>Потрібно вибрати хоча б одну шафу ({0|worktop=стільниця|plinth=цоколь}).</translation>
+    </message>
+    <message>
+        <source>Cabinet &quot;{0}&quot; is listed twice for the {1}.</source>
+        <translation>Шафу «{0}» вказано двічі ({1|worktop=стільниця|plinth=цоколь}).</translation>
+    </message>
+    <message>
+        <source>Item &quot;{0}&quot; is a free panel, not a cabinet; a {1} spans cabinet items only.</source>
+        <translation>«{0}» — окрема панель, а не шафа; {1|worktop=стільниця спирається|plinth=цоколь спирається} лише на шафи.</translation>
+    </message>
+    <message>
+        <source>Cabinet &quot;{0}&quot; is rotated differently from &quot;{1}&quot;; a {2} spans a straight run (corner runs need two {3}s).</source>
+        <translation>Шафу «{0}» повернуто інакше, ніж «{1}»; {2|worktop=стільниця|plinth=цоколь} проходить по прямому ряду (для кута потрібні дві окремі).</translation>
+    </message>
+    <message>
+        <source>Cabinet &quot;{0}&quot; cannot be generated: {1}</source>
+        <translation>Шафу «{0}» не вдалося побудувати: {1}</translation>
+    </message>
+    <message>
+        <source>Cabinet &quot;{0}&quot; has no generated parts.</source>
+        <translation>Шафа «{0}» не має побудованих деталей.</translation>
+    </message>
+    <message>
+        <source>Cabinets &quot;{0}&quot; and &quot;{1}&quot; overlap by {2} mm along the run; a {3} needs a straight run of cabinets side by side.</source>
+        <translation>Шафи «{0}» і «{1}» накладаються на {2} мм уздовж ряду; {3|worktop=стільниці|plinth=цоколю} потрібен прямий ряд шаф, що стоять поруч.</translation>
+    </message>
+    <message>
+        <source>Worktop {0} must be between {1} and {2} mm, got {3}.</source>
+        <translation>Параметр стільниці «{0|front overhang=передній звис|left overhang=лівий звис|right overhang=правий звис|back gap=відступ від стіни|front overhang (run 2)=передній звис (ряд 2)|end overhang (run 1)=звис на кінці (ряд 1)|end overhang (run 2)=звис на кінці (ряд 2)|rule distance=мінімальна відстань}» має бути від {1} до {2} мм, вказано {3}.</translation>
+    </message>
+    <message>
+        <source>There is a {0} mm gap between cabinets &quot;{1}&quot; and &quot;{2}&quot;; the worktop bridges it (add a filler or close the gap).</source>
+        <translation>Між шафами «{1}» і «{2}» є проміжок {0} мм; стільниця його перекриває (додайте доборну планку або закрийте проміжок).</translation>
+    </message>
+    <message>
+        <source>There is a {0} mm gap between cabinets &quot;{1}&quot; and &quot;{2}&quot;; the plinth bridges it (add a filler or close the gap).</source>
+        <translation>Між шафами «{1}» і «{2}» є проміжок {0} мм; цоколь його перекриває (додайте доборну планку або закрийте проміжок).</translation>
+    </message>
+    <message>
+        <source>The cabinet tops are at different heights: &quot;{0}&quot; ends at z = {1} mm, &quot;{2}&quot; at z = {3} mm (more than 1 mm apart); level the cabinets before adding a worktop.</source>
+        <translation>Верх шаф на різній висоті: «{0}» — z = {1} мм, «{2}» — z = {3} мм (різниця понад 1 мм); вирівняйте шафи перед додаванням стільниці.</translation>
+    </message>
+    <message>
+        <source>The front of cabinet &quot;{0}&quot; is {1} mm behind the foremost front; its overhang is larger by that amount.</source>
+        <translation>Фасад шафи «{0}» на {1} мм глибше за найближчий до вас; звис над нею більший на цю величину.</translation>
+    </message>
+    <message>
+        <source>The second run (&quot;{0}&quot;) is not turned 90 degrees against the first (&quot;{1}&quot;); an L-shaped worktop needs two runs at right angles.</source>
+        <translation>Другий ряд («{0}») не повернуто на 90° відносно першого («{1}»); для Г-подібної стільниці потрібні два ряди під прямим кутом.</translation>
+    </message>
+    <message>
+        <source>The two runs overlap in the corner by {0} x {1} mm; move the cabinets apart.</source>
+        <translation>Два ряди накладаються в куті на {0} × {1} мм; розсуньте шафи.</translation>
+    </message>
+    <message>
+        <source>Runs &quot;{0}&quot; and &quot;{1}&quot; do not meet in a corner: the second run must stand against the wall at the {2} end of the first one and come out in front of it, with neither run past the other&apos;s wall.</source>
+        <translation>Ряди «{0}» і «{1}» не сходяться в куті: другий ряд має стояти біля стіни на {2|left=лівому|right=правому} кінці першого й виходити вперед від нього, і жоден ряд не має заходити за стіну іншого.</translation>
+    </message>
+    <message>
+        <source>No cabinet of the first run stands under the last {0} mm before the corner; support the worktop there.</source>
+        <translation>Під останніми {0} мм перед кутом немає шафи першого ряду; підіпріть там стільницю.</translation>
+    </message>
+    <message>
+        <source>The {0} needs a finite position and a length and depth &gt; 0.</source>
+        <translation>{0}: потрібні положення, довжина й глибина більші за 0.</translation>
+    </message>
+    <message>
+        <source>The corner radius {0} mm of the {1} must be between 0 and half its smaller size ({2} mm).</source>
+        <translation>{1}: радіус кутів {0} мм має бути від 0 до половини меншого розміру ({2} мм).</translation>
+    </message>
+    <message>
+        <source>The {0} is {1} mm from the front edge; keep at least {2} mm (rule of thumb).</source>
+        <translation>{0}: до переднього краю {1} мм; залиште щонайменше {2} мм (практичне правило).</translation>
+    </message>
+    <message>
+        <source>The {0} is {1} mm from the back edge of the {2} mm deep worktop; keep at least {3} mm (rule of thumb).</source>
+        <translation>{0}: до заднього краю стільниці завглибшки {2} мм лишається {1} мм; залиште щонайменше {3} мм (практичне правило).</translation>
+    </message>
+    <message>
+        <source>The {0} is {1} mm from the corner joint; keep at least {2} mm (rule of thumb).</source>
+        <translation>{0}: до кутового стику {1} мм; залиште щонайменше {2} мм (практичне правило).</translation>
+    </message>
+    <message>
+        <source>The {0} is {1} mm from the {2} end of the worktop; keep at least {3} mm (rule of thumb).</source>
+        <translation>{0}: до {2|left=лівого|right=правого} кінця стільниці {1} мм; залиште щонайменше {3} мм (практичне правило).</translation>
+    </message>
+    <message>
+        <source>The {0} is {1} mm from the {2}; keep at least {3} mm between cut-outs (rule of thumb).</source>
+        <translation>{0}: відстань {1} мм ({2}); залиште щонайменше {3} мм між вирізами (практичне правило).</translation>
+    </message>
+    <message>
+        <source>The worktop is {0} mm long and would need {1} pieces of at most {2} mm (more than 20).</source>
+        <translation>Стільниця завдовжки {0} мм потребувала б {1} частин не довших за {2} мм (понад 20).</translation>
+    </message>
+    <message>
+        <source>Cabinet &quot;{0}&quot; is listed in both runs of the worktop.</source>
+        <translation>Шафу «{0}» вказано в обох рядах стільниці.</translation>
+    </message>
+    <message>
+        <source>The tops of the two runs are at different heights ({0} and {1} mm); level the cabinets before adding a worktop.</source>
+        <translation>Верх двох рядів на різній висоті ({0} і {1} мм); вирівняйте шафи перед додаванням стільниці.</translation>
+    </message>
+    <message>
+        <source>The project library has no material &quot;{0}&quot; for the worktop.</source>
+        <translation>У бібліотеці проєкту немає матеріалу «{0}» для стільниці.</translation>
+    </message>
+    <message>
+        <source>Added the generic placeholder material &quot;{0}&quot; (38 mm, stock 4100 x 650 mm, cost unknown) to the library.</source>
+        <translation>До бібліотеки додано умовний матеріал «{0}» (38 мм, заготовка 4100 × 650 мм, ціна невідома).</translation>
+    </message>
+    <message>
+        <source>Added the generic placeholder edge band &quot;{0}&quot; (ABS 2 x 45 mm, cost unknown) to the library.</source>
+        <translation>До бібліотеки додано умовну крайку «{0}» (ABS 2 × 45 мм, ціна невідома).</translation>
+    </message>
+    <message>
+        <source>The project library has no edge band &quot;{0}&quot;.</source>
+        <translation>У бібліотеці проєкту немає крайки «{0}».</translation>
+    </message>
+    <message>
+        <source>Edge band &quot;{0}&quot; is {1} mm wide and does not cover the {2} mm worktop edge.</source>
+        <translation>Крайка «{0}» завширшки {1} мм не закриває торець стільниці {2} мм.</translation>
+    </message>
+    <message>
+        <source>Edge band &quot;{0}&quot; ({1} mm) does not cover the {2} mm worktop edge; name a wider band.</source>
+        <translation>Крайка «{0}» ({1} мм) не закриває торець стільниці {2} мм; виберіть ширшу.</translation>
+    </message>
+    <message>
+        <source>No library edge band covers the {0} mm worktop edge; add a wide enough band and name it.</source>
+        <translation>Жодна крайка бібліотеки не закриває торець стільниці {0} мм; додайте достатньо широку й виберіть її.</translation>
+    </message>
+    <message>
+        <source>The worktop depth would be {0} mm (back gap {1} mm is larger than the cabinet depth plus front overhang).</source>
+        <translation>Глибина стільниці була б {0} мм (відступ від стіни {1} мм більший за глибину шаф разом із переднім звисом).</translation>
+    </message>
+    <message>
+        <source>The worktop is {0} mm deep but material &quot;{1}&quot; gives at most {2} mm (stock width {3} mm minus trims); choose wider stock or a smaller front overhang.</source>
+        <translation>Глибина стільниці {0} мм, а матеріал «{1}» дає щонайбільше {2} мм (ширина заготовки {3} мм мінус обпил); виберіть ширшу заготовку або менший передній звис.</translation>
+    </message>
+    <message>
+        <source>The maximum worktop piece length must be &gt; 0 and at most the usable stock length {0} mm of &quot;{1}&quot;, got {2} mm.</source>
+        <translation>Найбільша довжина частини стільниці має бути більша за 0 і не більша за корисну довжину заготовки {0} мм («{1}»), вказано {2} мм.</translation>
+    </message>
+    <message>
+        <source>Worktop piece &quot;{0}&quot; cannot be generated: {1}</source>
+        <translation>Частину стільниці «{0}» не вдалося побудувати: {1}</translation>
+    </message>
+    <message>
+        <source>Butt joint between &quot;{0}&quot; and the next piece at {1} mm from the left end (square raw ends; connector bolts are not modelled).</source>
+        <translation>Прямий стик між «{0}» і наступною частиною за {1} мм від лівого краю (торці без крайки; стяжки не моделюються).</translation>
+    </message>
+    <message>
+        <source>Butt joint in the corner: the end of &quot;{0}&quot; butts against the front edge of &quot;{1}&quot; (square cut, no mitre; connector bolts are not modelled).</source>
+        <translation>Прямий стик у куті: торець «{0}» прилягає до переднього краю «{1}» (прямий різ без «євростику»; стяжки не моделюються).</translation>
+    </message>
+    <message>
+        <source>Plinth piece &quot;{0}&quot; cannot be generated: {1}</source>
+        <translation>Частину цоколя «{0}» не вдалося побудувати: {1}</translation>
+    </message>
+    <message>
+        <source>Plinth setback must be between 0 and 300 mm, got {0}.</source>
+        <translation>Заглиблення цоколя має бути від 0 до 300 мм, вказано {0}.</translation>
+    </message>
+    <message>
+        <source>Plinth height must be a finite number &gt; 0 mm, got {0}.</source>
+        <translation>Висота цоколя має бути більша за 0 мм, вказано {0}.</translation>
+    </message>
+    <message>
+        <source>Cabinet &quot;{0}&quot; stands {1} mm above the floor of &quot;{2}&quot;; a plinth needs every cabinet on the same floor level.</source>
+        <translation>Шафа «{0}» стоїть на {1} мм вище за підлогу шафи «{2}»; для цоколя всі шафи мають стояти на одному рівні.</translation>
+    </message>
+    <message>
+        <source>Cabinet &quot;{0}&quot; has sides to the floor and its own recessed plinth panel; a run plinth needs cabinets on feet (set its plinth construction to Feet).</source>
+        <translation>Шафа «{0}» має боковини до підлоги та власну цокольну панель; для спільного цоколя потрібні шафи на ніжках (виберіть для неї конструкцію цоколя «Ніжки»).</translation>
+    </message>
+    <message>
+        <source>Cabinet &quot;{0}&quot; has no plinth space (plinth construction None); a run plinth needs cabinets on feet.</source>
+        <translation>Під шафою «{0}» немає місця для цоколя; для спільного цоколя потрібні шафи на ніжках.</translation>
+    </message>
+    <message>
+        <source>The cabinets stand on feet of different heights: &quot;{0}&quot; has a plinth height of {1} mm, &quot;{2}&quot; {3} mm (more than 1 mm apart); level the cabinets before adding a plinth.</source>
+        <translation>Шафи стоять на ніжках різної висоти: «{0}» — {1} мм, «{2}» — {3} мм (різниця понад 1 мм); вирівняйте їх перед додаванням цоколя.</translation>
+    </message>
+    <message>
+        <source>The carcass front of cabinet &quot;{0}&quot; is {1} mm behind the foremost one; its plinth setback is larger by that amount.</source>
+        <translation>Передній край корпусу «{0}» на {1} мм глибше за найближчий до вас; заглиблення цоколя під ним більше на цю величину.</translation>
+    </message>
+    <message>
+        <source>A plinth of {0} mm does not fit under cabinet &quot;{1}&quot;, whose carcass is raised by {2} mm on feet.</source>
+        <translation>Цоколь {0} мм не вміщується під шафу «{1}», корпус якої піднято ніжками на {2} мм.</translation>
+    </message>
+    <message>
+        <source>Plinth height must be at most 300 mm when no cabinet on feet sets it, got {0} mm.</source>
+        <translation>Без шаф на ніжках висота цоколя має бути не більша за 300 мм, вказано {0} мм.</translation>
+    </message>
+    <message>
+        <source>No cabinet on feet in the run sets the plinth height (only appliance gaps); give the plinth height explicitly.</source>
+        <translation>У ряду немає шафи на ніжках, яка б задавала висоту цоколя (лише проміжки для техніки); вкажіть висоту самі.</translation>
+    </message>
+    <message>
+        <source>The project library has no material &quot;{0}&quot; for the plinth.</source>
+        <translation>У бібліотеці проєкту немає матеріалу «{0}» для цоколя.</translation>
+    </message>
+    <message>
+        <source>Material &quot;{0}&quot; has no valid thickness.</source>
+        <translation>Матеріал «{0}» не має правильної товщини.</translation>
+    </message>
+    <message>
+        <source>Material &quot;{0}&quot; has no usable stock length after trims.</source>
+        <translation>Після обпилу в матеріалу «{0}» не лишається корисної довжини.</translation>
+    </message>
+    <message>
+        <source>The plinth is {0} mm high but material &quot;{1}&quot; gives at most {2} mm of stock width after trims.</source>
+        <translation>Висота цоколя {0} мм, а матеріал «{1}» після обпилу дає щонайбільше {2} мм ширини.</translation>
+    </message>
+    <message>
+        <source>The maximum plinth piece length must be &gt; 0 and at most the usable stock length {0} mm of &quot;{1}&quot;, got {2} mm.</source>
+        <translation>Найбільша довжина частини цоколя має бути більша за 0 і не більша за корисну довжину заготовки {0} мм («{1}»), вказано {2} мм.</translation>
+    </message>
+    <message>
+        <source>The run consists only of appliance end panels that reach the floor; there is no plinth to add.</source>
+        <translation>Ряд складається лише з бокових панелей для техніки, що сягають підлоги; цоколь додавати нікуди.</translation>
+    </message>
+    <message>
+        <source>The plinth would need more than {0} pieces of at most {1} mm.</source>
+        <translation>Цоколь потребував би понад {0} частин не довших за {1} мм.</translation>
+    </message>
+    <message>
+        <source>Butt joint between &quot;{0}&quot; and the next piece at {1} mm from the left end of the run (square raw ends; fixing clips are not modelled).</source>
+        <translation>Прямий стик між «{0}» і наступною частиною за {1} мм від лівого краю ряду (торці без крайки; кліпси не моделюються).</translation>
+    </message>
+    <message>
+        <source>Plinth piece &quot;{0}&quot; runs in front of appliance gap &quot;{1}&quot;; integrated dishwashers often need a lower or notched plinth for the door swing (rule of thumb; check the appliance installation sheet).</source>
+        <translation>Частина цоколя «{0}» проходить перед проміжком для техніки «{1}»; вбудованій посудомийці часто потрібен нижчий або підрізаний цоколь, щоб відчинялися дверцята (практичне правило; перевірте інструкцію з монтажу).</translation>
+    </message>
+    <message>
+        <source>&quot;{0}&quot; has no stored settings (made before they were saved, or by hand); delete it and add it again.</source>
+        <translation>«{0}» не має збережених параметрів (створено до того, як вони зберігалися, або вручну); видаліть і додайте заново.</translation>
+    </message>
+    <message>
+        <source>The stored settings of &quot;{0}&quot; cannot be read; delete it and add it again.</source>
+        <translation>Збережені параметри «{0}» не вдалося прочитати; видаліть і додайте заново.</translation>
+    </message>
+    <message>
+        <source>There is no worktop or plinth to update: none differs from its cabinets, or the ones that do cannot be updated or were edited by hand.</source>
+        <translation>Немає стільниць чи цоколів для оновлення: усі відповідають своїм шафам, або ті, що відрізняються, не можна оновити чи їх змінено вручну.</translation>
+    </message>
+    <message>
+        <source>Room outline has {0} corners; it needs from 3 to 512.</source>
+        <translation>Контур кімнати має {0} кутів; потрібно від 3 до 512.</translation>
+    </message>
+    <message>
+        <source>Room outline is not a simple polygon (edges cross, touch or repeat a corner).</source>
+        <translation>Контур кімнати неправильний: стіни перетинаються, торкаються або кут повторюється.</translation>
+    </message>
+    <message>
+        <source>Room has a ceiling but no height; set the room height.</source>
+        <translation>Кімната має стелю, але не має висоти; вкажіть висоту.</translation>
+    </message>
+    <message>
+        <source>Openings &apos;{0}&apos; and &apos;{1}&apos; overlap on wall {2}.</source>
+        <translation>Отвори «{0}» і «{1}» накладаються на стіні {2}.</translation>
+    </message>
+    <message>
+        <source>The project has no room; add one first.</source>
+        <translation>У проєкті немає кімнати; спершу додайте її.</translation>
+    </message>
+    <message>
+        <source>The room has no opening &apos;{0}&apos;.</source>
+        <translation>У кімнаті немає отвору «{0}».</translation>
+    </message>
+    <message>
+        <source>Wall {0} does not exist (the room has walls 1 to {1}).</source>
+        <translation>Стіни {0} немає (у кімнаті стіни від 1 до {1}).</translation>
+    </message>
+    <message>
+        <source>Wall {0} cannot be {1} long (the minimum is {2}).</source>
+        <translation>Стіна {0} не може бути завдовжки {1} (щонайменше {2}).</translation>
+    </message>
+    <message>
+        <source>Opening &apos;{0}&apos; cannot be {1} from the end of its wall.</source>
+        <translation>Отвір «{0}» не може бути за {1} від кінця стіни.</translation>
+    </message>
+    <message>
+        <source>Opening &apos;{0}&apos; cannot be {1} wide.</source>
+        <translation>Отвір «{0}» не може бути завширшки {1}.</translation>
+    </message>
+    <message>
+        <source>Item &quot;{0}&quot; is a panel; this edit applies to cabinets only.</source>
+        <translation>«{0}» — панель; ця зміна стосується лише шаф.</translation>
+    </message>
+    <message>
+        <source>Item &quot;{0}&quot; is a cabinet, not a panel.</source>
+        <translation>«{0}» — шафа, а не панель.</translation>
+    </message>
+    <message>
+        <source>The library has no {0} &quot;{1}&quot;.</source>
+        <translation>У бібліотеці немає: {0|material=матеріал|edge band=крайка|hardware definition=фурнітура} «{1}».</translation>
+    </message>
+    <message>
+        <source>The {0} &quot;{1}&quot; cannot be removed because it is used by {2}.</source>
+        <translation>Не можна вилучити «{1}» ({0|material=матеріал|edge band=крайка|hardware definition=фурнітура}): використовується в {2}.</translation>
+    </message>
+    <message>
+        <source>The project already has a furniture item &quot;{0}&quot;.</source>
+        <translation>У проєкті вже є виріб «{0}».</translation>
+    </message>
+    <message>
+        <source>The pre-milling allowance of edge band &quot;{0}&quot; must be 0 mm or more, got {1} mm.</source>
+        <translation>Припуск на прифугування крайки «{0}» має бути 0 мм або більше, вказано {1} мм.</translation>
+    </message>
+    <message>
+        <source>Cutting setting &apos;{0}&apos; must be a finite number &gt;= 0 mm, got {1}.</source>
+        <translation>Параметр розкрою «{0}» має бути числом від 0 мм, вказано {1}.</translation>
+    </message>
+    <message>
+        <source>Remnant &apos;{0}&apos; must have a positive length and width, got {1} x {2} mm.</source>
+        <translation>Залишок «{0}» повинен мати довжину й ширину, більші за 0; вказано {1} × {2} мм.</translation>
+    </message>
+    <message>
+        <source>Remnant &apos;{0}&apos; must have a quantity from 1 to {1}, got {2}.</source>
+        <translation>Кількість залишку «{0}» має бути від 1 до {1}, вказано {2}.</translation>
+    </message>
+    <message>
+        <source>&quot;{0}&quot; was not applied: item &quot;{1}&quot; could not be generated afterwards: {2}</source>
+        <translation>Зміну «{0}» не застосовано: після неї виріб «{1}» не вдається побудувати: {2}</translation>
+    </message>
+    <message>
+        <source>There is nothing to undo.</source>
+        <translation>Немає що скасовувати.</translation>
+    </message>
+    <message>
+        <source>There is nothing to redo.</source>
+        <translation>Немає що повторювати.</translation>
+    </message>
+    <message>
+        <source>The project has no furniture item &quot;{0}&quot;.</source>
+        <translation>У проєкті немає виробу «{0}».</translation>
+    </message>
+    <message>
+        <source>The project has no material &apos;{0}&apos;.</source>
+        <translation>У проєкті немає матеріалу «{0}».</translation>
+    </message>
+    <message>
+        <source>Material &apos;{0}&apos; is {1} mm thick, not {2} mm.</source>
+        <translation>Товщина матеріалу «{0}» — {1} мм, а не {2} мм.</translation>
+    </message>
+    <message>
+        <source>The project library has no material {0} mm thick.</source>
+        <translation>У бібліотеці проєкту немає матеріалу завтовшки {0} мм.</translation>
+    </message>
+    <message>
+        <source>Edge band &quot;{0}&quot; is not in the project library.</source>
+        <translation>Крайки «{0}» немає в бібліотеці проєкту.</translation>
+    </message>
+    <message>
+        <source>Select the panels whose open edges get the band.</source>
+        <translation>Виберіть панелі, відкриті торці яких треба закрити крайкою.</translation>
+    </message>
+    <message>
+        <source>The selected parts have no visible edge without an edge band.</source>
+        <translation>У вибраних деталей немає видимих торців без крайки.</translation>
+    </message>
+    <message>
+        <source>The selected parts have no edge without an edge band.</source>
+        <translation>У вибраних деталей немає торців без крайки.</translation>
+    </message>
+    <message>
+        <source>&quot;{0}&quot; is already a free panel; there is nothing to convert.</source>
+        <translation>«{0}» уже є окремою панеллю; перетворювати нічого.</translation>
+    </message>
+    <message>
+        <source>&quot;{0}&quot; cannot be converted to panels because it cannot be generated: {1}</source>
+        <translation>«{0}» не можна перетворити на панелі, бо виріб не будується: {1}</translation>
+    </message>
+    <message>
+        <source>&quot;{0}&quot; has no parts to convert.</source>
+        <translation>У «{0}» немає деталей для перетворення.</translation>
+    </message>
+    <message>
+        <source>Furniture item &quot;{0}&quot; ({1}) could not be generated: {2}</source>
+        <translation>Виріб «{0}» ({1}) не вдалося побудувати: {2}</translation>
+    </message>
+    <message>
+        <source>No cutting plan for material &quot;{0}&quot;: {1}</source>
+        <translation>Немає карти розкрою для матеріалу «{0}»: {1}</translation>
+    </message>
+    <message>
+        <source>No nesting layout for the shaped parts of material &quot;{0}&quot;: {1}</source>
+        <translation>Немає розкладки фігурних деталей з матеріалу «{0}»: {1}</translation>
+    </message>
+    <message>
+        <source>Item &quot;{0}&quot; has no generated assembly to draw (missing or failed to generate).</source>
+        <translation>Виріб «{0}» нічого креслити: його немає або не вдалося побудувати.</translation>
+    </message>
+    <message>
+        <source>No cutting plan could be made for material &apos;{0}&apos;; it is priced by area instead of by sheets.</source>
+        <translation>Для матеріалу «{0}» не вдалося скласти карту розкрою; ціну пораховано за площею, а не за листами.</translation>
+    </message>
+    <message>
+        <source>A group needs at least one member.</source>
+        <translation>У групі має бути хоча б один елемент.</translation>
+    </message>
+    <message>
+        <source>&quot;{0}&quot; and &quot;{1}&quot; belong to different groups; only items of the same group can be grouped together.</source>
+        <translation>«{0}» і «{1}» належать до різних груп; згрупувати можна лише елементи однієї групи.</translation>
+    </message>
+    <message>
+        <source>&quot;{0}&quot; already belongs to group &quot;{1}&quot;.</source>
+        <translation>«{0}» уже належить до групи «{1}».</translation>
+    </message>
+    <message>
+        <source>hole diameter must be &gt; 0 mm (got {0} mm).</source>
+        <translation>діаметр отвору має бути більший за 0 мм (вказано {0} мм).</translation>
+    </message>
+    <message>
+        <source>hole row pitch must be &gt; 0 mm (got {0} mm).</source>
+        <translation>крок ряду отворів має бути більший за 0 мм (вказано {0} мм).</translation>
+    </message>
+    <message>
+        <source>hole row count must be 1..{0} (got {1}).</source>
+        <translation>кількість отворів у ряду має бути 1…{0} (вказано {1}).</translation>
+    </message>
+    <message>
+        <source>groove width must be &gt; 0 mm (got {0} mm).</source>
+        <translation>ширина паза має бути більша за 0 мм (вказано {0} мм).</translation>
+    </message>
+    <message>
+        <source>groove depth must be &gt; 0 mm (got {0} mm).</source>
+        <translation>глибина паза має бути більша за 0 мм (вказано {0} мм).</translation>
+    </message>
+    <message>
+        <source>pocket size must be &gt; 0 mm (got {0} x {1} mm).</source>
+        <translation>розмір вибірки має бути більший за 0 мм (вказано {0} × {1} мм).</translation>
+    </message>
+    <message>
+        <source>pocket corner radius {0} mm must be between 0 and half the smaller side ({1} mm).</source>
+        <translation>радіус кутів вибірки {0} мм має бути від 0 до половини меншої сторони ({1} мм).</translation>
+    </message>
+    <message>
+        <source>Choose at least one panel to copy the machining to.</source>
+        <translation>Виберіть хоча б одну панель, на яку копіювати обробку.</translation>
+    </message>
+    <message>
+        <source>Panel &quot;{0}&quot; is the source; it cannot also be a target.</source>
+        <translation>Панель «{0}» — джерело; копіювати на неї саму не можна.</translation>
+    </message>
+    <message>
+        <source>Panel &quot;{0}&quot; ({1}) is {2} but the source panel is {3}; machining is only copied between panels of the same finished size.</source>
+        <translation>Розмір панелі «{0}» ({1}) — {2}, а джерела — {3}; обробка копіюється лише між панелями однакового розміру.</translation>
+    </message>
+    <message>
+        <source>Joint &apos;{0}&apos; already connects these two faces; edit or remove it first.</source>
+        <translation>Ці дві поверхні вже з&apos;єднує «{0}»; спершу змініть або видаліть це з&apos;єднання.</translation>
+    </message>
+    <message>
+        <source>The project has no joint &quot;{0}&quot;.</source>
+        <translation>У проєкті немає з&apos;єднання «{0}».</translation>
+    </message>
+    <message>
+        <source>No contact between the panels can take {0} connectors (contact tolerance {1} mm).</source>
+        <translation>Жоден контакт між панелями не підходить для кріплення «{0}» (допуск контакту {1} мм).</translation>
+    </message>
+    <message>
+        <source>{0} has no contact any more: {1} Move the panels back together or remove the joint.</source>
+        <translation>{0}: контакту більше немає. {1} Зведіть панелі докупи або видаліть з&apos;єднання.</translation>
+    </message>
+    <message>
+        <source>Joint &apos;{0}&apos; ({1}, face {2} of &apos;{3}&apos; to face {4} of &apos;{5}&apos;)</source>
+        <translation>З&apos;єднання «{0}» ({1}, поверхня {2} «{3}» до поверхні {4} «{5}»)</translation>
+    </message>
+    <message>
+        <source>{0} uses hardware &apos;{1}&apos;, which is not in the project&apos;s hardware library; add it to the library.</source>
+        <translation>{0}: фурнітури «{1}» немає в бібліотеці проєкту; додайте її.</translation>
+    </message>
+    <message>
+        <source>{0} refers to part &apos;{1}&apos; of item &apos;{2}&apos;, which is not in the model (removed, renamed or not generated); the joint produces no connectors.</source>
+        <translation>{0}: деталі «{1}» виробу «{2}» немає в моделі (видалена, перейменована або не побудована); кріплення не створюється.</translation>
+    </message>
+    <message>
+        <source>No contact between {0}: the faces do not look at each other.</source>
+        <translation>Немає контакту ({0}): поверхні не звернені одна до одної.</translation>
+    </message>
+    <message>
+        <source>No contact between {0}: the surfaces are {1} mm {2} (allowed {3} mm).</source>
+        <translation>Немає контакту ({0}): між поверхнями {1} мм (допустимо {3} мм; {2|apart=проміжок|inside each other=накладання}).</translation>
+    </message>
+    <message>
+        <source>No contact between {0}: the panels are rotated against each other; only axis-aligned joints are supported.</source>
+        <translation>Немає контакту ({0}): панелі повернуті одна відносно одної; підтримуються лише з&apos;єднання вздовж осей.</translation>
+    </message>
+    <message>
+        <source>No contact between {0}: they lie in one plane but do not overlap (overlap {1} x {2} mm).</source>
+        <translation>Немає контакту ({0}): поверхні в одній площині, але не накладаються ({1} × {2} мм).</translation>
+    </message>
+    <message>
+        <source>The dowel beside the cam lock at {0} mm would lie at {1} mm, outside the contact (0 to {2} mm); reduce the dowel offset.</source>
+        <translation>Шкант біля ексцентрика на {0} мм опинився б на {1} мм, поза контактом (0…{2} мм); зменште відступ шканта.</translation>
+    </message>
+    <message>
+        <source>The {0} mm pilot hole of {1} would leave only {2} mm of {3} ({4} mm thick; more than 2 mm must remain); use a shorter screw.</source>
+        <translation>Отвір {0} мм під {1} залишив би лише {2} мм деталі {3} (товщина {4} мм; має лишитися понад 2 мм); візьміть коротший шуруп.</translation>
+    </message>
+    <message>
+        <source>Remnant &apos;{0}&apos; is reserved by &apos;{1}&apos;.</source>
+        <translation>Залишок «{0}» зарезервовано: «{1}».</translation>
+    </message>
+    <message>
+        <source>Remnant &apos;{0}&apos; is {1} mm thick but material &apos;{2}&apos; is {3} mm.</source>
+        <translation>Товщина залишку «{0}» — {1} мм, а матеріалу «{2}» — {3} мм.</translation>
+    </message>
+    <message>
+        <source>The project cannot be saved because it would not load back: {0}</source>
+        <translation>Проєкт не збережено, бо його не вдалося б відкрити знову: {0}</translation>
+    </message>
+    <message>
+        <source>{0} is bent to an inner radius of {1} mm, less than {2} x its thickness of {3} mm ({4} mm). Generic heuristic, not material data: check the minimum radius with the board supplier (bendable board or close kerfing).</source>
+        <translation>{0}: внутрішній радіус згину {1} мм менший за {2} товщини {3} мм ({4} мм). Це загальне правило, а не дані матеріалу: уточніть найменший радіус у постачальника (гнучка плита або часті пропили).</translation>
+    </message>
+    <message>
+        <source>Material &apos;{0}&apos; has custom elastic_modulus_mpa = &apos;{1}&apos;, which is not a positive number; the shelf sag of {2} was not estimated.</source>
+        <translation>Матеріал «{0}»: elastic_modulus_mpa = «{1}» не є додатним числом; прогин полиці не оцінено ({2}).</translation>
+    </message>
+    <message>
+        <source>{0} (span {1} mm, {2} mm deep, {3} mm thick): estimated mid-span sag {4} mm exceeds the limit of {5} mm ({6}) under {7} kg uniform load{8}. Heuristic: simply supported over its length, delta = 5WL^3/(384EI), E = {9} MPa ({10}), no creep; use a thicker or stiffer shelf, a shorter span or a centre support.</source>
+        <translation>{0} (проліт {1} мм, глибина {2} мм, товщина {3} мм): орієнтовний прогин посередині {4} мм перевищує межу {5} мм ({6}) за рівномірного навантаження {7} кг. Оцінка: полиця оперта на кінцях, E = {9} МПа, без повзучості; візьміть товщу чи жорсткішу полицю, менший проліт або опору посередині.</translation>
+    </message>
+    <message>
+        <source>Door {0} has a hinged {1} of {2} mm, beyond the hinge-count table (up to {3} mm); check the hinge maker&apos;s chart.</source>
+        <translation>Двері {0}: розмір по завісах {2} мм виходить за таблицю кількості завіс (до {3} мм); перевірте таблицю виробника завіс.</translation>
+    </message>
+    <message>
+        <source>Door {0} hangs on {1} hinge(s) but about {2} are suggested: {3} {4} mm -&gt; {5} by the height table{6}. Rule of thumb, check the hinge maker&apos;s chart.</source>
+        <translation>Двері {0} висять на завісах: {1}, а бажано приблизно {2} (розмір {4} мм → {5} за таблицею висот). Практичне правило; перевірте таблицю виробника завіс.</translation>
+    </message>
+    <message>
+        <source>Drawer side {0} is {1} mm long, but the {2}. Heuristic: the drawer runs along Y.</source>
+        <translation>Боковина шухляди {0} завдовжки {1} мм завелика для корпусу ({2}).</translation>
+    </message>
+    <message>
+        <source>Drawer slide &apos;{0}&apos; is {1} mm long, more than the {2}.</source>
+        <translation>Напрямна «{0}» завдовжки {1} мм завелика для корпусу ({2}).</translation>
+    </message>
+    <message>
+        <source>Drawer side {0} is {1} mm long, longer than its slide &apos;{2}&apos; ({3} mm); boxes are normally at most the nominal slide length.</source>
+        <translation>Боковина шухляди {0} завдовжки {1} мм довша за напрямну «{2}» ({3} мм); зазвичай короб не довший за номінал напрямної.</translation>
+    </message>
+    <message>
+        <source>interior depth {0} mm (front edge of the sides to {1})</source>
+        <translation>внутрішня глибина {0} мм</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm tall and {2} mm deep (height/depth {3} &gt; {4}) and has no wall fixing hardware (no Suspension fitting or definition with custom wall_fixing=true); fix it to the wall with an anti-tip fitting. Heuristic, not a stability calculation.</source>
+        <translation>{0}: висота {1} мм, глибина {2} мм (відношення {3} &gt; {4}), а кріплення до стіни немає; закріпіть виріб до стіни від перекидання. Це оцінка, а не розрахунок стійкості.</translation>
+    </message>
+    <message>
+        <source>{0} engages groove &apos;{1}&apos; of {2} but sticks out of the groove by {3} mm along {4} (groove fit tolerance {5} mm).</source>
+        <translation>{0} входить у паз «{1}» ({2}), але виступає з нього на {3} мм уздовж {4} (допуск {5} мм).</translation>
+    </message>
+    <message>
+        <source>{0} of {1} penetrates {2} of {3} by {4} (project frame).</source>
+        <translation>{0} ({1}) заходить у {2} ({3}) на {4}.</translation>
+    </message>
+    <message>
+        <source>Hole &apos;{0}&apos; on {1} and hole &apos;{2}&apos; on {3} (both from &apos;{4}&apos;) should be coaxial but their axes are {5} mm apart (tolerance {6} mm).</source>
+        <translation>Отвори «{0}» ({1}) і «{2}» ({3}) від «{4}» мають бути співвісні, а їхні осі розходяться на {5} мм (допуск {6} мм).</translation>
+    </message>
+    <message>
+        <source>Hardware instance &apos;{0}&apos; refers to definition &apos;{1}&apos;, which is not in the model&apos;s hardware catalogue.</source>
+        <translation>Фурнітура «{0}» посилається на «{1}», якої немає в каталозі.</translation>
+    </message>
+    <message>
+        <source>Hardware instance &apos;{0}&apos; has quantity {1}; it must be at least 1.</source>
+        <translation>Кількість фурнітури «{0}» — {1}; має бути щонайменше 1.</translation>
+    </message>
+    <message>
+        <source>Hardware instance &apos;{0}&apos; refers to part &apos;{1}&apos;, which is not in {2}.</source>
+        <translation>Фурнітура «{0}» посилається на деталь «{1}», якої немає ({2}).</translation>
+    </message>
+    <message>
+        <source>Hardware &apos;{0}&apos; ({1}, used by {2} instance(s)) has dimensions that were not verified against a manufacturer data sheet; check the drilling before production.</source>
+        <translation>Розміри фурнітури «{0}» ({1}, використано: {2}) не звірено з даними виробника; перевірте свердління перед виготовленням.</translation>
+    </message>
+    <message>
+        <source>{0} has a cut size of {1} x {2} mm, which does not fit the {3} x {4} mm sheet of material &apos;{5}&apos;{6}.</source>
+        <translation>{0}: розмір розпилу {1} × {2} мм не вміщується на лист {3} × {4} мм матеріалу «{5}»{6| with the grain running along the part length (no rotation allowed)= (текстура вздовж довжини, повертати не можна)| with the grain running along the part width (part must be rotated by 90 degrees)= (текстура вздовж ширини, деталь треба повернути на 90°)| in either orientation= у жодному положенні}.</translation>
+    </message>
+    <message>
+        <source>{0} has an invalid size of {1} x {2} x {3} mm (length x width x thickness); all three must be finite and greater than 0.</source>
+        <translation>{0}: неправильний розмір {1} × {2} × {3} мм (довжина × ширина × товщина); усі три мають бути більші за 0.</translation>
+    </message>
+    <message>
+        <source>{0} has no material assigned.</source>
+        <translation>{0}: не призначено матеріал.</translation>
+    </message>
+    <message>
+        <source>{0} refers to material &apos;{1}&apos;, which is not in the model&apos;s material library.</source>
+        <translation>{0}: матеріалу «{1}» немає в бібліотеці.</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm thick but its material &apos;{2}&apos; is {3} mm thick.</source>
+        <translation>{0}: товщина {1} мм, а матеріалу «{2}» — {3} мм.</translation>
+    </message>
+    <message>
+        <source>{0} measures only {1} x {2} mm; parts below {3} mm in length or width cannot be machined safely.</source>
+        <translation>{0}: розмір лише {1} × {2} мм; деталі менші за {3} мм за довжиною чи шириною небезпечно обробляти.</translation>
+    </message>
+    <message>
+        <source>Edge band &apos;{0}&apos; has a pre-milling allowance of {1} mm per edge, more than {2} mm; every blank with this band is cut larger by it, so check the setting of the edgebander.</source>
+        <translation>Припуск на прифугування крайки «{0}» — {1} мм на торець, понад {2} мм; на стільки більшою пиляється кожна заготовка, тож перевірте налаштування кромкувального верстата.</translation>
+    </message>
+    <message>
+        <source>{0} {1} refers to edge band &apos;{2}&apos;, which is not in the model&apos;s edge band library; the edge would stay raw.</source>
+        <translation>{0} {1}: крайки «{2}» немає в бібліотеці; торець лишиться без крайки.</translation>
+    </message>
+    <message>
+        <source>{0} {1}: edge band &apos;{2}&apos; is {3} mm wide but the board is {4} mm thick.</source>
+        <translation>{0} {1}: крайка «{2}» завширшки {3} мм, а плита завтовшки {4} мм.</translation>
+    </message>
+    <message>
+        <source>{0} {1}: edge band &apos;{2}&apos; is {3} mm thick, more than {4} % of the {5} mm.</source>
+        <translation>{0} {1}: крайка «{2}» завтовшки {3} мм — понад {4} % від {5} мм.</translation>
+    </message>
+    <message>
+        <source>{0} has a cut size of {1} x {2} mm after subtracting its edge bands from the finished size {3} x {4} mm.</source>
+        <translation>{0}: після віднімання крайки від готового розміру {3} × {4} мм розмір розпилу — {1} × {2} мм.</translation>
+    </message>
+    <message>
+        <source>Assembly &apos;{0}&apos; contains no parts.</source>
+        <translation>Виріб «{0}» не має деталей.</translation>
+    </message>
+    <message>
+        <source>Part &apos;{0}&apos; in {1} has no name; labels and reports will show its id.</source>
+        <translation>Деталь «{0}» ({1}) не має назви; на етикетках і у звітах буде її код.</translation>
+    </message>
+    <message>
+        <source>Material &apos;{0}&apos; has no usable sheet size ({1} x {2} mm); cutting plans and sheet-fit checks need a positive length and width.</source>
+        <translation>Матеріал «{0}» не має правильного розміру листа ({1} × {2} мм); для розкрою потрібні довжина й ширина, більші за 0.</translation>
+    </message>
+    <message>
+        <source>Material &apos;{0}&apos; has a thickness of {1} mm; it must be greater than 0.</source>
+        <translation>Товщина матеріалу «{0}» — {1} мм; має бути більша за 0.</translation>
+    </message>
+    <message>
+        <source>Material &apos;{0}&apos; has no cost per sheet; cost reports will exclude it.</source>
+        <translation>Матеріал «{0}» не має ціни за лист; у звітах про вартість його не буде.</translation>
+    </message>
+    <message>
+        <source>{0} of {1} overlaps {2} of {3} by {4} mm along {5} (project frame; checked with bounding boxes: the section shape and mitred ends are not considered, so the real parts may be clear).</source>
+        <translation>{0} ({1}) накладається на {2} ({3}) на {4} мм уздовж {5} (перевірено за габаритами, без форми перерізу й скосів, тож насправді деталі можуть не торкатися).</translation>
+    </message>
+    <message>
+        <source>{0} {1} is not strictly inside the outline (it touches, crosses or lies outside it); cut-outs are through openings surrounded by material.</source>
+        <translation>{0}: {1} не лежить повністю всередині контуру (торкається, перетинає або виходить за нього); виріз має бути оточений матеріалом.</translation>
+    </message>
+    <message>
+        <source>{0} {1} and {2} touch or overlap; merge them into one cut-out.</source>
+        <translation>{0}: {1} і {2} торкаються або накладаються; об&apos;єднайте їх в один виріз.</translation>
+    </message>
+    <message>
+        <source>{0} refers to edge band &apos;{1}&apos;, which is not in the model&apos;s edge band library; the edge would stay raw.</source>
+        <translation>{0}: крайки «{1}» немає в бібліотеці; торець лишиться без крайки.</translation>
+    </message>
+    <message>
+        <source>{0}: edge band &apos;{1}&apos; is {2} mm wide but the board is {3} mm thick.</source>
+        <translation>{0}: крайка «{1}» завширшки {2} мм, а плита завтовшки {3} мм.</translation>
+    </message>
+    <message>
+        <source>{0} {1}; it must lie completely inside the material of the part.</source>
+        <translation>{0} {1}; має повністю лежати в матеріалі деталі.</translation>
+    </message>
+    <message>
+        <source>{0} has a non-positive diameter of {1} mm.</source>
+        <translation>{0}: діаметр {1} мм має бути більший за 0.</translation>
+    </message>
+    <message>
+        <source>{0} has a non-positive depth of {1} mm and is not marked as through.</source>
+        <translation>{0}: глибина {1} мм має бути більша за 0 (або отвір має бути наскрізним).</translation>
+    </message>
+    <message>
+        <source>{0} lies outside the face, which spans u 0..{1} mm and v 0..{2} mm.</source>
+        <translation>{0} виходить за поверхню (0…{1} × 0…{2} мм).</translation>
+    </message>
+    <message>
+        <source>{0} has diameter {1} mm and does not fit inside the panel thickness of {2} mm (hole spans v {3}..{4} mm).</source>
+        <translation>{0}: діаметр {1} мм не вміщується в товщину панелі {2} мм (отвір займає {3}…{4} мм).</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm off the centre of the {2} mm panel thickness (centre is at v = {3} mm).</source>
+        <translation>{0} зміщено на {1} мм від середини товщини панелі {2} мм (середина — {3} мм).</translation>
+    </message>
+    <message>
+        <source>{0} lies {1}; it must lie in the material of the part.</source>
+        <translation>{0} лежить поза матеріалом деталі.</translation>
+    </message>
+    <message>
+        <source>{0} with diameter {1} mm breaks out of {2} by {3} mm.</source>
+        <translation>{0} діаметром {1} мм виходить за край на {3} мм ({2}).</translation>
+    </message>
+    <message>
+        <source>{0} with diameter {1} mm leaves only {2} mm of material to {3} (minimum {4} mm).</source>
+        <translation>{0} діаметром {1} мм залишає лише {2} мм матеріалу ({3}; щонайменше {4} мм).</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm deep but the panel is only {2} mm {3}</source>
+        <translation>{0}: глибина {1} мм, а панель має лише {2} мм.</translation>
+    </message>
+    <message>
+        <source>{0} must have positive width, depth and length (width {1} mm, depth {2} mm, length {3} mm).</source>
+        <translation>{0}: ширина, глибина й довжина мають бути більші за 0 (ширина {1}, глибина {2}, довжина {3} мм).</translation>
+    </message>
+    <message>
+        <source>{0} with width {1} mm extends beyond the face, which spans u 0..{2} mm and v 0..{3} mm.</source>
+        <translation>{0} завширшки {1} мм виходить за поверхню (0…{2} × 0…{3} мм).</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm deep but only {2} mm of material lies behind that face; the groove would cut the panel apart.</source>
+        <translation>{0}: глибина {1} мм, а матеріалу за поверхнею лише {2} мм; паз розрізав би панель.</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm deep but only {2} mm of material lies behind that face.</source>
+        <translation>{0}: глибина {1} мм, а матеріалу за поверхнею лише {2} мм.</translation>
+    </message>
+    <message>
+        <source>Holes {0} and {1} of &apos;{2}&apos; intersect inside the panel ({3} x {4} x {5} mm).</source>
+        <translation>Отвори {0} і {1} деталі «{2}» перетинаються всередині панелі ({3} × {4} × {5} мм).</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos; refers to undefined parameter &apos;{1}&apos; in expression &apos;{2}&apos;.</source>
+        <translation>Параметр «{0}»: у виразі «{2}» використано невідомий параметр «{1}».</translation>
+    </message>
+    <message>
+        <source>Cyclic dependency: {0} (each parameter depends on the next); parameter &apos;{1}&apos; is defined as &apos;{2}&apos;.</source>
+        <translation>Параметри залежать один від одного по колу: {0}; параметр «{1}» задано як «{2}».</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos; must be a whole number but its value is {1}.</source>
+        <translation>Параметр «{0}» має бути цілим числом, а його значення {1}.</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos; = {1} is below its lower bound {2}.</source>
+        <translation>Параметр «{0}» = {1} менший за найменше допустиме значення {2}.</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos; = {1} is above its upper bound {2}.</source>
+        <translation>Параметр «{0}» = {1} більший за найбільше допустиме значення {2}.</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos; (&apos;{1}&apos;) cannot be evaluated: {2}.</source>
+        <translation>Параметр «{0}» («{1}») не вдалося обчислити: {2}.</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos; is not defined.</source>
+        <translation>Параметра «{0}» немає.</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos; is already defined.</source>
+        <translation>Параметр «{0}» уже є.</translation>
+    </message>
+    <message>
+        <source>Parse error at position {0} in &apos;{1}&apos;: expected {2} but found {3}.</source>
+        <translation>Помилка у виразі «{1}», позиція {0}: далі очікувалося число, параметр, функція або знак, а стоїть {3|end of expression=кінець виразу}.</translation>
+    </message>
+    <message>
+        <source>division by zero in {0} (divisor {1} = 0)</source>
+        <translation>ділення на нуль у {0} (дільник {1} = 0)</translation>
+    </message>
+    <message>
+        <source>Inner width must be positive: width {0} mm minus two {1} mm sides leaves {2} mm</source>
+        <translation>Внутрішня ширина має бути більша за 0: ширина {0} мм мінус дві боковини по {1} мм дає {2} мм</translation>
+    </message>
+    <message>
+        <source>Inner height must be positive: height {0} mm leaves {1} mm between the bottom and top panels ({2} mm each, carcass starting at {3} mm)</source>
+        <translation>Внутрішня висота має бути більша за 0: за висоти {0} мм між дном і кришкою (по {2} мм) лишається {1} мм, корпус починається на {3} мм</translation>
+    </message>
+    <message>
+        <source>Interior depth must be positive: depth {0} mm leaves {1} mm in front of the back panel</source>
+        <translation>Внутрішня глибина має бути більша за 0: за глибини {0} мм перед задньою стінкою лишається {1} мм</translation>
+    </message>
+    <message>
+        <source>Shelf setback {0} mm must be smaller than the interior depth {1} mm (shelf depth would be {2} mm)</source>
+        <translation>Відступ полиці {0} мм має бути менший за внутрішню глибину {1} мм (глибина полиці була б {2} мм)</translation>
+    </message>
+    <message>
+        <source>Back inset {0} mm leaves a back panel of {1} x {2} mm</source>
+        <translation>З відступом {0} мм задня стінка була б {1} × {2} мм</translation>
+    </message>
+    <message>
+        <source>Groove depth {0} mm must be less than the board thickness {1} mm and more than the groove clearance {2} mm</source>
+        <translation>Глибина паза {0} мм має бути менша за товщину плити {1} мм і більша за зазор у пазу {2} мм</translation>
+    </message>
+    <message>
+        <source>Two stretcher rails of {0} mm do not fit into the depth {1} mm</source>
+        <translation>Дві царги по {0} мм не вміщуються в глибину {1} мм</translation>
+    </message>
+    <message>
+        <source>Plinth panel needs a height above 0 (is {0} mm) and setback {1} mm plus {2} mm within the depth {3} mm</source>
+        <translation>Висота цоколя має бути більша за 0 (зараз {0} мм), а заглиблення {1} мм плюс {2} мм — у межах глибини {3} мм</translation>
+    </message>
+    <message>
+        <source>Feet need a plinth height above 0 (is {0} mm)</source>
+        <translation>Для ніжок висота цоколя має бути більша за 0 (зараз {0} мм)</translation>
+    </message>
+    <message>
+        <source>Stretcher rails (top &apos;Rails&apos;) sit between the sides: set the top joint to &apos;BetweenSides&apos; or use a full top panel.</source>
+        <translation>Царги стоять між боковинами: виберіть для верху з&apos;єднання «Між боковинами» або суцільну кришку.</translation>
+    </message>
+    <message>
+        <source>Plinth &apos;SidesToFloor&apos; needs the bottom between the sides: set the bottom joint to &apos;BetweenSides&apos; or choose plinth &apos;Feet&apos; or &apos;None&apos;.</source>
+        <translation>Цоколь «Боковини до підлоги» потребує дна між боковинами: виберіть для дна «Між боковинами» або цоколь «Ніжки» чи «Немає».</translation>
+    </message>
+    <message>
+        <source>Cabinet &apos;{0}&apos; has no parameter &apos;{1}&apos;.</source>
+        <translation>Шафа «{0}» не має параметра «{1}».</translation>
+    </message>
+    <message>
+        <source>The expression for parameter &apos;{0}&apos; is empty; use setParameter for a constant.</source>
+        <translation>Вираз параметра «{0}» порожній.</translation>
+    </message>
+    <message>
+        <source>{0} is already split ({1}); split one of its children instead.</source>
+        <translation>{0} уже поділена ({1}); діліть одну з її частин.</translation>
+    </message>
+    <message>
+        <source>{0}: a split needs a direction (Vertical or Horizontal) and at least 2 child sizes (got {1}).</source>
+        <translation>{0}: для поділу потрібні напрямок і щонайменше 2 частини (вказано {1}).</translation>
+    </message>
+    <message>
+        <source>The root section always fills the cabinet interior; only child sections have a size.</source>
+        <translation>Коренева секція завжди заповнює весь об&apos;єм шафи; розмір мають лише вкладені секції.</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm high; {2} shelves of {3} mm need more than {4} mm. Reduce the shelf count.</source>
+        <translation>{0}: висота {1} мм; {2} полиць по {3} мм потребують понад {4} мм. Зменште кількість полиць.</translation>
+    </message>
+    <message>
+        <source>{0}: the fixed sizes add up to {1} mm but only {2} mm are available ({3} mm too much).</source>
+        <translation>{0}: фіксовані розміри разом {1} мм, а є лише {2} мм ({3} мм забагато).</translation>
+    </message>
+    <message>
+        <source>{0}: the fixed sizes add up to {1} mm but only {2} mm are available, leaving {3} mm for the proportional entries. Reduce the fixed sizes or enlarge the cabinet.</source>
+        <translation>{0}: фіксовані розміри разом {1} мм, а є лише {2} мм; на пропорційні частини лишається {3} мм. Зменште фіксовані розміри або збільште шафу.</translation>
+    </message>
+    <message>
+        <source>{0}: the fixed sizes add up to {1} mm, leaving {2} mm of the available {3} mm unassigned. Make one entry proportional (Weight) to absorb the rest.</source>
+        <translation>{0}: фіксовані розміри разом {1} мм; {2} мм із {3} мм не розподілено. Зробіть одну частину пропорційною.</translation>
+    </message>
+    <message>
+        <source>{0}: the dividers alone need {1} mm; nothing is left for the child sections.</source>
+        <translation>{0}: самі лише перегородки потребують {1} мм; для секцій місця не лишається.</translation>
+    </message>
+    <message>
+        <source>{0} has a front, but an enclosing section already has one covering it. Remove one of the two fronts.</source>
+        <translation>{0} має фасад, але зовнішня секція вже закрита своїм фасадом. Приберіть один із двох.</translation>
+    </message>
+    <message>
+        <source>{0} is split by dividers and cannot take an inset front (it would collide with the dividers). Put inset fronts on the leaf sections or use a Full / Half overlay.</source>
+        <translation>{0} поділена перегородками, тож вкладний фасад у них упреться. Поставте вкладні фасади на окремі секції або виберіть накладний.</translation>
+    </message>
+    <message>
+        <source>{0} has {1} sliding doors; use {2} to {3}.</source>
+        <translation>{0}: розсувних дверей {1}; може бути від {2} до {3}.</translation>
+    </message>
+    <message>
+        <source>{0} has a hanging rail and {1}; a section takes either a hanging rail or shelves. Split it horizontally to combine both.</source>
+        <translation>{0}: у секції може бути або штанга, або полиці. Щоб поєднати, поділіть її горизонтально.</translation>
+    </message>
+    <message>
+        <source>{0} has inner drawers and {1}; a section with inner drawers holds nothing else. Split it horizontally to combine both.</source>
+        <translation>{0}: секція з внутрішніми шухлядами не вміщує нічого іншого. Щоб поєднати, поділіть її горизонтально.</translation>
+    </message>
+    <message>
+        <source>{0} has inner drawers but no door in front of it; inner drawers stand behind a Door or DoorPair (or SlidingDoors). For drawers without a door use a DrawerStack front.</source>
+        <translation>{0} має внутрішні шухляди, але без дверей перед ними; вони стоять за дверима. Для шухляд без дверей виберіть фасади шухляд.</translation>
+    </message>
+    <message>
+        <source>{0}: the front would measure {1} x {2} mm; the opening is too small for the configured gaps.</source>
+        <translation>{0}: фасад мав би розмір {1} × {2} мм; отвір замалий для заданих зазорів.</translation>
+    </message>
+    <message>
+        <source>{0}: an inset front of {1} mm needs a shelf setback of at least {2} mm (is {3} mm), otherwise it collides with the shelves.</source>
+        <translation>{0}: для вкладного фасаду {1} мм відступ полиць має бути щонайменше {2} мм (зараз {3} мм), інакше він упреться в полиці.</translation>
+    </message>
+    <message>
+        <source>{0}: the gaps alone need {1} mm.</source>
+        <translation>{0}: самі лише зазори потребують {1} мм.</translation>
+    </message>
+    <message>
+        <source>{0}: a pair of doors with a {1} mm gap does not fit into a front width of {2} mm.</source>
+        <translation>{0}: двоє дверей із зазором {1} мм не вміщуються в ширину фасаду {2} мм.</translation>
+    </message>
+    <message>
+        <source>{0}: a flap is hinged to the panel above it, but the section is closed by {1} stretcher rails; use a full top panel or place the flap below a fixed shelf.</source>
+        <translation>{0}: відкидний фасад кріпиться до панелі над ним, а секцію зверху закривають лише царги; виберіть суцільну кришку або розмістіть фасад під нерухомою полицею.</translation>
+    </message>
+    <message>
+        <source>the box would be {0} mm high (front {1} to {2}, opening {3} to {4}, clearances {5} + {6} mm) but drawer slide &apos;{7}&apos; needs at least {8} mm. Make the drawer front higher.</source>
+        <translation>висота короба була б {0} мм, а напрямній «{7}» потрібно щонайменше {8} мм. Зробіть фасад шухляди вищим.</translation>
+    </message>
+    <message>
+        <source>the corner joints need the zone above {0} mm (groove top + clearance + fastener radius) but the box sides are only {1} mm high. Make the drawer front higher or set the box joint to None.</source>
+        <translation>для кутових з&apos;єднань потрібна зона вище {0} мм, а боковини короба заввишки лише {1} мм. Зробіть фасад вищим або вимкніть кріплення короба.</translation>
+    </message>
+    <message>
+        <source>The {0} &apos;{1}&apos; selected for cabinet &apos;{2}&apos; is not in the hardware library.</source>
+        <translation>Фурнітури «{1}», вибраної для шафи «{2}», немає в бібліотеці ({0}).</translation>
+    </message>
+    <message>
+        <source>An intermediate hinge of &apos;{0}&apos; could not be moved at least {1} mm away from a shelf; check the hinge and shelf positions.</source>
+        <translation>Середню завісу «{0}» не вдалося відсунути хоча б на {1} мм від полиці; перевірте положення завіс і полиць.</translation>
+    </message>
+    <message>
+        <source>Hardware &apos;{0}&apos; was not placed: {1}</source>
+        <translation>Фурнітуру «{0}» не встановлено: {1}</translation>
+    </message>
+    <message>
+        <source>The shelf pins of &apos;{0}&apos; ({1}) were not drilled: {2}. The shelf has no supports; move it (fewer shelves or a taller section) or use another joint fastener.</source>
+        <translation>Отвори під полицетримачі «{0}» ({1}) не просвердлено: {2}. Полиця не має опор; пересуньте її (менше полиць або вища секція) чи візьміть інше кріплення.</translation>
+    </message>
+    <message>
+        <source>Plinth height {0} mm is outside the adjustment range {1}..{2} mm of foot &apos;{3}&apos;.</source>
+        <translation>Висота цоколя {0} мм виходить за межі регулювання ніжки «{3}» ({1}…{2} мм).</translation>
+    </message>
+    <message>
+        <source>Front {0} is half overlay but the half-overlay hinge &apos;{1}&apos; is not in the hardware library; the full-overlay hinge &apos;{2}&apos; was used.</source>
+        <translation>Фасад {0} напівнакладний, але завіси «{1}» немає в бібліотеці; використано накладну «{2}».</translation>
+    </message>
+    <message>
+        <source>Front {0} is inset but the inset hinge &apos;{1}&apos; is not in the hardware library, so no hinges were placed.</source>
+        <translation>Фасад {0} вкладний, але завіси «{1}» немає в бібліотеці, тож завіси не встановлено.</translation>
+    </message>
+    <message>
+        <source>Part &apos;{0}&apos; ({1}) is overridden with material &apos;{2}&apos; of {3} mm, but the cabinet is constructed for {4} mm at this position; the part keeps {5} mm.</source>
+        <translation>Для деталі «{0}» ({1}) вибрано матеріал «{2}» {3} мм, але шафу розраховано на {4} мм; деталь лишається {5} мм.</translation>
+    </message>
+    <message>
+        <source>Edge band &apos;{0}&apos; for edge {1} of part &apos;{2}&apos; ({3}) is not in the edge band library; the edge is left raw.</source>
+        <translation>Крайки «{0}» для торця {1} деталі «{2}» ({3}) немає в бібліотеці; торець лишиться без крайки.</translation>
+    </message>
+    <message>
+        <source>Edge band &apos;{0}&apos; for edge {1} of panel &apos;{2}&apos; is not in the edge band library; the edge is left raw.</source>
+        <translation>Крайки «{0}» для торця {1} панелі «{2}» немає в бібліотеці; торець лишиться без крайки.</translation>
+    </message>
+    <message>
+        <source>Cabinet &apos;{0}&apos; has no {1} material assigned.</source>
+        <translation>Для шафи «{0}» не призначено матеріал ({1|carcass=корпус|back=задня стінка|front=фасад}).</translation>
+    </message>
+    <message>
+        <source>The {0} material &apos;{1}&apos; of cabinet &apos;{2}&apos; is not in the material library.</source>
+        <translation>Матеріалу «{1}» шафи «{2}» ({0|carcass=корпус|back=задня стінка|front=фасад}) немає в бібліотеці.</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos; is fixed by the user at {1} mm but the {2} material &apos;{3}&apos; is {4} mm thick. Reset the parameter to follow the material, or assign a matching material.</source>
+        <translation>Параметр «{0}» закріплено на {1} мм, а матеріал «{3}» завтовшки {4} мм. Скиньте параметр, щоб він ішов за матеріалом, або виберіть відповідний матеріал.</translation>
+    </message>
+    <message>
+        <source>length and width must be greater than 0 (are {0} x {1} mm).</source>
+        <translation>довжина й ширина мають бути більші за 0 (зараз {0} × {1} мм).</translation>
+    </message>
+    <message>
+        <source>material &apos;{0}&apos; is not in the material library.</source>
+        <translation>матеріалу «{0}» немає в бібліотеці.</translation>
+    </message>
+    <message>
+        <source>{0} and {1} interpenetrate by {2} x {3} x {4} mm (x {5}..{6}, y {7}..{8}, z {9}..{10})</source>
+        <translation>{0} і {1} заходять одна в одну на {2} × {3} × {4} мм (x {5}…{6}, y {7}…{8}, z {9}…{10})</translation>
+    </message>
+    <message>
+        <source>{0} leaves {1} mm clear height under the top; the rule of thumb for seated work is at least {2} mm.</source>
+        <translation>{0}: під стільницею {1} мм вільної висоти; для роботи сидячи бажано щонайменше {2} мм.</translation>
+    </message>
+    <message>
+        <source>{0} leaves {1} mm clear width for the knees between its supports; the rule of thumb is at least {2} mm.</source>
+        <translation>{0}: між опорами {1} мм вільної ширини для колін; бажано щонайменше {2} мм.</translation>
+    </message>
+    <message>
+        <source>Constraint &apos;{0}&apos; violated: {1} ({2} is false; {3}).</source>
+        <translation>Недопустимі розміри. {1}.</translation>
+    </message>
+    <message>
+        <source>Constraint &apos;{0}&apos; violated: {1} ({2} is false; {3}). ({4} more violation(s), see diagnostics.)</source>
+        <translation>Недопустимі розміри. {1}. (Є ще порушення: {4}, див. «Діагностику».)</translation>
+    </message>
+    <message>
+        <source>Constraint &apos;{0}&apos; violated: ({1} is false; {2}).</source>
+        <translation>Умову «{0}» порушено: {1} ({2}).</translation>
+    </message>
+    <message>
+        <source>Constraint &apos;{0}&apos; violated: ({1} is false; {2}). ({3} more violation(s), see diagnostics.)</source>
+        <translation>Умову «{0}» порушено: {1} ({2}). (Є ще порушення: {3}, див. «Діагностику».)</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos;: {1}</source>
+        <translation>Параметр «{0}»: {1}</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos;: the expression is empty; use setValue for a constant.</source>
+        <translation>Параметр «{0}»: вираз порожній.</translation>
+    </message>
+    <message>
+        <source>{0} is split into {1} child sections; the limit is {2}.</source>
+        <translation>{0}: поділено на {1} частин; можна щонайбільше {2}.</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm wide; with a ventilation end margin of {2} mm on each side no opening remains. Reduce the margin.</source>
+        <translation>{0}: ширина {1} мм; з відступом {2} мм з кожного боку для вентиляції отвору не лишається. Зменште відступ.</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm high; a back cut-out of {2} mm at {3} mm below the top does not fit.</source>
+        <translation>{0}: висота {1} мм; виріз {2} мм у задній стінці за {3} мм від верху не вміщується.</translation>
+    </message>
+    <message>
+        <source>{0} asks for a ventilation cut-out in the back panel, but the cabinet has no back panel; the rear of the niche is open and no cut-out is made.</source>
+        <translation>{0}: задано вентиляційний виріз у задній стінці, але задньої стінки немає; ніша ззаду відкрита, виріз не робиться.</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm wide; its end panels of {2} mm leave no gap. Enlarge the width.</source>
+        <translation>{0}: ширина {1} мм; бокові панелі {2} мм не лишають проміжку. Збільште ширину.</translation>
+    </message>
+    <message>
+        <source>{0} leaves a gap of {1} mm between its end panels / neighbours, but the parameter &apos;{2}&apos; is {3} mm. Adjust the width (or the end panels) so that the gap matches.</source>
+        <translation>{0}: між боковими панелями / сусідами лишається {1} мм, а параметр «{2}» — {3} мм. Узгодьте ширину або бокові панелі.</translation>
+    </message>
+    <message>
+        <source>{0}: the decor front would measure {1} x {2} mm; the gap is too small for the configured front gaps.</source>
+        <translation>{0}: декоративний фасад мав би розмір {1} × {2} мм; проміжок замалий для заданих зазорів.</translation>
+    </message>
+    <message>
+        <source>The foot &apos;{0}&apos; selected for cabinet &apos;{1}&apos; is not in the hardware library; no feet were added.</source>
+        <translation>Ніжки «{0}», вибраної для шафи «{1}», немає в бібліотеці; ніжки не додано.</translation>
+    </message>
+    <message>
+        <source>Blind corner cabinet &apos;{0}&apos;</source>
+        <translation>Кутова шафа з глухою частиною «{0}»</translation>
+    </message>
+    <message>
+        <source>Blind corner cabinet &apos;{0}&apos; (width {1} mm, blind_width {2} mm, front gap {3} mm)</source>
+        <translation>Кутова шафа з глухою частиною «{0}» (ширина {1} мм, глуха частина {2} мм, зазор {3} мм)</translation>
+    </message>
+    <message>
+        <source>L-shaped corner cabinet &apos;{0}&apos;</source>
+        <translation>Г-подібна кутова шафа «{0}»</translation>
+    </message>
+    <message>
+        <source>L-shaped corner cabinet &apos;{0}&apos;: {1}</source>
+        <translation>Г-подібна кутова шафа «{0}»: {1}</translation>
+    </message>
+    <message>
+        <source>{0} needs a single door (front kind Door) on the root section; the blind panel takes the rest of the front.</source>
+        <translation>{0} потребує одних дверей на всю секцію; решту фасаду займає глуха панель.</translation>
+    </message>
+    <message>
+        <source>{0} supports only BetweenSides top and bottom joints (the L-shaped panels sit between the two end sides).</source>
+        <translation>{0}: кришка й дно можуть стояти лише між боковинами.</translation>
+    </message>
+    <message>
+        <source>{0} needs a full top panel (TopKind Panel); stretcher rails are not supported.</source>
+        <translation>{0} потребує суцільної кришки; царги не підтримуються.</translation>
+    </message>
+    <message>
+        <source>{0} supports only an Overlay back (two panels on the wall sides) or no back; &apos;{1}&apos; is not supported.</source>
+        <translation>{0}: задня стінка може бути лише накладною або її може не бути; «{1}» не підтримується.</translation>
+    </message>
+    <message>
+        <source>{0} supports no plinth or SidesToFloor (two plinth panels); feet are not supported.</source>
+        <translation>{0}: або без цоколя, або з боковинами до підлоги; ніжки не підтримуються.</translation>
+    </message>
+    <message>
+        <source>{0} cannot take dividers; its root section must be a leaf (shelf count only).</source>
+        <translation>{0} не може мати перегородок, лише полиці.</translation>
+    </message>
+    <message>
+        <source>{0} takes either no front or a Full-overlay DoorPair (one door per leg); front kind &apos;{1}&apos; with overlay &apos;{2}&apos; is not supported.</source>
+        <translation>{0}: або без фасаду, або накладна пара дверей (по одних на крило); «{1}» з накладанням «{2}» не підтримується.</translation>
+    </message>
+    <message>
+        <source>{0}: the blind panel would be {1} mm wide; it must be at least {2} mm. Increase blind_width.</source>
+        <translation>{0}: глуха панель мала б ширину {1} мм; потрібно щонайменше {2} мм. Збільште blind_width.</translation>
+    </message>
+    <message>
+        <source>{0}: the door would be {1} mm wide; a blind corner door must be {2} to {3} mm wide. Change width or blind_width.</source>
+        <translation>{0}: двері мали б ширину {1} мм; має бути від {2} до {3} мм. Змініть ширину або blind_width.</translation>
+    </message>
+    <message>
+        <source>{0} would be {1} mm wide ({2}); corner doors must be {3} to {4} mm wide.</source>
+        <translation>{0}: ширина була б {1} мм; кутові двері мають бути від {3} до {4} мм.</translation>
+    </message>
+    <message>
+        <source>corner_depth_b {0} mm must be more than the board thickness {1} mm and less than width {2} mm minus the end side ({3} mm).</source>
+        <translation>глибина другого крила {0} мм має бути більша за товщину плити {1} мм і менша за ширину {2} мм без боковини ({3} мм).</translation>
+    </message>
+    <message>
+        <source>corner_width_b {0} mm must exceed depth {1} mm plus the end side {2} mm, otherwise leg B has no opening.</source>
+        <translation>довжина другого крила {0} мм має бути більша за глибину {1} мм разом із боковиною {2} мм, інакше отвору в ньому немає.</translation>
+    </message>
+    <message>
+        <source>the interior is {0} mm high; {1} shelves of {2} mm do not fit. Reduce the shelf count.</source>
+        <translation>внутрішня висота {0} мм; {1} полиць по {2} мм не вміщуються. Зменште кількість полиць.</translation>
+    </message>
+    <message>
+        <source>shelf setback {0} mm leaves no L-shaped shelf.</source>
+        <translation>відступ полиці {0} мм не лишає місця для Г-подібної полиці.</translation>
+    </message>
+    <message>
+        <source>{0} has a {1} of {2} mm; desks and tables must be {3} .. {4} mm.</source>
+        <translation>{0}: {1|width=ширина|height=висота|depth=глибина} {2} мм; для столів має бути від {3} до {4} мм.</translation>
+    </message>
+    <message>
+        <source>{0}: the front corner radius is {1} mm; it must be at least 0 and less than {2} mm (half the smaller top dimension).</source>
+        <translation>{0}: радіус передніх кутів {1} мм; має бути від 0 і менший за {2} мм (половина меншого розміру стільниці).</translation>
+    </message>
+    <message>
+        <source>{0} stands on legs but asks for a modesty panel; a modesty panel is fixed to end panels. Switch the modesty panel off or use end panels.</source>
+        <translation>{0} стоїть на ніжках, а передня царга кріпиться до бокових опор. Вимкніть царгу або виберіть бокові опори.</translation>
+    </message>
+    <message>
+        <source>{0} stands on legs but has a drawer pedestal; the pedestal is supported only between end panels. Remove the pedestal or use end panels.</source>
+        <translation>{0} стоїть на ніжках, а тумба з шухлядами можлива лише між боковими опорами. Приберіть тумбу або виберіть бокові опори.</translation>
+    </message>
+    <message>
+        <source>{0}: the modesty panel height is {1} mm; it must be greater than 0 and at most the clear height under the top ({2} mm).</source>
+        <translation>{0}: висота передньої царги {1} мм; має бути більша за 0 і не більша за висоту під стільницею ({2} мм).</translation>
+    </message>
+    <message>
+        <source>{0}: the drawer pedestal has {1} drawers; allowed are 1 .. {2}.</source>
+        <translation>{0}: у тумбі {1} шухляд; може бути від 1 до {2}.</translation>
+    </message>
+    <message>
+        <source>{0}: the drawer pedestal is {1} mm wide; it must be {2} .. {3} mm (clear width between the end panels).</source>
+        <translation>{0}: ширина тумби {1} мм; має бути від {2} до {3} мм (між боковими опорами).</translation>
+    </message>
+    <message>
+        <source>{0}: the cable slot is {1} x {2} mm; its width must be greater than 0 and its length greater than its width.</source>
+        <translation>{0}: отвір для кабелів {1} × {2} мм; ширина має бути більша за 0, а довжина — більша за ширину.</translation>
+    </message>
+    <message>
+        <source>{0}: a cable slot {1} mm wide at {2} mm from the rear edge does not fit into the top depth of {3} mm.</source>
+        <translation>{0}: отвір для кабелів завширшки {1} мм за {2} мм від заднього краю не вміщується в глибину стільниці {3} мм.</translation>
+    </message>
+    <message>
+        <source>{0}: the leg inset is {1} mm; it must be greater than 0.</source>
+        <translation>{0}: відступ ніжок {1} мм; має бути більший за 0.</translation>
+    </message>
+    <message>
+        <source>{0}: the leg plate holes are {1} mm deep but the top is only {2} mm thick.</source>
+        <translation>{0}: отвори під ніжки завглибшки {1} мм, а стільниця завтовшки лише {2} мм.</translation>
+    </message>
+    <message>
+        <source>{0}: legs with a {1} mm plate at {2} mm from the edges do not fit under a {3} x {4} mm top.</source>
+        <translation>{0}: ніжки з планкою {1} мм за {2} мм від країв не вміщуються під стільницю {3} × {4} мм.</translation>
+    </message>
+    <message>
+        <source>{0}: the front corner radius of {1} mm cuts into the leg plates (plate edge {2} mm from the edges); reduce the radius or increase the leg inset.</source>
+        <translation>{0}: радіус передніх кутів {1} мм зачіпає планки ніжок (за {2} мм від країв); зменште радіус або збільште відступ ніжок.</translation>
+    </message>
+    <message>
+        <source>{0} needs legs {1} mm long, outside the length range of &apos;{2}&apos; ({3} .. {4} mm).</source>
+        <translation>{0} потребує ніжок завдовжки {1} мм, а «{2}» бувають від {3} до {4} мм.</translation>
+    </message>
+    <message>
+        <source>{0}: the cable slot spans x {1} .. {2} mm and must stay within x {3} .. {4} mm (clear of the end panels).</source>
+        <translation>{0}: отвір для кабелів займає x {1}…{2} мм, а має бути в межах x {3}…{4} мм (поза боковими опорами).</translation>
+    </message>
+    <message>
+        <source>{0}: the cable slot overlaps the leg plate at ({1}, {2}); move or shorten the slot.</source>
+        <translation>{0}: отвір для кабелів накладається на планку ніжки ({1}, {2}); посуньте або вкоротіть його.</translation>
+    </message>
+    <message>
+        <source>Drawer box behind &apos;{0}&apos; of cabinet &apos;{1}&apos;</source>
+        <translation>Короб шухляди за «{0}» шафи «{1}»</translation>
+    </message>
+    <message>
+        <source>{0}: the drawer slide &apos;{1}&apos; is not in the hardware library.</source>
+        <translation>{0}: напрямної «{1}» немає в бібліотеці.</translation>
+    </message>
+    <message>
+        <source>{0}: the {1} material &apos;{2}&apos; is not in the material library.</source>
+        <translation>{0}: матеріалу «{2}» немає в бібліотеці.</translation>
+    </message>
+    <message>
+        <source>the drawer slide &apos;{0}&apos; is not in the hardware library.</source>
+        <translation>напрямної «{0}» немає в бібліотеці.</translation>
+    </message>
+    <message>
+        <source>the section is {0} mm wide; the packers ({1} x {2} mm) leave no room for a drawer.</source>
+        <translation>ширина секції {0} мм; проставки ({1} × {2} мм) не лишають місця для шухляди.</translation>
+    </message>
+    <message>
+        <source>{0}: a facia gap of {1} mm leaves no facia in the compartment of {2} x {3} mm.</source>
+        <translation>{0}: зазор {1} мм не лишає місця для фасаду шухляди у відсіку {2} × {3} мм.</translation>
+    </message>
+    <message>
+        <source>{0} is split into child sections and cannot hold inner drawers itself; put them into a leaf section.</source>
+        <translation>{0} поділена на частини; внутрішні шухляди ставте в одну з них.</translation>
+    </message>
+    <message>
+        <source>{0} has inner drawers behind a flap; a lift-up flap and its lift mechanisms leave no room to pull drawers out. Use a Door or DoorPair.</source>
+        <translation>{0}: за відкидним фасадом внутрішні шухляди не висунути. Виберіть двері.</translation>
+    </message>
+    <message>
+        <source>{0} has inner drawers behind a drawer stack; a drawer stack already has its own boxes (FrontSpec::drawerBox). Use a Door or DoorPair in front of inner drawers.</source>
+        <translation>{0}: фасади шухляд уже мають власні короби; перед внутрішніми шухлядами потрібні двері.</translation>
+    </message>
+    <message>
+        <source>{0} is an appliance niche but {1}; a niche must be an empty leaf section (the appliance stands on the panel below it).</source>
+        <translation>{0} — ніша для техніки, тож має бути порожньою і не поділеною.</translation>
+    </message>
+    <message>
+        <source>{0} is split into child sections and cannot hold a hanging rail itself; put the rail into a leaf section.</source>
+        <translation>{0} поділена на частини; штангу ставте в одну з них.</translation>
+    </message>
+    <message>
+        <source>{0} has a hanging rail and a front of kind {1}; a hanging rail needs an open section or one behind a Door, DoorPair or SlidingDoors front.</source>
+        <translation>{0}: штанга може бути лише у відкритій секції або за дверима.</translation>
+    </message>
+    <message>
+        <source>{0} has a hanging rail {1} mm below the section top; the height must be a positive length.</source>
+        <translation>{0}: відстань штанги від верху {1} мм; має бути більша за 0.</translation>
+    </message>
+    <message>
+        <source>{0} is split and cannot hold adjustable shelves itself (shelf count {1}); put the shelves into its child sections.</source>
+        <translation>{0} поділена на частини; полиці ставте в них.</translation>
+    </message>
+    <message>
+        <source>{0}: sliding door tracks are screwed under the panel above and onto the panel below the opening, but the section is closed by {1} panel(s) above; use a full top panel.</source>
+        <translation>{0}: напрямні розсувних дверей кріпляться до панелей над і під отвором; виберіть суцільну кришку.</translation>
+    </message>
+    <message>
+        <source>{0}: the sliding door system &apos;{1}&apos; is not in the hardware library.</source>
+        <translation>{0}: системи розсувних дверей «{1}» немає в бібліотеці.</translation>
+    </message>
+    <message>
+        <source>{0}: the weight must be greater than 0 (is {1}).</source>
+        <translation>{0}: частка має бути більша за 0 (зараз {1}).</translation>
+    </message>
+    <message>
+        <source>{0}: the size must be greater than 0 mm (is {1} mm).</source>
+        <translation>{0}: розмір має бути більший за 0 мм (зараз {1} мм).</translation>
+    </message>
+    <message>
+        <source>{0}: the size is {1} mm; sizes are limited to {2} mm.</source>
+        <translation>{0}: розмір {1} мм; можна щонайбільше {2} мм.</translation>
+    </message>
+    <message>
+        <source>{0}: size expression &apos;{1}&apos; cannot be evaluated: {2}</source>
+        <translation>{0}: вираз розміру «{1}» не вдалося обчислити: {2}</translation>
+    </message>
+    <message>
+        <source>Cabinet &apos;{0}&apos; generates {1} parts; the limit is {2} parts per assembly.</source>
+        <translation>Шафа «{0}» складається з {1} деталей; можна щонайбільше {2}.</translation>
+    </message>
+    <message>
+        <source>Cabinet &apos;{0}&apos; cannot take the board thicknesses of its materials: {1}</source>
+        <translation>Шафа «{0}» не підходить під товщини своїх матеріалів: {1}</translation>
+    </message>
+    <message>
+        <source>Cabinet &apos;{0}&apos; has a hanging rail, but hanging rails are supported only in rectangular cabinets (not in {1}). Remove the hanging rail.</source>
+        <translation>Шафа «{0}» має штангу, але штанга можлива лише в прямокутній шафі. Приберіть її.</translation>
+    </message>
+    <message>
+        <source>Cabinet &apos;{0}&apos; has inner drawers, but inner drawers are supported only in rectangular cabinets (not in {1}). Remove the inner drawers.</source>
+        <translation>Шафа «{0}» має внутрішні шухляди, але вони можливі лише в прямокутній шафі. Приберіть їх.</translation>
+    </message>
+    <message>
+        <source>The clothes rail &apos;{0}&apos; of the hanging rail in {1} is not in the hardware library.</source>
+        <translation>Штанги «{0}» немає в бібліотеці ({1}).</translation>
+    </message>
+    <message>
+        <source>{0} cannot take its hanging rail: {1}</source>
+        <translation>{0} не може мати штангу: {1}</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a standard cabinet parameter; choose another name for a custom parameter.</source>
+        <translation>«{0}» — стандартний параметр шафи; виберіть іншу назву.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a standard cabinet parameter and cannot be removed.</source>
+        <translation>«{0}» — стандартний параметр шафи; його не можна видалити.</translation>
+    </message>
+    <message>
+        <source>Parameter &apos;{0}&apos; is pinned to {1}, but with the new construction options its standard formula is &apos;{2}&apos; (was &apos;{3}&apos;){4}. The pinned value is kept; reset the parameter to follow the new construction.</source>
+        <translation>Параметр «{0}» закріплено на {1}, а з новою конструкцією його стандартна формула «{2}» (було «{3}»). Закріплене значення лишається; скиньте параметр, щоб він ішов за конструкцією.</translation>
+    </message>
+    <message>
+        <source>Front reveal {0} mm and half the front gap {1} mm must not exceed what a {2} mm panel can carry</source>
+        <translation>Відступ фасаду {0} мм і половина зазору між фасадами {1} мм завеликі для панелі {2} мм</translation>
+    </message>
+    <message>
+        <source>Rail width {0} mm must exceed groove distance {1} mm plus groove width {2} mm so that the rear rail can carry the back groove</source>
+        <translation>Ширина царги {0} мм має бути більша за відступ паза {1} мм разом із шириною паза {2} мм, щоб у задній царзі вмістився паз</translation>
+    </message>
+    <message>
+        <source>The dimensions of &apos;{0}&apos; ({1}) are generic and have not been verified against a manufacturer data sheet; check the drilling data of the actual fitting.</source>
+        <translation>Розміри «{0}» ({1}) умовні й не звірені з даними виробника; перевірте свердління за даними справжньої фурнітури.</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm long but {2} is {3} mm thick; the screw would not reach {4}.</source>
+        <translation>{0}: довжина {1} мм, а {2} завтовшки {3} мм; шуруп не дістане до {4}.</translation>
+    </message>
+    <message>
+        <source>The {0} mm deep dowel hole for {1} leaves {2} mm of the {3} mm thick {4}; more than {5} mm must remain.</source>
+        <translation>Отвір під шкант {1} завглибшки {0} мм залишає {2} мм із {3} мм товщини ({4}); має лишитися понад {5} мм.</translation>
+    </message>
+    <message>
+        <source>The {0} mm deep hinge cup of {1} would leave {2} mm of the {3} mm thick door {4}; more than {5} mm must remain.</source>
+        <translation>Чашка завіси {1} завглибшки {0} мм залишила б {2} мм із {3} мм товщини дверей {4}; має лишитися понад {5} мм.</translation>
+    </message>
+    <message>
+        <source>The {0} mm deep mounting-plate holes of {1} would leave {2} mm of the {3} mm thick {4}; more than {5} mm must remain.</source>
+        <translation>Отвори під монтажну планку {1} завглибшки {0} мм залишили б {2} мм із {3} мм товщини ({4}); має лишитися понад {5} мм.</translation>
+    </message>
+    <message>
+        <source>The {0} mm deep hole for {1} would leave {2} mm of the {3} mm thick {4}; more than {5} mm must remain.</source>
+        <translation>Отвір під {1} завглибшки {0} мм залишив би {2} мм із {3} мм товщини ({4}); має лишитися понад {5} мм.</translation>
+    </message>
+    <message>
+        <source>The joint is {0} mm long, too short for fasteners {1} mm from both ends (needs at least {2} mm); reduce the end offset or give an explicit count of 1.</source>
+        <translation>З&apos;єднання завдовжки {0} мм закоротке для кріплень за {1} мм від обох кінців (потрібно щонайменше {2} мм); зменште відступ або задайте одне кріплення.</translation>
+    </message>
+    <message>
+        <source>The usable depth of {0} mm is too shallow for the shortest drawer slide {1}: a {2} mm slide needs {3} mm.</source>
+        <translation>Корисної глибини {0} мм замало навіть для найкоротшої напрямної {1}: напрямній {2} мм потрібно {3} мм.</translation>
+    </message>
+    <message>
+        <source>Drawer box sides of {0} mm are too thick for the undermount runner {1} (at most {2} mm); assign a thinner drawer material.</source>
+        <translation>Боковини короба {0} мм затовсті для напрямної прихованого монтажу {1} (щонайбільше {2} мм); виберіть тонший матеріал шухляд.</translation>
+    </message>
+    <message>
+        <source>An opening of {0} mm leaves a drawer box of {1} mm outer width with drawer slide {2}; that is not wider than its two {3} mm sides.</source>
+        <translation>В отворі {0} мм із напрямною {2} короб мав би ширину {1} мм — не більше за дві його боковини по {3} мм.</translation>
+    </message>
+    <message>
+        <source>The gap between {0} and {1} is {2} mm but drawer slide {3} needs {4} mm (± {5}).</source>
+        <translation>Проміжок між {0} і {1} — {2} мм, а напрямній {3} потрібно {4} мм (± {5}).</translation>
+    </message>
+    <message>
+        <source>Door {0} is {1} mm wide, too narrow for a {2} mm hinge cup centred {3} mm from its hinged edge (needs at least {4} mm).</source>
+        <translation>Двері {0} завширшки {1} мм завузькі для чашки завіси {2} мм із центром за {3} мм від краю (потрібно щонайменше {4} мм).</translation>
+    </message>
+    <message>
+        <source>Door {0} overlays {1} by {2} mm (negative: its hinged edge stays inside the opening), but hinge &apos;{3}&apos; supports an overlay of {4} .. {5} mm; choose a hinge with a matching crank.</source>
+        <translation>Двері {0} накладаються на {1} на {2} мм, а завіса «{3}» допускає {4}…{5} мм; виберіть завісу з відповідним вигином.</translation>
+    </message>
+    <message>
+        <source>Hinge offsets of {0} mm (top) and {1} mm (bottom) leave no room on a door that is {2} mm tall.</source>
+        <translation>Відступи завіс {0} мм (зверху) і {1} мм (знизу) не вміщуються на дверях заввишки {2} мм.</translation>
+    </message>
+    <message>
+        <source>The cabinet is too low for lift mechanism &apos;{0}&apos;: {1} is {2} mm tall, the mechanism needs a cabinet height of {3} .. {4} mm.</source>
+        <translation>Шафа занизька для підіймача «{0}»: {1} має висоту {2} мм, а потрібно {3}…{4} мм.</translation>
+    </message>
+    <message>
+        <source>The cabinet is too tall for lift mechanism &apos;{0}&apos;: {1} is {2} mm tall, the mechanism covers cabinet heights of {3} .. {4} mm.</source>
+        <translation>Шафа зависока для підіймача «{0}»: {1} має висоту {2} мм, а допускається {3}…{4} мм.</translation>
+    </message>
+    <message>
+        <source>The cabinet is too shallow for lift mechanism &apos;{0}&apos;: {1} is {2} mm deep, the mechanism body needs at least {3} mm.</source>
+        <translation>Шафа замілка для підіймача «{0}»: {1} має глибину {2} мм, а механізму потрібно щонайменше {3} мм.</translation>
+    </message>
+    <message>
+        <source>Flap {0} ({1} mm high, {2} kg) has a power factor of {3}; lift mechanism &apos;{4}&apos; is rated for {5} .. {6}.</source>
+        <translation>Фасад {0} (висота {1} мм, {2} кг) має коефіцієнт потужності {3}; підіймач «{4}» розрахований на {5}…{6}.</translation>
+    </message>
+    <message>
+        <source>The section is only {0} mm deep; {1} needs at least {2} mm (section_depth_min) of clear depth for coat hangers.</source>
+        <translation>Глибина секції лише {0} мм; {1}: для плічок потрібно щонайменше {2} мм.</translation>
+    </message>
+    <message>
+        <source>The section is too low for {0}: only {1} mm remain below the rail axis (section {2} mm high, rail {3} mm below its top), at least {4} mm (hanging_space_min) are needed for garments.</source>
+        <translation>Секція занизька ({0}): під штангою лишається {1} мм (висота секції {2} мм, штанга на {3} мм нижче верху), а для одягу потрібно щонайменше {4} мм.</translation>
+    </message>
+    <message>
+        <source>The cabinet is too shallow for {0}: behind the tracks ({1} mm) only {2} mm of the {3} mm interior depth remain; at least {4} mm are needed (depth {5} mm or more).</source>
+        <translation>Шафа замілка ({0}): за напрямними ({1} мм) лишається {2} мм із {3} мм внутрішньої глибини; потрібно щонайменше {4} мм (глибина від {5} мм).</translation>
+    </message>
+    <message>
+        <source>The doors are too narrow for {0}: {1} doors in a {2} mm opening with {3} mm overlap are {4} mm wide; the system needs at least {5} mm. Use fewer doors.</source>
+        <translation>Двері завузькі ({0}): {1} шт. в отворі {2} мм із перекриттям {3} мм мають ширину {4} мм, а потрібно щонайменше {5} мм. Зменште кількість дверей.</translation>
+    </message>
+    <message>
+        <source>The doors are too wide for {0}: {1} doors in a {2} mm opening are {3} mm wide; the system allows at most {4} mm. Use more doors.</source>
+        <translation>Двері заширокі ({0}): {1} шт. в отворі {2} мм мають ширину {3} мм, а допускається щонайбільше {4} мм. Збільште кількість дверей.</translation>
+    </message>
+    <message>
+        <source>A {0} mm handle hole at ({1}, {2}) on face {3} of {4} ({5} x {6} mm) would be {7}; at least {8} mm of material is required for the {9} mm hole spacing.</source>
+        <translation>Отвір під ручку {0} мм у точці ({1}, {2}) на поверхні {3} деталі {4} ({5} × {6} мм) заблизько до краю або поза панеллю; потрібно щонайменше {8} мм матеріалу за міжцентрової відстані {9} мм.</translation>
+    </message>
+    <message>
+        <source>Shelf-pin setbacks of {0} mm (front) and {1} mm (back) do not fit the {2} mm long edge {3} of shelf {4}.</source>
+        <translation>Відступи полицетримачів {0} мм (спереду) і {1} мм (ззаду) не вміщуються на край {3} завдовжки {2} мм полиці {4}.</translation>
+    </message>
+    <message>
+        <source>{0} ({1} x {2} x {3} mm, padding {4} mm per side) exceeds the package size limit {5} x {6} x {7} mm (0 = none); it is packed alone.</source>
+        <translation>{0} ({1} × {2} × {3} мм, запас {4} мм з боку) перевищує межу розміру пакунка {5} × {6} × {7} мм (0 = без межі); пакується окремо.</translation>
+    </message>
+    <message>
+        <source>{0} weighs {1}, more than the package limit of {2}; it is packed alone.</source>
+        <translation>{0} важить {1}, більше за межу пакунка {2}; пакується окремо.</translation>
+    </message>
+    <message>
+        <source>Material &apos;{0}&apos; ({1}) has no density; the weight of {2} panel(s) is unknown. Set the material density (kg/m3) to get package weights.</source>
+        <translation>Матеріал «{0}» ({1}) не має густини; вага панелей ({2} шт.) невідома. Вкажіть густину матеріалу (кг/м³).</translation>
+    </message>
+    <message>
+        <source>Part {0} has no material assigned.</source>
+        <translation>Для деталі {0} не призначено матеріал.</translation>
+    </message>
+    <message>
+        <source>Part {0} references material &apos;{1}&apos; which is not in the model.</source>
+        <translation>Матеріалу «{1}» деталі {0} немає в моделі.</translation>
+    </message>
+    <message>
+        <source>Profile section &quot;{0}&quot; ({1}) has no price per metre; its cost is unknown.</source>
+        <translation>Профіль «{0}» ({1}) не має ціни за метр; його вартість невідома.</translation>
+    </message>
+    <message>
+        <source>Profile section &quot;{0}&quot; ({1}) has no stock length; no cutting plan is made for it.</source>
+        <translation>Профіль «{0}» ({1}) не має довжини хлиста; карту розкрою для нього не складено.</translation>
+    </message>
+    <message>
+        <source>{0} &apos;{1}&apos; ({2} {3}) has no price and is listed as unpriced; the quote total does not include it{4}</source>
+        <translation>«{1}» ({2} {3}) не має ціни й позначено як «без ціни»; у суму кошторису не входить</translation>
+    </message>
+    <message>
+        <source>Own line {0} has no name.</source>
+        <translation>Власний рядок {0} не має назви.</translation>
+    </message>
+    <message>
+        <source>A quote can have at most 1000 own lines.</source>
+        <translation>У кошторисі може бути щонайбільше 1000 власних рядків.</translation>
+    </message>
+    <message>
+        <source>The discount of {0} is larger than the amount of {1} before tax.</source>
+        <translation>Знижка {0} більша за суму до податку {1}.</translation>
+    </message>
+    <message>
+        <source>Part {0} is {1} mm thick but its material &apos;{2}&apos; is {3} mm.</source>
+        <translation>Товщина деталі {0} — {1} мм, а матеріалу «{2}» — {3} мм.</translation>
+    </message>
+    <message>
+        <source>{0} bought-in part(s) (glass panes, ordered cut to size) are not in any cutting job; see the bought-in items list.</source>
+        <translation>Покупні деталі ({0} шт., скло на замовлення) не входять до розкрою; див. список покупних виробів.</translation>
+    </message>
+    <message>
+        <source>{0} bent part(s) are cut as flat blanks (developed length x width); bending is a manual step after cutting.</source>
+        <translation>Гнуті деталі ({0} шт.) пиляються як плоскі заготовки (довжина розгортки × ширина); гнуття — окрема операція після розпилу.</translation>
+    </message>
+    <message>
+        <source>Material &apos;{0}&apos; ({1}) has an invalid sheet size {2} x {3} mm; its parts are not included in any cutting job.</source>
+        <translation>Матеріал «{0}» ({1}) має неправильний розмір листа {2} × {3} мм; його деталі не входять до розкрою.</translation>
+    </message>
+    <message>
+        <source>Piece {0} does not fit the usable area {1} of any stock sheet.</source>
+        <translation>Деталь {0} не вміщується на корисну площу листа {1}.</translation>
+    </message>
+    <message>
+        <source>Piece {0} does not fit the usable area {1} of any stock sheet; it would fit turned by 90°, but rotation is not allowed for this piece (grain).</source>
+        <translation>Деталь {0} не вміщується на корисну площу листа {1}; стала б, якщо повернути на 90°, але для цієї деталі повертати не можна (текстура).</translation>
+    </message>
+    <message>
+        <source>Piece {0} does not fit the usable area of any stock sheet (largest usable area {1}).</source>
+        <translation>Деталь {0} не вміщується на жоден лист (найбільша корисна площа {1}).</translation>
+    </message>
+    <message>
+        <source>Piece {0} does not fit the usable area of any stock sheet (largest usable area {1}); it would fit turned by 90°, but rotation is not allowed for this piece (grain).</source>
+        <translation>Деталь {0} не вміщується на жоден лист (найбільша корисна площа {1}); стала б, якщо повернути на 90°, але для цієї деталі повертати не можна (текстура).</translation>
+    </message>
+    <message>
+        <source>Groove &apos;{0}&apos; of &apos;{1}&apos; ends inside the panel; the end mill leaves that end rounded with radius {2} mm (the corners are not cut).</source>
+        <translation>Паз «{0}» деталі «{1}» закінчується всередині панелі; фреза лишає кінець заокругленим радіусом {2} мм (кути не вибираються).</translation>
+    </message>
+    <message>
+        <source>Part &apos;{0}&apos; ({1}) is a bought-in glass pane (ordered cut to size from a glazier); it is not machined and gets no CNC program.</source>
+        <translation>Деталь «{0}» ({1}) — скло на замовлення; воно не обробляється, і програми ЧПК для нього немає.</translation>
+    </message>
+    <message>
+        <source>Part &apos;{0}&apos; has {1} machining validation error(s); no toolpath is generated. First: {2}</source>
+        <translation>Деталь «{0}» має помилки обробки: {1}; траєкторію не створено. Перша: {2}</translation>
+    </message>
+    <message>
+        <source>Pocket &apos;{0}&apos; of &apos;{1}&apos; has sharp inner corners in the model; they are cut with the accepted radius {2} mm.</source>
+        <translation>Вибірка «{0}» деталі «{1}» має гострі внутрішні кути; їх буде вибрано з прийнятим радіусом {2} мм.</translation>
+    </message>
+    <message>
+        <source>{0} is on an edge face; it needs a horizontal spindle or an angle aggregate, which a 3-axis vertical-spindle machine profile does not have.</source>
+        <translation>{0} — на торці; потрібен горизонтальний шпиндель або кутова головка, яких у 3-осьового верстата з вертикальним шпинделем немає.</translation>
+    </message>
+    <message>
+        <source>{0} needs a setup with face {1} up (current setup: face {2} up).</source>
+        <translation>{0}: деталь має лежати поверхнею {1} догори (зараз догори {2}).</translation>
+    </message>
+    <message>
+        <source>Operation &apos;{0}&apos; on face {1} of &apos;{2}&apos;</source>
+        <translation>Операція «{0}» на поверхні {1} деталі «{2}»</translation>
+    </message>
+    <message>
+        <source>There is nothing to machine on face {0} of &apos;{1}&apos;.</source>
+        <translation>На поверхні {0} деталі «{1}» немає що обробляти.</translation>
+    </message>
+    <message>
+        <source>There is no item &apos;{0}&apos; in the project.</source>
+        <translation>У проєкті немає виробу «{0}».</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a panel, not a cabinet: it has no interior.</source>
+        <translation>«{0}» — панель, а не шафа: наповнення в неї немає.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a desk or an appliance gap: it has no shelf interior.</source>
+        <translation>«{0}» — стіл або проміжок для техніки: полиць усередині немає.</translation>
+    </message>
+    <message>
+        <source>The interior of &apos;{0}&apos; is already divided: add the shelf or divider to one of its sections in the Interior tab.</source>
+        <translation>Об&apos;єм «{0}» уже поділено: додайте полицю чи перегородку до однієї із секцій на вкладці «Наповнення».</translation>
+    </message>
+    <message>
+        <source>There is no material &apos;{0}&apos; in the project libraries.</source>
+        <translation>У бібліотеках проєкту немає матеріалу «{0}».</translation>
+    </message>
+    <message>
+        <source>There is no edge band &apos;{0}&apos; in the project libraries.</source>
+        <translation>У бібліотеках проєкту немає крайки «{0}».</translation>
+    </message>
+    <message>
+        <source>The selection is not a single panel: select one panel or one cabinet part to change its material.</source>
+        <translation>Вибрано не одну панель: щоб змінити матеріал, виберіть одну панель або одну деталь шафи.</translation>
+    </message>
+    <message>
+        <source>The selection is not a single panel: select one panel or one cabinet part to change its edges.</source>
+        <translation>Вибрано не одну панель: щоб змінити крайку, виберіть одну панель або одну деталь шафи.</translation>
+    </message>
+    <message>
+        <source>Select the panels or cabinets whose open edges get the edge band.</source>
+        <translation>Виберіть панелі або шафи, відкриті торці яких треба закрити крайкою.</translation>
+    </message>
+    <message>
+        <source>The two selected items have no gap between them to place panels in.</source>
+        <translation>Між двома вибраними виробами немає проміжку для панелей.</translation>
+    </message>
+    <message>
+        <source>No panel fits: the space between the two items is {0} mm ({1}, panels {2} mm thick).</source>
+        <translation>Жодна панель не вміститься: між виробами {0} мм ({1}, товщина панелей {2} мм).</translation>
+    </message>
+    <message>
+        <source>The array needs 1 to 500 copies; {0} was given.</source>
+        <translation>Копій має бути від 1 до 500; вказано {0}.</translation>
+    </message>
+    <message>
+        <source>The array step is 0 mm: every copy would lie on the original.</source>
+        <translation>Крок масиву 0 мм: усі копії лягли б на оригінал.</translation>
+    </message>
+    <message>
+        <source>Align needs at least two items: the first selected one is the reference.</source>
+        <translation>Для вирівнювання потрібні щонайменше два вироби: перший вибраний — зразок.</translation>
+    </message>
+    <message>
+        <source>Distribute needs at least three items (the outer two stay where they are).</source>
+        <translation>Для розподілу потрібні щонайменше три вироби (крайні два лишаються на місці).</translation>
+    </message>
+    <message>
+        <source>Select at least one item.</source>
+        <translation>Виберіть хоча б один виріб.</translation>
+    </message>
+    <message>
+        <source>Item &apos;{0}&apos; does not exist.</source>
+        <translation>Виробу «{0}» немає.</translation>
+    </message>
+    <message>
+        <source>Item &apos;{0}&apos; has no generated geometry (see Diagnostics), so it cannot be positioned by its box.</source>
+        <translation>Виріб «{0}» не побудовано (див. «Діагностику»), тож розмістити його за габаритами не можна.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a cabinet: cabinets can only be rotated about the vertical (Z) axis; rotation about X or Y is for free panels.</source>
+        <translation>«{0}» — шафа: її можна повертати лише навколо вертикальної осі (Z); навколо X чи Y — лише окремі панелі.</translation>
+    </message>
+    <message>
+        <source>Select the items to group first.</source>
+        <translation>Спершу виберіть вироби для групування.</translation>
+    </message>
+    <message>
+        <source>The selection is already exactly one group.</source>
+        <translation>Вибране вже є однією групою.</translation>
+    </message>
+    <message>
+        <source>The selection is not a group.</source>
+        <translation>Вибране не є групою.</translation>
+    </message>
+    <message>
+        <source>A sliding front has 2 to 6 doors; {0} was entered.</source>
+        <translation>Розсувних дверей може бути від 2 до 6; введено {0}.</translation>
+    </message>
+    <message>
+        <source>Enter the number of sliding doors (2 to 6) or an expression.</source>
+        <translation>Введіть кількість розсувних дверей (від 2 до 6) або вираз.</translation>
+    </message>
+    <message>
+        <source>Fill gap needs exactly two selected items; {0} are selected.</source>
+        <translation>Щоб заповнити проміжок, виберіть рівно два вироби; вибрано {0}.</translation>
+    </message>
+    <message>
+        <source>The two selected items touch or overlap, so there is no gap between them to fill.</source>
+        <translation>Два вибрані вироби торкаються або накладаються, тож проміжку між ними немає.</translation>
+    </message>
+    <message>
+        <source>Type a number or an expression such as 600-18.</source>
+        <translation>Введіть число або вираз, наприклад 600-18.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a cabinet: change its width, height and depth in the parameters below.</source>
+        <translation>«{0}» — шафа: змінюйте її ширину, висоту й глибину в параметрах нижче.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a profile: its section sets the width; change the section.</source>
+        <translation>«{0}» — профіль: ширину задає переріз; змініть переріз.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is not placed square to the project axes; its edges cannot be moved in this view.</source>
+        <translation>«{0}» стоїть не вздовж осей проєкту; пересувати його краї в цьому вигляді не можна.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is not placed square to this view; resize it with its parameters (width / height / depth).</source>
+        <translation>«{0}» стоїть під кутом до цього вигляду; змінюйте розмір параметрами (ширина / висота / глибина).</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; has no size parameter along this edge.</source>
+        <translation>«{0}» не має розміру вздовж цього краю.</translation>
+    </message>
+    <message>
+        <source>This edge of &apos;{0}&apos; comes from the construction of cabinet &apos;{1}&apos;; moving it converts the cabinet to panels first (Undo brings the cabinet back).</source>
+        <translation>Цей край «{0}» задає конструкція шафи «{1}»; щоб його пересунути, шафу буде перетворено на панелі (скасування поверне шафу).</translation>
+    </message>
+    <message>
+        <source>Moving {0} needs a {1} mm board, but material &apos;{2}&apos; already exists with another thickness. Rename it in the library and try again.</source>
+        <translation>Для цього потрібна плита {1} мм, але матеріал «{2}» уже є з іншою товщиною. Перейменуйте його в бібліотеці й спробуйте ще раз.</translation>
+    </message>
+    <message>
+        <source>Moving {0} to {1} mm would make its {2} {3} mm; it must be at least 1 mm.</source>
+        <translation>Після пересування на {1} мм розмір став би {3} мм; потрібно щонайменше 1 мм.</translation>
+    </message>
+    <message>
+        <source>{0} is already at {1} mm: nothing to change.</source>
+        <translation>Уже на {1} мм: змінювати нічого.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a cabinet: resize a cabinet by its width / height / depth (drag its outline edges), it cannot be scaled.</source>
+        <translation>«{0}» — шафа: її не можна масштабувати, змінюйте ширину / висоту / глибину (тягніть краї контуру).</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a profile: change its length instead of scaling it.</source>
+        <translation>«{0}» — профіль: змінюйте довжину, а не масштаб.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a shaped panel: scaling would distort its contour; change its length / width or the contour instead.</source>
+        <translation>«{0}» — фігурна панель: масштабування спотворило б контур; змінюйте довжину / ширину або сам контур.</translation>
+    </message>
+    <message>
+        <source>Scaling &apos;{0}&apos; by {1} would make its {2} {3} mm; it must be at least 1 mm.</source>
+        <translation>Масштаб {1} зробив би розмір «{0}» {3} мм; потрібно щонайменше 1 мм.</translation>
+    </message>
+    <message>
+        <source>The drawn rectangle is {0} x {1} mm; both sides must be at least 1 mm.</source>
+        <translation>Накреслений прямокутник {0} × {1} мм; обидві сторони мають бути щонайменше 1 мм.</translation>
+    </message>
+    <message>
+        <source>The two edges are not parallel: pick two vertical or two horizontal edges.</source>
+        <translation>Краї не паралельні: виберіть два вертикальні або два горизонтальні.</translation>
+    </message>
+    <message>
+        <source>Both edges belong to &apos;{0}&apos;: type its size on the edge instead.</source>
+        <translation>Обидва краї належать «{0}»: введіть розмір прямо на краю.</translation>
+    </message>
+    <message>
+        <source>The picked point is on part &apos;{0}&apos;, not in an opening.</source>
+        <translation>Вибрана точка на деталі «{0}», а не в отворі.</translation>
+    </message>
+    <message>
+        <source>The opening is open {0}.</source>
+        <translation>Отвір незамкнений ({0|to the left=ліворуч|to the right=праворуч|above=зверху|below=знизу}).</translation>
+    </message>
+    <message>
+        <source>The parts around the opening do not share any depth, so no panel fits between them.</source>
+        <translation>Деталі навколо отвору не мають спільної глибини, тож панель між ними не стане.</translation>
+    </message>
+    <message>
+        <source>The number of panels is {0}; it must be between 1 and {1}.</source>
+        <translation>Кількість панелей {0}; має бути від 1 до {1}.</translation>
+    </message>
+    <message>
+        <source>The opening is {0} mm along the panel thickness, thinner than {1} x {2} mm of material.</source>
+        <translation>Отвір {0} мм за товщиною менший за {1} × {2} мм матеріалу.</translation>
+    </message>
+    <message>
+        <source>{0} is a glass pane: it is ordered finished and not machined in the workshop.</source>
+        <translation>{0} — скло: його замовляють готовим і в майстерні не обробляють.</translation>
+    </message>
+    <message>
+        <source>{0} is a bent panel; place its machining in the panel machining editor (flat blank).</source>
+        <translation>{0} — гнута панель; обробку ставте в редакторі обробки панелі (плоска заготовка).</translation>
+    </message>
+    <message>
+        <source>{0} is not placed square to the project axes; use the panel machining editor.</source>
+        <translation>{0} стоїть не вздовж осей проєкту; скористайтеся редактором обробки панелі.</translation>
+    </message>
+    <message>
+        <source>{0} does not fit on {1} of panel {2}, which is {3} x {4} mm.</source>
+        <translation>{0}: не вміщується на панель {2} ({3} × {4} мм; {1}).</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm deep, but panel {2} has only {3} mm of material behind {4}.</source>
+        <translation>{0}: глибина {1} мм, а панель {2} має лише {3} мм матеріалу ({4}).</translation>
+    </message>
+    <message>
+        <source>{0} would coincide with the same machining that is already on {1} of panel {2}.</source>
+        <translation>{0}: така сама обробка вже є на панелі {2} ({1}).</translation>
+    </message>
+    <message>
+        <source>{0} on {1} would run into the hole Ø{2} at {3} on {4} of panel {5}.</source>
+        <translation>{0} ({1}) зайшла б в отвір Ø{2} у точці {3} ({4}) панелі {5}.</translation>
+    </message>
+    <message>
+        <source>The {0} must run parallel to a panel edge; the points are {1} mm off it.</source>
+        <translation>Лінія має бути паралельна краю панелі; точки відхиляються на {1} мм.</translation>
+    </message>
+    <message>
+        <source>There is nothing to change.</source>
+        <translation>Змінювати нічого.</translation>
+    </message>
+    <message>
+        <source>The pocket rectangle is empty.</source>
+        <translation>Прямокутник вибірки порожній.</translation>
+    </message>
+    <message>
+        <source>Panel {0} is seen edge-on; pockets are milled into a board face: look at its face.</source>
+        <translation>Панель {0} видно з торця; вибірки фрезеруються на пласті: виберіть вигляд на пласть.</translation>
+    </message>
+    <message>
+        <source>Panel {0} is seen edge-on: machining is not mirrored across its thickness. Use a view that shows its face.</source>
+        <translation>Панель {0} видно з торця: через товщину обробка не віддзеркалюється. Виберіть вигляд на пласть.</translation>
+    </message>
+    <message>
+        <source>The distance to the edge must be 0 mm or more.</source>
+        <translation>Відстань до краю має бути 0 мм або більше.</translation>
+    </message>
+    <message>
+        <source>Panel {0} is the one the machining is copied from; choose another panel.</source>
+        <translation>Обробка копіюється саме з панелі {0}; виберіть іншу.</translation>
+    </message>
+    <message>
+        <source>Panel {0} has no machining of its own to copy (machining made by joints is not copied).</source>
+        <translation>Панель {0} не має власної обробки для копіювання (обробка від з&apos;єднань не копіюється).</translation>
+    </message>
+    <message>
+        <source>Panels {0} and {1} lie in the same place: there is no direction to mirror in. Copy without mirroring.</source>
+        <translation>Панелі {0} і {1} лежать в одному місці: немає напрямку для віддзеркалення. Копіюйте без нього.</translation>
+    </message>
+    <message>
+        <source>Panel {0} already has all this machining; there is nothing to copy.</source>
+        <translation>Панель {0} уже має всю цю обробку; копіювати нічого.</translation>
+    </message>
+    <message>
+        <source>Type a coordinate: x,y  @dx,dy  @distance&lt;angle  or a distance.</source>
+        <translation>Введіть координату: x,y  @dx,dy  @відстань&lt;кут  або відстань.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is not a polar coordinate: use distance&lt;angle, e.g. @500&lt;45.</source>
+        <translation>«{0}» не є полярною координатою: пишіть відстань&lt;кут, наприклад @500&lt;45.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is ambiguous: with decimal commas separate x and y by &apos;;&apos; (12,5;3,5).</source>
+        <translation>«{0}» неоднозначно: якщо пишете дробові через кому, відокремлюйте x та y знаком «;» (12,5;3,5).</translation>
+    </message>
+    <message>
+        <source>A single number is a distance along the drag direction, but there is no direction yet: move the cursor first or type x,y.</source>
+        <translation>Одне число — це відстань за напрямком курсора, але напрямку ще немає: спершу посуньте курсор або введіть x,y.</translation>
+    </message>
+    <message>
+        <source>The stretch distance is zero: nothing to change.</source>
+        <translation>Відстань розтягування нульова: змінювати нічого.</translation>
+    </message>
+    <message>
+        <source>The stretch box is empty.</source>
+        <translation>Рамка розтягування порожня.</translation>
+    </message>
+    <message>
+        <source>Nothing inside or crossed by the box can be stretched by this distance.</source>
+        <translation>У рамці немає нічого, що можна розтягнути на цю відстань.</translation>
+    </message>
+    <message>
+        <source>The opening is not seen face-on in this view.</source>
+        <translation>У цьому вигляді отвір видно не спереду.</translation>
+    </message>
+    <message>
+        <source>An array needs at least one copy (got {0}).</source>
+        <translation>Для масиву потрібна хоча б одна копія (вказано {0}).</translation>
+    </message>
+    <message>
+        <source>Only exact quarter turns (90, 180, 270 degrees) are supported; {0} degrees is not.</source>
+        <translation>Можна повертати лише на 90, 180 або 270 градусів; {0} не підходить.</translation>
+    </message>
+    <message>
+        <source>The rectangle is {0} x {1} mm: drag at least 1 mm in both directions to draw a panel.</source>
+        <translation>Прямокутник {0} × {1} мм: щоб накреслити панель, тягніть хоча б на 1 мм в обох напрямках.</translation>
+    </message>
+    <message>
+        <source>The two faces are not parallel: pick two faces that look at each other across a gap.</source>
+        <translation>Поверхні не паралельні: виберіть дві, звернені одна до одної через проміжок.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a cabinet: select it and drag its resize handles; push/pull works on free panels.</source>
+        <translation>«{0}» — шафа: виберіть її й тягніть за маркери розміру; втягування/витягування працює для окремих панелей.</translation>
+    </message>
+    <message>
+        <source>This face of &apos;{0}&apos; is a board face: the panel&apos;s thickness comes from its material and cannot be pulled.</source>
+        <translation>Це пласть «{0}»: товщину панелі задає матеріал, витягнути її не можна.</translation>
+    </message>
+    <message>
+        <source>Pushing the face of &apos;{0}&apos; by {1} mm would make its {2} {3} mm; it must stay above 0 mm.</source>
+        <translation>Після зміщення поверхні «{0}» на {1} мм розмір став би {3} мм; має бути більший за 0.</translation>
+    </message>
+    <message>
+        <source>Drag in the direction to move first (or lock an axis with X, Y or Z), then type the distance.</source>
+        <translation>Спершу посуньте в потрібному напрямку (або закріпіть вісь клавішею X, Y чи Z), а тоді введіть відстань.</translation>
+    </message>
+    <message>
+        <source>The move distance is 0 mm: nothing to do.</source>
+        <translation>Відстань переміщення 0 мм: робити нічого.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is not a length: type a number of mm such as 450 or -12.5.</source>
+        <translation>«{0}» не є довжиною: введіть число в мм, наприклад 450 або -12.5.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is not a size: type two lengths in mm such as 600x400.</source>
+        <translation>«{0}» не є розміром: введіть дві довжини в мм, наприклад 600x400.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is not an angle: type a number of degrees such as 90 or -45.</source>
+        <translation>«{0}» не є кутом: введіть число градусів, наприклад 90 або -45.</translation>
+    </message>
+    <message>
+        <source>The point is inside part &apos;{0}&apos;: point at free space between panels.</source>
+        <translation>Точка всередині деталі «{0}»: вкажіть на вільне місце між панелями.</translation>
+    </message>
+    <message>
+        <source>The free space is {0} x {1} mm: too small for a panel.</source>
+        <translation>Вільне місце {0} × {1} мм: замале для панелі.</translation>
+    </message>
+    <message>
+        <source>No material of {0} mm thickness in the project library: add one (Library) or pick another thickness.</source>
+        <translation>У бібліотеці проєкту немає матеріалу {0} мм: додайте його (Бібліотека) або виберіть іншу товщину.</translation>
+    </message>
+    <message>
+        <source>The project has not been saved yet; choose a file name with Save As.</source>
+        <translation>Проєкт ще не збережено; виберіть назву файлу через «Зберегти як».</translation>
+    </message>
+    <message>
+        <source>The project could not be resolved.</source>
+        <translation>Проєкт не вдалося побудувати.</translation>
+    </message>
+    <message>
+        <source>The project could not be resolved: {0}</source>
+        <translation>Проєкт не вдалося побудувати: {0}</translation>
+    </message>
+    <message>
+        <source>Choose a material for new panels in the Model toolbar.</source>
+        <translation>Виберіть матеріал для нових панелей на панелі «Модель».</translation>
+    </message>
+    <message>
+        <source>The tool table is not valid:{0}</source>
+        <translation>Таблиця інструментів неправильна:{0}</translation>
+    </message>
+    <message>
+        <source>The quote has no own line {0}.</source>
+        <translation>У кошторисі немає власного рядка {0}.</translation>
+    </message>
+    <message>
+        <source>Wall {0}</source>
+        <translation>Стіна {0}</translation>
+    </message>
+    <message>
+        <source>wall {0}</source>
+        <translation>стіна {0}</translation>
+    </message>
+    <message>
+        <source>Opening &apos;{0}&apos;</source>
+        <translation>Отвір «{0}»</translation>
+    </message>
+    <message>
+        <source>The interior of &apos;{0}&apos; holds a hanging rail or inner drawers: edit it in the Interior tab.</source>
+        <translation>У «{0}» є штанга або внутрішні шухляди: змінюйте наповнення на вкладці «Наповнення».</translation>
+    </message>
+    <message>
+        <source>Item &quot;{0}&quot; is not a blind corner cabinet; it has no blind side.</source>
+        <translation>«{0}» — не кутова шафа з глухою частиною; глухого боку в неї немає.</translation>
+    </message>
+    <message>
+        <source>Item &quot;{0}&quot; is not a desk or table; it has no desk settings.</source>
+        <translation>«{0}» — не стіл; налаштувань стола в нього немає.</translation>
+    </message>
+    <message>
+        <source>Item &apos;{0}&apos; has no generated assembly to draw.</source>
+        <translation>Виріб «{0}» не побудовано, креслити нічого.</translation>
+    </message>
+    <message>
+        <source>No part of the model is edge banded.</source>
+        <translation>У моделі немає деталей із крайкою.</translation>
+    </message>
+    <message>
+        <source>The project has no group &quot;{0}&quot;.</source>
+        <translation>У проєкті немає групи «{0}».</translation>
+    </message>
+    <message>
+        <source>There is no joint &apos;{0}&apos; in the project.</source>
+        <translation>У проєкті немає з&apos;єднання «{0}».</translation>
+    </message>
+    <message>
+        <source>There are no packages to label.</source>
+        <translation>Немає пакунків для етикеток.</translation>
+    </message>
+    <message>
+        <source>There are no assemblies with parts or hardware.</source>
+        <translation>Немає виробів із деталями чи фурнітурою.</translation>
+    </message>
+    <message>
+        <source>Material &apos;{0}&apos; is not in the project libraries.</source>
+        <translation>Матеріалу «{0}» немає в бібліотеках проєкту.</translation>
+    </message>
+    <message>
+        <source>Edge band &apos;{0}&apos; is not in the project libraries.</source>
+        <translation>Крайки «{0}» немає в бібліотеках проєкту.</translation>
+    </message>
+    <message>
+        <source>Material &apos;{0}&apos; has no usable thickness.</source>
+        <translation>Матеріал «{0}» не має правильної товщини.</translation>
+    </message>
+    <message>
+        <source>The project could not be resolved, so the selection has no position.</source>
+        <translation>Проєкт не вдалося побудувати, тож положення вибраного невідоме.</translation>
+    </message>
+    <message>
+        <source>Item &apos;{0}&apos; has no generated geometry (see Diagnostics).</source>
+        <translation>Виріб «{0}» не побудовано (див. «Діагностику»).</translation>
+    </message>
+    <message>
+        <source>The two selected items do not overlap along {0}, so the gap between them has no extent there.</source>
+        <translation>Два вибрані вироби не перекриваються вздовж {0}, тож проміжок там не має розміру.</translation>
+    </message>
+    <message>
+        <source>The gap is {0} along {1} but the panel needs {2} at offset {3}.</source>
+        <translation>Проміжок уздовж {1} — {0}, а панелі потрібно {2} з відступом {3}.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; has no generated geometry to place; fix its errors first.</source>
+        <translation>«{0}» не побудовано; спершу виправте помилки виробу.</translation>
+    </message>
+    <message>
+        <source>The profile section &quot;{0}&quot; is not in the project libraries.</source>
+        <translation>Профілю «{0}» немає в бібліотеках проєкту.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; has no parameter &apos;{1}&apos;.</source>
+        <translation>«{0}» не має параметра «{1}».</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is not a free panel.</source>
+        <translation>«{0}» — не окрема панель.</translation>
+    </message>
+    <message>
+        <source>The material of &apos;{0}&apos; is not in the project library (library thicknesses: {1} mm).</source>
+        <translation>Матеріалу «{0}» немає в бібліотеці проєкту (є товщини: {1} мм).</translation>
+    </message>
+    <message>
+        <source>Part &apos;{0}&apos; moved while converting the cabinet to panels; try again.</source>
+        <translation>Деталь «{0}» зсунулася під час перетворення шафи на панелі; спробуйте ще раз.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; cannot be converted to panels.</source>
+        <translation>«{0}» не можна перетворити на панелі.</translation>
+    </message>
+    <message>
+        <source>The view of &apos;{0}&apos; is out of date (its thickness changed); try again.</source>
+        <translation>Вигляд «{0}» застарів (змінилася товщина); спробуйте ще раз.</translation>
+    </message>
+    <message>
+        <source>The view of &apos;{0}&apos; is out of date (its {1} changed); try again.</source>
+        <translation>Вигляд «{0}» застарів (змінився розмір); спробуйте ще раз.</translation>
+    </message>
+    <message>
+        <source>Item &apos;{0}&apos; has no generated geometry (see Diagnostics), so it cannot be scaled.</source>
+        <translation>Виріб «{0}» не побудовано (див. «Діагностику»), тож масштабувати його не можна.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is not placed square to the project axes; it cannot be scaled.</source>
+        <translation>«{0}» стоїть не вздовж осей проєкту; масштабувати його не можна.</translation>
+    </message>
+    <message>
+        <source>Material &apos;{0}&apos; is not in the project library.</source>
+        <translation>Матеріалу «{0}» немає в бібліотеці проєкту.</translation>
+    </message>
+    <message>
+        <source>The panel&apos;s size along the view direction is {0} mm; it must be at least 1 mm.</source>
+        <translation>Розмір панелі в глибину вигляду {0} мм; потрібно щонайменше 1 мм.</translation>
+    </message>
+    <message>
+        <source>The two edges are in different views.</source>
+        <translation>Краї в різних виглядах.</translation>
+    </message>
+    <message>
+        <source>The distance must be a number of mm &gt;= 0 (typed {0}).</source>
+        <translation>Відстань має бути від 0 мм (введено {0}).</translation>
+    </message>
+    <message>
+        <source>The panel would be {0} mm in one direction after the setbacks; it must be at least 1 mm.</source>
+        <translation>З такими відступами панель була б {0} мм в одному напрямку; потрібно щонайменше 1 мм.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; has more than one &apos;;&apos;: type x;y.</source>
+        <translation>У «{0}» більше ніж одна «;»: пишіть x;y.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos;: after &apos;@&apos; type dx,dy or distance&lt;angle.</source>
+        <translation>«{0}»: після «@» пишіть dx,dy або відстань&lt;кут.</translation>
+    </message>
+    <message>
+        <source>The drag direction is zero: move the cursor away from the last point first.</source>
+        <translation>Немає напрямку: спершу відведіть курсор від останньої точки.</translation>
+    </message>
+    <message>
+        <source>Item &apos;{0}&apos; is no longer in the view.</source>
+        <translation>Виробу «{0}» у цьому вигляді вже немає.</translation>
+    </message>
+    <message>
+        <source>A rotation by a whole number of full turns changes nothing.</source>
+        <translation>Поворот на повні оберти нічого не змінює.</translation>
+    </message>
+    <message>
+        <source>Item &apos;{0}&apos; has no generated geometry to align.</source>
+        <translation>Виріб «{0}» не побудовано, вирівнювати нічого.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; cannot be resized from its bottom face.</source>
+        <translation>«{0}» не можна змінювати за нижню поверхню.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; has no size parameter along this axis.</source>
+        <translation>«{0}» не має розміру вздовж цієї осі.</translation>
+    </message>
+    <message>
+        <source>{0} does not fit: it would start {1} before the start of {2}.</source>
+        <translation>{0}: не вміщується, починався б на {1} раніше за початок ({2}).</translation>
+    </message>
+    <message>
+        <source>{0} does not fit: it needs {1} from the start of {2}, which is {3} long.</source>
+        <translation>{0}: не вміщується, потрібно {1} від початку, а довжина — {3} ({2}).</translation>
+    </message>
+    <message>
+        <source>{0} would overlap opening &apos;{1}&apos; on {2}.</source>
+        <translation>{0}: накладання на отвір «{1}» ({2}).</translation>
+    </message>
+    <message>
+        <source>{0} cannot be moved on its own: wall {1} continues in the same line. Edit the outline in the Room dialog.</source>
+        <translation>{0}: окремо не пересувається, бо стіна {1} продовжує ту саму лінію. Змініть контур у вікні «Кімната».</translation>
+    </message>
+    <message>
+        <source>{0} cannot be moved that far: wall {1} would be {2} long (the minimum is {3}).</source>
+        <translation>{0}: так далеко не пересунути, стіна {1} була б завдовжки {2} (щонайменше {3}).</translation>
+    </message>
+    <message>
+        <source>Wall {0} does not exist (the room has walls 0 to {1}).</source>
+        <translation>Стіни {0} немає (у кімнаті стіни від 0 до {1}).</translation>
+    </message>
+    <message>
+        <source>Both faces belong to the same item &apos;{0}&apos;: Panel between fills the gap between two items (use Draw panel inside one item).</source>
+        <translation>Обидві поверхні належать «{0}», а панель ставиться між двома виробами (усередині одного накресліть панель).</translation>
+    </message>
+    <message>
+        <source>The two items overlap along {0} ({1} to {2} mm): there is no gap between them to fill.</source>
+        <translation>Два вироби накладаються вздовж {0} ({1}…{2} мм): проміжку між ними немає.</translation>
+    </message>
+    <message>
+        <source>A panel whose thickness runs along the gap cannot fill it; choose another orientation.</source>
+        <translation>Панель із товщиною вздовж проміжку його не заповнить; виберіть інше положення.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is not placed square to the project axes; push/pull is refused.</source>
+        <translation>«{0}» стоїть не вздовж осей проєкту; витягування неможливе.</translation>
+    </message>
+    <message>
+        <source>Both sides of the size &apos;{0}&apos; must be greater than 0 mm.</source>
+        <translation>Обидві сторони розміру «{0}» мають бути більші за 0 мм.</translation>
+    </message>
+    <message>
+        <source>The gap must be a number of mm &gt;= 0 (typed {0}).</source>
+        <translation>Зазор має бути від 0 мм (введено {0}).</translation>
+    </message>
+    <message>
+        <source>Item &apos;{0}&apos; has no generated geometry.</source>
+        <translation>Виріб «{0}» не побудовано.</translation>
+    </message>
+    <message>
+        <source>A gap of {0} mm moves &apos;{1}&apos; by {2} mm towards {3}, but part &apos;{4}&apos; is only {5} mm away on that side (largest possible gap {6} mm).</source>
+        <translation>Із зазором {0} мм «{1}» зсувається на {2} мм ({3}), а до деталі «{4}» лише {5} мм (найбільший можливий зазор {6} мм).</translation>
+    </message>
+    <message>
+        <source>The free space at ({0}, {1}, {2}) is open towards {3}: no panel bounds it there. Point inside a carcass or between panels.</source>
+        <translation>Вільне місце в точці ({0}, {1}, {2}) відкрите ({3}): панелі там немає. Вкажіть усередині корпусу або між панелями.</translation>
+    </message>
+    <message>
+        <source>A {0} mm panel at {1} mm from the {2} does not fit the free space {3} - {4} mm along {5}.</source>
+        <translation>Панель {0} мм за {1} мм від краю не вміщується у вільне місце {3}–{4} мм уздовж {5}.</translation>
+    </message>
+    <message>
+        <source>The thickness must be a number of mm &gt; 0 (typed {0}).</source>
+        <translation>Товщина має бути більша за 0 мм (введено {0}).</translation>
+    </message>
+    <message>
+        <source>The corner no longer exists.</source>
+        <translation>Цього кута вже немає.</translation>
+    </message>
+    <message>
+        <source>The opening no longer exists.</source>
+        <translation>Цього отвору вже немає.</translation>
+    </message>
+    <message>
+        <source>The view cannot be drawn: {0}.</source>
+        <translation>Вигляд не вдалося накреслити: {0}.</translation>
+    </message>
+    <message>
+        <source>There is no drawing sheet to place the view on.</source>
+        <translation>Немає аркуша, на який поставити вигляд.</translation>
+    </message>
+    <message>
+        <source>No part of the chosen items matches the filter; no part drawing was made.</source>
+        <translation>Жодна деталь вибраних виробів не відповідає фільтру; креслень деталей не створено.</translation>
+    </message>
+    <message>
+        <source>The drawing of part &apos;{0}&apos; does not fit a {1} sheet even at 1:20.</source>
+        <translation>Креслення деталі «{0}» не вміщується на аркуш {1} навіть у масштабі 1:20.</translation>
+    </message>
+    <message>
+        <source>There is no drawing sheet to paste into.</source>
+        <translation>Немає аркуша, куди вставити.</translation>
+    </message>
+    <message>
+        <source>The clipboard does not contain drawing objects.</source>
+        <translation>У буфері обміну немає об&apos;єктів креслення.</translation>
+    </message>
+    <message>
+        <source>The project has no drawing sheets to export.</source>
+        <translation>У проєкті немає аркушів для експорту.</translation>
+    </message>
+    <message>
+        <source>This part belongs to the template cabinet &apos;{0}&apos;; convert it to panels to edit it freely.</source>
+        <translation>Ця деталь належить шафі «{0}»; щоб вільно її змінювати, перетворіть шафу на панелі.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is a cabinet; convert it to panels first to machine its parts by hand.</source>
+        <translation>«{0}» — шафа; щоб обробляти деталі вручну, спершу перетворіть її на панелі.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is not a panel; only panels can be machined.</source>
+        <translation>«{0}» — не панель; обробляти можна лише панелі.</translation>
+    </message>
+    <message>
+        <source>{0} on {1} reaches outside the material of the shaped panel {2}.</source>
+        <translation>{0}: виходить за матеріал фігурної панелі {2} ({1}).</translation>
+    </message>
+    <message>
+        <source>The {0} has no direction: the two points coincide.</source>
+        <translation>Немає напрямку: дві точки збігаються.</translation>
+    </message>
+    <message>
+        <source>{0} comes from {1} of cabinet &apos;{2}&apos;; convert the cabinet to panels first to edit it.</source>
+        <translation>{0}: обробку створила конструкція шафи «{2}»; щоб її змінити, спершу перетворіть шафу на панелі.</translation>
+    </message>
+    <message>
+        <source>{0} on &apos;{1}&apos; comes from {2}; it cannot be edited here.</source>
+        <translation>{0} на «{1}» створено автоматично ({2}); тут її не змінити.</translation>
+    </message>
+    <message>
+        <source>{0} no longer exists on &apos;{1}&apos;.</source>
+        <translation>{0}: на «{1}» такої обробки вже немає.</translation>
+    </message>
+    <message>
+        <source>In this view the machining of {0} cannot move that way: it would leave {1}.</source>
+        <translation>У цьому вигляді обробку {0} туди не пересунути: вона вийшла б за межі ({1}).</translation>
+    </message>
+    <message>
+        <source>A hole row in an edge runs along the edge, not across the thickness.</source>
+        <translation>Ряд отворів у торці йде вздовж торця, а не впоперек товщини.</translation>
+    </message>
+    <message>
+        <source>{0} lies on the middle line of panel {1}: its mirrored copy would coincide with it.</source>
+        <translation>{0} лежить на середній лінії панелі {1}: віддзеркалена копія збіглася б з оригіналом.</translation>
+    </message>
+    <message>
+        <source>&apos;{0}&apos; is bent or not square to the project axes; it has no edge distances here.</source>
+        <translation>«{0}» гнута або стоїть не вздовж осей проєкту; відстаней до країв тут немає.</translation>
+    </message>
+    <message>
+        <source>{0} is in {1} of panel {2}, but panel {3} has {4} on that side.</source>
+        <translation>{0}: обробка лежить на панелі {2} ({1}), а панель {3} має з цього боку іншу поверхню ({4}).</translation>
+    </message>
+    <message>
+        <source>{0} is {1} mm (expression &apos;{2}&apos;); radii must be &gt;= 0.</source>
+        <translation>{0}: {1} мм (вираз «{2}»); радіус має бути від 0.</translation>
+    </message>
+    <message>
+        <source>corner radii {0} = {1} mm and {2} = {3} mm add up to {4} mm, more than the {5} mm of edge {6}. Reduce the radii.</source>
+        <translation>радіуси кутів {1} мм і {3} мм разом {4} мм — більше за край {6} ({5} мм). Зменште радіуси.</translation>
+    </message>
+    <message>
+        <source>arc rise of edge {0} is {1} mm (expression &apos;{2}&apos;); it must be greater than 0.</source>
+        <translation>підйом дуги краю {0} — {1} мм (вираз «{2}»); має бути більший за 0.</translation>
+    </message>
+    <message>
+        <source>arc rise of edge {0} is {1} mm, more than half the {2} mm edge ({3} mm, a half circle). Reduce the rise.</source>
+        <translation>підйом дуги краю {0} — {1} мм, більше за половину краю {2} мм ({3} мм, півколо). Зменште підйом.</translation>
+    </message>
+    <message>
+        <source>arc rise of edge {0} is {1} mm but the part is only {2} mm across that edge. Reduce the rise.</source>
+        <translation>підйом дуги краю {0} — {1} мм, а деталь упоперек цього краю лише {2} мм. Зменште підйом.</translation>
+    </message>
+    <message>
+        <source>{0} radius is {1} mm; it must be greater than 0.</source>
+        <translation>{0}: радіус {1} мм; має бути більший за 0.</translation>
+    </message>
+    <message>
+        <source>{0} is {1} x {2} mm; both sizes must be greater than 0.</source>
+        <translation>{0}: {1} × {2} мм; обидва розміри мають бути більші за 0.</translation>
+    </message>
+    <message>
+        <source>{0} corner radius is {1} mm; it must be between 0 and half the smaller side ({2} mm).</source>
+        <translation>{0}: радіус кутів {1} мм; має бути від 0 до половини меншої сторони ({2} мм).</translation>
+    </message>
+    <message>
+        <source>the outline is not a valid contour: {0}</source>
+        <translation>неправильний контур: {0}</translation>
+    </message>
+    <message>
+        <source>the custom outline is not a valid contour: {0}</source>
+        <translation>неправильний контур: {0}</translation>
+    </message>
+    <message>
+        <source>{0} is not inside the part&apos;s outline (0 .. {1} x 0 .. {2} mm, corners and arcs removed).</source>
+        <translation>{0}: лежить не всередині контуру деталі (0…{1} × 0…{2} мм без зрізаних кутів і дуг).</translation>
+    </message>
+    <message>
+        <source>{0} touches or crosses the part&apos;s outline; a cut-out must lie strictly inside.</source>
+        <translation>{0}: торкається контуру деталі або перетинає його; виріз має лежати всередині.</translation>
+    </message>
+    <message>
+        <source>{0} overlaps or touches {1} at {2}.</source>
+        <translation>{0}: накладається або торкається ({1}) у точці {2}.</translation>
+    </message>
+    <message>
+        <source>{0} and segment {1} at {2}; the contour must not self-intersect.</source>
+        <translation>{0} і відрізок {1} у точці {2}; контур не має перетинати сам себе.</translation>
+    </message>
+    <message>
+        <source>{0} and segment {1} overlap (the contour folds back onto itself).</source>
+        <translation>{0} і відрізок {1} накладаються (контур повертається сам на себе).</translation>
+    </message>
+    <message>
+        <source>A contour is set for part slot &apos;{0}&apos; of cabinet &apos;{1}&apos;, but the cabinet generates no part in that slot; the contour has no effect.</source>
+        <translation>Для деталі «{0}» шафи «{1}» задано форму, але такої деталі немає; форма ні на що не впливає.</translation>
+    </message>
+    <message>
+        <source>Opening &apos;{0}&apos; ({1} wide)</source>
+        <translation>Отвір «{0}» (ширина {1})</translation>
     </message>
 </context>
 </TS>
