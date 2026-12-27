@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "joint_dialog.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 
 #include <QAction>
@@ -162,7 +163,7 @@ void ConnectPanelsDialog::accept() {
     auto command = applyJointRows(rows_, chosenTypes(), tolerance_->value());
     if (command) {
         if (auto r = session_.execute(*command); !r) {
-            error_->setText(QString::fromStdString(r.error().message));
+            error_->setText(engineText(r.error().message));
             error_->show();
             return;
         }

@@ -3,6 +3,7 @@
 #include "theme_manager.hpp"
 
 #include "form_widgets.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/inner_drawer_rows.hpp"
 #include "fos/app/session.hpp"
 #include "inspector_panel.hpp"
@@ -93,7 +94,7 @@ void InnerDrawersBox::showSection(const SectionRow* row) {
     QStringList lines;
     if (const project::Resolved* resolved = session_.resolved(); resolved && row && row->innerDrawers)
         for (const auto& d : innerDrawerFindings(*resolved, itemId_))
-            lines << QString::fromStdString(d.message);
+            lines << engineText(d.message);
     showError(findings_, lines.join(QLatin1Char('\n')));
     updateEnabled();
 }
@@ -122,12 +123,12 @@ void InnerDrawersBox::apply() {
     in.handle = valueOf<furniture::InnerFaciaHandle>(handle_);
     auto command = innerDrawersCommand(*item->cabinet(), itemId_, path_, in);
     if (!command) {
-        showError(error_, QString::fromStdString(command.error().message));
+        showError(error_, engineText(command.error().message));
         return;
     }
     // On success the inspector rebuilds the editor (projectChanged) and the findings are shown.
     if (auto r = session_.execute(command.value()); !r)
-        showError(error_, QString::fromStdString(r.error().message)); // refused: project unchanged
+        showError(error_, engineText(r.error().message)); // refused: project unchanged
 }
 
 } // namespace fos::app::gui

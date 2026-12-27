@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "context_menu.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/item_clipboard.hpp"
 #include "fos/app/session.hpp"
 #include "fos/viewport/camera.hpp"
@@ -68,7 +69,7 @@ std::string ContextMenuController::clipboardText() const {
 
 void ContextMenuController::runCommand(const QString& title, const core::Result<project::Command>& command) {
     core::Result<void> r = command ? session_.execute(command.value()) : core::Result<void>(command.error());
-    if (!r) QMessageBox::warning(&window_, title, QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::warning(&window_, title, engineText(r.error().message));
 }
 
 bool ContextMenuController::eventFilter(QObject* watched, QEvent* event) {
@@ -212,7 +213,7 @@ void ContextMenuController::addEntry(QMenu* menu, ContextAction action, const st
         if (floorPoint) {
             entry(tr("Paste here"), "ctxPaste", [this, p = *floorPoint] {
                 const auto r = pasteItemsAt(session_, clipboardText(), p);
-                if (!r) QMessageBox::warning(&window_, tr("Paste"), QString::fromStdString(r.error().message));
+                if (!r) QMessageBox::warning(&window_, tr("Paste"), engineText(r.error().message));
             })->setShortcut(QKeySequence::Paste);
         } else {
             reuse(tr("Paste"), "ctxPaste", "actionPasteItems");

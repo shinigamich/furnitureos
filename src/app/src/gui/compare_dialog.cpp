@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "compare_dialog.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/project_compare.hpp"
 #include "fos/production/csv.hpp"
 #include "production_workspace.hpp"
@@ -52,7 +53,7 @@ void CompareDialog::save(const QString& caption, const QString& suffix, const QS
     const QString file = QFileDialog::getSaveFileName(this, caption, name, filter);
     if (file.isEmpty()) return;
     auto r = production::writeTextFile(file.toStdString(), content);
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
 }
 
 void CompareDialog::exportText() {

@@ -3,6 +3,7 @@
 
 #include "delete_key.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/production/csv.hpp"
 
@@ -468,7 +469,7 @@ void QuoteWorkspace::refresh() {
     if (!q) {
         const QString refused = QuoteText::discountRefusal(session_.project(), resolved->model, plans,
                                                            pricingInput(session_.project()));
-        info_->setText(tr("No quote: %1").arg(refused.isEmpty() ? QString::fromStdString(q.error().message) : refused));
+        info_->setText(tr("No quote: %1").arg(refused.isEmpty() ? engineText(q.error().message) : refused));
         return;
     }
     quote_ = std::move(q.value());
@@ -481,7 +482,7 @@ void QuoteWorkspace::refresh() {
     if (!session_.project().settings.pricing) info << tr("Pricing settings are not configured (no markup, tax or labour).");
     for (const auto& d : quote_->diagnostics)
         if (d.severity != core::Severity::Info && d.code != "production.quote.unpriced")
-            info << QString::fromStdString(d.message);
+            info << engineText(d.message);
     info_->setText(info.join(QLatin1Char('\n')));
     const QString banner = QuoteText::incompleteBanner(*quote_);
     banner_->setText(banner);
@@ -566,7 +567,7 @@ void QuoteWorkspace::commitCustomer() {
 
 void QuoteWorkspace::run(const project::Command& command) {
     if (auto r = session_.execute(command); !r)
-        QMessageBox::warning(this, tr("Quote"), QString::fromStdString(r.error().message));
+        QMessageBox::warning(this, tr("Quote"), engineText(r.error().message));
 }
 
 void QuoteWorkspace::addOwnLine() {
@@ -683,7 +684,7 @@ void QuoteWorkspace::output(bool customer, Output kind) {
         if (!writePdf(html, file, !customer))
             QMessageBox::critical(this, tr("Export failed"), tr("Cannot write %1.").arg(file));
     } else if (auto r = production::writeTextFile(file.toStdString(), html.toStdString()); !r) {
-        QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+        QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
     }
 }
 
@@ -705,7 +706,7 @@ void QuoteWorkspace::editPricingSettings() {
     }
     if (session_.project().settings.pricing && in == pricingInput(session_.project())) return; // nothing changed
     if (auto r = session_.execute(pricingSettingsCommand(in)); !r)
-        QMessageBox::warning(this, tr("Pricing settings"), QString::fromStdString(r.error().message));
+        QMessageBox::warning(this, tr("Pricing settings"), engineText(r.error().message));
 }
 
 void QuoteWorkspace::exportCsv() {
@@ -720,7 +721,7 @@ void QuoteWorkspace::exportCsv() {
     production::CsvOptions options;
     options.utf8Bom = true; // spreadsheet programs detect UTF-8 (Ukrainian captions)
     auto r = production::writeTextFile(file.toStdString(), production::toCsv(rows_.table, options));
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
 }
 
 int QuoteWorkspace::lineRows() const { return quote_ ? static_cast<int>(quote_->lines.size()) : 0; }

@@ -2,6 +2,7 @@
 // Projection view: mouse and keyboard interaction (painting: projection_canvas.cpp).
 #include "projection_canvas.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 
 #include <QGuiApplication>
@@ -231,7 +232,7 @@ bool ProjectionCanvas::feedEntry(QKeyEvent* event) {
     case Qt::Key_Enter: {
         const auto typed = fields_.typedValues();
         if (!typed) {
-            controller_.report(QString::fromStdString(typed.error().message), true);
+            controller_.report(engineText(typed.error().message), true);
             return true;
         }
         Commit commit = std::move(commit_);
@@ -446,7 +447,7 @@ void ProjectionCanvas::finishDraw(std::optional<std::pair<double, double>> typed
     }
     const auto plan = drawPanelRectCommand(controller_.session().project(), req);
     if (!plan) {
-        controller_.report(tr("Draw panel refused: %1").arg(QString::fromStdString(plan.error().message)), true);
+        controller_.report(tr("Draw panel refused: %1").arg(engineText(plan.error().message)), true);
         return;
     }
     const std::string id = plan.value().newItemId;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "nesting_settings_form.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/nesting_rows.hpp"
 #include "fos/app/session.hpp"
 #include "inspector_panel.hpp"
@@ -103,7 +104,7 @@ bool NestingSettingsForm::apply() {
     s.seed = *seed;
     auto r = execute_(nestingSettingsCommand(s));
     if (!r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return false;
     }
     showError(error_, {});

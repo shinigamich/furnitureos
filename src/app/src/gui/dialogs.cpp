@@ -199,7 +199,7 @@ PreferencesDialog::PreferencesDialog(const Preferences& current, QWidget* parent
     auto* generalLayout = new QVBoxLayout(general);
     generalLayout->addLayout(form);
     auto* note = new QLabel(tr("A new language is used after the application restarts; you are asked whether to restart now. "
-                               "Messages from the engineering core (diagnostics) are always in English."),
+                               "Some rare messages from the engineering core stay in English."),
                             general);
     note->setWordWrap(true);
     generalLayout->addWidget(note);

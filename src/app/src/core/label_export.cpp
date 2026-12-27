@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/label_export.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/production_text.hpp"
 #include "fos/production/csv.hpp"
 
@@ -77,7 +78,7 @@ QString labelWarningsText(const core::Diagnostics& warnings, int maxLines) {
     lines << LabelExportText::tr("%n label warning(s):", nullptr, static_cast<int>(warnings.size()));
     const int shown = std::min(static_cast<int>(warnings.size()), std::max(maxLines, 0));
     for (int i = 0; i < shown; ++i)
-        lines << QStringLiteral("• ") + QString::fromStdString(warnings[static_cast<std::size_t>(i)].message);
+        lines << QStringLiteral("• ") + engineText(warnings[static_cast<std::size_t>(i)].message);
     if (static_cast<int>(warnings.size()) > shown)
         lines << LabelExportText::tr("… and %n more.", nullptr, static_cast<int>(warnings.size()) - shown);
     return lines.join(QLatin1Char('\n'));

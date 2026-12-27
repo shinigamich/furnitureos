@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/joint_rows.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include "fos/app/parameter_rows.hpp"
 #include "fos/core/units.hpp"
@@ -111,7 +112,7 @@ JointPreview previewJoint(const project::Resolved& resolved, const project::Join
             }
         }
         if (!r) {
-            p.problem = QString::fromStdString(r.error().message);
+            p.problem = engineText(r.error().message);
             return p;
         }
     }
@@ -154,7 +155,7 @@ std::vector<ItemJointRow> itemJointRows(const project::Project& project, const p
                             QString::fromLatin1(domain::toString(j.a.face)), QString::fromLatin1(domain::toString(j.b.face)));
         if (resolved != nullptr)
             for (const auto& d : resolved->diagnostics)
-                if (d.entityId == j.id && d.code.rfind("project.joint.", 0) == 0) row.status = QString::fromStdString(d.message);
+                if (d.entityId == j.id && d.code.rfind("project.joint.", 0) == 0) row.status = engineText(d.message);
         out.push_back(std::move(row));
     }
     return out;

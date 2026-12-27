@@ -2,6 +2,7 @@
 // Workshop offcut stock in the cutting workspace (`.fosremnants`, project/remnant_use.hpp):
 // "Use workshop offcuts from…" and "Add offcuts to workshop stock".
 #include "cutting_workspace.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/workshop_offcuts.hpp"
 #include "inspector_panel.hpp"
@@ -83,7 +84,7 @@ void CuttingWorkspace::buildWorkshopBox(QVBoxLayout* layout) {
     if (useWorkshop_->isChecked()) {
         auto store = loadWorkshopStore(toPath(workshopPath_), false);
         if (store) workshopStore_ = std::move(store).value();
-        else showError(workshopError_, QString::fromStdString(store.error().message));
+        else showError(workshopError_, engineText(store.error().message));
     }
     workshopFile_->setText(workshopPath_.isEmpty() ? tr("No stock file chosen.") : workshopPath_);
 }
@@ -101,7 +102,7 @@ bool CuttingWorkspace::setWorkshopStore(const QString& path, bool use) {
         if (store) {
             workshopStore_ = std::move(store).value();
         } else {
-            showError(workshopError_, QString::fromStdString(store.error().message));
+            showError(workshopError_, engineText(store.error().message));
             ok = false;
         }
     }
@@ -160,7 +161,7 @@ std::optional<project::StoreCommit> CuttingWorkspace::plannedStoreUpdate() {
     // The stock as it is on disk now (another job may have changed it); missing = new file.
     auto store = loadWorkshopStore(toPath(workshopPath_), true);
     if (!store) {
-        showError(workshopError_, QString::fromStdString(store.error().message));
+        showError(workshopError_, engineText(store.error().message));
         return std::nullopt;
     }
     const project::StoreCuttingRun run = workshopRun_ ? *workshopRun_ : plainCuttingRun(session_.cuttingPlans());
@@ -168,7 +169,7 @@ std::optional<project::StoreCommit> CuttingWorkspace::plannedStoreUpdate() {
                                           offcutImportOptions(session_.project(), session_.filePath(),
                                                               QDate::currentDate()));
     if (!commit) {
-        showError(workshopError_, QString::fromStdString(commit.error().message));
+        showError(workshopError_, engineText(commit.error().message));
         return std::nullopt;
     }
     return std::move(commit).value();
@@ -196,7 +197,7 @@ void CuttingWorkspace::addOffcutsToStock() {
     if (box.exec() != QMessageBox::Save) return;
     auto saved = project::saveRemnantStore(toPath(workshopPath_), commit->store);
     if (!saved) {
-        showError(workshopError_, QString::fromStdString(saved.error().message));
+        showError(workshopError_, engineText(saved.error().message));
         return;
     }
     // The used offcuts are gone from the stock: show the run against the new content.

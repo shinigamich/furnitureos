@@ -3,6 +3,7 @@
 
 #include "inspector_panel.hpp"
 #include "enum_text.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "panel_ops_preview.hpp"
 
@@ -181,7 +182,7 @@ void PanelMachiningDialog::refresh() {
     if (project::Item* item = copy.findItem(itemId_); item && item->panel()) item->panel()->operations = ops_;
     auto part = project::panelPart(copy, itemId_);
     if (!part) {
-        showError(error_, QString::fromStdString(part.error().message));
+        showError(error_, engineText(part.error().message));
         preview_->setPreview({});
         return;
     }
@@ -191,12 +192,12 @@ void PanelMachiningDialog::refresh() {
     preview_->setSelectedPrefix(sel < 0 ? std::string() : partId_ + "/op.user." + ops_[static_cast<std::size_t>(sel)].id);
     auto diags = project::panelOperationDiagnostics(session_.project(), itemId_, ops_);
     if (!diags) {
-        showError(error_, QString::fromStdString(diags.error().message));
+        showError(error_, engineText(diags.error().message));
         return;
     }
     diagnostics_ = diags.value();
     for (const auto& d : diagnostics_)
-        problems_->addItem(QStringLiteral("%1: %2").arg(severityText(d.severity), QString::fromStdString(d.message)));
+        problems_->addItem(QStringLiteral("%1: %2").arg(severityText(d.severity), engineText(d.message)));
     if (diagnostics_.empty()) problems_->addItem(tr("No conflicts."));
 }
 
@@ -357,7 +358,7 @@ void PanelMachiningDialog::commit() {
     const project::Item* item = session_.project().findItem(itemId_);
     if (item && item->panel() && item->panel()->operations == ops_) return accept();
     if (auto r = session_.execute(project::commands::setPanelOperations(itemId_, ops_)); !r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return;
     }
     accept();

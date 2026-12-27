@@ -4,6 +4,7 @@
 
 #include "edge_banding_view.hpp"
 #include "fos/app/edge_banding_rows.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/production_text.hpp"
 #include "fos/app/profile_tools.hpp"
 #include "fos/app/session.hpp"
@@ -145,7 +146,7 @@ void ProductionWorkspace::exportCurrentCsv() {
     production::CsvOptions options;
     options.utf8Bom = true; // spreadsheet programs detect UTF-8 (Ukrainian captions)
     auto r = production::writeTextFile(file.toStdString(), production::toCsv(tables_[static_cast<std::size_t>(index)], options));
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
 }
 
 } // namespace fos::app::gui

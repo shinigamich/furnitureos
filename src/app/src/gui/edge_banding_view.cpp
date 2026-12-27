@@ -2,6 +2,7 @@
 #include "edge_banding_view.hpp"
 #include "theme_manager.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/production/csv.hpp"
 #include "production_workspace.hpp"
@@ -84,7 +85,7 @@ void EdgeBandingView::exportCsv() {
                                                       exportBaseName() + QStringLiteral(".csv"), tr("CSV files (*.csv)"));
     if (file.isEmpty()) return;
     auto r = production::writeTextFile(file.toStdString(), edgeBandingJobsCsv(*jobs_));
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
 }
 
 void EdgeBandingView::exportSvg() {
@@ -95,7 +96,7 @@ void EdgeBandingView::exportSvg() {
     if (file.isEmpty()) return;
     auto r = exportEdgeBandingSheets(*jobs_, file.toStdString());
     if (!r) {
-        QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+        QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
         return;
     }
     QMessageBox::information(this, tr("Export"), tr("%n file(s) written.", nullptr, static_cast<int>(r.value().size())));

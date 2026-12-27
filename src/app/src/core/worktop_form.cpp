@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/worktop_form.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include "fos/app/session.hpp"
 #include "fos/app/templates.hpp"
@@ -58,7 +59,7 @@ WorktopPreview worktopPreview(const project::Project& project, const project::Wo
     WorktopPreview preview;
     auto plan = project::planWorktop(project, request);
     if (!plan) {
-        preview.error = qs(plan.error().message);
+        preview.error = engineText(plan.error().message);
         return preview;
     }
     const project::WorktopPlan& p = plan.value();
@@ -201,7 +202,7 @@ std::vector<KitchenUpdateRow> kitchenUpdateRows(const project::Project& project,
             row.state = tr("Left unchanged: cabinet turned: %1").arg(names);
             break;
         case project::KitchenProblem::Refused:
-            row.state = tr("Left unchanged: %1").arg(qs(s.message));
+            row.state = tr("Left unchanged: %1").arg(engineText(s.message));
             break;
         }
         for (const auto& piece : s.pieces)
@@ -240,7 +241,7 @@ std::vector<DiagnosticRow> kitchenDiagnosticRows(const project::Project& project
             text = tr("“%1” may no longer fit: a cabinet of its run was turned (%2).").arg(qs(s.name), names);
             break;
         case project::KitchenProblem::Refused:
-            text = tr("“%1” no longer fits its cabinets: %2").arg(qs(s.name), qs(s.message));
+            text = tr("“%1” no longer fits its cabinets: %2").arg(qs(s.name), engineText(s.message));
             break;
         case project::KitchenProblem::NoStoredSettings:
         case project::KitchenProblem::Unreadable: continue;

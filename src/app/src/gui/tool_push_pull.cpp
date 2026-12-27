@@ -3,6 +3,7 @@
 
 #include "tool_draw_panel.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 
 #include <QKeyEvent>
@@ -71,7 +72,7 @@ bool PushPullTool::mouseMove(viewport::ToolContext& ctx, const viewport::ToolMou
         if (const auto pick = pickFace(ctx, e.pos)) {
             hover_ = pick->face;
             if (const auto t = pushPullTarget(session_.project(), *hover_); !t)
-                problem = QString::fromStdString(t.error().message);
+                problem = engineText(t.error().message);
         }
         if (problem != hoverProblem_) {
             hoverProblem_ = problem;

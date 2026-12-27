@@ -5,6 +5,7 @@
 #include "add_panel_dialog.hpp"
 #include "add_profile_dialog.hpp"
 #include "fos/app/edit_tools.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/item_clipboard.hpp"
 #include "fos/app/panel_tools.hpp"
 #include "fos/app/session.hpp"
@@ -115,7 +116,7 @@ void EditToolsController::report(const QString& title, const QString& message) {
 }
 
 namespace {
-QString err(const core::Error& e) { return QString::fromStdString(e.message); }
+QString err(const core::Error& e) { return engineText(e.message); }
 QStatusBar* statusOf(QWidget* w) {
     auto* main = qobject_cast<QMainWindow*>(w);
     return main ? main->statusBar() : nullptr;

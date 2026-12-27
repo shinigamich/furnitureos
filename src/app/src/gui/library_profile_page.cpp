@@ -3,6 +3,7 @@
 // length and price per metre, colour, and the section outline from a parametric shape or a DXF
 // file, with a drawn preview.
 #include "form_widgets.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/profile_tools.hpp"
 #include "fos/app/session.hpp"
 #include "fos/geometry/contour.hpp"
@@ -187,12 +188,12 @@ public:
     bool importDxf(const QString& path) {
         auto r = importProfileSectionDxf(path.toStdString());
         if (!r) {
-            messageLabel()->setText(QString::fromStdString(r.error().message));
+            messageLabel()->setText(engineText(r.error().message));
             return false;
         }
         base_.outline = r.value().outline;
         QStringList notes;
-        for (const auto& d : r.value().diagnostics) notes << QString::fromStdString(d.message);
+        for (const auto& d : r.value().diagnostics) notes << engineText(d.message);
         messageLabel()->setText(notes.join(QLatin1Char('\n')));
         selectData(shape_, kCurrentOutline);
         updatePreview();
@@ -229,7 +230,7 @@ protected:
         s.pricePerMetre = price_->value();
         if (const auto kind = shapeInput()) {
             auto outline = profileShapeOutline(*kind);
-            if (!outline) return {QString::fromStdString(outline.error().message)};
+            if (!outline) return {engineText(outline.error().message)};
             s.outline = std::move(outline).value();
         }
         return applyProfileSection(session_, s, isNew);
@@ -261,7 +262,7 @@ private:
         QString note;
         if (const auto input = shapeInput()) {
             if (auto r = profileShapeOutline(*input)) outline = std::move(r).value();
-            else note = QString::fromStdString(r.error().message);
+            else note = engineText(r.error().message);
         } else if (!base_.outline.outer.vertices.empty()) {
             outline = base_.outline;
         }

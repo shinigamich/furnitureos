@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/profile_tools.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include "fos/app/edit_tools.hpp"
 #include "fos/app/session.hpp"
@@ -121,7 +122,7 @@ QStringList validateProfileSectionForm(const project::Project& project, const do
         out << LibraryText::tr("%1 must be 0 or more, got %2.").arg(ProfileText::tr("Price per metre"),
                                                                     num(s.pricePerMetre));
     if (out.isEmpty())
-        if (auto r = domain::validateProfileSection(s); !r) out << QString::fromStdString(r.error().message);
+        if (auto r = domain::validateProfileSection(s); !r) out << engineText(r.error().message);
     return out;
 }
 
@@ -129,7 +130,7 @@ LibraryEditResult applyProfileSection(Session& session, const domain::ProfileSec
     if (auto problems = validateProfileSectionForm(session.project(), section, isNew); !problems.isEmpty())
         return problems;
     if (auto r = session.execute(project::commands::upsertProfileSection(section)); !r)
-        return {QString::fromStdString(r.error().message)};
+        return {engineText(r.error().message)};
     return {};
 }
 

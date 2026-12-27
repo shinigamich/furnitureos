@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/packing_rows.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include "fos/app/library_editor.hpp"
 #include "fos/production/csv.hpp"
@@ -76,7 +77,7 @@ PackingRows PackingText::rows(const production::PackingList& list) {
         addBagLines(out, a, a.bag.fasteners, tr("Fasteners"));
     }
     for (const auto& d : list.diagnostics)
-        if (d.severity != core::Severity::Info) out.warnings << qs(d.message);
+        if (d.severity != core::Severity::Info) out.warnings << engineText(d.message);
     return out;
 }
 
@@ -156,7 +157,7 @@ QString PackingText::assemblyHtml(const production::AssemblySheets& sheets) {
     if (sheets.sheets.empty()) h = QStringLiteral("<p>%1</p>").arg(tr("There are no assemblies with parts or hardware.").toHtmlEscaped());
     for (const auto& d : sheets.diagnostics)
         if (d.severity != core::Severity::Info)
-            h += QStringLiteral("<p style=\"color:#c62828\">%1</p>").arg(qs(d.message).toHtmlEscaped());
+            h += QStringLiteral("<p style=\"color:#c62828\">%1</p>").arg(engineText(d.message).toHtmlEscaped());
     return h;
 }
 

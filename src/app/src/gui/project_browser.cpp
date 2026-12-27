@@ -2,6 +2,7 @@
 #include "project_browser.hpp"
 
 #include "fos/app/browser_tree.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/group_actions.hpp"
 #include "fos/app/session.hpp"
 #include "fos/project/group_commands.hpp"
@@ -143,7 +144,7 @@ void ProjectBrowser::commitRename(QTreeWidgetItem* row) {
                                                 : project::commands::renameItem(id, text);
         if (auto r = session_.execute(command); !r) {
             rebuild();
-            QToolTip::showText(mapToGlobal(QPoint(0, 0)), QString::fromStdString(r.error().message), this);
+            QToolTip::showText(mapToGlobal(QPoint(0, 0)), engineText(r.error().message), this);
         }
     });
 }

@@ -3,6 +3,7 @@
 
 #include "fos/app/cnc_export.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/cam/contour.hpp"
 #include "fos/cam/demo.hpp"
@@ -145,7 +146,7 @@ CncResult makeCncResult(const CncJobList& list, const CncJob& job, const CncSett
 
     CncResult r;
     r.status = program.status;
-    r.message = qs(program.message);
+    r.message = engineText(program.message);
     r.contoursDone = static_cast<int>(program.contours.size());
     if (program.generated) {
         const auto& plan = program.generated->plan;
@@ -162,13 +163,13 @@ CncResult makeCncResult(const CncJobList& list, const CncJob& job, const CncSett
         for (const auto& d : program.generated->diagnostics)
             if (d.code != "cam.setup.needs_other_setup" && d.code != "cam.setup.unsupported" &&
                 d.code != "cam.profile.unverified")
-                r.warnings << qs(d.message);
+                r.warnings << engineText(d.message);
     }
     if (program.simulation) {
         r.seconds = program.simulation->estimatedSeconds;
         r.toolChanges = program.simulation->toolChanges;
         for (const auto& d : program.simulation->diagnostics)
-            if (d.severity != core::Severity::Error) r.warnings << qs(d.message);
+            if (d.severity != core::Severity::Error) r.warnings << engineText(d.message);
     }
     if (program.output) {
         // The file name says when the panel must be clamped BEFORE banding: the same part has a
@@ -216,7 +217,7 @@ core::Result<QStringList> saveCncPrograms(const std::vector<const CncResult*>& p
     for (const CncResult* p : programs) {
         if (auto r = formats::atomicWriteFile(pathOf(folder, p->fileName), p->text, options); !r)
             return core::makeError(r.error().code,
-                                   (CncTr::tr("%1 could not be written: %2").arg(p->fileName, qs(r.error().message)) +
+                                   (CncTr::tr("%1 could not be written: %2").arg(p->fileName, engineText(r.error().message)) +
                                     QLatin1Char('\n') +
                                     CncTr::tr("Files written before it: %1")
                                         .arg(written.isEmpty() ? CncTr::tr("none") : written.join(QStringLiteral(", "))))

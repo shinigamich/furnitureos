@@ -5,6 +5,7 @@
 
 #include "flow_layout.hpp"
 #include "fos/app/edit_tools.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/plan_view.hpp"
 #include "fos/app/room_edit.hpp"
 #include "fos/app/session.hpp"
@@ -90,14 +91,14 @@ PlanWorkspace::PlanWorkspace(Session& session, QWidget* parent) : QWidget(parent
     new DeleteKeyFilter(canvas_, removeOpening_, true); // no opening selected: the selected cabinet
     connect(removeOpening_, &QPushButton::clicked, this, [this] {
         const auto r = applyRemoveOpening(session_, canvas_->selectedOpening());
-        showMessage(r ? QString() : tr("Opening refused: %1").arg(QString::fromStdString(r.error().message)));
+        showMessage(r ? QString() : tr("Opening refused: %1").arg(engineText(r.error().message)));
     });
     connect(canvas_, &PlanCanvas::wallClicked, this, &PlanWorkspace::addOpeningAt);
     connect(canvas_, &PlanCanvas::openingSelected, this, [this] { syncOpeningButtons(); });
     connect(canvas_, &PlanCanvas::openingDoubleClicked, this, &PlanWorkspace::editOpening);
     connect(canvas_, &PlanCanvas::openingMoveRequested, this, [this](const QString& id, double offset) {
         const auto r = applyMoveOpening(session_, id.toStdString(), offset);
-        showMessage(r ? QString() : tr("Opening refused: %1").arg(QString::fromStdString(r.error().message)));
+        showMessage(r ? QString() : tr("Opening refused: %1").arg(engineText(r.error().message)));
     });
     connect(canvas_, &PlanCanvas::wallSelected, this, [this](int) {
         syncOpeningButtons();
@@ -147,7 +148,7 @@ PlanWorkspace::PlanWorkspace(Session& session, QWidget* parent) : QWidget(parent
     connect(addRoom_, &QPushButton::clicked, this, &PlanWorkspace::applyRoomFields);
     connect(removeRoom_, &QPushButton::clicked, this, [this] {
         const auto r = applyPlanRoom(session_, std::nullopt);
-        showMessage(r ? QString() : tr("Room refused: %1").arg(QString::fromStdString(r.error().message)));
+        showMessage(r ? QString() : tr("Room refused: %1").arg(engineText(r.error().message)));
     });
 
     // Wrapping rows: the controls never force the main window wider.
@@ -189,14 +190,14 @@ PlanWorkspace::PlanWorkspace(Session& session, QWidget* parent) : QWidget(parent
     connect(canvas_, &PlanCanvas::nudgeRequested, this, [this](double dx, double dy) {
         if (session_.selection().itemId.empty()) return;
         const auto r = nudgeSelectedItems(session_, {dx, dy, 0});
-        showMessage(r ? QString() : tr("Move refused: %1").arg(QString::fromStdString(r.error().message)));
+        showMessage(r ? QString() : tr("Move refused: %1").arg(engineText(r.error().message)));
     });
     connect(canvas_, &PlanCanvas::moveRequested, this, [this](const QString& id, double dx, double dy) {
         // Dragging an item of a multi-selection moves the whole selection (one undo step).
         const auto all = session_.selection().allItems();
         const bool group = all.size() > 1 && std::find(all.begin(), all.end(), id.toStdString()) != all.end();
         const auto r = group ? nudgeSelectedItems(session_, {dx, dy, 0}) : applyPlanMove(session_, id.toStdString(), {dx, dy});
-        showMessage(r ? QString() : tr("Move refused: %1").arg(QString::fromStdString(r.error().message)));
+        showMessage(r ? QString() : tr("Move refused: %1").arg(engineText(r.error().message)));
     });
     connect(&session_, &Session::projectChanged, this, [this] {
         syncRoom();
@@ -243,7 +244,7 @@ void PlanWorkspace::applyRoomFields() {
     }
     if (room.ceiling && !room.height) room.ceiling = false;
     const auto r = applyPlanRoom(session_, room);
-    showMessage(r ? QString() : tr("Room refused: %1").arg(QString::fromStdString(r.error().message)));
+    showMessage(r ? QString() : tr("Room refused: %1").arg(engineText(r.error().message)));
     if (!r) syncRoom(); // back to the project's values
 }
 
@@ -280,7 +281,7 @@ void PlanWorkspace::syncRoom() {
 void PlanWorkspace::reportRoomEdit(const core::Result<void>& result,
                                    const std::optional<project::RoomSettings>& before, const QString& done) {
     if (!result) {
-        showMessage(tr("Room refused: %1").arg(QString::fromStdString(result.error().message)));
+        showMessage(tr("Room refused: %1").arg(engineText(result.error().message)));
         return;
     }
     const auto& room = planRoom(session_);
@@ -342,7 +343,7 @@ void PlanWorkspace::addOpeningAt(int wall, double offset) {
     OpeningDialog dialog(o, *room, this);
     if (dialog.exec() != QDialog::Accepted) return;
     const auto r = applyAddOpening(session_, dialog.opening());
-    showMessage(r ? QString() : tr("Opening refused: %1").arg(QString::fromStdString(r.error().message)));
+    showMessage(r ? QString() : tr("Opening refused: %1").arg(engineText(r.error().message)));
     if (r) canvas_->setSelectedOpening(dialog.opening().id);
     syncOpeningButtons();
 }
@@ -356,7 +357,7 @@ void PlanWorkspace::editOpening(const QString& id) {
     OpeningDialog dialog(*it, *room, this);
     if (dialog.exec() != QDialog::Accepted) return;
     const auto r = applyReplaceOpening(session_, dialog.opening());
-    showMessage(r ? QString() : tr("Opening refused: %1").arg(QString::fromStdString(r.error().message)));
+    showMessage(r ? QString() : tr("Opening refused: %1").arg(engineText(r.error().message)));
 }
 
 void PlanWorkspace::editRoomDialog() {
@@ -364,7 +365,7 @@ void PlanWorkspace::editRoomDialog() {
     if (dialog.exec() != QDialog::Accepted) return;
     const auto r = applyRoomSettings(session_, dialog.removeRequested() ? std::nullopt
                                                                           : std::optional(dialog.room()));
-    showMessage(r ? QString() : tr("Room refused: %1").arg(QString::fromStdString(r.error().message)));
+    showMessage(r ? QString() : tr("Room refused: %1").arg(engineText(r.error().message)));
 }
 
 void PlanWorkspace::updateButtons() {
@@ -380,7 +381,7 @@ void PlanWorkspace::rotateSelected() {
     const std::string id = session_.selection().itemId;
     if (id.empty()) return;
     const auto r = applyPlanRotate(session_, id);
-    showMessage(r ? QString() : tr("Rotation refused: %1").arg(QString::fromStdString(r.error().message)));
+    showMessage(r ? QString() : tr("Rotation refused: %1").arg(engineText(r.error().message)));
 }
 
 void PlanWorkspace::exportSvg() {

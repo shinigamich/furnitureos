@@ -3,6 +3,7 @@
 #include "theme_manager.hpp"
 
 #include "form_widgets.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "inspector_panel.hpp"
 
@@ -331,7 +332,7 @@ void ShapeEditor::removeCutout() {
 bool ShapeEditor::run(std::optional<furniture::ContourSpec> spec) {
     auto r = session_.execute(contourCommand(target_, std::move(spec)));
     if (!r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return false;
     }
     showError(error_, {});
@@ -341,7 +342,7 @@ bool ShapeEditor::run(std::optional<furniture::ContourSpec> spec) {
 bool ShapeEditor::apply() {
     auto spec = contourSpec(input());
     if (!spec) {
-        showError(error_, QString::fromStdString(spec.error().message));
+        showError(error_, engineText(spec.error().message));
         return false;
     }
     return run(std::move(spec.value()));

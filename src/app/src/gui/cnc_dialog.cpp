@@ -3,6 +3,7 @@
 
 #include "theme_manager.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 
 #include <QCheckBox>
@@ -236,7 +237,7 @@ bool CncDialog::useToolTable(const QString& file) {
     if (!loaded) {
         QMessageBox::warning(this, tr("Tool table"),
                              tr("%1 cannot be used:\n%2")
-                                 .arg(QDir::toNativeSeparators(file), QString::fromStdString(loaded.error().message)));
+                                 .arg(QDir::toNativeSeparators(file), engineText(loaded.error().message)));
         return false;
     }
     settings_.tools = std::move(loaded).value();
@@ -392,7 +393,7 @@ bool CncDialog::saveTo(const QString& folder) {
         return false;
     auto written = saveCncPrograms(programs, dir, operator_->isChecked());
     if (!written) {
-        QMessageBox::critical(this, tr("Save CNC programs"), QString::fromStdString(written.error().message));
+        QMessageBox::critical(this, tr("Save CNC programs"), engineText(written.error().message));
         return false;
     }
     QString text = tr("Files written: %1").arg(written.value().size()) + QLatin1Char('\n') + QDir::toNativeSeparators(folder);

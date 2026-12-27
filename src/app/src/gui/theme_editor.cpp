@@ -2,6 +2,7 @@
 #include "theme_editor.hpp"
 
 #include "theme_manager.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include <QColorDialog>
 #include <QDialogButtonBox>
@@ -212,7 +213,7 @@ void ThemeEditorDialog::renameCurrent() {
     if (!t || name_->text().trimmed() == t->name) return;
     auto name = checkThemeName(name_->text());
     if (!name) {
-        QMessageBox::warning(this, tr("Theme name"), QString::fromStdString(name.error().message));
+        QMessageBox::warning(this, tr("Theme name"), engineText(name.error().message));
         name_->setText(t->name);
         return;
     }
@@ -248,7 +249,7 @@ void ThemeEditorDialog::importTheme() {
     auto theme = themeFromJson(file.read(64 * 1024));
     if (!theme) {
         QMessageBox::warning(this, tr("Import theme"),
-                             tr("%1 is not a usable theme: %2").arg(path, QString::fromStdString(theme.error().message)));
+                             tr("%1 is not a usable theme: %2").arg(path, engineText(theme.error().message)));
         return;
     }
     addTheme(theme.value(), theme.value().name);

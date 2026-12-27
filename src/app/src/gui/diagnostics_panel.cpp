@@ -2,6 +2,7 @@
 #include "diagnostics_panel.hpp"
 
 #include "enum_text.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/worktop_form.hpp"
 #include "theme_manager.hpp"
@@ -32,7 +33,7 @@ DiagnosticsPanel::DiagnosticsPanel(Session& session, QWidget* parent) : QTreeWid
     header()->setSectionResizeMode(2, QHeaderView::Stretch);
     header()->setStretchLastSection(false);
     setWordWrap(true);
-    setToolTip(tr("Messages from the engineering core are in English."));
+    setToolTip(tr("Some messages from the engineering core are in English."));
     connect(&session_, &Session::projectChanged, this, &DiagnosticsPanel::rebuild);
     connect(&session_, &Session::validationChanged, this, &DiagnosticsPanel::rebuild);
     connect(&ThemeManager::instance(), &ThemeManager::changed, this, &DiagnosticsPanel::rebuild);
@@ -64,8 +65,8 @@ void DiagnosticsPanel::rebuild() {
         item->setText(1, row.source == DiagnosticSource::Generation ? tr("Generation")
                          : isEngineeringFinding(row)                ? tr("Engineering (heuristic)")
                                                                     : tr("Validation"));
-        item->setText(2, QString::fromStdString(row.message));
-        item->setToolTip(2, QString::fromStdString(row.message));
+        item->setText(2, engineText(row.message));
+        item->setToolTip(2, engineText(row.message));
         item->setText(3, QString::fromStdString(row.partId.empty() ? row.entityId : row.partId));
         item->setText(4, QString::fromStdString(row.code));
         item->setData(0, kPartRole, QString::fromStdString(row.partId));

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "render_workspace.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 
 #include <algorithm>
@@ -378,7 +379,7 @@ void RenderWorkspace::refreshMaterials() {
         const std::string id = m.id.str();
         connect(reset, &QPushButton::clicked, this, [this, id] {
             if (auto r = session_.execute(setRenderOverrideCommand(id, std::nullopt)); !r)
-                QMessageBox::warning(this, tr("Render"), QString::fromStdString(r.error().message));
+                QMessageBox::warning(this, tr("Render"), engineText(r.error().message));
         });
     }
     materials_->resizeColumnsToContents();
@@ -399,7 +400,7 @@ void RenderWorkspace::applyOverride(int row) {
     o.texture = t < 0 ? std::nullopt : std::optional(static_cast<render::TextureKind>(t));
     o.roughness = r < 0 ? std::nullopt : std::optional(r);
     if (auto res = session_.execute(setRenderOverrideCommand(id, o)); !res)
-        QMessageBox::warning(this, tr("Render"), QString::fromStdString(res.error().message));
+        QMessageBox::warning(this, tr("Render"), engineText(res.error().message));
 }
 
 void RenderWorkspace::chooseColor(int row) {
@@ -411,7 +412,7 @@ void RenderWorkspace::chooseColor(int row) {
     o.color = domain::Color{static_cast<std::uint8_t>(c.red()), static_cast<std::uint8_t>(c.green()),
                             static_cast<std::uint8_t>(c.blue())};
     if (auto res = session_.execute(setRenderOverrideCommand(id, o)); !res)
-        QMessageBox::warning(this, tr("Render"), QString::fromStdString(res.error().message));
+        QMessageBox::warning(this, tr("Render"), engineText(res.error().message));
 }
 
 std::filesystem::path RenderWorkspace::projectFolder() const { return session_.filePath().parent_path(); }
@@ -420,7 +421,7 @@ QString RenderWorkspace::pictureProblems() const { return pictureProblems_->text
 
 bool RenderWorkspace::setMaterialPicture(const std::string& materialId, const std::optional<MaterialTexture>& texture) {
     const auto refuse = [this](const std::string& message) {
-        QMessageBox::warning(this, tr("Render"), QString::fromStdString(message));
+        QMessageBox::warning(this, tr("Render"), engineText(message));
         return false;
     };
     auto command = setMaterialTextureCommand(session_.project(), materialId, texture);

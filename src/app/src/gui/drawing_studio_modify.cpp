@@ -4,6 +4,7 @@
 // (drafting_modify.hpp, drafting_render.hpp); every finished operation is ONE commit.
 #include "drawing_studio_canvas.hpp"
 #include "value_box.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include <QKeyEvent>
 #include <QPainter>
@@ -72,7 +73,7 @@ bool DraftCanvas::applyTypedValues() {
     if (!values_.anyTyped()) return true;
     const auto v = values_.values();
     if (!v) {
-        report(QString::fromStdString(v.error().message));
+        report(engineText(v.error().message));
         return false;
     }
     const std::vector<double>& x = v.value();
@@ -188,7 +189,7 @@ bool DraftCanvas::modifyClick(Vec2 raw) {
         DraftDocument doc = *doc_;
         const auto r = drawings::offsetEntity(doc, sheet_, *render_, modifyEntity_, offsetDistance_, raw);
         if (!r) {
-            report(QString::fromStdString(r.error().message));
+            report(engineText(r.error().message));
             return true;
         }
         modifyEntity_.clear();
@@ -206,7 +207,7 @@ bool DraftCanvas::modifyClick(Vec2 raw) {
         const auto r = tool_ == Tool::Trim ? drawings::trimEntity(doc, sheet_, *render_, id, raw)
                                            : drawings::extendEntity(doc, sheet_, *render_, id, raw);
         if (!r) {
-            report(QString::fromStdString(r.error().message));
+            report(engineText(r.error().message));
             return true;
         }
         finishModify(std::move(doc), r.value(), tool_ == Tool::Trim ? "Trim drawing object" : "Extend drawing object");
@@ -237,7 +238,7 @@ bool DraftCanvas::modifyClick(Vec2 raw) {
                            ? drawings::filletLines(doc, sheet_, *render_, first, modifyPick_, id, raw, filletRadius_)
                            : drawings::chamferLines(doc, sheet_, *render_, first, modifyPick_, id, raw, chamferA_, chamferB_);
         if (!r) {
-            report(QString::fromStdString(r.error().message));
+            report(engineText(r.error().message));
             return true;
         }
         finishModify(std::move(doc), r.value(), tool_ == Tool::Fillet ? "Fillet drawing lines" : "Chamfer drawing lines");
@@ -300,7 +301,7 @@ void DraftCanvas::explodeSelection() {
         if (e == nullptr || !std::holds_alternative<drawings::DraftPolyline>(e->shape)) continue;
         const auto r = drawings::explodeEntity(doc, sheet_, *render_, id);
         if (!r) {
-            report(QString::fromStdString(r.error().message));
+            report(engineText(r.error().message));
             return;
         }
         added.insert(added.end(), r.value().added.begin(), r.value().added.end());

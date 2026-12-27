@@ -4,6 +4,7 @@
 // hints (painting: projection_canvas_overlay.cpp, other input: projection_canvas_input.cpp).
 #include "projection_canvas.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/projection_select.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
@@ -176,7 +177,7 @@ void ProjectionCanvas::runStretch(geometry::Rect2 box, geometry::Vec2 delta) {
     if (!r) return;
     const auto plan = stretchInViewCommand(controller_.session().project(), *r, view_, box, delta);
     if (!plan) {
-        controller_.report(tr("Stretch refused: %1").arg(QString::fromStdString(plan.error().message)), true);
+        controller_.report(tr("Stretch refused: %1").arg(engineText(plan.error().message)), true);
         return;
     }
     const auto moved = plan.value().movedItemIds.size(), stretched = plan.value().stretchedItemIds.size();
@@ -299,7 +300,7 @@ void ProjectionCanvas::updateFillHover(geometry::Vec2 point) {
         openingError_.clear();
     } else {
         opening_.reset();
-        openingError_ = QString::fromStdString(o.error().message);
+        openingError_ = engineText(o.error().message);
     }
 }
 
@@ -311,7 +312,7 @@ void ProjectionCanvas::fillAt(geometry::Vec2 point) {
     options.materialId = controller_.chosenMaterial(); // empty: the material of the bounding parts
     const auto plan = fillOpeningCommand(controller_.session().project(), *r, view_, point, options);
     if (!plan) {
-        controller_.report(tr("Fill opening refused: %1").arg(QString::fromStdString(plan.error().message)), true);
+        controller_.report(tr("Fill opening refused: %1").arg(engineText(plan.error().message)), true);
         return;
     }
     const std::vector<std::string> ids = plan.value().newItemIds;
@@ -393,7 +394,7 @@ bool ProjectionCanvas::applyCoordinateInput() {
     if (std::hypot(d.x, d.y) > 1e-9) direction = d;
     const auto parsed = parseCoordinateInput(text.toStdString(), from, direction);
     if (!parsed) {
-        inputError_ = tr("Cannot use “%1”: %2").arg(text, QString::fromStdString(parsed.error().message));
+        inputError_ = tr("Cannot use “%1”: %2").arg(text, engineText(parsed.error().message));
         updateHint();
         return false;
     }

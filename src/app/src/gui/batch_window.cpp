@@ -4,6 +4,7 @@
 #include "batch_window.hpp"
 
 #include "fos/app/cutting_rows.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "form_widgets.hpp"
 #include "inspector_panel.hpp"
@@ -283,7 +284,7 @@ void BatchWindow::loadSawSettings() {
 
 void BatchWindow::edited(const core::Result<void>& result, QLabel* error) {
     if (!result) {
-        showError(error, qs(result.error().message));
+        showError(error, engineText(result.error().message));
         return;
     }
     showError(error, {});
@@ -419,7 +420,7 @@ void BatchWindow::openBatch() {
                                                       tr("Production batches (*.fosbatch)"));
     if (file.isEmpty()) return;
     if (auto r = editor_.open(toPath(file)); !r) {
-        QMessageBox::warning(this, tr("Open failed"), qs(r.error().message));
+        QMessageBox::warning(this, tr("Open failed"), engineText(r.error().message));
         return;
     }
     reload();
@@ -428,7 +429,7 @@ void BatchWindow::openBatch() {
 bool BatchWindow::save() {
     if (editor_.filePath().empty()) return saveAs();
     if (auto r = editor_.save(); !r) {
-        QMessageBox::warning(this, tr("Save failed"), qs(r.error().message));
+        QMessageBox::warning(this, tr("Save failed"), engineText(r.error().message));
         return false;
     }
     updateTitle();
@@ -443,7 +444,7 @@ bool BatchWindow::saveAs() {
         QFileDialog::getSaveFileName(this, tr("Save production batch"), suggested, tr("Production batches (*.fosbatch)"));
     if (file.isEmpty()) return false;
     if (auto r = editor_.saveAs(toPath(file)); !r) {
-        QMessageBox::warning(this, tr("Save failed"), qs(r.error().message));
+        QMessageBox::warning(this, tr("Save failed"), engineText(r.error().message));
         return false;
     }
     loadEntries(); // the paths are now relative to the new folder

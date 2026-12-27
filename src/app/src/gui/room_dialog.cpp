@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "room_dialog.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/room_edit.hpp"
 #include "fos/geometry/polygon.hpp"
 
@@ -295,7 +296,7 @@ QString RoomDialog::problem() const {
     QString parseError;
     if (!parseOutline(&parseError)) return parseError;
     const auto ok = project::checkRoomSettings(room());
-    return ok ? QString() : QString::fromStdString(ok.error().message);
+    return ok ? QString() : engineText(ok.error().message);
 }
 
 void RoomDialog::revalidate() {

@@ -7,6 +7,7 @@
 #include "form_widgets.hpp"
 #include "theme_manager.hpp"
 #include "fos/app/cutting_rows.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/workshop_offcuts.hpp"
 #include "fos/core/units.hpp"
@@ -228,7 +229,7 @@ CuttingWorkspace::CuttingWorkspace(Session& session, QWidget* parent) : QWidget(
         const std::string id = scope_->currentData().toString().toStdString();
         if (id.empty()) return;
         auto r = session_.execute(useDefaultCuttingSettingsCommand(id));
-        if (!r) showError(error_, QString::fromStdString(r.error().message));
+        if (!r) showError(error_, engineText(r.error().message));
     });
 }
 
@@ -501,7 +502,7 @@ void CuttingWorkspace::applySettings() {
         }
     }
     auto r = session_.execute(cuttingSettingsCommand(session_.project(), material, in));
-    if (!r) showError(error_, QString::fromStdString(r.error().message));
+    if (!r) showError(error_, engineText(r.error().message));
 }
 
 } // namespace fos::app::gui

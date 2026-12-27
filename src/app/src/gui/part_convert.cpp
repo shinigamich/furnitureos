@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "part_convert.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/part_editing.hpp"
 
 #include <QAction>
@@ -29,9 +30,9 @@ bool runConvertToPanels(QWidget* parent, Session& session, const std::string& it
     auto r = convertToPanels(session, itemId);
     if (!r) {
         if (QStatusBar* bar = statusBarOf(parent))
-            bar->showMessage(PartConvertText::tr("Convert to panels refused: %1").arg(QString::fromStdString(r.error().message)),
+            bar->showMessage(PartConvertText::tr("Convert to panels refused: %1").arg(engineText(r.error().message)),
                              10000);
-        QMessageBox::warning(parent, PartConvertText::tr("Convert to panels"), QString::fromStdString(r.error().message));
+        QMessageBox::warning(parent, PartConvertText::tr("Convert to panels"), engineText(r.error().message));
         return false;
     }
     if (QStatusBar* bar = statusBarOf(parent)) bar->showMessage(convertReport(r.value()), 10000);

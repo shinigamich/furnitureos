@@ -3,6 +3,7 @@
 
 #include "value_box.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/viewport/viewport_widget.hpp"
 
@@ -131,7 +132,7 @@ bool ModelingTool::feedEntry(QKeyEvent& event, bool allowSize) {
     return true;
 }
 
-void ModelingTool::reportError(const core::Error& error) { report(QString::fromStdString(error.message)); }
+void ModelingTool::reportError(const core::Error& error) { report(engineText(error.message)); }
 
 void ModelingTool::paintSnapMarker(QPainter& p, QPointF at, SnapType type) {
     if (type == SnapType::None) return;

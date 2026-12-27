@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/plinth_form.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include "fos/app/session.hpp"
 #include "fos/app/templates.hpp"
@@ -38,7 +39,7 @@ PlinthPreview plinthPreview(const project::Project& project, const project::Plin
     PlinthPreview preview;
     auto plan = project::planPlinth(project, request);
     if (!plan) {
-        preview.error = qs(plan.error().message);
+        preview.error = engineText(plan.error().message);
         return preview;
     }
     const project::PlinthPlan& p = plan.value();

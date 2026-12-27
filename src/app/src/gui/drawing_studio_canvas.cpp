@@ -2,6 +2,7 @@
 #include "drawing_studio_canvas.hpp"
 
 #include "fos/printing/paint.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include <QApplication>
 #include <QClipboard>
@@ -421,7 +422,7 @@ void DraftCanvas::paste() {
     drawings::DraftDocument doc = *doc_;
     auto ids = pasteEntities(doc, sheet_, QApplication::clipboard()->text().toStdString(), {10, -10});
     if (!ids) {
-        emit statusChanged(QString::fromStdString(ids.error().message));
+        emit statusChanged(engineText(ids.error().message));
         return;
     }
     commit(std::move(doc), {"Paste drawing objects", {}});

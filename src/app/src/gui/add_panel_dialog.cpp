@@ -2,6 +2,7 @@
 #include "add_panel_dialog.hpp"
 #include "theme_manager.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
 
@@ -158,7 +159,7 @@ void AddPanelDialog::updatePreview() {
     const auto plan = planAddPanel(session_.project(), session_.resolved(), r);
     okButton_->setEnabled(plan.ok());
     if (!plan) {
-        preview_->setText(QString::fromStdString(plan.error().message));
+        preview_->setText(engineText(plan.error().message));
         setTextRole(preview_, TextRole::Error);
         return;
     }

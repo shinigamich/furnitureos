@@ -2,6 +2,7 @@
 #include "bend_editor.hpp"
 
 #include "form_widgets.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/furniture/panel.hpp"
 #include "inspector_panel.hpp"
@@ -110,7 +111,7 @@ void BendEditor::load() {
     BendInput in = bendInput(stored);
     if (lengthIsExpression_) in.straightAfter.clear();
     setInput(in);
-    summary_->setText(info ? bendSummary(stored) : QString::fromStdString(info.error().message));
+    summary_->setText(info ? bendSummary(stored) : engineText(info.error().message));
     summary_->setVisible(!summary_->text().isEmpty());
 }
 
@@ -149,7 +150,7 @@ void BendEditor::setInput(const BendInput& in) {
 
 bool BendEditor::apply() {
     if (auto r = applyBend(session_, itemId_, input()); !r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return false;
     }
     showError(error_, {});

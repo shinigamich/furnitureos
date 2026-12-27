@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "packing_workspace.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/production/csv.hpp"
 
@@ -224,7 +225,7 @@ void PackingWorkspace::refresh() {
     assembly_->setHtml(PackingText::assemblyHtml(*sheets_));
     auto list = projectPackingList(resolved->model, input());
     if (!list) {
-        warnings_->setText(tr("No packing list: %1").arg(QString::fromStdString(list.error().message)));
+        warnings_->setText(tr("No packing list: %1").arg(engineText(list.error().message)));
         fillTables();
         return;
     }
@@ -298,7 +299,7 @@ void PackingWorkspace::exportCsv() {
                                                       exportBaseName() + tr("-packing.csv"), tr("CSV files (*.csv)"));
     if (file.isEmpty()) return;
     auto r = production::writeTextFile(toPath(file), packingCsv(*list_));
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
 }
 
 void PackingWorkspace::exportLabels() {
@@ -311,7 +312,7 @@ void PackingWorkspace::exportLabels() {
                                                       exportBaseName() + tr("-package-labels.svg"), tr("SVG files (*.svg)"));
     if (file.isEmpty()) return;
     auto r = exportPackageLabels(*list_, session_.project().metadata.name, toPath(file));
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
 }
 
 void PackingWorkspace::exportAssemblySvg() {
@@ -324,7 +325,7 @@ void PackingWorkspace::exportAssemblySvg() {
                                                       exportBaseName() + tr("-assembly.svg"), tr("SVG files (*.svg)"));
     if (file.isEmpty()) return;
     auto r = exportAssemblySheets(*sheets_, session_.project().metadata.name, toPath(file));
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
 }
 
 int PackingWorkspace::packageRows() const { return static_cast<int>(rows_.packages.size()); }

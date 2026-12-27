@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "plan_canvas.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/theme.hpp"
 #include "fos/project/room_geometry.hpp"
 
@@ -348,7 +349,7 @@ void PlanCanvas::updateWallDrag(QPointF pos, Qt::KeyboardModifiers modifiers) {
             if (f.itemId == flush) dragNote_ += QLatin1Char('\n') + tr("flush with %1").arg(QString::fromStdString(f.name));
     } else {
         dragRoom_.reset();
-        dragNote_ = QString::fromStdString(moved.error().message);
+        dragNote_ = engineText(moved.error().message);
     }
     update();
 }

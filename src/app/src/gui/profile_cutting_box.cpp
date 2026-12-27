@@ -2,6 +2,7 @@
 #include "profile_cutting_box.hpp"
 
 #include "cutting_workspace.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/profile_tools.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
@@ -118,7 +119,7 @@ void ProfileCuttingBox::refresh() {
     auto planned = projectProfileCutting(session_.project(), *resolved);
     if (!planned) {
         summary_->setRowCount(0);
-        showError(error_, QString::fromStdString(planned.error().message));
+        showError(error_, engineText(planned.error().message));
         showBars();
         return;
     }
@@ -172,7 +173,7 @@ void ProfileCuttingBox::showBars() {
         view_->setSvg({});
     }
     for (const auto& d : plan.diagnostics)
-        if (d.severity != core::Severity::Info) lines << QString::fromStdString(d.message);
+        if (d.severity != core::Severity::Info) lines << engineText(d.message);
     info_->setText(lines.join(QLatin1Char('\n')));
 }
 
@@ -180,7 +181,7 @@ bool ProfileCuttingBox::apply() {
     production::ProfileCuttingSettings settings = session_.project().cutting.profileSettings();
     settings.defaults = {kerf_->value(), trimStart_->value(), trimEnd_->value(), minOffcut_->value()};
     if (auto r = session_.execute(project::commands::setProfileCuttingSettings(settings)); !r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return false;
     }
     return true;

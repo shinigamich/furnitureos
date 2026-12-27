@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "joint_inspector.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/joint_rows.hpp"
 #include "fos/app/session.hpp"
 #include "interior_hardware_dialogs.hpp"
@@ -58,11 +59,11 @@ JointsBox::JointsBox(Session& session, std::string itemId, QWidget* parent)
         });
         connect(opposite, &QAction::triggered, this, [this, id] {
             if (auto res = session_.execute(project::commands::copyJointToOppositeEnd(id)); !res)
-                QMessageBox::warning(this, tr("Same on the opposite end"), QString::fromStdString(res.error().message));
+                QMessageBox::warning(this, tr("Same on the opposite end"), engineText(res.error().message));
         });
         connect(mirror, &QAction::triggered, this, [this, id] {
             if (auto res = session_.execute(project::commands::mirrorJoint(id)); !res)
-                QMessageBox::warning(this, tr("Mirror joint"), QString::fromStdString(res.error().message));
+                QMessageBox::warning(this, tr("Mirror joint"), engineText(res.error().message));
         });
         connect(show, &QPushButton::clicked, this, [this, other] {
             Selection sel;
@@ -72,7 +73,7 @@ JointsBox::JointsBox(Session& session, std::string itemId, QWidget* parent)
         });
         connect(remove, &QPushButton::clicked, this, [this, id] {
             if (auto res = session_.execute(project::commands::removeJoint(id)); !res)
-                QMessageBox::warning(this, tr("Remove joint"), QString::fromStdString(res.error().message));
+                QMessageBox::warning(this, tr("Remove joint"), engineText(res.error().message));
         });
         ++r;
     }

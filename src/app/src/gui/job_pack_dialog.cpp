@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "job_pack_dialog.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/job_pack_export.hpp"
 #include "fos/app/session.hpp"
 #include "fos/production/csv.hpp"
@@ -105,11 +106,11 @@ void exportJobPack(QWidget* parent, Session& session) {
     auto html = jobPackHtml(session, request);
     QApplication::restoreOverrideCursor();
     if (!html) {
-        QMessageBox::critical(parent, JobPackDialog::tr("Export failed"), QString::fromStdString(html.error().message));
+        QMessageBox::critical(parent, JobPackDialog::tr("Export failed"), engineText(html.error().message));
         return;
     }
     if (auto r = production::writeTextFile(std::filesystem::path(file.toStdU16String()), html.value()); !r) {
-        QMessageBox::critical(parent, JobPackDialog::tr("Export failed"), QString::fromStdString(r.error().message));
+        QMessageBox::critical(parent, JobPackDialog::tr("Export failed"), engineText(r.error().message));
         return;
     }
     if (dialog.openAfterExport() && !QDesktopServices::openUrl(QUrl::fromLocalFile(file)))

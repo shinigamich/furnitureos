@@ -7,6 +7,7 @@
 
 #include "settings.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/printing/print.hpp"
 
@@ -473,7 +474,7 @@ void DrawingStudio::reload() {
     if (d) {
         doc_ = std::move(d).value();
     } else {
-        loadError_ = QString::fromStdString(d.error().message);
+        loadError_ = engineText(d.error().message);
         doc_ = DraftDocument{{drawings::defaultLayer()}, {}};
     }
     if (sheet_ >= static_cast<int>(doc_.sheets.size())) sheet_ = std::max(0, static_cast<int>(doc_.sheets.size()) - 1);
@@ -489,7 +490,7 @@ void DrawingStudio::rerender() {
     if (session_.resolved() != nullptr && sheet_ < static_cast<int>(doc_.sheets.size())) {
         auto r = renderStudioSheet(doc_, static_cast<std::size_t>(sheet_), session_.resolved()->model);
         if (r) render_ = std::move(r).value();
-        else status_->setText(QString::fromStdString(r.error().message));
+        else status_->setText(engineText(r.error().message));
     }
     canvas_->setSheet(&doc_, static_cast<std::size_t>(sheet_), render_ ? &*render_ : nullptr);
     refreshFindings();
@@ -501,7 +502,7 @@ void DrawingStudio::commit(DraftDocument doc, project::CommandLabel label) {
     if (render_ && sheet_ < static_cast<int>(doc.sheets.size()))
         drawings::refreshAnchorPositions(doc.sheets[static_cast<std::size_t>(sheet_)], *render_);
     auto r = session_.execute(setDraftDocumentCommand(std::move(doc), std::move(label)));
-    if (!r) status_->setText(QString::fromStdString(r.error().message));
+    if (!r) status_->setText(engineText(r.error().message));
     if (!isVisible()) reload(); // keep the canvas consistent in tests / hidden use
 }
 
@@ -583,7 +584,7 @@ void DrawingStudio::refreshFindings() {
     if (!loadError_.isEmpty()) findings_->addItem(loadError_);
     if (session_.resolved() == nullptr) findings_->addItem(tr("The project cannot be resolved; views are not drawn."));
     if (render_)
-        for (const auto& d : render_->diagnostics) findings_->addItem(QString::fromStdString(d.message));
+        for (const auto& d : render_->diagnostics) findings_->addItem(engineText(d.message));
 }
 
 void DrawingStudio::refreshViewFields() {
@@ -752,7 +753,7 @@ void DrawingStudio::placeViewAt(geometry::Vec2 paper) {
     auto r = placeViews(d, static_cast<std::size_t>(sheet_), session_.resolved()->model, std::move(ids), kind,
                         scaleOf(viewScale_), paper);
     if (!r) {
-        status_->setText(QString::fromStdString(r.error().message));
+        status_->setText(engineText(r.error().message));
         return;
     }
     for (const std::string& id : r.value())
@@ -813,7 +814,7 @@ void DrawingStudio::createPartDrawings(const PartDrawingSheetsOptions& options) 
     auto r = addPartDrawingSheets(d, session_.project(), session_.resolved()->model, o,
                                   tr("Part drawings").toStdString(), tr("No. %1 — %2"));
     if (!r) {
-        status_->setText(QString::fromStdString(r.error().message));
+        status_->setText(engineText(r.error().message));
         return;
     }
     sheet_ = static_cast<int>(r.value().sheets.front());
@@ -879,7 +880,7 @@ std::optional<std::vector<drawings::Sheet>> DrawingStudio::exportSheets() {
     if (session_.resolved() == nullptr) return std::nullopt;
     auto s = renderAllSheets(doc_, session_.resolved()->model);
     if (!s) {
-        QMessageBox::information(this, tr("Export"), QString::fromStdString(s.error().message));
+        QMessageBox::information(this, tr("Export"), engineText(s.error().message));
         return std::nullopt;
     }
     return std::move(s).value();
@@ -892,7 +893,7 @@ void DrawingStudio::exportPdf() {
         QFileDialog::getSaveFileName(this, tr("Export drawing sheets as PDF"), tr("drawing.pdf"), tr("PDF files (*.pdf)"));
     if (file.isEmpty()) return;
     auto r = exportStudioPdf(*sheets, file.toStdString(), session_.project().metadata.name);
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
 }
 
 void DrawingStudio::exportSvg() {
@@ -902,7 +903,7 @@ void DrawingStudio::exportSvg() {
         QFileDialog::getSaveFileName(this, tr("Export drawing sheets as SVG"), tr("drawing.svg"), tr("SVG files (*.svg)"));
     if (file.isEmpty()) return;
     auto r = exportStudioSvg(*sheets, file.toStdString());
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
 }
 
 void DrawingStudio::exportDxf() {
@@ -912,7 +913,7 @@ void DrawingStudio::exportDxf() {
         QFileDialog::getSaveFileName(this, tr("Export drawing sheets as DXF"), tr("drawing.dxf"), tr("DXF files (*.dxf)"));
     if (file.isEmpty()) return;
     auto r = exportStudioDxf(*sheets, file.toStdString());
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
     else
         QMessageBox::information(this, tr("Export"),
                                  tr("One DXF per sheet, paper space 1:1 in millimetres (model size = paper size divided "
@@ -935,12 +936,12 @@ void DrawingStudio::print() {
         if (QMessageBox::question(this, tr("Print drawing sheets"),
                                   tr("The sheet does not fit the printable area at exact scale:\n%1\n\nPrint it scaled "
                                      "to fit the page instead? The printout will then NOT be to scale.")
-                                      .arg(QString::fromStdString(r.error().message))) != QMessageBox::Yes)
+                                      .arg(engineText(r.error().message))) != QMessageBox::Yes)
             return;
         options.mode = printing::PrintMode::FitToPage;
         r = printing::printSheets(printer, *sheets, options, nullptr);
     }
-    if (!r) QMessageBox::critical(this, tr("Printing failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Printing failed"), engineText(r.error().message));
 }
 
 } // namespace fos::app::gui

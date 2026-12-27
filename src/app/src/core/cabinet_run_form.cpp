@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/cabinet_run_form.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
 
@@ -55,7 +56,7 @@ std::string nextRunItemId(const project::Project& project, const std::string& ba
 
 QStringList diagnosticLines(const core::Diagnostics& notes) {
     QStringList lines;
-    for (const auto& d : notes) lines << QStringLiteral("%1: %2").arg(severityText(d.severity), qs(d.message));
+    for (const auto& d : notes) lines << QStringLiteral("%1: %2").arg(severityText(d.severity), engineText(d.message));
     return lines;
 }
 

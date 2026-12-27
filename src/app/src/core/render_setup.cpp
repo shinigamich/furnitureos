@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/render_setup.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include "fos/project/room_geometry.hpp"
 
@@ -406,7 +407,7 @@ renderMaterialImages(const project::Project& project, const std::filesystem::pat
         }
         auto loaded = cache.get(file);
         if (!loaded.ok()) {
-            report(QString::fromStdString(loaded.error().message));
+            report(engineText(loaded.error().message));
             continue;
         }
         auto image = std::make_shared<render::SurfaceImage>();

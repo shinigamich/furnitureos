@@ -7,6 +7,7 @@
 #include "enum_text.hpp"
 #include "fos/core/units.hpp"
 #include "theme_manager.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include <QApplication>
 #include <QDir>
@@ -183,8 +184,8 @@ void BatchWindow::refreshSummary() {
         severity->setForeground(severityColor(d.severity));
         diagnostics_->setItem(i, 0, severity);
         diagnostics_->setItem(i, 1, cell(d.projectKey.empty() ? tr("(batch)") : qs(d.projectKey)));
-        auto* message = cell(qs(d.message));
-        message->setToolTip(qs(d.message));
+        auto* message = cell(engineText(d.message));
+        message->setToolTip(engineText(d.message));
         diagnostics_->setItem(i, 2, message);
         diagnostics_->setItem(i, 3, cell(qs(d.code)));
     }
@@ -209,7 +210,7 @@ bool BatchWindow::confirmIncomplete() {
 
 void BatchWindow::reportWritten(const core::Result<std::vector<fs::path>>& written) {
     if (!written) {
-        QMessageBox::warning(this, tr("Export failed"), qs(written.error().message));
+        QMessageBox::warning(this, tr("Export failed"), engineText(written.error().message));
         return;
     }
     statusBar()->showMessage(tr("Written %n file(s).", nullptr, static_cast<int>(written.value().size())), 8000);

@@ -3,6 +3,7 @@
 
 #include "enum_text.hpp"
 #include "form_widgets.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/interior_rows.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
@@ -129,12 +130,12 @@ DistributePanelsRequest PanelsBetweenDialog::request() const {
 void PanelsBetweenDialog::updatePreview() {
     auto rule = parseSpacingRule(valueOf<furniture::SpacingMode>(mode_), value_->text());
     if (!rule) {
-        preview_->setText(QString::fromStdString(rule.error().message));
+        preview_->setText(engineText(rule.error().message));
         return;
     }
     auto plan = planDistributePanels(session_.project(), session_.resolved(), request());
     if (!plan) {
-        preview_->setText(QString::fromStdString(plan.error().message));
+        preview_->setText(engineText(plan.error().message));
         return;
     }
     QStringList at;
@@ -151,11 +152,11 @@ void PanelsBetweenDialog::updatePreview() {
 void PanelsBetweenDialog::accept() {
     auto rule = parseSpacingRule(valueOf<furniture::SpacingMode>(mode_), value_->text());
     if (!rule) {
-        showError(error_, QString::fromStdString(rule.error().message));
+        showError(error_, engineText(rule.error().message));
         return;
     }
     if (auto r = applyDistributePanels(session_, request()); !r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return;
     }
     QDialog::accept();
@@ -259,14 +260,14 @@ void JointPatternDialog::updateFields() {
     }
     auto joint = editedJoint(*it, input());
     preview_->setText(joint ? previewText(previewJoint(*session_.resolved(), joint.value()))
-                            : QString::fromStdString(joint.error().message));
+                            : engineText(joint.error().message));
 }
 
 void JointPatternDialog::accept() {
     auto command = jointPatternCommand(session_.project(), jointId_, input());
     core::Result<void> r = command ? session_.execute(command.value()) : core::Result<void>(command.error());
     if (!r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return;
     }
     QDialog::accept();
@@ -343,7 +344,7 @@ void ReplaceConnectorsDialog::updateFields() {
 
 void ReplaceConnectorsDialog::accept() {
     if (auto r = session_.execute(project::commands::replaceConnectors(replacement())); !r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return;
     }
     QDialog::accept();

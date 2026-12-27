@@ -3,6 +3,7 @@
 
 #include "enum_text.hpp"
 #include "form_widgets.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/panel_ops_rows.hpp"
 #include "fos/app/session.hpp"
 #include "inspector_panel.hpp"
@@ -55,7 +56,7 @@ PanelPropertiesBox::PanelPropertiesBox(Session& session, std::string itemId, QWi
         change(p);
         if (p == project::panelProperties(*current->panel())) return;
         if (auto r = session_.execute(project::commands::setPanelProperties(itemId_, p)); !r)
-            showError(error_, QString::fromStdString(r.error().message));
+            showError(error_, engineText(r.error().message));
     };
 
     auto* role = narrowCombo(this);
@@ -188,7 +189,7 @@ void PanelPropertiesBox::openCopy() {
             if (list->item(i)->checkState() == Qt::Checked) chosen.push_back(list->item(i)->data(Qt::UserRole).toString().toStdString());
         auto r = session.execute(project::commands::copyPanelOperations(
             source, chosen, append->isChecked() ? project::CopyMode::Append : project::CopyMode::Replace));
-        if (!r) return showError(error, QString::fromStdString(r.error().message));
+        if (!r) return showError(error, engineText(r.error().message));
         dialog.accept();
     });
     dialog.exec();

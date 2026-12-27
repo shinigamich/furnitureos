@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "projection_controller.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "projection_canvas.hpp"
 
@@ -403,7 +404,7 @@ bool ProjectionController::run(const QString& what, const core::Result<project::
     }
     const auto r = applyItemsCommand(session_, command);
     if (!r) {
-        emit message(tr("%1 refused: %2").arg(what, QString::fromStdString(r.error().message)), true);
+        emit message(tr("%1 refused: %2").arg(what, engineText(r.error().message)), true);
         return false;
     }
     if (converts)
@@ -418,13 +419,13 @@ bool ProjectionController::run(const QString& what, const core::Result<project::
 
 bool ProjectionController::runCopy(const QString& what, const core::Result<CopyPlan>& plan, bool selectCopies) {
     if (!plan) {
-        emit message(tr("%1 refused: %2").arg(what, QString::fromStdString(plan.error().message)), true);
+        emit message(tr("%1 refused: %2").arg(what, engineText(plan.error().message)), true);
         return false;
     }
     if (!selectCopies) return run(what, plan.value().command);
     const auto r = applyCopyPlan(session_, plan);
     if (!r) {
-        emit message(tr("%1 refused: %2").arg(what, QString::fromStdString(r.error().message)), true);
+        emit message(tr("%1 refused: %2").arg(what, engineText(r.error().message)), true);
         return false;
     }
     if (!plan.value().notReflected.empty())
@@ -587,7 +588,7 @@ bool ProjectionController::copyMachining(ProjectionView view, const std::string&
     const auto plan = planMachiningCopy(session_.project(), *r, view, sourcePart, targetPart, mirrored);
     if (!plan || plan.value().operations.empty()) {
         emit message(plan ? tr("“%1” already has all this machining; nothing was copied.").arg(partName(targetPart))
-                          : tr("%1 refused: %2").arg(what, QString::fromStdString(plan.error().message)),
+                          : tr("%1 refused: %2").arg(what, engineText(plan.error().message)),
                      !plan);
         return false;
     }
@@ -664,7 +665,7 @@ bool ProjectionController::deleteSelection() {
     }
     const auto r = deleteSelectedItems(session_);
     if (!r) {
-        emit message(tr("Delete refused: %1").arg(QString::fromStdString(r.error().message)), true);
+        emit message(tr("Delete refused: %1").arg(engineText(r.error().message)), true);
         return false;
     }
     edge_.reset();

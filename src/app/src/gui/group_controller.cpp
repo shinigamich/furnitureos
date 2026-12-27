@@ -2,6 +2,7 @@
 #include "group_controller.hpp"
 
 #include "component_browser.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/group_actions.hpp"
 #include "fos/app/session.hpp"
 #include "fos/parametric/expression.hpp"
@@ -220,7 +221,7 @@ GroupInspector::GroupInspector(Session& session, QWidget* parent) : QWidget(pare
 bool GroupInspector::run(const project::Command& command) {
     auto r = session_.execute(command);
     if (!r) {
-        error_->setText(q(r.error().message));
+        error_->setText(engineText(r.error().message));
         error_->show();
         return false;
     }
@@ -333,12 +334,12 @@ void GroupController::updateActions() {
 
 void GroupController::groupSelected() {
     auto r = groupSelection(session_);
-    if (!r) QMessageBox::warning(window_, tr("Group"), q(r.error().message));
+    if (!r) QMessageBox::warning(window_, tr("Group"), engineText(r.error().message));
 }
 
 void GroupController::ungroupSelected() {
     auto r = ungroupSelection(session_);
-    if (!r) QMessageBox::warning(window_, tr("Ungroup"), q(r.error().message));
+    if (!r) QMessageBox::warning(window_, tr("Ungroup"), engineText(r.error().message));
 }
 
 void GroupController::saveGroupAsComponent() {
@@ -351,12 +352,12 @@ void GroupController::saveGroupAsComponent() {
     auto r = fos::app::saveGroupAsComponent(session_.project(), groupId, dialog.meta(), dialog.folder());
     if (!r && r.error().code == core::ErrorCode::AlreadyExists) {
         if (QMessageBox::question(window_, tr("Save group as component"),
-                                  tr("%1\nReplace it?").arg(q(r.error().message))) != QMessageBox::Yes)
+                                  tr("%1\nReplace it?").arg(engineText(r.error().message))) != QMessageBox::Yes)
             return;
         r = fos::app::saveGroupAsComponent(session_.project(), groupId, dialog.meta(), dialog.folder(), true);
     }
     if (!r) {
-        QMessageBox::warning(window_, tr("Save group as component"), q(r.error().message));
+        QMessageBox::warning(window_, tr("Save group as component"), engineText(r.error().message));
         return;
     }
     if (saved_) saved_(dialog.folder());
@@ -368,7 +369,7 @@ void GroupController::showProductionList() {
     if (groupId.empty() || session_.resolved() == nullptr) return;
     auto text = groupProductionText(session_.project(), *session_.resolved(), groupId);
     if (!text) {
-        QMessageBox::warning(window_, tr("Group production list"), q(text.error().message));
+        QMessageBox::warning(window_, tr("Group production list"), engineText(text.error().message));
         return;
     }
     QDialog dialog(window_);
@@ -444,7 +445,7 @@ QToolButton* makeBindButton(Session& session, const std::string& itemId, const s
             r = session.execute(project::commands::setGroupBinding(groupId, {itemId, parameter, text.trimmed().toStdString()}));
         }
         if (!r) {
-            QMessageBox::warning(button, GroupInspector::tr("Bind parameter"), q(r.error().message));
+            QMessageBox::warning(button, GroupInspector::tr("Bind parameter"), engineText(r.error().message));
             button->setChecked(!bound.empty());
         }
     });

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "component_browser.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -86,7 +87,7 @@ void ComponentBrowser::setFolders(std::vector<std::filesystem::path> folders) {
     const QString keep = currentEntry() ? q(currentEntry()->component.meta.id) : QString();
     const core::Diagnostics notes = model_.rescan(folders);
     QStringList messages;
-    for (const auto& d : notes) messages << q(d.message);
+    for (const auto& d : notes) messages << engineText(d.message);
     status_->setText(notes.empty() ? tr("%n component(s)", nullptr, int(model_.library().entries().size()))
                                    : tr("%n component(s), %1 problem(s) while reading the folders", nullptr,
                                         int(model_.library().entries().size()))
@@ -185,7 +186,7 @@ bool ComponentBrowser::insertCurrent() {
     const project::Component& component = entry->component;
     auto conflicts = componentConflicts(session_.project(), component);
     if (!conflicts) {
-        QMessageBox::warning(this, tr("Insert component"), q(conflicts.error().message));
+        QMessageBox::warning(this, tr("Insert component"), engineText(conflicts.error().message));
         return false;
     }
     formats::ConflictPolicy policy = formats::ConflictPolicy::Skip;
@@ -196,7 +197,7 @@ bool ComponentBrowser::insertCurrent() {
     }
     auto id = insertComponentIntoSession(session_, component, policy);
     if (!id) {
-        QMessageBox::warning(this, tr("Insert component"), q(id.error().message));
+        QMessageBox::warning(this, tr("Insert component"), engineText(id.error().message));
         return false;
     }
     return true;

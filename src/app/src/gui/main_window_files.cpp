@@ -4,6 +4,7 @@
 #include "library_window.hpp"
 #include "compare_dialog.hpp"
 #include "component_browser.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/project_compare.hpp"
 #include "dialogs.hpp"
 #include "fos/app/project_name.hpp"
@@ -170,7 +171,7 @@ bool MainWindow::openFile(const QString& path, bool offerRecovery) {
     if (!recovered) result = session_.open(p);
     if (!result) {
         QMessageBox::critical(this, tr("Cannot open project"),
-                              tr("%1\n\n%2").arg(path, QString::fromStdString(result.error().message)));
+                              tr("%1\n\n%2").arg(path, engineText(result.error().message)));
         if (!QFileInfo::exists(path)) {
             recent_.remove(path);
             QSettings settings;
@@ -232,7 +233,7 @@ void MainWindow::autosaveTick() {
     if (!autosaveDue(state)) return;
     auto r = session_.autosave();
     if (r) statusBar()->showMessage(tr("Autosaved"), 3000);
-    else statusBar()->showMessage(tr("Autosave failed: %1").arg(QString::fromStdString(r.error().message)), 10000);
+    else statusBar()->showMessage(tr("Autosave failed: %1").arg(engineText(r.error().message)), 10000);
 }
 
 void MainWindow::offerStartupRecovery() {
@@ -262,7 +263,7 @@ bool MainWindow::restoreRecovery(const RecoveryEntry& entry) {
         QMessageBox::critical(this, tr("Recover project"),
                               tr("The recovery copy %1 cannot be opened:\n\n%2")
                                   .arg(QString::fromStdU16String(entry.file.u16string()),
-                                       QString::fromStdString(r.error().message)));
+                                       engineText(r.error().message)));
         return false;
     }
     if (!entry.untitled()) {
@@ -436,7 +437,7 @@ void MainWindow::saveSelectedAsComponent() {
     auto r = saveItemAsComponent(session_.project(), id, dialog.meta(), dialog.folder());
     if (!r && r.error().code == core::ErrorCode::AlreadyExists) {
         if (QMessageBox::question(this, tr("Save as component"),
-                                  tr("%1\nReplace it?").arg(QString::fromStdString(r.error().message))) !=
+                                  tr("%1\nReplace it?").arg(engineText(r.error().message))) !=
             QMessageBox::Yes)
             return;
         r = saveItemAsComponent(session_.project(), id, dialog.meta(), dialog.folder(), true);

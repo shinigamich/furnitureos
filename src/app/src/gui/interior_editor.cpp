@@ -4,6 +4,7 @@
 #include "theme_manager.hpp"
 
 #include "form_widgets.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "inner_drawers_box.hpp"
 #include "inspector_panel.hpp"
@@ -653,13 +654,13 @@ void InteriorEditor::showRail(const SectionRow* row) {
 
 bool InteriorEditor::run(const core::Result<project::Command>& command) {
     if (!command) {
-        showError(error_, QString::fromStdString(command.error().message));
+        showError(error_, engineText(command.error().message));
         return false;
     }
     auto r = session_.execute(command.value());
     if (!r) {
         // Refused by the furniture module: the project is unchanged.
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return false;
     }
     return true;

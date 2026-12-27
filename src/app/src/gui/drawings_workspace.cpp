@@ -6,6 +6,7 @@
 #include "drawing_annotations.hpp"
 #include "settings.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/printing/paint.hpp"
 #include "fos/printing/print.hpp"
@@ -245,7 +246,7 @@ void DrawingsWorkspace::regenerate() {
     }
     auto result = generateDrawing(session_.project(), *resolved, *req);
     if (!result) {
-        status_->setText(tr("The drawing cannot be generated: %1").arg(QString::fromStdString(result.error().message)));
+        status_->setText(tr("The drawing cannot be generated: %1").arg(engineText(result.error().message)));
         setTextRole(status_, TextRole::Error);
         sheet_->clear();
         renderSheet();
@@ -266,7 +267,7 @@ void DrawingsWorkspace::regenerate() {
     if (!drawing_->diagnostics.empty())
         text += QLatin1Char(' ') + tr("%1 drawing note(s); first: %2")
                                        .arg(drawing_->diagnostics.size())
-                                       .arg(QString::fromStdString(drawing_->diagnostics.front().message));
+                                       .arg(engineText(drawing_->diagnostics.front().message));
     status_->setText(text);
     renderSheet();
 }
@@ -348,7 +349,7 @@ void DrawingsWorkspace::exportPdf() {
                                                       tr("PDF files (*.pdf)"));
     if (file.isEmpty()) return;
     auto r = exportDrawingPdf(*drawing_, file.toStdString(), drawingName().toStdString());
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
 }
 
 void DrawingsWorkspace::exportSvg() {
@@ -357,7 +358,7 @@ void DrawingsWorkspace::exportSvg() {
                                                       tr("SVG files (*.svg)"));
     if (file.isEmpty()) return;
     auto r = exportDrawingSvg(*drawing_, file.toStdString());
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
     else if (r.value().size() > 1) QMessageBox::information(this, tr("Export"), tr("Written:\n%1").arg(filesText(r.value())));
 }
 
@@ -371,7 +372,7 @@ void DrawingsWorkspace::exportDxf() {
                                                       drawingName() + QStringLiteral(".dxf"), tr("DXF files (*.dxf)"));
     if (file.isEmpty()) return;
     auto r = exportDrawingDxf(*drawing_, file.toStdString());
-    if (!r) QMessageBox::critical(this, tr("Export failed"), QString::fromStdString(r.error().message));
+    if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
     else
         QMessageBox::information(this, tr("Export"),
                                  tr("One DXF file per view, model space 1:1 in millimetres:\n%1").arg(filesText(r.value())));
@@ -395,14 +396,14 @@ void DrawingsWorkspace::print() {
             tr("The sheet does not fit the printable area at exact scale:\n%1\n\n"
                "Print it scaled to fit the page instead? The printout will then NOT be to scale "
                "(the scale factor is printed on the page).")
-                .arg(QString::fromStdString(r.error().message)));
+                .arg(engineText(r.error().message)));
         if (answer != QMessageBox::Yes) return;
         options.mode = printing::PrintMode::FitToPage;
         plans.clear();
         r = printing::printSheets(printer, drawing_->sheets, options, &plans);
     }
     if (!r) {
-        QMessageBox::critical(this, tr("Printing failed"), QString::fromStdString(r.error().message));
+        QMessageBox::critical(this, tr("Printing failed"), engineText(r.error().message));
         return;
     }
     QString report;

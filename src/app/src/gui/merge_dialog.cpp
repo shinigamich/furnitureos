@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "merge_dialog.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/merge_rows.hpp"
 #include "fos/app/session.hpp"
 #include "inspector_panel.hpp"
@@ -89,7 +90,7 @@ void MergeDialog::updatePreview() {
     auto plan = project::planMerge(session_.project(), source_, mergeRequest(ids, policy));
     if (!plan) {
         preview_->clear();
-        showError(error_, QString::fromStdString(plan.error().message));
+        showError(error_, engineText(plan.error().message));
         ok->setEnabled(false);
         return;
     }
@@ -104,7 +105,7 @@ bool MergeDialog::importChecked() {
     const auto policy = static_cast<formats::ConflictPolicy>(policy_->currentData().toInt());
     auto r = session_.execute(project::commands::mergeItems(source_, mergeRequest(ids, policy)));
     if (!r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return false;
     }
     return true;
@@ -117,7 +118,7 @@ void importItemsFromProject(Session& session, QWidget* parent) {
     auto source = loadMergeSource(std::filesystem::path(file.toStdU16String()));
     if (!source) {
         QMessageBox::warning(parent, MergeDialog::tr("Import items from project"),
-                             QString::fromStdString(source.error().message));
+                             engineText(source.error().message));
         return;
     }
     MergeDialog dialog(session, std::move(source).value(), file, parent);

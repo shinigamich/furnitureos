@@ -4,6 +4,7 @@
 
 #include "fos/core/units.hpp"
 #include "main_window.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -100,7 +101,7 @@ QString diagnosticsText(const core::Diagnostics& diagnostics) {
         const QString severity = d.severity == core::Severity::Error     ? MainWindow::tr("Error")
                                  : d.severity == core::Severity::Warning ? MainWindow::tr("Warning")
                                                                          : MainWindow::tr("Info");
-        lines << QStringLiteral("%1: %2").arg(severity, QString::fromStdString(d.message));
+        lines << QStringLiteral("%1: %2").arg(severity, engineText(d.message));
     }
     return lines.join(QLatin1Char('\n'));
 }
@@ -114,7 +115,7 @@ void MainWindow::importDxfOutline() {
     while (dialog.exec() == QDialog::Accepted) {
         auto dxf = formats::importDxfFile(toPath(file), dialog.options());
         if (!dxf) {
-            dialog.showRefusal(tr("Cannot read the DXF file: %1").arg(QString::fromStdString(dxf.error().message)));
+            dialog.showRefusal(tr("Cannot read the DXF file: %1").arg(engineText(dxf.error().message)));
             continue;
         }
         const project::Project& p = session_.project();
@@ -123,11 +124,11 @@ void MainWindow::importDxfOutline() {
         core::Diagnostics found;
         auto built = project::buildDxfPanelItem(p, dxf.value(), req, id,
                                        geometry::Transform::translation({session_.rightEdge(), 0, 0}), &found);
-        QString message = built ? QString() : QString::fromStdString(built.error().message);
+        QString message = built ? QString() : engineText(built.error().message);
         if (built) {
             found = built.value().diagnostics;
             if (auto r = session_.execute(project::commands::addItem(std::move(built.value().item))); !r)
-                message = QString::fromStdString(r.error().message);
+                message = engineText(r.error().message);
         }
         if (!message.isEmpty()) {
             QString text = tr("Refused: %1").arg(message);

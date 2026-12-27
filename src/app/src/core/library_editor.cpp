@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/library_editor.hpp"
+#include "fos/app/engine_text.hpp"
 
 #include "fos/app/session.hpp"
 #include "fos/app/version.hpp"
@@ -74,7 +75,7 @@ void checkCost(QStringList& out, const QString& field, double v) {
 }
 
 QStringList execute(Session& session, const project::Command& command) {
-    if (auto r = session.execute(command); !r) return {QString::fromStdString(r.error().message)};
+    if (auto r = session.execute(command); !r) return {engineText(r.error().message)};
     return {};
 }
 

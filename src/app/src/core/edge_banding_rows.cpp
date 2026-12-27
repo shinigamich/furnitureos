@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/edge_banding_rows.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/packing_rows.hpp"
 #include "fos/production/bought_in.hpp"
 #include "fos/production/csv.hpp"
@@ -114,7 +115,7 @@ EdgeBandingJobRows EdgeBandingText::rows(const production::EdgeBandingJobs& jobs
                   tr("%n straight edge(s) · ", nullptr, edges) +
                   tr("%n shaped part(s) · strips total %1 m", nullptr, static_cast<int>(jobs.contour.size()))
                       .arg(metres(strip));
-    for (const auto& d : jobs.diagnostics) out.warnings << severityPrefix(d.severity) + str(d.message);
+    for (const auto& d : jobs.diagnostics) out.warnings << severityPrefix(d.severity) + engineText(d.message);
     return out;
 }
 

@@ -7,6 +7,7 @@
 
 #include "collapsible_section.hpp"
 #include "enum_text.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/group_actions.hpp"
 #include "group_controller.hpp"
 #include "fos/app/session.hpp"
@@ -124,7 +125,7 @@ void InspectorPanel::rebuild() {
 bool InspectorPanel::run(const project::Command& command, QLabel* errorLabel) {
     auto r = session_.execute(command);
     if (!r) {
-        showError(errorLabel, QString::fromStdString(r.error().message));
+        showError(errorLabel, engineText(r.error().message));
         return false;
     }
     return true;
@@ -192,7 +193,7 @@ void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& ite
                 line->addWidget(reset);
                 connect(reset, &QPushButton::clicked, this, [this, itemId, n = row.name] {
                     auto r = session_.execute(project::commands::resetParameter(itemId, n));
-                    if (!r) showError(editors_[n].error, QString::fromStdString(r.error().message));
+                    if (!r) showError(editors_[n].error, engineText(r.error().message));
                 });
             }
             v->addLayout(line);
@@ -233,7 +234,7 @@ bool InspectorPanel::commitParameter(const std::string& itemId, const std::strin
     auto r = applyParameterInput(session_, itemId, name, editor->text());
     if (!r) {
         // The project is unchanged; keep the typed text so the user can correct it.
-        showError(editors_[name].error, QString::fromStdString(r.error().message));
+        showError(editors_[name].error, engineText(r.error().message));
         return false;
     }
     return true;

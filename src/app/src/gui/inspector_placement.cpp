@@ -6,6 +6,7 @@
 #include "theme_manager.hpp"
 #include "collapsible_section.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/placement_fields.hpp"
 #include "fos/app/session.hpp"
 
@@ -58,7 +59,7 @@ void InspectorPanel::buildPlacement(QVBoxLayout* layout, const std::string& item
         connect(edit, &QLineEdit::returnPressed, this, [this, itemId, field, edit, error] {
             const auto r = applyPlacementInput(session_, itemId, field, edit->text());
             // On success the project change rebuilds the inspector with the new values.
-            if (!r) showError(error, QString::fromStdString(r.error().message));
+            if (!r) showError(error, engineText(r.error().message));
         });
     };
     const QString& mmUnit = mmUnitText;

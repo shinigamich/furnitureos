@@ -4,6 +4,7 @@
 
 #include "form_widgets.hpp"
 #include "fos/app/edit_tools.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
 
@@ -138,7 +139,7 @@ void AddProfileDialog::updatePreview() {
     const auto plan = planAddProfile(session_.project(), request());
     okButton_->setEnabled(plan.ok());
     if (!plan) {
-        preview_->setText(QString::fromStdString(plan.error().message));
+        preview_->setText(engineText(plan.error().message));
         setTextRole(preview_, TextRole::Error);
         return;
     }

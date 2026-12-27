@@ -3,6 +3,7 @@
 #include "theme_manager.hpp"
 
 #include "form_widgets.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
 #include "inspector_panel.hpp"
@@ -273,7 +274,7 @@ void AnnotationPanel::refreshEdits() {
     }
     if (drawing_)
         for (const auto& f : editFindings(*drawing_)) {
-            auto* item = new QListWidgetItem(QString::fromStdString(f.message), findings_);
+            auto* item = new QListWidgetItem(engineText(f.message), findings_);
             item->setForeground(ThemeManager::instance().warningText());
             item->setToolTip(QString::fromStdString(f.code));
         }
@@ -356,12 +357,12 @@ void AnnotationPanel::sheetClicked(geometry::Vec2 paper) {
 
 bool AnnotationPanel::run(const core::Result<project::Command>& command) {
     if (!command) {
-        showError(error_, QString::fromStdString(command.error().message));
+        showError(error_, engineText(command.error().message));
         return false;
     }
     auto r = session_.execute(command.value());
     if (!r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return false;
     }
     return true;

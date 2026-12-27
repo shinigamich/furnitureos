@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "tool_oriented_panel.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 
 #include <QKeyEvent>
@@ -63,7 +64,7 @@ void OrientedPanelTool::updatePreview() {
     if (!cavity_) return;
     const auto mat = material();
     if (!mat) {
-        problem_ = QString::fromStdString(mat.error().message);
+        problem_ = engineText(mat.error().message);
         return;
     }
     const Axis t = panelThicknessAxis(orientation_);
@@ -72,11 +73,11 @@ void OrientedPanelTool::updatePreview() {
     values_.setLive(1, mat.value().second);
     const auto v = values_.values();
     if (!v) {
-        problem_ = QString::fromStdString(v.error().message);
+        problem_ = engineText(v.error().message);
         return;
     }
     auto plan = planOrientedPanel(session_.project(), *cavity_, orientation_, base_, v.value()[0], mat.value().first);
-    if (!plan) problem_ = QString::fromStdString(plan.error().message);
+    if (!plan) problem_ = engineText(plan.error().message);
     else preview_ = std::move(plan).value();
 }
 
@@ -96,7 +97,7 @@ bool OrientedPanelTool::mouseMove(viewport::ToolContext& ctx, const viewport::To
                     cavity_ = cav.value();
                     cursorAlong_ = along(hit->point, panelThicknessAxis(orientation_));
                 } else {
-                    problem_ = QString::fromStdString(cav.error().message);
+                    problem_ = engineText(cav.error().message);
                 }
             }
         }

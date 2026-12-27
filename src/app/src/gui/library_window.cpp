@@ -2,6 +2,7 @@
 #include "library_window.hpp"
 #include "theme_manager.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 
 #include <QDir>
@@ -242,7 +243,7 @@ void LibraryWindow::exportDialog() {
 
 void LibraryWindow::exportLibraryFile(const QString& path) {
     if (auto r = exportProjectLibrary(session_.project(), path.toStdString()); !r) {
-        QMessageBox::warning(this, tr("Export library file"), QString::fromStdString(r.error().message));
+        QMessageBox::warning(this, tr("Export library file"), engineText(r.error().message));
         return;
     }
     statusBar()->showMessage(tr("Library written to %1").arg(QDir::toNativeSeparators(path)), 8000);
@@ -252,14 +253,14 @@ void LibraryWindow::importLibraryFile(const QString& path) {
     core::Diagnostics warnings;
     auto loaded = formats::importLibrary(path.toStdString(), {}, &warnings);
     if (!loaded) {
-        QMessageBox::warning(this, tr("Import library file"), QString::fromStdString(loaded.error().message));
+        QMessageBox::warning(this, tr("Import library file"), engineText(loaded.error().message));
         return;
     }
     // Entries whose id exists: ask whether to replace, keep or add them as copies.
     auto policy = formats::ConflictPolicy::Skip;
     auto probe = previewLibraryImport(session_.project(), loaded.value(), formats::ConflictPolicy::Skip);
     if (!probe) {
-        QMessageBox::warning(this, tr("Import library file"), QString::fromStdString(probe.error().message));
+        QMessageBox::warning(this, tr("Import library file"), engineText(probe.error().message));
         return;
     }
     if (const auto conflicts = probe.value().count(formats::MergeAction::Skipped); conflicts > 0) {
@@ -280,11 +281,11 @@ void LibraryWindow::importLibraryFile(const QString& path) {
     auto report = previewLibraryImport(session_.project(), loaded.value(), policy);
     const QString name = QFileInfo(path).fileName();
     if (auto r = session_.execute(importLibraryCommand(loaded.value(), policy, name.toStdString())); !r) {
-        QMessageBox::warning(this, tr("Import library file"), QString::fromStdString(r.error().message));
+        QMessageBox::warning(this, tr("Import library file"), engineText(r.error().message));
         return;
     }
     QString summary = report ? LibraryText::mergeSummary(report.value()) : QString();
-    for (const auto& w : warnings) summary += QStringLiteral("\n") + QString::fromStdString(w.message);
+    for (const auto& w : warnings) summary += QStringLiteral("\n") + engineText(w.message);
     statusBar()->showMessage(tr("Imported %1: %2").arg(name, summary.section(QLatin1Char('\n'), 0, 0)), 10000);
     if (!warnings.empty()) QMessageBox::information(this, tr("Import library file"), summary);
 }

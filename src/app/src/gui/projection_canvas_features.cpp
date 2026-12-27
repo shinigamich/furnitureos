@@ -4,6 +4,7 @@
 // projection_canvas_tools.cpp).
 #include "projection_canvas.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
 #include "fos/geometry/contour.hpp"
@@ -471,7 +472,7 @@ void ProjectionCanvas::openOpeningEntry(const ProjectionFeatureKey& key) {
     const auto now = cutoutOffsets(controller_.session().project(), *r, view_, key.partId,
                                    static_cast<std::size_t>(key.cutout));
     if (!now) {
-        controller_.report(QString::fromStdString(now.error().message), true);
+        controller_.report(engineText(now.error().message), true);
         return;
     }
     const CutoutOffsets& o = now.value();
@@ -534,7 +535,7 @@ void ProjectionCanvas::updateCopyTarget(Vec2 point) {
     if (!copyTarget_) return;
     auto plan = planMachiningCopy(controller_.session().project(), *r, view_, source, copyTarget_->partId, mirrored);
     if (plan) copyPlan_ = std::move(plan.value());
-    else copyError_ = QString::fromStdString(plan.error().message);
+    else copyError_ = engineText(plan.error().message);
 }
 
 void ProjectionCanvas::clickCopyTarget(Vec2 point) {

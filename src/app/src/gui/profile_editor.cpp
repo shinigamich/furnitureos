@@ -2,6 +2,7 @@
 #include "profile_editor.hpp"
 
 #include "form_widgets.hpp"
+#include "fos/app/engine_text.hpp"
 #include "fos/app/profile_tools.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
@@ -162,11 +163,11 @@ void ProfileEditor::updateSummary() {
 bool ProfileEditor::apply() {
     auto command = editProfileCommand(session_.project(), itemId_, edited());
     if (!command) {
-        showError(error_, QString::fromStdString(command.error().message));
+        showError(error_, engineText(command.error().message));
         return false;
     }
     if (auto r = session_.execute(command.value()); !r) {
-        showError(error_, QString::fromStdString(r.error().message));
+        showError(error_, engineText(r.error().message));
         return false;
     }
     showError(error_, {});

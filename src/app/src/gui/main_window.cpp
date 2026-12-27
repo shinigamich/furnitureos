@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "main_window.hpp"
 
+#include "fos/app/engine_text.hpp"
 #include "fos/app/part_editing.hpp"
 #include "theme_manager.hpp"
 
@@ -169,7 +170,7 @@ MainWindow::MainWindow(QWidget* parent, ProjectHost* host)
                                                                  : ResizeAxis::Z;
                 const auto r = applyResize(session_, itemId.toStdString(), a, negative, value);
                 if (!r)
-                    statusBar()->showMessage(tr("Resize refused: %1").arg(QString::fromStdString(r.error().message)),
+                    statusBar()->showMessage(tr("Resize refused: %1").arg(engineText(r.error().message)),
                                              10000);
             });
     connect(diagnostics_, &DiagnosticsPanel::summaryChanged, this, &MainWindow::updateStatus);
@@ -368,7 +369,7 @@ void MainWindow::updateResizeHandles() {
 }
 
 void MainWindow::showError(const QString& title, const core::Error& error) {
-    QMessageBox::critical(this, title, QString::fromStdString(error.message));
+    QMessageBox::critical(this, title, engineText(error.message));
 }
 
 bool MainWindow::prepareToClose() {
