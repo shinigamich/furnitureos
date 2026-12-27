@@ -3,6 +3,7 @@
 #include "theme_manager.hpp"
 
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
 
@@ -60,7 +61,7 @@ AddPanelDialog::AddPanelDialog(const Session& session, std::vector<std::string> 
     material_ = new QComboBox(this);
     material_->setObjectName(QStringLiteral("panelMaterial"));
     for (const auto& m : libs.materials)
-        material_->addItem(tr("%1 (%2 mm)").arg(QString::fromStdString(m.name), mmText(m.thickness)),
+        material_->addItem(tr("%1 (%2 mm)").arg(generatedText(m.name), mmText(m.thickness)),
                            QString::fromStdString(m.id.str()));
     form->addRow(tr("Material"), material_);
 
@@ -73,7 +74,7 @@ AddPanelDialog::AddPanelDialog(const Session& session, std::vector<std::string> 
         edges_[i]->setObjectName(QStringLiteral("panelEdge%1").arg(i));
         edges_[i]->addItem(tr("none"), QString());
         for (const auto& e : libs.edgeBands)
-            edges_[i]->addItem(QString::fromStdString(e.name), QString::fromStdString(e.id.str()));
+            edges_[i]->addItem(generatedText(e.name), QString::fromStdString(e.id.str()));
         edgeForm->addRow(edgeNames[i], edges_[i]);
     }
 

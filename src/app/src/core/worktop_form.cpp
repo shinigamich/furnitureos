@@ -2,6 +2,7 @@
 #include "fos/app/worktop_form.hpp"
 #include "fos/app/engine_text.hpp"
 
+#include "fos/app/generated_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/templates.hpp"
 #include "fos/core/units.hpp"
@@ -31,7 +32,7 @@ std::vector<WorktopChoice> worktopBandChoices(const project::Project& project) {
     out.push_back({std::string{}, tr("Automatic")});
     for (const auto& b : project.libraries.edgeBands)
         out.push_back({b.id.str(),
-                       tr("%1 — %2 × %3 mm (%4)").arg(qs(b.name), len(b.thickness), len(b.width), qs(b.id.str()))});
+                       tr("%1 — %2 × %3 mm (%4)").arg(generatedText(b.name), len(b.thickness), len(b.width), qs(b.id.str()))});
     return out;
 }
 

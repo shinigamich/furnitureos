@@ -4,6 +4,7 @@
 // file, with a drawn preview.
 #include "form_widgets.hpp"
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/profile_tools.hpp"
 #include "fos/app/session.hpp"
 #include "fos/geometry/contour.hpp"
@@ -220,7 +221,7 @@ protected:
     LibraryEditResult applyForm(bool isNew) override {
         domain::ProfileSection s = base_;
         s.id = domain::ProfileSectionId(text(id_));
-        s.name = text(name_);
+        s.name = storedName(text(name_), base_.name);
         s.manufacturer = text(manufacturer_);
         s.code = text(code_);
         s.supplier = text(supplier_);
@@ -282,7 +283,7 @@ private:
     void fill(const domain::ProfileSection& s) {
         base_ = s; // outline, custom data and the generic mark are kept as they are
         setText(id_, s.id.str());
-        setText(name_, s.name);
+        setText(name_, generatedText(s.name).toStdString());
         setText(manufacturer_, s.manufacturer);
         setText(code_, s.code);
         setText(supplier_, s.supplier);

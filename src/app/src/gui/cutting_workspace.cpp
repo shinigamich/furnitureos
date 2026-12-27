@@ -8,6 +8,7 @@
 #include "theme_manager.hpp"
 #include "fos/app/cutting_rows.hpp"
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/workshop_offcuts.hpp"
 #include "fos/core/units.hpp"
@@ -308,7 +309,7 @@ void CuttingWorkspace::refresh() {
                 const domain::Material* m = model.findMaterial(part.material);
                 routed << tr("%1 (%2; blank %3 × %4 mm)")
                               .arg(QString::fromStdString(part.name.empty() ? part.id.str() : part.name),
-                                   m ? QString::fromStdString(m->name) : QString::fromStdString(part.material.str()),
+                                   m ? generatedText(m->name) : QString::fromStdString(part.material.str()),
                                    num(blank.length), num(blank.width));
             }
     }
@@ -323,7 +324,7 @@ void CuttingWorkspace::refresh() {
     scope_->clear();
     scope_->addItem(tr("Project defaults"), QString());
     for (const auto& m : session_.project().libraries.materials)
-        scope_->addItem(QString::fromStdString(m.name), QString::fromStdString(m.id.str()));
+        scope_->addItem(generatedText(m.name), QString::fromStdString(m.id.str()));
     scope_->setCurrentIndex(std::max(0, scope_->findData(scope)));
     loadSettings();
     nesting_->load();

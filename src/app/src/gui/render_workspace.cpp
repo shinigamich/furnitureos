@@ -2,6 +2,7 @@
 #include "render_workspace.hpp"
 
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/session.hpp"
 
 #include <algorithm>
@@ -449,7 +450,7 @@ void RenderWorkspace::editPicture(int row) {
 
     QDialog dialog(this);
     dialog.setObjectName(QStringLiteral("renderPictureDialog"));
-    dialog.setWindowTitle(tr("Texture image: %1").arg(QString::fromStdString(m->name)));
+    dialog.setWindowTitle(tr("Texture image: %1").arg(generatedText(m->name)));
     auto* form = new QFormLayout(&dialog);
     auto* file = new QLineEdit(&dialog);
     file->setObjectName(QStringLiteral("pictureFile"));

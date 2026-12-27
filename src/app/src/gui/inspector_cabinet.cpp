@@ -6,6 +6,7 @@
 #include "form_widgets.hpp"
 #include "fos/app/cabinet_parts.hpp"
 #include "fos/app/corner_rows.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
 #include "inspector_panel.hpp"
@@ -223,7 +224,7 @@ void InspectorPanel::buildPartOverride(QVBoxLayout* layout, const std::string& i
     material->setObjectName(QStringLiteral("overrideMaterial"));
     material->addItem(tr("Cabinet material"), QString());
     for (const auto& m : project.libraries.materials)
-        material->addItem(tr("%1 (%2 mm)").arg(QString::fromStdString(m.name),
+        material->addItem(tr("%1 (%2 mm)").arg(generatedText(m.name),
                                                QString::fromStdString(core::formatLength(m.thickness))),
                           QString::fromStdString(m.id.str()));
     selectData(material, current.material ? QString::fromStdString(current.material->str()) : QString());
@@ -339,7 +340,7 @@ void InspectorPanel::buildMaterials(QVBoxLayout* layout, const std::string& item
         auto* c = narrowCombo(box);
         if (!emptyText.isEmpty()) c->addItem(emptyText, QString());
         for (const auto& mat : project.libraries.materials) {
-            c->addItem(tr("%1 (%2 mm)").arg(QString::fromStdString(mat.name),
+            c->addItem(tr("%1 (%2 mm)").arg(generatedText(mat.name),
                                             QString::fromStdString(core::formatLength(mat.thickness))),
                        QString::fromStdString(mat.id.str()));
         }

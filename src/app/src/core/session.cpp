@@ -2,6 +2,7 @@
 #include "fos/app/session.hpp"
 
 #include "fos/app/autosave.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/project_name.hpp"
 
 #include <QCoreApplication>
@@ -58,6 +59,7 @@ void Session::refresh() {
     auto r = document_->resolve();
     if (r) {
         resolved_ = std::move(r).value();
+        localizeNames(*resolved_);
         resolveError_.clear();
     } else {
         resolved_.reset();
@@ -235,7 +237,14 @@ core::Result<void> Session::autosave() {
 void Session::discardAutosave() { (void)recoveryStore().remove(recoveryKey()); }
 
 core::Result<void> Session::execute(const project::Command& command, project::Merge merge) {
-    return document_->execute(command, merge);
+    if (!command.apply) return document_->execute(command, merge);
+    project::Command localized = command;
+    localized.apply = [this, &command](project::Project& next) {
+        auto affected = command.apply(next);
+        if (affected.ok()) localizeNewPanels(project(), next);
+        return affected;
+    };
+    return document_->execute(localized, merge);
 }
 
 core::Result<void> Session::undo() { return document_->undo(); }

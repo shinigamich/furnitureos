@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Translated texts of the library editor (LibraryText, library_editor.hpp).
+#include "fos/app/generated_text.hpp"
 #include "fos/app/library_editor.hpp"
 
 namespace fos::app {
@@ -66,7 +67,7 @@ std::vector<std::pair<QString, domain::EdgeBandKind>> LibraryText::edgeBandKinds
 }
 
 QString LibraryText::rowCaption(const LibraryRow& row) {
-    QString text = tr("%1 (%2)").arg(QString::fromStdString(row.name), QString::fromStdString(row.id));
+    QString text = tr("%1 (%2)").arg(generatedText(row.name), QString::fromStdString(row.id));
     if (!row.usedBy.empty()) text += tr(" — used by %n item(s)", nullptr, static_cast<int>(row.usedBy.size()));
     return text;
 }
@@ -82,6 +83,6 @@ QString LibraryText::mergeSummary(const formats::MergeReport& report) {
 
 QString LibraryText::newMaterialName() { return tr("New material"); }
 QString LibraryText::newEdgeBandName() { return tr("New edge band"); }
-QString LibraryText::copyName(const std::string& name) { return tr("%1 (copy)").arg(QString::fromStdString(name)); }
+QString LibraryText::copyName(const std::string& name) { return tr("%1 (copy)").arg(generatedText(name)); }
 
 } // namespace fos::app

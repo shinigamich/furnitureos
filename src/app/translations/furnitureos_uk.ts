@@ -18069,4 +18069,343 @@ Continue?</source>
         <translation>Отвір «{0}» (ширина {1})</translation>
     </message>
 </context>
+<context>
+    <name>fos::app::GeneratedText</name>
+    <message>
+        <source>Left side</source>
+        <translation>Ліва боковина</translation>
+    </message>
+    <message>
+        <source>Right side</source>
+        <translation>Права боковина</translation>
+    </message>
+    <message>
+        <source>Side A</source>
+        <translation>Боковина A</translation>
+    </message>
+    <message>
+        <source>Side B</source>
+        <translation>Боковина B</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Дно</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Кришка</translation>
+    </message>
+    <message>
+        <source>Front rail</source>
+        <translation>Передня царга</translation>
+    </message>
+    <message>
+        <source>Rear rail</source>
+        <translation>Задня царга</translation>
+    </message>
+    <message>
+        <source>Plinth</source>
+        <translation>Цоколь</translation>
+    </message>
+    <message>
+        <source>Plinth A</source>
+        <translation>Цоколь A</translation>
+    </message>
+    <message>
+        <source>Plinth B</source>
+        <translation>Цоколь B</translation>
+    </message>
+    <message>
+        <source>Back panel</source>
+        <translation>Задня стінка</translation>
+    </message>
+    <message>
+        <source>Back panel A</source>
+        <translation>Задня стінка A</translation>
+    </message>
+    <message>
+        <source>Back panel B</source>
+        <translation>Задня стінка B</translation>
+    </message>
+    <message>
+        <source>Shelf</source>
+        <translation>Полиця</translation>
+    </message>
+    <message>
+        <source>Fixed shelf</source>
+        <translation>Нерухома полиця</translation>
+    </message>
+    <message>
+        <source>Partition</source>
+        <translation>Перегородка</translation>
+    </message>
+    <message>
+        <source>Door</source>
+        <translation>Двері</translation>
+    </message>
+    <message>
+        <source>Door A</source>
+        <translation>Двері A</translation>
+    </message>
+    <message>
+        <source>Door B</source>
+        <translation>Двері B</translation>
+    </message>
+    <message>
+        <source>Left door</source>
+        <translation>Ліві двері</translation>
+    </message>
+    <message>
+        <source>Right door</source>
+        <translation>Праві двері</translation>
+    </message>
+    <message>
+        <source>Sliding door</source>
+        <translation>Розсувні двері</translation>
+    </message>
+    <message>
+        <source>Flap</source>
+        <translation>Відкидний фасад</translation>
+    </message>
+    <message>
+        <source>Drawer front</source>
+        <translation>Фасад шухляди</translation>
+    </message>
+    <message>
+        <source>Blind panel</source>
+        <translation>Глуха панель</translation>
+    </message>
+    <message>
+        <source>Drawer box left side</source>
+        <translation>Короб шухляди: ліва боковина</translation>
+    </message>
+    <message>
+        <source>Drawer box right side</source>
+        <translation>Короб шухляди: права боковина</translation>
+    </message>
+    <message>
+        <source>Drawer box front</source>
+        <translation>Короб шухляди: передня стінка</translation>
+    </message>
+    <message>
+        <source>Drawer box back</source>
+        <translation>Короб шухляди: задня стінка</translation>
+    </message>
+    <message>
+        <source>Drawer box bottom</source>
+        <translation>Короб шухляди: дно</translation>
+    </message>
+    <message>
+        <source>Inner drawer facia</source>
+        <translation>Фасад внутрішньої шухляди</translation>
+    </message>
+    <message>
+        <source>Inner drawer packer left</source>
+        <translation>Проставка внутрішньої шухляди, ліва</translation>
+    </message>
+    <message>
+        <source>Inner drawer packer right</source>
+        <translation>Проставка внутрішньої шухляди, права</translation>
+    </message>
+    <message>
+        <source>Desk top</source>
+        <translation>Стільниця</translation>
+    </message>
+    <message>
+        <source>Left end panel</source>
+        <translation>Ліва бокова панель</translation>
+    </message>
+    <message>
+        <source>Right end panel</source>
+        <translation>Права бокова панель</translation>
+    </message>
+    <message>
+        <source>Modesty panel</source>
+        <translation>Передня царга стола</translation>
+    </message>
+    <message>
+        <source>Appliance decor front</source>
+        <translation>Декоративний фасад техніки</translation>
+    </message>
+    <message>
+        <source>ABS 0.4 x 22 mm (generic)</source>
+        <translation>ABS 0,4 × 22 мм (типова)</translation>
+    </message>
+    <message>
+        <source>ABS 2 x 22 mm (generic)</source>
+        <translation>ABS 2 × 22 мм (типова)</translation>
+    </message>
+    <message>
+        <source>Generic ABS 2 x 45 (placeholder)</source>
+        <translation>ABS 2 × 45 мм (умовна)</translation>
+    </message>
+    <message>
+        <source>Generic worktop 38 mm (placeholder)</source>
+        <translation>Стільниця 38 мм (умовна)</translation>
+    </message>
+    <message>
+        <source>Particleboard 18 mm (generic)</source>
+        <translation>ДСП 18 мм (типова)</translation>
+    </message>
+    <message>
+        <source>MDF 18 mm (generic)</source>
+        <translation>МДФ 18 мм (типова)</translation>
+    </message>
+    <message>
+        <source>HDF 3 mm (generic)</source>
+        <translation>ХДФ 3 мм (типова)</translation>
+    </message>
+    <message>
+        <source>Clear float glass 4 mm (generic)</source>
+        <translation>Прозоре скло 4 мм (типове)</translation>
+    </message>
+    <message>
+        <source>Adjustable cabinet foot 100 mm (generic)</source>
+        <translation>Регульована ніжка 100 мм (типова)</translation>
+    </message>
+    <message>
+        <source>Ball-bearing drawer slide, side-mounted (generic)</source>
+        <translation>Кулькова напрямна, бокове кріплення (типова)</translation>
+    </message>
+    <message>
+        <source>Concealed undermount runner (generic)</source>
+        <translation>Напрямна прихованого монтажу (типова)</translation>
+    </message>
+    <message>
+        <source>Bar handle, 128 mm hole spacing (generic)</source>
+        <translation>Ручка-рейлінг, міжцентрова 128 мм (типова)</translation>
+    </message>
+    <message>
+        <source>Cam connector 15 mm with 8 mm bolt hole (generic)</source>
+        <translation>Ексцентрикова стяжка 15 мм, шток 8 мм (типова)</translation>
+    </message>
+    <message>
+        <source>Chipboard screw 4x30 (generic)</source>
+        <translation>Шуруп по ДСП 4×30 (типовий)</translation>
+    </message>
+    <message>
+        <source>Confirmat screw 7x50 (generic)</source>
+        <translation>Конфірмат 7×50 (типовий)</translation>
+    </message>
+    <message>
+        <source>Wooden dowel 8x30 (generic)</source>
+        <translation>Шкант дерев&apos;яний 8×30 (типовий)</translation>
+    </message>
+    <message>
+        <source>Shelf support pin 5 mm (generic)</source>
+        <translation>Полицетримач 5 мм (типовий)</translation>
+    </message>
+    <message>
+        <source>Cup hinge 35 mm with mounting plate (generic)</source>
+        <translation>Завіса 35 мм з монтажною планкою, накладна (типова)</translation>
+    </message>
+    <message>
+        <source>Cup hinge 35 mm, half overlay, 9.5 mm crank (generic)</source>
+        <translation>Завіса 35 мм, напівнакладна, вигин 9,5 мм (типова)</translation>
+    </message>
+    <message>
+        <source>Cup hinge 35 mm, inset, 16 mm crank (generic)</source>
+        <translation>Завіса 35 мм, вкладна, вигин 16 мм (типова)</translation>
+    </message>
+    <message>
+        <source>Lift mechanism for top-hinged flaps (generic)</source>
+        <translation>Підіймач відкидного фасаду (типовий)</translation>
+    </message>
+    <message>
+        <source>Sliding door system, two-lane top and bottom track (generic)</source>
+        <translation>Система розсувних дверей, дворядні напрямні (типова)</translation>
+    </message>
+    <message>
+        <source>Concealed cabinet hanger for a wall rail (generic)</source>
+        <translation>Прихований навіс для шини (типовий)</translation>
+    </message>
+    <message>
+        <source>Steel wall rail for cabinet hangers, per metre (generic)</source>
+        <translation>Сталева монтажна шина для навісів, метр (типова)</translation>
+    </message>
+    <message>
+        <source>Oval wardrobe rail 30x15, per metre (generic)</source>
+        <translation>Штанга овальна 30×15, метр (типова)</translation>
+    </message>
+    <message>
+        <source>End support for oval wardrobe rail, screw-fixed (generic)</source>
+        <translation>Тримач овальної штанги, на шурупах (типовий)</translation>
+    </message>
+    <message>
+        <source>Table leg with square mounting plate, cut to length (generic)</source>
+        <translation>Ніжка стола з квадратною планкою, під розмір (типова)</translation>
+    </message>
+    <message>
+        <source>Angle 30 x 30 x 3 (generic)</source>
+        <translation>Кутник 30 × 30 × 3 (типовий)</translation>
+    </message>
+    <message>
+        <source>Cove cornice 60 x 60 (generic)</source>
+        <translation>Карниз 60 × 60 (типовий)</translation>
+    </message>
+    <message>
+        <source>Quarter round R20 (generic)</source>
+        <translation>Чвертьвал R20 (типовий)</translation>
+    </message>
+    <message>
+        <source>Rectangle bar 40 x 20 (generic)</source>
+        <translation>Брусок 40 × 20 (типовий)</translation>
+    </message>
+    <message>
+        <source>Round tube 25 x 2 (generic)</source>
+        <translation>Труба кругла 25 × 2 (типова)</translation>
+    </message>
+    <message>
+        <source>Square tube 20 x 20 x 2 (generic)</source>
+        <translation>Труба квадратна 20 × 20 × 2 (типова)</translation>
+    </message>
+    <message>
+        <source>Aluminium (generic)</source>
+        <translation>Алюміній (типовий)</translation>
+    </message>
+    <message>
+        <source>Steel (generic)</source>
+        <translation>Сталь (типова)</translation>
+    </message>
+    <message>
+        <source>Wood (generic)</source>
+        <translation>Деревина (типова)</translation>
+    </message>
+    <message>
+        <source>{0} left stile</source>
+        <translation>{0}: ліва стійка рамки</translation>
+    </message>
+    <message>
+        <source>{0} right stile</source>
+        <translation>{0}: права стійка рамки</translation>
+    </message>
+    <message>
+        <source>{0} top rail</source>
+        <translation>{0}: верхня поперечина рамки</translation>
+    </message>
+    <message>
+        <source>{0} bottom rail</source>
+        <translation>{0}: нижня поперечина рамки</translation>
+    </message>
+    <message>
+        <source>{0} top glazing bead</source>
+        <translation>{0}: верхній штапик</translation>
+    </message>
+    <message>
+        <source>{0} bottom glazing bead</source>
+        <translation>{0}: нижній штапик</translation>
+    </message>
+    <message>
+        <source>{0} left glazing bead</source>
+        <translation>{0}: лівий штапик</translation>
+    </message>
+    <message>
+        <source>{0} right glazing bead</source>
+        <translation>{0}: правий штапик</translation>
+    </message>
+    <message>
+        <source>{0} panel</source>
+        <translation>{0}: вставка рамки</translation>
+    </message>
+</context>
 </TS>

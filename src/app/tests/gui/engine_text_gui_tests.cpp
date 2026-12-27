@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The shipped Ukrainian texts of engine messages, with messages the engine really makes.
+// The shipped Ukrainian texts of engine messages and generated names, with messages and parts the
+// engine really makes.
 #include "diagnostics_panel.hpp"
 #include "fos/app/diagnostics_rows.hpp"
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/interior_rows.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/templates.hpp"
 #include "fos/app/worktop_form.hpp"
+#include "fos/project/explode.hpp"
 
 #include <QCoreApplication>
 #include <QGuiApplication>
@@ -100,6 +103,50 @@ TEST_F(EngineTextUk, WorktopRefusalChoosesTheWordForms) {
     EXPECT_EQ(engineText(r.error().message),
               QStringLiteral("Виріз під варильну поверхню № 1 (центр x = 100 мм): до лівого кінця стільниці -150 мм; "
                              "залиште щонайменше 100 мм (практичне правило)."));
+}
+
+TEST_F(EngineTextUk, EveryGeneratedNameIsTranslated) {
+    for (const QString& name : generatedNames()) {
+        const QString uk = QCoreApplication::translate("fos::app::GeneratedText", name.toUtf8().constData());
+        EXPECT_NE(uk, name);
+        EXPECT_EQ(uk.contains(QLatin1String("{0}")), name.contains(QLatin1String("{0}"))) << name.toStdString();
+    }
+    EXPECT_EQ(generatedText("Drawer front 2"), QStringLiteral("Фасад шухляди 2"));
+    EXPECT_EQ(generatedText("Drawer front 2 left stile"), QStringLiteral("Фасад шухляди 2: ліва стійка рамки"));
+    EXPECT_EQ(generatedText("My shelf"), QStringLiteral("My shelf")); // typed by the user
+    EXPECT_EQ(generatedText("Shelf left"), QStringLiteral("Shelf left"));
+    EXPECT_EQ(storedName("Полиця", "Shelf"), "Shelf"); // field not edited
+    EXPECT_EQ(storedName("Полиця 1", "Shelf"), "Полиця 1");
+}
+
+TEST_F(EngineTextUk, PartsOfTheTemplatesHaveUkrainianNames) {
+    const QRegularExpression english(QStringLiteral("[A-Za-z]{3}"));
+    for (const TemplateKind kind : allTemplates()) {
+        Session s;
+        ASSERT_TRUE(s.newFromTemplate(kind).ok());
+        for (const auto& assembly : s.resolved()->model.assemblies)
+            for (const auto& part : assembly.parts)
+                EXPECT_FALSE(QString::fromStdString(part.name).contains(english)) << part.id.str() << " " << part.name;
+        for (const auto& material : s.resolved()->model.materials)
+            EXPECT_TRUE(isUkrainian(QString::fromStdString(material.name))) << material.name;
+        for (const auto& material : s.project().libraries.materials) // the file keeps its names
+            EXPECT_FALSE(isUkrainian(QString::fromStdString(material.name))) << material.name;
+    }
+}
+
+TEST_F(EngineTextUk, ConvertedPanelsAreNamedInUkrainian) {
+    Session s;
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
+    ASSERT_TRUE(s.execute(project::commands::explodeToPanels(s.project().items.front().id())).ok());
+    ASSERT_GT(s.project().items.size(), 3u);
+    for (const auto& item : s.project().items) EXPECT_TRUE(isUkrainian(QString::fromStdString(item.name()))) << item.name();
+    // A panel typed in English stays as typed.
+    const std::string id = s.project().items.front().id();
+    ASSERT_TRUE(s.execute(project::commands::renameItem(id, "Shelf")).ok());
+    EXPECT_EQ(s.project().findItem(id)->name(), "Shelf");
+    ASSERT_TRUE(s.undo().ok());
+    ASSERT_TRUE(s.undo().ok()); // one step for the conversion
+    EXPECT_EQ(s.project().items.size(), 1u);
 }
 
 TEST_F(EngineTextUk, DiagnosticsPanel) {

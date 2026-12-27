@@ -8,6 +8,7 @@
 #include "fos/core/units.hpp"
 #include "theme_manager.hpp"
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 
 #include <QApplication>
 #include <QDir>
@@ -194,7 +195,7 @@ void BatchWindow::refreshSummary() {
     // Material choices of the substitution table (merged libraries).
     QStringList choices;
     for (const auto& m : batchMaterialChoices(e))
-        choices << tr("%1 (%2, %3 mm)").arg(qs(m.id), qs(m.name), qs(core::formatLength(m.thickness)));
+        choices << tr("%1 (%2, %3 mm)").arg(qs(m.id), generatedText(m.name), qs(core::formatLength(m.thickness)));
     materials_->setText(choices.isEmpty() ? tr("No material: the batch has no loadable project.")
                                           : tr("Materials in the batch: %1").arg(choices.join(QStringLiteral("; "))));
 }

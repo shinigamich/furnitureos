@@ -19,6 +19,7 @@ add_library(fos_app_core STATIC
     src/core/templates.cpp
     src/core/command_text.cpp
     src/core/engine_text.cpp
+    src/core/generated_text.cpp
     src/core/session.cpp
     src/core/edit_tools.cpp
     src/core/edit_layout.cpp

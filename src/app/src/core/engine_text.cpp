@@ -2,6 +2,7 @@
 #include "fos/app/engine_text.hpp"
 
 #include "engine_text_catalog.hpp"
+#include "fos/app/generated_text.hpp"
 
 #include <QCoreApplication>
 
@@ -111,8 +112,9 @@ QString insertText(QStringView insert, int depth) {
         const QString quote(text.front());
         const QStringView inner = QStringView(text).mid(1, text.size() - 2);
         if (isInsert(inner, quote, quote))
-            return QStringLiteral(u"\u00ab") + inner.toString() + QStringLiteral(u"\u00bb");
+            return QStringLiteral(u"\u00ab") + generatedText(inner.toString().toStdString()) + QStringLiteral(u"\u00bb");
     }
+    if (const QString name = generatedText(text.toStdString()); name != text) return name;
     return depth >= kMaxNesting ? text : translated(text, depth + 1);
 }
 

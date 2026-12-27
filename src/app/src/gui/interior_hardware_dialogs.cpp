@@ -4,6 +4,7 @@
 #include "enum_text.hpp"
 #include "form_widgets.hpp"
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/interior_rows.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
@@ -73,10 +74,10 @@ PanelsBetweenDialog::PanelsBetweenDialog(Session& session, std::vector<std::stri
     frontBand_->addItem(tr("None (raw edge)"), QString());
     const auto& libs = session_.project().libraries;
     for (const auto& m : libs.materials)
-        material_->addItem(tr("%1 (%2 mm)").arg(QString::fromStdString(m.name), mmText(m.thickness)),
+        material_->addItem(tr("%1 (%2 mm)").arg(generatedText(m.name), mmText(m.thickness)),
                            QString::fromStdString(m.id.str()));
     for (const auto& b : libs.edgeBands)
-        frontBand_->addItem(tr("%1 (%2 mm)").arg(QString::fromStdString(b.name), mmText(b.thickness)),
+        frontBand_->addItem(tr("%1 (%2 mm)").arg(generatedText(b.name), mmText(b.thickness)),
                             QString::fromStdString(b.id.str()));
     // Defaults: the material of the first reference panel, the suggested orientation.
     if (const project::Item* first = references_.empty() ? nullptr : session_.project().findItem(references_[0]))

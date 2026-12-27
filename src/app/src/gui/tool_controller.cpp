@@ -11,6 +11,7 @@
 #include "tool_push_pull.hpp"
 #include "tool_rotate.hpp"
 
+#include "fos/app/generated_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/tools3d_edit.hpp"
 #include "fos/viewport/viewport_widget.hpp"
@@ -274,7 +275,7 @@ void Tools3dController::refreshMaterials() {
     QSignalBlocker block(material_);
     material_->clear();
     for (const auto& m : session_.project().libraries.materials)
-        material_->addItem(QStringLiteral("%1 (%2 mm)").arg(QString::fromStdString(m.name)).arg(m.thickness),
+        material_->addItem(QStringLiteral("%1 (%2 mm)").arg(generatedText(m.name)).arg(m.thickness),
                            QString::fromStdString(m.id.str()));
     int index = material_->findData(current);
     if (index < 0) index = material_->findData(QString::fromLatin1(project::defaults::kParticleboard18));

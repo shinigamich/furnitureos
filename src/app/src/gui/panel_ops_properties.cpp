@@ -4,6 +4,7 @@
 #include "enum_text.hpp"
 #include "form_widgets.hpp"
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/panel_ops_rows.hpp"
 #include "fos/app/session.hpp"
 #include "inspector_panel.hpp"
@@ -73,7 +74,7 @@ PanelPropertiesBox::PanelPropertiesBox(Session& session, std::string itemId, QWi
     auto* material = narrowCombo(this);
     material->setObjectName(QStringLiteral("panelMaterial"));
     for (const auto& m : project.libraries.materials) {
-        material->addItem(tr("%1 (%2 mm)").arg(QString::fromStdString(m.name), QString::number(m.thickness)),
+        material->addItem(tr("%1 (%2 mm)").arg(generatedText(m.name), QString::number(m.thickness)),
                           QString::fromStdString(m.id.str()));
         if (m.id == props.material) material->setCurrentIndex(material->count() - 1);
     }
@@ -88,7 +89,7 @@ PanelPropertiesBox::PanelPropertiesBox(Session& session, std::string itemId, QWi
         edge->addItem(tr("raw (no band)"), QString());
         const auto& current = props.edges[static_cast<std::size_t>(side)];
         for (const auto& band : project.libraries.edgeBands) {
-            edge->addItem(tr("%1 (%2 mm)").arg(QString::fromStdString(band.name), QString::number(band.thickness)),
+            edge->addItem(tr("%1 (%2 mm)").arg(generatedText(band.name), QString::number(band.thickness)),
                           QString::fromStdString(band.id.str()));
             if (current && *current == band.id) edge->setCurrentIndex(edge->count() - 1);
         }

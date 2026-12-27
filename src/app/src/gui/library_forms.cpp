@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The three form pages of the library editor (materials, edge bands, hardware).
+#include "fos/app/generated_text.hpp"
 #include "fos/app/session.hpp"
 #include "form_widgets.hpp"
 #include "library_window.hpp"
@@ -137,7 +138,7 @@ protected:
     LibraryEditResult applyForm(bool isNew) override {
         domain::Material m = base_;
         m.id = domain::MaterialId(text(id_));
-        m.name = text(name_);
+        m.name = storedName(text(name_), base_.name);
         m.manufacturer = text(manufacturer_);
         m.code = text(code_);
         m.supplier = text(supplier_);
@@ -158,7 +159,7 @@ private:
     void fill(const domain::Material& m) {
         base_ = m; // texture and custom properties are kept as they are
         setText(id_, m.id.str());
-        setText(name_, m.name);
+        setText(name_, generatedText(m.name).toStdString());
         setText(manufacturer_, m.manufacturer);
         setText(code_, m.code);
         setText(supplier_, m.supplier);
@@ -236,7 +237,7 @@ protected:
     LibraryEditResult applyForm(bool isNew) override {
         domain::EdgeBand e = base_;
         e.id = domain::EdgeBandId(text(id_));
-        e.name = text(name_);
+        e.name = storedName(text(name_), base_.name);
         e.manufacturer = text(manufacturer_);
         e.code = text(code_);
         e.kind = valueOf<domain::EdgeBandKind>(kind_);
@@ -252,7 +253,7 @@ private:
     void fill(const domain::EdgeBand& e) {
         base_ = e;
         setText(id_, e.id.str());
-        setText(name_, e.name);
+        setText(name_, generatedText(e.name).toStdString());
         setText(manufacturer_, e.manufacturer);
         setText(code_, e.code);
         selectData(kind_, static_cast<int>(e.kind));
@@ -317,7 +318,7 @@ protected:
     void setIdEditable(bool editable) override { id_->setReadOnly(!editable); }
     LibraryEditResult applyForm(bool isNew) override {
         domain::HardwareDefinition h =
-            applyHardwareInput(base_, HardwareInput{text(name_), text(manufacturer_), text(code_), cost_->value()});
+            applyHardwareInput(base_, HardwareInput{storedName(text(name_), base_.name), text(manufacturer_), text(code_), cost_->value()});
         h.id = domain::HardwareId(text(id_));
         return applyHardware(session_, h, isNew);
     }
@@ -326,7 +327,7 @@ private:
     void fill(const domain::HardwareDefinition& h) {
         base_ = h; // kind, params, verification and custom data are kept
         setText(id_, h.id.str());
-        setText(name_, h.name);
+        setText(name_, generatedText(h.name).toStdString());
         setText(manufacturer_, h.manufacturer);
         setText(code_, h.article);
         cost_->setValue(h.unitCost);

@@ -8,6 +8,7 @@
 #include "collapsible_section.hpp"
 #include "enum_text.hpp"
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/group_actions.hpp"
 #include "group_controller.hpp"
 #include "fos/app/session.hpp"
@@ -323,7 +324,7 @@ void InspectorPanel::buildPart(QVBoxLayout* layout, const std::string& partId) {
     form->addRow(domain::hasShape(*part) ? tr("Cut size (blank):") : tr("Cut size:"),
                  label(tr("%1 × %2 mm").arg(mm(cut.length), mm(cut.width))));
     const domain::Material* material = model.findMaterial(part->material);
-    form->addRow(tr("Material:"), label(material ? QString::fromStdString(material->name)
+    form->addRow(tr("Material:"), label(material ? generatedText(material->name)
                                                  : tr("%1 (missing)").arg(QString::fromStdString(part->material.str()))));
     form->addRow(tr("Grain:"), label(grainText(part->grain)));
     const ShapeFacts facts = shapeFacts(*part);
@@ -347,7 +348,7 @@ void InspectorPanel::buildPart(QVBoxLayout* layout, const std::string& partId) {
         QString text = tr("raw");
         if (edge) {
             const domain::EdgeBand* band = model.findEdgeBand(*edge);
-            text = band ? tr("%1 (%2 mm)").arg(QString::fromStdString(band->name), mm(band->thickness))
+            text = band ? tr("%1 (%2 mm)").arg(generatedText(band->name), mm(band->thickness))
                         : tr("%1 (missing)").arg(QString::fromStdString(edge->str()));
         }
         form->addRow(tr("Edge %1:").arg(QString::fromLatin1(domain::toString(side))), label(text));

@@ -2,6 +2,7 @@
 #include "fos/app/cabinet_run_form.hpp"
 
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/session.hpp"
 #include "fos/core/units.hpp"
 
@@ -44,7 +45,7 @@ std::vector<CabinetRunRow> cabinetRunRows(const project::Project& project, const
 
 QString materialChoiceText(const domain::Material& material) {
     return tr("%1 — %2 mm (%3)")
-        .arg(qs(material.name), QString::fromStdString(core::formatLength(material.thickness)), qs(material.id.str()));
+        .arg(generatedText(material.name), QString::fromStdString(core::formatLength(material.thickness)), qs(material.id.str()));
 }
 
 std::string nextRunItemId(const project::Project& project, const std::string& base) {

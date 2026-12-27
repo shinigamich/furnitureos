@@ -2,6 +2,7 @@
 #include "fos/app/interior_rows.hpp"
 
 #include "fos/app/cabinet_run_form.hpp"
+#include "fos/app/generated_text.hpp"
 #include "fos/app/inner_drawer_rows.hpp"
 #include "fos/app/parameter_rows.hpp"
 #include "fos/core/units.hpp"
@@ -435,7 +436,7 @@ QString glassPanelMaterialWarning(const furniture::CabinetDefinition& cabinet, c
     if (m->kind == domain::MaterialKind::Glass) return {};
     return InteriorText::tr("The glass panel uses “%1”, which is not a glass material; add a glass material "
                             "in the Libraries window and choose it as panel material.")
-        .arg(QString::fromStdString(m->name));
+        .arg(generatedText(m->name));
 }
 
 std::vector<SlideChoice> slideChoices(const furniture::Libraries& libraries, const std::string& current) {

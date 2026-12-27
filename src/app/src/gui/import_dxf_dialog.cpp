@@ -5,6 +5,7 @@
 #include "fos/core/units.hpp"
 #include "main_window.hpp"
 #include "fos/app/engine_text.hpp"
+#include "fos/app/generated_text.hpp"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -32,7 +33,7 @@ ImportDxfDialog::ImportDxfDialog(const furniture::Libraries& libraries, const QS
     material_->setObjectName(QStringLiteral("dxfMaterial"));
     material_->addItem(tr("First material of the thickness below"), QString());
     for (const auto& m : libraries.materials)
-        material_->addItem(tr("%1 (%2 mm)").arg(QString::fromStdString(m.name),
+        material_->addItem(tr("%1 (%2 mm)").arg(generatedText(m.name),
                                                  QString::fromStdString(core::formatLength(m.thickness))),
                            QString::fromStdString(m.id.str()));
     if (material_->count() > 1) material_->setCurrentIndex(1);
