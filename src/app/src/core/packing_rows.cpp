@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/packing_rows.hpp"
+#include "fos/app/document_text.hpp"
 #include "fos/app/engine_text.hpp"
 
 #include "fos/app/library_editor.hpp"
@@ -164,7 +165,7 @@ QString PackingText::assemblyHtml(const production::AssemblySheets& sheets) {
 std::string packingCsv(const production::PackingList& list) {
     production::CsvOptions options;
     options.utf8Bom = true; // spreadsheet programs detect UTF-8
-    return production::toCsv(production::packingTable(list), options);
+    return production::toCsv(production::packingTable(list, documentText), options);
 }
 
 core::Result<std::vector<std::filesystem::path>> writeSvgPages(const std::vector<std::string>& pages,
@@ -183,7 +184,7 @@ core::Result<std::vector<std::filesystem::path>> writeSvgPages(const std::vector
 core::Result<std::vector<std::filesystem::path>> exportPackageLabels(const production::PackingList& list,
                                                                      const std::string& projectName,
                                                                      const std::filesystem::path& file) {
-    auto pages = production::renderPackageLabelsSvg(list, projectName);
+    auto pages = production::renderPackageLabelsSvg(list, projectName, {}, documentText);
     if (!pages) return pages.error();
     if (pages.value().empty()) return core::makeError(core::ErrorCode::NotFound, "There are no packages to label.");
     return writeSvgPages(pages.value(), file);
@@ -195,7 +196,7 @@ core::Result<std::vector<std::filesystem::path>> exportAssemblySheets(const prod
     if (sheets.sheets.empty())
         return core::makeError(core::ErrorCode::NotFound, "There are no assemblies with parts or hardware.");
     std::vector<std::string> pages;
-    for (const auto& sheet : sheets.sheets) pages.push_back(production::assemblySheetSvg(sheet, projectName));
+    for (const auto& sheet : sheets.sheets) pages.push_back(production::assemblySheetSvg(sheet, projectName, documentText));
     return writeSvgPages(pages, file);
 }
 

@@ -67,7 +67,7 @@ add_library(fos_app_core STATIC
     src/core/edge_banding_rows.cpp
     src/core/project_compare.cpp
     src/core/inner_drawer_rows.cpp
-    src/core/job_pack_export.cpp
+    src/core/document_text.cpp src/core/job_pack_export.cpp
     src/core/cnc_export.cpp
     src/core/update_version.cpp
     src/core/update_release.cpp

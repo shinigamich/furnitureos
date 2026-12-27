@@ -3,10 +3,13 @@
 // engine really makes.
 #include "diagnostics_panel.hpp"
 #include "fos/app/diagnostics_rows.hpp"
+#include "fos/app/document_text.hpp"
+#include "fos/app/edge_banding_rows.hpp"
 #include "fos/app/engine_text.hpp"
 #include "fos/app/generated_text.hpp"
 #include "fos/app/interior_rows.hpp"
 #include "fos/app/job_pack_export.hpp"
+#include "fos/app/packing_rows.hpp"
 #include "fos/app/parameter_rows.hpp"
 #include "fos/app/session.hpp"
 #include "fos/app/templates.hpp"
@@ -18,6 +21,7 @@
 #include <QGuiApplication>
 #include <QPixmap>
 #include <QRegularExpression>
+#include <QTemporaryDir>
 #include <QTranslator>
 
 #include <gtest/gtest.h>
@@ -77,6 +81,46 @@ TEST_F(EngineTextUk, JobPackIsPrintedInUkrainian) {
     QStringList english;
     for (auto it = QRegularExpression(QStringLiteral("(?<![\\w./:-])[A-Za-z]{4,}(?![\\w./:-])")).globalMatch(text); it.hasNext();)
         english << it.next().captured();
+    english.removeDuplicates();
+    EXPECT_TRUE(english.isEmpty()) << english.join(QStringLiteral(", ")).toStdString();
+}
+
+TEST_F(EngineTextUk, DocumentTextsKeepTheirInserts) {
+    const QRegularExpression insert(QStringLiteral("\\{(\\d)\\}"));
+    for (const std::string& english : documentTexts()) {
+        const QString uk = QString::fromStdString(documentText(english)), en = QString::fromStdString(english);
+        EXPECT_NE(uk, en);
+        for (auto it = insert.globalMatch(en); it.hasNext();) EXPECT_TRUE(uk.contains(it.next().captured())) << english;
+        EXPECT_EQ(uk.count(QLatin1Char('{')), en.count(QLatin1Char('{'))) << english;
+    }
+}
+
+TEST_F(EngineTextUk, WorkshopSheetsAreInUkrainian) {
+    Session s;
+    ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());
+    const domain::Model& model = s.resolved()->model;
+    const auto list = production::packingList(model);
+    ASSERT_TRUE(list.ok());
+    const auto jobs = projectEdgeBandingJobs(s.project(), model);
+    QTemporaryDir temp;
+    const QString shots = qEnvironmentVariable("FOS_APP_SHOT_DIR");
+    const std::filesystem::path dir = (shots.isEmpty() ? temp.path() : shots).toStdString();
+    ASSERT_TRUE(exportPackageLabels(list.value(), "", dir / "uk-doc-labels.svg").ok());
+    ASSERT_TRUE(exportAssemblySheets(production::assemblySheets(model), "", dir / "uk-doc-assembly.svg").ok());
+    const auto bands = exportEdgeBandingSheets(jobs, dir / "uk-doc-bands.svg");
+    ASSERT_TRUE(bands.ok());
+    std::string all = packingCsv(list.value()) + edgeBandingJobsCsv(jobs);
+    std::vector<std::filesystem::path> files = bands.value();
+    files.insert(files.end(), {dir / "uk-doc-labels.svg", dir / "uk-doc-assembly.svg"});
+    for (const auto& path : files) {
+        QFile f(QString::fromStdString(path.string()));
+        ASSERT_TRUE(f.open(QIODevice::ReadOnly)) << path;
+        QString svg = QString::fromUtf8(f.readAll());
+        all += svg.replace(QRegularExpression(QStringLiteral("<[^>]*>")), QStringLiteral("\n")).toStdString();
+    }
+    QStringList english;
+    const QRegularExpression word(QStringLiteral("(?<![\\w./:-])[A-Za-z]{4,}(?![\\w./:-])"));
+    for (auto it = word.globalMatch(QString::fromStdString(all)); it.hasNext();) english << it.next().captured();
     english.removeDuplicates();
     EXPECT_TRUE(english.isEmpty()) << english.join(QStringLiteral(", ")).toStdString();
 }

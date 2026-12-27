@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/edge_banding_rows.hpp"
 
+#include "fos/app/document_text.hpp"
 #include "fos/app/engine_text.hpp"
 #include "fos/app/packing_rows.hpp"
 #include "fos/production/bought_in.hpp"
@@ -122,12 +123,12 @@ EdgeBandingJobRows EdgeBandingText::rows(const production::EdgeBandingJobs& jobs
 std::string edgeBandingJobsCsv(const production::EdgeBandingJobs& jobs) {
     production::CsvOptions options;
     options.utf8Bom = true;
-    return production::toCsv(production::edgeBandingJobsTable(jobs), options);
+    return production::toCsv(production::edgeBandingJobsTable(jobs, documentText), options);
 }
 
 core::Result<std::vector<std::filesystem::path>> exportEdgeBandingSheets(const production::EdgeBandingJobs& jobs,
                                                                          const std::filesystem::path& file) {
-    const auto sheets = production::edgeBandingJobSheetsSvg(jobs);
+    const auto sheets = production::edgeBandingJobSheetsSvg(jobs, documentText);
     std::vector<std::filesystem::path> written;
     for (const auto& sheet : sheets) {
         if (sheet.pages.empty()) continue;

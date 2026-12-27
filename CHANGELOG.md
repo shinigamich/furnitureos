@@ -22,7 +22,7 @@ The release workflow publishes the section whose heading matches the tag as the 
 - **Quotes for customers.** Own lines (delivery, installation…), a discount, waste per material, whole sheets and edge band rolls, a rounded total, and a customer version for print, PDF or HTML without purchase prices or markup. Customer details are saved in the project file. Delete and Ctrl+D work on the selected own line, and saved files are named after the quote number and customer.
 - **Warnings and refusals in Ukrainian.** Diagnostics and the reasons for a refused edit follow the program's language (about 575 messages); a few rare ones stay in English.
 - **Ukrainian names of parts, standard boards, edge bands and fittings** in cut lists, labels, drawings and quotes. The project file keeps the original names, so files open the same in both languages.
-- **Job pack in Ukrainian**: headings, notes, tables, packing list, assembly steps, sheet captions and legends; before, only the names were. The pictures in the Cutting tab have the same legend.
+- **Job pack in Ukrainian**: headings, notes, tables, packing list, assembly steps, sheet captions and legends; before, only the names were. The pictures in the Cutting tab have the same legend. Package labels, packing list, assembly sheets and edge-banding sheets are exported in Ukrainian too.
 - **Parameters are named in words** ("Plinth setback", «Заглиблення цоколя»), with the name used in expressions below; the filter finds both, and the descriptions are translated.
 
 ### Fixed

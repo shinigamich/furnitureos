@@ -19439,5 +19439,201 @@ Continue?</source>
         <source>{0} - shaped parts, nest sheet {1} of {2}, {3} part(s)</source>
         <translation>{0} — фігурні деталі, лист {1} з {2}, деталей {3}</translation>
     </message>
+    <message>
+        <source>Step {0}: {1}</source>
+        <translation>Крок {0}: {1}</translation>
+    </message>
+    <message>
+        <source>Assembly sheet: {0}</source>
+        <translation>Схема складання: {0}</translation>
+    </message>
+    <message>
+        <source>Note: {0}</source>
+        <translation>Примітка: {0}</translation>
+    </message>
+    <message>
+        <source>{0} [unknown definition]</source>
+        <translation>{0} [невідома фурнітура]</translation>
+    </message>
+    <message>
+        <source>Assembly</source>
+        <translation>Виріб</translation>
+    </message>
+    <message>
+        <source>Package size (mm)</source>
+        <translation>Розмір пакунка (мм)</translation>
+    </message>
+    <message>
+        <source>Package weight (kg)</source>
+        <translation>Вага пакунка (кг)</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>Д</translation>
+    </message>
+    <message>
+        <source>W</source>
+        <translation>Ш</translation>
+    </message>
+    <message>
+        <source>T</source>
+        <translation>Т</translation>
+    </message>
+    <message>
+        <source>Quantity</source>
+        <translation>Кількість</translation>
+    </message>
+    <message>
+        <source>Weight (kg)</source>
+        <translation>Вага (кг)</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>невідомо</translation>
+    </message>
+    <message>
+        <source>{0} (total length {1} m)</source>
+        <translation>{0} (загальна довжина {1} м)</translation>
+    </message>
+    <message>
+        <source>Package {0}/{1}</source>
+        <translation>Пакунок {0}/{1}</translation>
+    </message>
+    <message>
+        <source>{0} mm</source>
+        <translation>{0} мм</translation>
+    </message>
+    <message>
+        <source>WEIGHT UNKNOWN</source>
+        <translation>ВАГА НЕВІДОМА</translation>
+    </message>
+    <message>
+        <source>Hardware bag</source>
+        <translation>Пакет із фурнітурою</translation>
+    </message>
+    <message>
+        <source>{0} kinds of hardware</source>
+        <translation>Видів фурнітури: {0}</translation>
+    </message>
+    <message>
+        <source>{0} pieces</source>
+        <translation>Штук: {0}</translation>
+    </message>
+    <message>
+        <source>Pre-milling {0} mm per edge: set the edgebander to it; the cut sizes include this allowance.</source>
+        <translation>Прифугування {0} мм на торець: налаштуйте на нього кромкувальний верстат; розміри розпилу вже враховують цей припуск.</translation>
+    </message>
+    <message>
+        <source>Band name</source>
+        <translation>Назва крайки</translation>
+    </message>
+    <message>
+        <source>Band thickness</source>
+        <translation>Товщина крайки</translation>
+    </message>
+    <message>
+        <source>Band width</source>
+        <translation>Ширина крайки</translation>
+    </message>
+    <message>
+        <source>Cut length</source>
+        <translation>Довжина розпилу</translation>
+    </message>
+    <message>
+        <source>Cut width</source>
+        <translation>Ширина розпилу</translation>
+    </message>
+    <message>
+        <source>Cut edge length</source>
+        <translation>Довжина торця розпилу</translation>
+    </message>
+    <message>
+        <source>edge</source>
+        <translation>торець</translation>
+    </message>
+    <message>
+        <source>contour</source>
+        <translation>контур</translation>
+    </message>
+    <message>
+        <source>strip{0}</source>
+        <translation>смуга {0}</translation>
+    </message>
+    <message>
+        <source>lengths unavailable</source>
+        <translation>довжини невідомі</translation>
+    </message>
+    <message>
+        <source>Pre-milling</source>
+        <translation>Прифугування</translation>
+    </message>
+    <message>
+        <source>{0}/{1} {2}: edge {3}, strip {4} (cut edge {5})</source>
+        <translation>{0}/{1} {2}: торець {3}, смуга {4} (розпил {5})</translation>
+    </message>
+    <message>
+        <source>cut {0} x {1}</source>
+        <translation>розпил {0} × {1}</translation>
+    </message>
+    <message>
+        <source>other edges: other band</source>
+        <translation>є й інша крайка</translation>
+    </message>
+    <message>
+        <source>blank {0} x {1}</source>
+        <translation>заготовка {0} × {1}</translation>
+    </message>
+    <message>
+        <source>SHAPED</source>
+        <translation>ФІГУРНА</translation>
+    </message>
+    <message>
+        <source>per-segment bands</source>
+        <translation>крайка по відрізках</translation>
+    </message>
+    <message>
+        <source>{0} (strip {1})</source>
+        <translation>{0} (смуга {1})</translation>
+    </message>
+    <message>
+        <source>lengths unavailable - outline invalid, see diagnostics</source>
+        <translation>довжини невідомі — хибний контур, див. діагностику</translation>
+    </message>
+    <message>
+        <source>strips</source>
+        <translation>смуги</translation>
+    </message>
+    <message>
+        <source>+{0} more (see text / CSV)</source>
+        <translation>ще {0} (див. текст / CSV)</translation>
+    </message>
+    <message>
+        <source>page {0} / {1}</source>
+        <translation>сторінка {0} / {1}</translation>
+    </message>
+    <message>
+        <source>Edge banding</source>
+        <translation>Кромкування</translation>
+    </message>
+    <message>
+        <source>{0} (MISSING from the model)</source>
+        <translation>{0} (НЕМАЄ в моделі)</translation>
+    </message>
+    <message>
+        <source>{0} x {1} mm</source>
+        <translation>{0} × {1} мм</translation>
+    </message>
+    <message>
+        <source>Overhang {0} mm per strip end.</source>
+        <translation>Запас {0} мм на кожному кінці смуги.</translation>
+    </message>
+    <message>
+        <source>Straight: {0} part(s), {1} edge(s), {2} m, incl. overhang {3} m.</source>
+        <translation>Прямі: деталей {0}, торців {1}, {2} м, із запасом {3} м.</translation>
+    </message>
+    <message>
+        <source>Contour: {0} strip(s), {1} m, incl. overhang {2} m.</source>
+        <translation>По контуру: смуг {0}, {1} м, із запасом {2} м.</translation>
+    </message>
 </context>
 </TS>
