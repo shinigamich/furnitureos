@@ -111,6 +111,10 @@ TEST(CommandText, SubstitutesArgumentsAndItemNames) {
     const auto label = project::CommandLabel{"Set {1} of {0} to {2}", {"cab1", "width", "900"}};
     EXPECT_EQ(commandText(label, s.project()), QStringLiteral("Set width of Base cabinet to 900"));
     // Unknown ids and unknown keys stay as they are.
+    EXPECT_EQ(commandText({"Reset {1} of {0}", {"cab9", "plinth_setback"}}, s.project()),
+              QStringLiteral("Reset plinth setback of cab9"));
+    EXPECT_EQ(commandText({"Set {1} of {0} to {2}", {"cab9", "my_offset", "5"}}, s.project()),
+              QStringLiteral("Set my_offset of cab9 to 5"));
     EXPECT_EQ(commandText({"Remove {0}", {"cab9"}}, s.project()), QStringLiteral("Remove cab9"));
     EXPECT_EQ(commandText({"No placeholders", {}}, s.project()), QStringLiteral("No placeholders"));
 }

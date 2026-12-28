@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/command_text.hpp"
 
+#include "fos/app/parameter_rows.hpp"
+
 #include <QCoreApplication>
 
 namespace fos::app {
@@ -121,7 +123,11 @@ QString commandText(const project::CommandLabel& label, const project::Project& 
     for (std::size_t i = 0; i < label.args.size(); ++i) {
         const std::string& arg = label.args[i];
         const project::Item* item = project.findItem(arg);
-        const QString value = QString::fromStdString(item ? item->name() : arg);
+        QString value = QString::fromStdString(item ? item->name() : arg);
+        if (i == 1 && (label.key == "Set {1} of {0} to {2}" || label.key == "Reset {1} of {0}")) {
+            value = parameterTitle(arg); // "plinth setback" instead of plinth_setback
+            if (!value.isEmpty()) value[0] = value[0].toLower();
+        }
         text.replace(QStringLiteral("{%1}").arg(i), value);
     }
     return text;
