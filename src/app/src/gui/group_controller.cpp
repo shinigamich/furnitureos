@@ -3,6 +3,7 @@
 
 #include "component_browser.hpp"
 #include "fos/app/engine_text.hpp"
+#include "fos/app/parameter_rows.hpp"
 #include "fos/app/group_actions.hpp"
 #include "fos/app/session.hpp"
 #include "fos/parametric/expression.hpp"
@@ -45,16 +46,15 @@ void fitHeight(QTableWidget* table) {
 /// Parameter command for `text`: a number gives a constant, anything else an expression.
 project::Command parameterCommand(const project::Project& p, const std::string& groupId, const std::string& name,
                                   const QString& text) {
-    bool isNumber = false;
-    const double value = text.trimmed().toDouble(&isNumber);
+    const std::optional<double> number = parsePlainNumber(text); // also "812,5" and "600 mm"
     const project::Group* g = p.findGroup(groupId);
     parametric::ParameterDef def;
     if (g != nullptr)
         if (const auto* existing = g->parameters.find(name)) def = *existing;
     def.name = name;
-    if (isNumber) {
+    if (number) {
         def.expression.clear();
-        def.value = value;
+        def.value = *number;
     } else {
         def.expression = text.trimmed().toStdString();
     }
