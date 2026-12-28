@@ -53,6 +53,8 @@ PickedFace face(const Session& s, const std::string& itemId, Vec3 point) {
 TEST(Tools3dEntry, ParsesLengthsSizesAndAngles) {
     EXPECT_DOUBLE_EQ(parseTypedLength(QStringLiteral("450")).value(), 450.0);
     EXPECT_DOUBLE_EQ(parseTypedLength(QStringLiteral(" -12,5 mm")).value(), -12.5);
+    EXPECT_DOUBLE_EQ(parseTypedLength(QString::fromUtf8("450 мм")).value(), 450.0);
+    EXPECT_DOUBLE_EQ(parseTypedSize(QString::fromUtf8("600х400 мм")).value().second, 400.0);
     EXPECT_DOUBLE_EQ(parseTypedLength(QStringLiteral(".5")).value(), 0.5);
     EXPECT_FALSE(parseTypedLength(QStringLiteral("abc")).ok());
     EXPECT_FALSE(parseTypedLength(QStringLiteral("")).ok());

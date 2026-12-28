@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "plan_canvas.hpp"
 
+#include "fos/app/parameter_rows.hpp"
 #include "fos/app/engine_text.hpp"
 #include "fos/app/theme.hpp"
 #include "fos/project/room_geometry.hpp"
@@ -295,18 +296,13 @@ void PlanCanvas::closeDimensionEditor() {
 
 void PlanCanvas::commitDimension() {
     if (editor_ == nullptr) return;
-    QString text = editor_->text().trimmed();
-    if (text.endsWith(tr("mm"))) text.chop(tr("mm").size());
-    else if (text.endsWith(QStringLiteral("mm"))) text.chop(2);
-    text = text.trimmed().replace(QLatin1Char(','), QLatin1Char('.'));
-    bool ok = false;
-    const double value = text.toDouble(&ok);
+    const std::optional<double> value = parsePlainNumber(editor_->text());
     const QString typed = editor_->text();
     const PlanDimension::Kind kind = editKind_;
     const int wall = selectedWall_;
     const QString opening = QString::fromStdString(selectedOpening_);
     closeDimensionEditor();
-    if (ok && std::isfinite(value)) emit dimensionEntered(kind, wall, opening, value);
+    if (value && std::isfinite(*value)) emit dimensionEntered(kind, wall, opening, *value);
     else emit dimensionRejected(typed);
 }
 

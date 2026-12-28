@@ -34,7 +34,7 @@ bool isSizeSeparator(QChar c) {
            c == QChar(0x0445) || c == QChar(0x0425); // Cyrillic х / Х
 }
 
-const QStringList kLengthSuffixes{QStringLiteral("mm")};
+const QStringList kLengthSuffixes{QStringLiteral("mm"), QStringLiteral(u"\u043c\u043c")};
 
 } // namespace
 
