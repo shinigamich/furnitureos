@@ -341,7 +341,7 @@ DrawingStudio::DrawingStudio(Session& session, QWidget* parent) : QWidget(parent
     weight_->setSingleStep(0.05);
     weight_->setDecimals(2);
     weight_->setValue(0.35);
-    weight_->setSuffix(QStringLiteral(" mm"));
+    weight_->setSuffix(tr(" mm"));
     layer_ = new QComboBox(objBox);
     objectText_ = new QLineEdit(objBox);
     objectText_->setPlaceholderText(tr("Text, or dimension text override (empty = measured)"));
@@ -627,7 +627,7 @@ void DrawingStudio::refreshObjectFields() {
             if (st->measure)
                 info += tr(" — measured %1%2")
                             .arg(QString::fromStdString(core::formatLength(st->measure->value)))
-                            .arg(st->measure->angle ? QStringLiteral("°") : QStringLiteral(" mm"));
+                            .arg(st->measure->angle ? QStringLiteral("°") : tr(" mm"));
             if (st->stale) info += tr(" — STALE: %1").arg(QString::fromStdString(st->problem));
         }
         objectInfo_->setText(info);

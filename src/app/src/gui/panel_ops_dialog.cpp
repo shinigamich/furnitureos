@@ -40,7 +40,7 @@ QDoubleSpinBox* numberBox(double value, double min, QWidget* parent) {
     auto* box = new QDoubleSpinBox(parent);
     box->setDecimals(2);
     box->setRange(min, 100000);
-    box->setSuffix(QStringLiteral(" mm"));
+    box->setSuffix(PanelMachiningDialog::tr(" mm"));
     box->setValue(value);
     box->setKeyboardTracking(false);
     return box;

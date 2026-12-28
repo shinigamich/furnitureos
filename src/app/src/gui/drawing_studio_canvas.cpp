@@ -592,7 +592,7 @@ void DraftCanvas::mouseMoveEvent(QMouseEvent* event) {
     updateSnap(toPaper(event->position()));
     updatePreview();
     const Vec2 p = snapHit_ ? snapHit_->point : cursor_;
-    emit statusChanged(QStringLiteral("x %1  y %2 mm   %3")
+    emit statusChanged(tr("x %1  y %2 mm   %3")
                            .arg(p.x, 0, 'f', 1)
                            .arg(p.y, 0, 'f', 1)
                            .arg(snapHit_ ? DrawingStudioText::snapName(snapHit_->kind)

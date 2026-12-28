@@ -6812,6 +6812,10 @@ Print it scaled to fit the page instead? The printout will then NOT be to scale.
             <numerusform>%n креслень деталей на нових аркушах: %1.</numerusform>
         </translation>
     </message>
+    <message>
+        <source> mm</source>
+        <translation> мм</translation>
+    </message>
 </context>
 <context>
     <name>fos::app::gui::DrawingsWorkspace</name>
@@ -10992,6 +10996,10 @@ Yes: convert and delete only this part. No: delete the whole cabinet.</source>
     <message>
         <source>Edge-face operations are positioned with the numbers in the form.</source>
         <translation>Операції на кромках розміщуються числами у формі.</translation>
+    </message>
+    <message>
+        <source> mm</source>
+        <translation> мм</translation>
     </message>
 </context>
 <context>
@@ -19634,6 +19642,13 @@ Continue?</source>
     <message>
         <source>Contour: {0} strip(s), {1} m, incl. overhang {2} m.</source>
         <translation>По контуру: смуг {0}, {1} м, із запасом {2} м.</translation>
+    </message>
+</context>
+<context>
+    <name>fos::app::gui::DraftCanvas</name>
+    <message>
+        <source>x %1  y %2 mm   %3</source>
+        <translation>x %1  y %2 мм   %3</translation>
     </message>
 </context>
 </TS>
