@@ -486,6 +486,33 @@ TEST(GuiSmoke, ScreenshotsEnglish) { screenshots(QStringLiteral("en")); }
 TEST(GuiSmoke, ScreenshotsUkrainian) { screenshots(QStringLiteral("uk")); }
 
 } // namespace
+TEST(InspectorGui, FilterFindsTitlesNamesAndDescriptionsAndHidesEmptyGroups) {
+    MainWindow w;
+    w.show();
+    ASSERT_TRUE(w.session().newFromTemplate(TemplateKind::BaseCabinet).ok());
+    w.session().selectItem("cab1");
+    QApplication::processEvents();
+    auto* filter = w.inspector()->findChild<QLineEdit*>(QStringLiteral("parameterFilter"));
+    ASSERT_NE(filter, nullptr);
+    const auto shown = [&](const char* name) {
+        const auto* edit = w.inspector()->findChild<QLineEdit*>(QStringLiteral("param:") + QLatin1String(name));
+        return edit != nullptr && !edit->parentWidget()->isHidden() && !edit->parentWidget()->parentWidget()->isHidden();
+    };
+    EXPECT_TRUE(shown("width") && shown("plinth_setback"));
+    filter->setText(QStringLiteral("Plinth setback")); // title
+    EXPECT_TRUE(shown("plinth_setback"));
+    EXPECT_FALSE(shown("width"));
+    filter->setText(QStringLiteral(" plinth_set ")); // name
+    EXPECT_TRUE(shown("plinth_setback"));
+    filter->setText(QStringLiteral("largest joint fastener")); // description
+    EXPECT_TRUE(shown("joint_max_spacing"));
+    EXPECT_FALSE(shown("plinth_setback"));
+    filter->setText(QStringLiteral("no such parameter"));
+    EXPECT_FALSE(shown("width"));
+    filter->clear();
+    EXPECT_TRUE(shown("width") && shown("joint_max_spacing"));
+}
+
 } // namespace fos::app::gui
 
 int main(int argc, char** argv) {

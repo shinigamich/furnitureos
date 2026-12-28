@@ -161,6 +161,7 @@ void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& ite
                                      const std::vector<ParameterGroup>& groups, bool cabinet) {
     QWidget* parent = layout->parentWidget();
     auto* filter = new QLineEdit(filter_, parent);
+    filter->setObjectName(QStringLiteral("parameterFilter"));
     filter->setPlaceholderText(tr("Filter parameters"));
     filter->setClearButtonEnabled(true);
     layout->addWidget(filter);
@@ -170,10 +171,12 @@ void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& ite
     layout->addWidget(note);
 
     std::vector<std::pair<QWidget*, QString>> rowsForFilter;
+    std::vector<std::pair<QWidget*, QString>> boxesForFilter; // a group without a match is hidden
     for (const auto& group : groups) {
         auto* box = new QGroupBox(kindTitle(group.kind), parent);
         auto* form = new QFormLayout(box);
         form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+        QString boxText;
         for (const auto& row : group.rows) {
             const QString name = QString::fromStdString(row.name);
             auto* field = new QWidget(box);
@@ -223,15 +226,19 @@ void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& ite
             connect(edit, &QLineEdit::returnPressed, this, [this, itemId, n = row.name, edit] {
                 commitParameter(itemId, n, edit);
             });
-            const QString searched = title + QLatin1Char('\n') + name;
+            const QString searched = title + QLatin1Char('\n') + name + QLatin1Char('\n') + descriptionText(row);
+            boxText += searched + QLatin1Char('\n');
             rowsForFilter.emplace_back(field, searched);
             rowsForFilter.emplace_back(label, searched);
         }
         layout->addWidget(box);
+        boxesForFilter.emplace_back(box, boxText);
     }
-    auto apply = [this, rowsForFilter](const QString& text) {
+    auto apply = [this, rowsForFilter, boxesForFilter](const QString& text) {
         filter_ = text;
-        for (const auto& [w, n] : rowsForFilter) w->setVisible(text.isEmpty() || n.contains(text, Qt::CaseInsensitive));
+        const QString wanted = text.trimmed();
+        for (const auto* list : {&rowsForFilter, &boxesForFilter})
+            for (const auto& [w, n] : *list) w->setVisible(wanted.isEmpty() || n.contains(wanted, Qt::CaseInsensitive));
     };
     apply(filter_);
     connect(filter, &QLineEdit::textChanged, this, apply);
