@@ -206,11 +206,14 @@ void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& ite
             // The title in words, below it the name used in expressions.
             const QString title = parameterTitle(row.name);
             QString caption = title.toHtmlEscaped();
-            if (row.derived) caption += row.pinned ? tr(" (pinned)") : tr(" (derived)");
+            const QString state = !row.derived ? QString() : row.pinned ? tr(" (pinned)") : tr(" (derived)");
             if (title != name && title.compare(name, Qt::CaseInsensitive) != 0)
-                caption += QStringLiteral("<br><small>%1</small>").arg(name.toHtmlEscaped());
+                caption += QStringLiteral("<br><small>%1</small>").arg((name + state).toHtmlEscaped());
+            else
+                caption += state;
             auto* label = new QLabel(caption, box);
             label->setTextFormat(Qt::RichText);
+            label->setWordWrap(true); // long titles must not squeeze the value field
             QString tip = descriptionText(row);
             if (row.derived && !row.pinned) tip += (tip.isEmpty() ? QString() : QStringLiteral("\n")) +
                                                    tr("Derived from other parameters; entering a value pins it.");
