@@ -23,7 +23,7 @@ fos_add_tests(production
     SOURCES tests/reports_tests.cpp tests/cut_list_tests.cpp tests/labels_tests.cpp tests/code128_tests.cpp
             tests/writers_tests.cpp tests/robustness_tests.cpp
             tests/rect_golden_tests.cpp tests/shaped_tests.cpp tests/quote_tests.cpp
-            tests/packing_tests.cpp tests/assembly_sheet_tests.cpp tests/linear_hardware_tests.cpp tests/edge_banding_jobs_tests.cpp tests/bought_in_tests.cpp tests/job_pack_tests.cpp tests/profiles_tests.cpp tests/bend_tests.cpp tests/premill_tests.cpp
+            tests/packing_tests.cpp tests/assembly_sheet_tests.cpp tests/linear_hardware_tests.cpp tests/edge_banding_jobs_tests.cpp tests/bought_in_tests.cpp tests/job_pack_tests.cpp tests/profiles_tests.cpp tests/bend_tests.cpp tests/premill_tests.cpp tests/say_tests.cpp
             ${_production_linear_tests})
 if(TARGET fos_production_tests)
     target_compile_definitions(fos_production_tests PRIVATE
