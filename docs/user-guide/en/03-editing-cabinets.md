@@ -7,8 +7,9 @@ you never type a part size directly.
 
 ## Parameters tab
 
-1. Find the parameter (grouped by kind; use **Filter parameters** to search by name).
-2. Type a number (`900`, `812.5`, `812,5`) or an expression over other parameters (`depth + 140`, `width / 2`).
+1. Find the parameter (grouped by kind; each has a title and, in small print, the name used in
+   expressions; **Filter parameters** searches titles, names and descriptions).
+2. Type a number (`900`, `812.5`, `812,5`, `900 mm`) or an expression over other parameters (`depth + 140`, `width / 2`).
 3. Press **Enter**.
 
 * Parameters in *italics* are **derived** (calculated from others). Typing a value **pins** it; **Reset** returns

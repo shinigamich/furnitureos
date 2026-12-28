@@ -3329,11 +3329,11 @@
     </message>
     <message>
         <source>Set {1} of {0} to {2}</source>
-        <translation>Встановити {1} для «{0}»: {2}</translation>
+        <translation>Змінити параметр «{1}» виробу «{0}»: {2}</translation>
     </message>
     <message>
         <source>Reset {1} of {0}</source>
-        <translation>Скинути {1} для «{0}»</translation>
+        <translation>Скинути параметр «{1}» виробу «{0}»</translation>
     </message>
     <message>
         <source>Change construction of {0}</source>

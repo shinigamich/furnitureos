@@ -23,7 +23,7 @@ The release workflow publishes the section whose heading matches the tag as the 
 - **Warnings and refusals in Ukrainian.** Diagnostics and the reasons for a refused edit follow the program's language (about 575 messages); a few rare ones stay in English.
 - **Ukrainian names of parts, standard boards, edge bands and fittings** in cut lists, labels, drawings and quotes. The project file keeps the original names, so files open the same in both languages.
 - **Job pack in Ukrainian**: headings, notes, tables, packing list, assembly steps, sheet captions and legends; before, only the names were. The pictures in the Cutting tab have the same legend. Package labels, packing list, assembly sheets and edge-banding sheets are exported in Ukrainian too.
-- **Parameters are named in words** ("Plinth setback", «Заглиблення цоколя»), with the name used in expressions below; the filter finds both, and the descriptions are translated.
+- **Parameters are named in words** ("Plinth setback", «Заглиблення цоколя»), with the name used in expressions below; the filter finds both as well as the descriptions, which are translated. Undo texts use the same words.
 
 ### Fixed
 - Alt+H (Show all) works in the English interface; the Help menu had the same key.
@@ -32,6 +32,7 @@ The release workflow publishes the section whose heading matches the tag as the 
 - `fos batch quote` says when it leaves out a project's own lines, discount or other quote terms.
 - CNC programs and their file names are written in plain ASCII: Ukrainian names are transliterated ("Polytsia"), because many machine controls cannot read other letters.
 - The part list and cut list of the job pack are printed smaller, so that all columns fit on an A4 page.
+- Sizes can be typed with «мм» as well as "mm", and group parameters accept a decimal comma.
 - Counts in the on-canvas value box (copies, holes) are shown without "mm".
 
 ## [0.1.0-beta.8] - 2026-12-21
