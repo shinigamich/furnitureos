@@ -206,9 +206,9 @@ void InspectorPanel::buildParameters(QVBoxLayout* layout, const std::string& ite
             // The title in words, below it the name used in expressions.
             const QString title = parameterTitle(row.name);
             QString caption = title.toHtmlEscaped();
+            if (row.derived) caption += row.pinned ? tr(" (pinned)") : tr(" (derived)");
             if (title != name && title.compare(name, Qt::CaseInsensitive) != 0)
                 caption += QStringLiteral("<br><small>%1</small>").arg(name.toHtmlEscaped());
-            if (row.derived) caption += row.pinned ? tr(" (pinned)") : tr(" (derived)");
             auto* label = new QLabel(caption, box);
             label->setTextFormat(Qt::RichText);
             QString tip = descriptionText(row);
