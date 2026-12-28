@@ -88,6 +88,14 @@ TEST(ParameterGroups, CabinetGroupedByKindInStandardOrder) {
     EXPECT_EQ(editText(*inner), QString::fromStdString(inner->expression));
 }
 
+TEST(ParameterInputText, UnitMayBeLatinOrCyrillic) {
+    for (const char* text : {"812,5", "812.5 mm", "812,5 мм", "812.5ММ", "  812.5 мм "})
+        EXPECT_EQ(parsePlainNumber(QString::fromUtf8(text)), std::optional<double>(812.5)) << text;
+    EXPECT_FALSE(parsePlainNumber(QString::fromUtf8("мм")));
+    EXPECT_FALSE(parsePlainNumber(QString::fromUtf8("812 см")));
+    EXPECT_EQ(withoutLengthUnit(QString::fromUtf8("width / 2 мм")), QStringLiteral("width / 2"));
+}
+
 TEST(ParameterGroups, PinnedAfterOverridingDerived) {
     Session s;
     ASSERT_TRUE(s.newFromTemplate(TemplateKind::BaseCabinet).ok());

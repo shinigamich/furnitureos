@@ -250,9 +250,15 @@ QString valueText(const ParameterRow& row) {
     return unit.isEmpty() ? number : (unit == QStringLiteral("°") ? number + unit : number + QLatin1Char(' ') + unit);
 }
 
+QString withoutLengthUnit(const QString& text) {
+    const QString t = text.trimmed();
+    for (const QString& unit : {QStringLiteral("mm"), QStringLiteral(u"\u043c\u043c")})
+        if (t.endsWith(unit, Qt::CaseInsensitive)) return t.chopped(unit.size()).trimmed();
+    return t;
+}
+
 std::optional<double> parsePlainNumber(const QString& text) {
-    QString numeric = text.trimmed();
-    if (numeric.endsWith(QLatin1String("mm"), Qt::CaseInsensitive)) numeric = numeric.chopped(2).trimmed();
+    QString numeric = withoutLengthUnit(text);
     if (numeric.count(QLatin1Char(',')) == 1 && !numeric.contains(QLatin1Char('.')))
         numeric.replace(QLatin1Char(','), QLatin1Char('.'));
     const std::string s = numeric.toStdString();

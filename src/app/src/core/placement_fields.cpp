@@ -94,9 +94,7 @@ core::Result<double> evaluatePlacementInput(const project::Project& project, con
     if (!item) return core::makeError(core::ErrorCode::NotFound, "Item '" + itemId + "' does not exist.", itemId);
     const auto* graph = graphOf(*item);
     if (!graph) return invalid("Item '" + itemId + "' has no parameters to evaluate '" + text.toStdString() + "'.");
-    QString expr = text.trimmed();
-    if (expr.endsWith(QStringLiteral("mm"), Qt::CaseInsensitive)) expr = expr.chopped(2).trimmed();
-    return graph->evaluate(expr.toStdString());
+    return graph->evaluate(withoutLengthUnit(text).toStdString());
 }
 
 core::Result<project::Command> placementCommand(const project::Project& project, const project::Resolved& resolved,
