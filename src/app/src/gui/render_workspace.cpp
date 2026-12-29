@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "render_workspace.hpp"
+#include "fos/app/project_name.hpp"
 
 #include "fos/app/engine_text.hpp"
 #include "fos/app/generated_text.hpp"
@@ -166,7 +167,8 @@ RenderWorkspace::RenderWorkspace(Session& session, std::function<render::RenderC
     connect(timer_, &QTimer::timeout, this, &RenderWorkspace::poll);
     connect(startStop_, &QPushButton::clicked, this, [this] { isRendering() ? stop() : start(); });
     connect(save_, &QPushButton::clicked, this, [this] {
-        const QString path = QFileDialog::getSaveFileName(this, tr("Save rendered image"), QStringLiteral("render.png"),
+        const QString path = QFileDialog::getSaveFileName(this, tr("Save rendered image"),
+            exportBasePath(QString::fromStdString(session_.filePath().string()), QString::fromStdString(session_.project().metadata.name)) + QStringLiteral("-render.png"),
                                                           tr("PNG image (*.png);;JPEG image (*.jpg *.jpeg)"));
         if (!path.isEmpty()) saveImage(path);
     });

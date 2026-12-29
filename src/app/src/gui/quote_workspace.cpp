@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "quote_workspace.hpp"
+#include "fos/app/project_name.hpp"
 
 #include "delete_key.hpp"
 
@@ -677,7 +678,7 @@ void QuoteWorkspace::output(bool customer, Output kind) {
     const bool pdf = kind == Output::Pdf;
     const QString name = suggestedName(customer) +
                          (pdf ? QStringLiteral(".pdf") : QStringLiteral(".html"));
-    const QString file = QFileDialog::getSaveFileName(this, tr("Export quote"), name,
+    const QString file = QFileDialog::getSaveFileName(this, tr("Export quote"), exportPath(QString::fromStdString(session_.filePath().string()), name),
                                                       pdf ? tr("PDF files (*.pdf)") : tr("HTML files (*.html)"));
     if (file.isEmpty()) return;
     if (pdf) {
@@ -715,7 +716,8 @@ void QuoteWorkspace::exportCsv() {
         QMessageBox::information(this, tr("Export quote"), info_->text());
         return;
     }
-    const QString file = QFileDialog::getSaveFileName(this, tr("Export quote as CSV"), suggestedName(false) + QStringLiteral(".csv"),
+    const QString file = QFileDialog::getSaveFileName(this, tr("Export quote as CSV"), 
+        exportPath(QString::fromStdString(session_.filePath().string()), suggestedName(false) + QStringLiteral(".csv")),
                                                       tr("CSV files (*.csv)"));
     if (file.isEmpty()) return;
     production::CsvOptions options;

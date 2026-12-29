@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "edge_banding_view.hpp"
+#include "fos/app/project_name.hpp"
 #include "theme_manager.hpp"
 
 #include "fos/app/engine_text.hpp"
@@ -73,9 +74,9 @@ void EdgeBandingView::refresh() {
 }
 
 QString EdgeBandingView::exportBaseName() const {
-    const QString file = QString::fromStdString(session_.filePath().string());
-    const QString stem = file.isEmpty() ? tr("untitled") : QFileInfo(file).completeBaseName();
-    return stem + tr("-edge-banding");
+    return exportBasePath(QString::fromStdString(session_.filePath().string()),
+                          QString::fromStdString(session_.project().metadata.name)) +
+           tr("-edge-banding");
 }
 
 void EdgeBandingView::exportCsv() {

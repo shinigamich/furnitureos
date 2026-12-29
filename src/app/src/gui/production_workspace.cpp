@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "production_workspace.hpp"
+#include "fos/app/project_name.hpp"
 #include "theme_manager.hpp"
 
 #include "edge_banding_view.hpp"
@@ -141,7 +142,9 @@ void ProductionWorkspace::exportCurrentCsv() {
     }
     if (index < 0 || index >= static_cast<int>(tables_.size())) return;
     const QString file = QFileDialog::getSaveFileName(this, tr("Export table as CSV"),
-                                                      tabs_->tabText(index) + QStringLiteral(".csv"), tr("CSV files (*.csv)"));
+                                                      
+        exportBasePath(QString::fromStdString(session_.filePath().string()), QString::fromStdString(session_.project().metadata.name)) + QLatin1Char('-') +
+            tabs_->tabText(index) + QStringLiteral(".csv"), tr("CSV files (*.csv)"));
     if (file.isEmpty()) return;
     production::CsvOptions options;
     options.utf8Bom = true; // spreadsheet programs detect UTF-8 (Ukrainian captions)
