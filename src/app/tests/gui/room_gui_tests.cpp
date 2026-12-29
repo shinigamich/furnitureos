@@ -25,6 +25,12 @@
 #include <QTest>
 #include <QTimer>
 
+#include <QComboBox>
+#include <QLineEdit>
+#include <QLocale>
+
+#include "transform_dialog.hpp"
+
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -352,6 +358,27 @@ TEST(RoomGui, WallsAreDraggedTypedAndSnappedInThePlan) {
     EXPECT_EQ(s.selection().itemId, f.itemId);
     EXPECT_EQ(canvas->selectedWall(), -1);
     EXPECT_NEAR(planFootprints(s).front().bounds.min.y, f.bounds.min.y - 300, 10);
+}
+
+TEST(TransformGui, AngleTakesDecimalPointAndCommaInAnyLanguage) {
+    const QLocale before;
+    for (const QLocale::Language language : {QLocale::English, QLocale::Ukrainian}) {
+        QLocale::setDefault(QLocale(language));
+        TransformDialog d({0, 0, 0}, true, 1);
+        auto* edit = d.findChild<QComboBox*>(QStringLiteral("rotationAngle"))->lineEdit();
+        for (const char* text : {"22.5", "22,5"}) {
+            edit->clear();
+            QTest::keyClicks(edit, QString::fromLatin1(text));
+            EXPECT_DOUBLE_EQ(d.angle(), 22.5) << text;
+        }
+        edit->clear();
+        QTest::keyClicks(edit, QStringLiteral("-359.5"));
+        EXPECT_DOUBLE_EQ(d.angle(), -359.5);
+        edit->clear();
+        QTest::keyClicks(edit, QStringLiteral("400"));
+        EXPECT_DOUBLE_EQ(d.angle(), 40); // more than a full turn cannot be typed
+    }
+    QLocale::setDefault(before);
 }
 
 TEST(RoomGui, RoomDialogValidatesAndBuildsTheRoom) {

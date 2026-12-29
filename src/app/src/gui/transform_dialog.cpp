@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "transform_dialog.hpp"
+#include "fos/app/tools3d_entry.hpp"
 
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
-#include <QDoubleValidator>
 #include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
 #include <QSpinBox>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -67,7 +69,8 @@ TransformDialog::TransformDialog(geometry::Vec3 minCorner, bool panelsOnly, int 
     angle_->setObjectName(QStringLiteral("rotationAngle"));
     angle_->setEditable(true);
     angle_->addItems({QStringLiteral("90"), QStringLiteral("180"), QStringLiteral("270"), QStringLiteral("-90")});
-    angle_->lineEdit()->setValidator(new QDoubleValidator(-360.0, 360.0, 3, angle_));
+    angle_->lineEdit()->setValidator(new QRegularExpressionValidator(
+        QRegularExpression(QStringLiteral("[+-]?(360([.,]0{0,3})?|(3[0-5]\\d|[12]?\\d?\\d)([.,]\\d{0,3})?)")), angle_));
     form->addRow(tr("Axis"), axis_);
     form->addRow(tr("Angle (°)"), angle_);
     auto* note = new QLabel(panelsOnly ? tr("Counter-clockwise looking against the axis, about the centre of the "
@@ -91,7 +94,7 @@ void TransformDialog::setMode(Mode mode) { tabs_->setCurrentIndex(static_cast<in
 geometry::Vec3 TransformDialog::position() const { return {abs_[0]->value(), abs_[1]->value(), abs_[2]->value()}; }
 geometry::Vec3 TransformDialog::offset() const { return {rel_[0]->value(), rel_[1]->value(), rel_[2]->value()}; }
 Axis TransformDialog::rotationAxis() const { return static_cast<Axis>(axis_->currentData().toInt()); }
-double TransformDialog::angle() const { return QLocale().toDouble(angle_->currentText()); }
+double TransformDialog::angle() const { return parseTypedAngle(angle_->currentText()).valueOr(0.0); }
 
 ArrayDialog::ArrayDialog(geometry::Vec3 size, QWidget* parent) : QDialog(parent) {
     setObjectName(QStringLiteral("arrayDialog"));
