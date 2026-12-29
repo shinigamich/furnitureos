@@ -19,6 +19,9 @@ All lists are generated from the current model; there is nothing to "update" by 
 **Export table as CSV…** writes the table you see (UTF-8, opens in Excel / LibreOffice). Shaped parts get extra
 columns (shape, outline area, routing length).
 
+Exports start in the folder of the project file, with the project in the file name; before the first save, in your
+home folder.
+
 **Pre-milling:** when a band used in the project has a pre-milling allowance
 ([chapter 4](04-materials-and-libraries.md#pre-milling-allowance)), all cut sizes already include it; do not add it
 again at the saw. The cut list and parts tables then get a **Pre-milling (mm)** column with the allowance per edge, the

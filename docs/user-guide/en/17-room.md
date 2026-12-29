@@ -23,7 +23,8 @@ For a quick rectangular room you can also use **Add room** on the **Plan** tab a
 
 ## L-shaped and other rooms
 
-Under **Polygon outline** enter one corner per line as `x, y` in mm, going around the room. Leave it empty for a
+Under **Polygon outline** enter one corner per line as `x, y` in mm (with a decimal comma:
+`3000,5; 2000`), going around the room. Leave it empty for a
 rectangle. An L-shaped room has six corners, for example:
 
 ```

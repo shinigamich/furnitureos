@@ -33,6 +33,9 @@ The release workflow publishes the section whose heading matches the tag as the 
 - CNC programs and their file names are written in plain ASCII: Ukrainian names are transliterated ("Polytsia"), because many machine controls cannot read other letters.
 - The part list and cut list of the job pack are printed smaller, so that all columns fit on an A4 page.
 - Sizes can be typed with «мм» as well as "mm", and group parameters accept a decimal comma.
+- Exports are offered in the folder of the project file, no longer always in the home folder.
+- The Rotate window takes "22.5" and "22,5" in both languages; room corners and drawing scales ("1:2,5") take a
+  decimal comma.
 - Counts in the on-canvas value box (copies, holes) are shown without "mm".
 
 ## [0.1.0-beta.8] - 2026-12-21
