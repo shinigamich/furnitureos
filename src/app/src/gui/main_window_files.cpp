@@ -457,9 +457,8 @@ void MainWindow::saveSelectedAsComponent() {
 
 namespace {
 QString baseName(const Session& s) {
-    const QString name = s.filePath().empty() ? QString::fromStdString(s.project().metadata.name)
-                                              : QString::fromStdString(s.filePath().stem().string());
-    return QDir(QDir::homePath()).filePath(name);
+    return exportBasePath(QString::fromStdString(s.filePath().string()),
+                          QString::fromStdString(s.project().metadata.name));
 }
 } // namespace
 

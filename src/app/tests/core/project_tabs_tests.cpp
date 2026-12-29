@@ -6,6 +6,9 @@
 #include "fos/app/relaunch.hpp"
 #include "test_support.hpp"
 
+#include <QDir>
+#include <QTemporaryDir>
+
 namespace fos::app::test {
 namespace {
 
@@ -78,6 +81,17 @@ TEST(ProjectName, SuggestedFileNameAndMarker) {
     EXPECT_EQ(suggestedFileName(QStringLiteral("  ")), QStringLiteral("Project.fosp"));
     EXPECT_EQ(modifiedMarker(true), QString::fromUtf8(" •"));
     EXPECT_EQ(modifiedMarker(false), QString());
+}
+
+TEST(ProjectName, ExportsStartNextToTheProjectFile) {
+    const QTemporaryDir dir;
+    const QString file = dir.filePath(QString::fromUtf8("Кухня.v2.fosp"));
+    EXPECT_EQ(exportFolder(file), dir.path());
+    EXPECT_EQ(exportBasePath(file, QStringLiteral("Other")), dir.filePath(QString::fromUtf8("Кухня.v2")));
+    EXPECT_EQ(exportPath(file, QStringLiteral("Base 1/2.pdf")), dir.filePath(QStringLiteral("Base 1_2.pdf")));
+    // Never saved, or the folder is gone: the home folder.
+    EXPECT_EQ(exportBasePath({}, QStringLiteral("Kitchen 2/3")), QDir::home().filePath(QStringLiteral("Kitchen 2_3")));
+    EXPECT_EQ(exportFolder(dir.filePath(QStringLiteral("gone/k.fosp"))), QDir::homePath());
 }
 
 TEST(CommandSearch, DisplayText) {

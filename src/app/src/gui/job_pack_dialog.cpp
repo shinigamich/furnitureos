@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "job_pack_dialog.hpp"
+#include "fos/app/project_name.hpp"
 
 #include "fos/app/engine_text.hpp"
 #include "fos/app/job_pack_export.hpp"
@@ -93,11 +94,11 @@ void exportJobPack(QWidget* parent, Session& session) {
     JobPackDialog dialog(parent);
     if (dialog.exec() != QDialog::Accepted) return;
     dialog.remember();
-    const QString stem = session.filePath().empty() ? QString::fromStdString(session.project().metadata.name)
-                                                    : QString::fromStdString(session.filePath().stem().string());
+    const QString base = exportBasePath(QString::fromStdString(session.filePath().string()),
+                                        QString::fromStdString(session.project().metadata.name));
     const QString file = QFileDialog::getSaveFileName(
         parent, JobPackDialog::tr("Export job pack"),
-        QDir(QDir::homePath()).filePath(stem + QStringLiteral("-jobpack.html")), JobPackDialog::tr("HTML files (*.html)"));
+        base + QStringLiteral("-jobpack.html"), JobPackDialog::tr("HTML files (*.html)"));
     if (file.isEmpty()) return;
     JobPackRequest request;
     request.sections = dialog.sections();

@@ -2,6 +2,7 @@
 #include "fos/app/project_name.hpp"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
 
@@ -53,12 +54,28 @@ QString projectDisplayName(const QString& filePath, const QString& metadataName)
     return QFileInfo(filePath).completeBaseName();
 }
 
-QString suggestedFileName(const QString& displayName) {
-    QString name = displayName.trimmed();
+namespace {
+QString safeFileName(const QString& text) {
+    QString name = text.trimmed();
     for (QChar& c : name)
         if (c.unicode() < 0x20 || QStringLiteral("<>:\"/\\|?*").contains(c)) c = QLatin1Char('_');
-    if (name.isEmpty()) name = QStringLiteral("Project");
-    return name + QStringLiteral(".fosp");
+    return name.isEmpty() ? QStringLiteral("Project") : name;
+}
+} // namespace
+
+QString suggestedFileName(const QString& displayName) { return safeFileName(displayName) + QStringLiteral(".fosp"); }
+
+QString exportFolder(const QString& filePath) {
+    const QFileInfo file(filePath);
+    return !filePath.isEmpty() && file.absoluteDir().exists() ? file.absolutePath() : QDir::homePath();
+}
+
+QString exportPath(const QString& filePath, const QString& fileName) {
+    return QDir(exportFolder(filePath)).filePath(safeFileName(fileName));
+}
+
+QString exportBasePath(const QString& filePath, const QString& metadataName) {
+    return exportPath(filePath, filePath.isEmpty() ? metadataName : QFileInfo(filePath).completeBaseName());
 }
 
 QString modifiedMarker(bool dirty) { return dirty ? QString::fromUtf8(" •") : QString(); }

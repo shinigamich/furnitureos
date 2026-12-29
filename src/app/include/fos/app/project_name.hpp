@@ -37,6 +37,19 @@ QString projectDisplayName(const QString& filePath, const QString& metadataName)
 /// Example: suggestedFileName("Kitchen 2/3") == "Kitchen 2_3.fosp".
 QString suggestedFileName(const QString& displayName);
 
+/// The folder in which export dialogs start: the folder of the project file, or the home folder
+/// when the project was never saved (`filePath` empty) or its folder is gone (a removed drive).
+QString exportFolder(const QString& filePath);
+
+/// `fileName` in exportFolder(), without the characters that file names must not contain.
+/// Example: ("/a/kitchen.fosp", "Base cabinet.pdf") -> "/a/Base cabinet.pdf".
+QString exportPath(const QString& filePath, const QString& fileName);
+
+/// The start of the names of exported files: exportFolder() + the base name of the project file,
+/// or `metadataName` for a project not saved yet. The caller appends "-labels.svg" and the like.
+/// Examples: ("/a/kitchen.fosp", …) -> "/a/kitchen"; ("", "Kitchen 2/3") -> "<home>/Kitchen 2_3".
+QString exportBasePath(const QString& filePath, const QString& metadataName);
+
 /// Marker of unsaved changes in project tabs and the header: " •" when `dirty`, else "".
 QString modifiedMarker(bool dirty);
 

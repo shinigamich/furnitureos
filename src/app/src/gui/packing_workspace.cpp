@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "packing_workspace.hpp"
+#include "fos/app/project_name.hpp"
 
 #include "fos/app/engine_text.hpp"
 #include "fos/app/session.hpp"
@@ -284,9 +285,8 @@ void PackingWorkspace::fillTables() {
 }
 
 QString PackingWorkspace::exportBaseName() const {
-    const QString name = session_.filePath().empty() ? QString::fromStdString(session_.project().metadata.name)
-                                                     : QString::fromStdString(session_.filePath().stem().string());
-    return QDir(QDir::homePath()).filePath(name);
+    return exportBasePath(QString::fromStdString(session_.filePath().string()),
+                          QString::fromStdString(session_.project().metadata.name));
 }
 
 void PackingWorkspace::exportCsv() {
