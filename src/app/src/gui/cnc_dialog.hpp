@@ -32,7 +32,8 @@ namespace fos::app::gui {
 class CncDialog : public QDialog {
     Q_OBJECT
 public:
-    explicit CncDialog(CncJobList jobs, QWidget* parent = nullptr);
+    /// `startFolder`: where "Save" starts until the user has chosen a folder once.
+    explicit CncDialog(CncJobList jobs, QWidget* parent = nullptr, const QString& startFolder = {});
     ~CncDialog() override;
 
     /// Uses `file` instead of the demo tools; a refused table is reported and changes nothing.
@@ -53,6 +54,7 @@ private:
     std::vector<const CncResult*> checkedReady(int* checkedWithoutFile = nullptr) const;
 
     CncJobList jobs_;
+    QString startFolder_;
     CncSettings settings_;
     std::vector<std::optional<CncResult>> results_;
     QString toolFile_; ///< Empty = demo tools.

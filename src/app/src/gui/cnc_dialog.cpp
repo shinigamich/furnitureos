@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "cnc_dialog.hpp"
+#include "fos/app/project_name.hpp"
 
 #include "theme_manager.hpp"
 
@@ -38,7 +39,8 @@ enum Column { ColPart, ColSize, ColCount, ColFace, ColDone, ColSkipped, ColSimul
 enum ToolEntry { DemoTools, FileTools, BrowseTools };
 } // namespace
 
-CncDialog::CncDialog(CncJobList jobs, QWidget* parent) : QDialog(parent), jobs_(std::move(jobs)) {
+CncDialog::CncDialog(CncJobList jobs, QWidget* parent, const QString& startFolder)
+    : QDialog(parent), jobs_(std::move(jobs)), startFolder_(startFolder) {
     setObjectName(QStringLiteral("cncDialog"));
     setWindowTitle(tr("CNC programs (experimental, unverified)"));
     results_.resize(jobs_.jobs.size());
@@ -206,7 +208,7 @@ CncDialog::CncDialog(CncJobList jobs, QWidget* parent) : QDialog(parent), jobs_(
     connect(save_, &QPushButton::clicked, this, [this] {
         QSettings settings;
         const QString folder = QFileDialog::getExistingDirectory(
-            this, tr("Save CNC programs"), settings.value(QLatin1String(kFolderKey), QDir::homePath()).toString());
+            this, tr("Save CNC programs"), settings.value(QLatin1String(kFolderKey), startFolder_).toString());
         if (!folder.isEmpty() && saveTo(folder)) settings.setValue(QLatin1String(kFolderKey), folder);
     });
 
@@ -410,7 +412,7 @@ void showCncDialog(QWidget* parent, const Session& session) {
                                  CncDialog::tr("No part of this project has machining on face A or B or a routed shape."));
         return;
     }
-    CncDialog(std::move(jobs), parent).exec();
+    CncDialog(std::move(jobs), parent, exportFolder(QString::fromStdString(session.filePath().string()))).exec();
 }
 
 } // namespace fos::app::gui
