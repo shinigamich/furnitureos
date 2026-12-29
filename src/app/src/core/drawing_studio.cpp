@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "fos/app/drawing_studio.hpp"
+#include "fos/app/parameter_rows.hpp"
 
 #include "fos/drawings/dxf.hpp"
 #include "fos/drawings/overview.hpp"
@@ -72,6 +73,13 @@ fs::path numbered(const fs::path& path, std::size_t n) {
     return out;
 }
 } // namespace
+
+drawings::Scale parseScale(const QString& text) {
+    const QStringList parts = text.split(QLatin1Char(':'));
+    if (parts.size() != 2) return {0, 1};
+    const auto n = parsePlainNumber(parts[0]), m = parsePlainNumber(parts[1]);
+    return n && m && *n > 0 && *m > 0 ? drawings::Scale{*n, *m} : drawings::Scale{0, 1};
+}
 
 core::Result<drawings::DraftDocument> draftDocument(const project::Project& project) {
     const auto it = project.extra.find(kDraftingKey);

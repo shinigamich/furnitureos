@@ -32,6 +32,10 @@ inline constexpr const char* kDraftingKey = "drawingSheets";
 formats::Json draftToJson(const drawings::DraftDocument& doc);
 /// CorruptData naming the JSON path for a malformed document, InvalidArgument from
 /// drawings::checkDocument(). Never throws.
+/// A typed view scale: "1:10", "2 : 1", also with decimals ("1:2,5"). Anything else gives {0, 1},
+/// which the document check refuses with a message.
+drawings::Scale parseScale(const QString& text);
+
 core::Result<drawings::DraftDocument> draftFromJson(const formats::Json& json);
 /// The project's drawing sheets: an empty document with the default layer when the key is
 /// absent; the error of draftFromJson() when it is malformed.

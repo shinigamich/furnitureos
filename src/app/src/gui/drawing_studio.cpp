@@ -665,13 +665,7 @@ void DrawingStudio::applyObjectFields() {
     commit(std::move(d), {"Change drawing objects", {}});
 }
 
-drawings::Scale DrawingStudio::scaleOf(const QComboBox* box) const {
-    const QStringList parts = box->currentText().split(QLatin1Char(':'));
-    bool a = false, b = false;
-    const double n = parts.value(0).trimmed().toDouble(&a), m = parts.value(1).trimmed().toDouble(&b);
-    if (parts.size() != 2 || !a || !b || n <= 0 || m <= 0) return {0, 1}; // refused by checkDocument
-    return {n, m};
-}
+drawings::Scale DrawingStudio::scaleOf(const QComboBox* box) const { return parseScale(box->currentText()); }
 
 void DrawingStudio::addSheet() {
     DraftDocument d = doc_;

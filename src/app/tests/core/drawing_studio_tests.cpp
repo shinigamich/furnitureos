@@ -61,6 +61,18 @@ DraftDocument fullDocument() {
     return doc;
 }
 
+TEST(StudioScale, TypedScales) {
+    const auto is = [](const char* text, double n, double m) {
+        const Scale s = parseScale(QString::fromLatin1(text));
+        return s.numerator == n && s.denominator == m;
+    };
+    EXPECT_TRUE(is("1:10", 1, 10));
+    EXPECT_TRUE(is(" 2 : 1 ", 2, 1));
+    EXPECT_TRUE(is("1:2,5", 1, 2.5)); // a standard reduction, with the decimal comma
+    EXPECT_TRUE(is("1:2.5", 1, 2.5));
+    for (const char* wrong : {"", "10", "1:0", "-1:5", "1:2:3", "a:b"}) EXPECT_TRUE(is(wrong, 0, 1)) << wrong;
+}
+
 TEST(DrawingStudio, CodecRoundTripIsLossless) {
     const DraftDocument doc = fullDocument();
     const auto back = draftFromJson(draftToJson(doc));
