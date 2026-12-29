@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "drawing_studio.hpp"
+#include "fos/app/project_name.hpp"
 
 #include "drawing_studio_canvas.hpp"
 #include "flow_layout.hpp"
@@ -890,7 +891,9 @@ void DrawingStudio::exportPdf() {
     auto sheets = exportSheets();
     if (!sheets) return;
     const QString file =
-        QFileDialog::getSaveFileName(this, tr("Export drawing sheets as PDF"), tr("drawing.pdf"), tr("PDF files (*.pdf)"));
+        QFileDialog::getSaveFileName(this, tr("Export drawing sheets as PDF"), 
+            exportBasePath(QString::fromStdString(session_.filePath().string()), QString::fromStdString(session_.project().metadata.name)) + QLatin1Char('-') + tr("drawing.pdf"),
+            tr("PDF files (*.pdf)"));
     if (file.isEmpty()) return;
     auto r = exportStudioPdf(*sheets, file.toStdString(), session_.project().metadata.name);
     if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
@@ -900,7 +903,9 @@ void DrawingStudio::exportSvg() {
     auto sheets = exportSheets();
     if (!sheets) return;
     const QString file =
-        QFileDialog::getSaveFileName(this, tr("Export drawing sheets as SVG"), tr("drawing.svg"), tr("SVG files (*.svg)"));
+        QFileDialog::getSaveFileName(this, tr("Export drawing sheets as SVG"), 
+            exportBasePath(QString::fromStdString(session_.filePath().string()), QString::fromStdString(session_.project().metadata.name)) + QLatin1Char('-') + tr("drawing.svg"),
+            tr("SVG files (*.svg)"));
     if (file.isEmpty()) return;
     auto r = exportStudioSvg(*sheets, file.toStdString());
     if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));
@@ -910,7 +915,9 @@ void DrawingStudio::exportDxf() {
     auto sheets = exportSheets();
     if (!sheets) return;
     const QString file =
-        QFileDialog::getSaveFileName(this, tr("Export drawing sheets as DXF"), tr("drawing.dxf"), tr("DXF files (*.dxf)"));
+        QFileDialog::getSaveFileName(this, tr("Export drawing sheets as DXF"), 
+            exportBasePath(QString::fromStdString(session_.filePath().string()), QString::fromStdString(session_.project().metadata.name)) + QLatin1Char('-') + tr("drawing.dxf"),
+            tr("DXF files (*.dxf)"));
     if (file.isEmpty()) return;
     auto r = exportStudioDxf(*sheets, file.toStdString());
     if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));

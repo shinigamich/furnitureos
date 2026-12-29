@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "drawings_workspace.hpp"
+#include "fos/app/project_name.hpp"
 #include "theme_manager.hpp"
 
 #include "flow_layout.hpp"
@@ -345,7 +346,7 @@ bool DrawingsWorkspace::ensureDrawing() {
 
 void DrawingsWorkspace::exportPdf() {
     if (!ensureDrawing()) return;
-    const QString file = QFileDialog::getSaveFileName(this, tr("Export drawing as PDF"), drawingName() + QStringLiteral(".pdf"),
+    const QString file = QFileDialog::getSaveFileName(this, tr("Export drawing as PDF"), exportPath(QString::fromStdString(session_.filePath().string()), drawingName() + QStringLiteral(".pdf")),
                                                       tr("PDF files (*.pdf)"));
     if (file.isEmpty()) return;
     auto r = exportDrawingPdf(*drawing_, file.toStdString(), drawingName().toStdString());
@@ -354,7 +355,7 @@ void DrawingsWorkspace::exportPdf() {
 
 void DrawingsWorkspace::exportSvg() {
     if (!ensureDrawing()) return;
-    const QString file = QFileDialog::getSaveFileName(this, tr("Export drawing as SVG"), drawingName() + QStringLiteral(".svg"),
+    const QString file = QFileDialog::getSaveFileName(this, tr("Export drawing as SVG"), exportPath(QString::fromStdString(session_.filePath().string()), drawingName() + QStringLiteral(".svg")),
                                                       tr("SVG files (*.svg)"));
     if (file.isEmpty()) return;
     auto r = exportDrawingSvg(*drawing_, file.toStdString());
@@ -369,7 +370,7 @@ void DrawingsWorkspace::exportDxf() {
         return;
     }
     const QString file = QFileDialog::getSaveFileName(this, tr("Export drawing views as DXF"),
-                                                      drawingName() + QStringLiteral(".dxf"), tr("DXF files (*.dxf)"));
+                                                      exportPath(QString::fromStdString(session_.filePath().string()), drawingName() + QStringLiteral(".dxf")), tr("DXF files (*.dxf)"));
     if (file.isEmpty()) return;
     auto r = exportDrawingDxf(*drawing_, file.toStdString());
     if (!r) QMessageBox::critical(this, tr("Export failed"), engineText(r.error().message));

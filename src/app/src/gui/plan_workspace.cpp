@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "plan_workspace.hpp"
+#include "fos/app/project_name.hpp"
 
 #include "delete_key.hpp"
 
@@ -392,7 +393,7 @@ void PlanWorkspace::exportSvg() {
     }
     QString base = QString::fromStdString(session_.filePath().stem().string());
     if (base.isEmpty()) base = tr("plan");
-    const QString path = QFileDialog::getSaveFileName(this, tr("Export plan as SVG"), base + QStringLiteral("-plan.svg"),
+    const QString path = QFileDialog::getSaveFileName(this, tr("Export plan as SVG"), exportPath(QString::fromStdString(session_.filePath().string()), base + QStringLiteral("-plan.svg")),
                                                       tr("SVG drawing (*.svg)"));
     if (path.isEmpty()) return;
     const QString title = QString::fromStdString(session_.project().metadata.name);
