@@ -364,6 +364,14 @@ TEST(RoomGui, RoomDialogValidatesAndBuildsTheRoom) {
     EXPECT_TRUE(d.problem().isEmpty()) << d.problem().toStdString();
     EXPECT_NEAR(d.room().width, 3000, 1e-9);
     EXPECT_EQ(d.room().wallCount(), 4u);
+    // Decimal commas, blanks and units.
+    d.findChild<QPlainTextEdit*>("roomOutline")
+        ->setPlainText(QString::fromUtf8("0,0\n3000,5; 0\n3000,5 мм; 2000 мм\n0 2000,5\n"));
+    EXPECT_TRUE(d.problem().isEmpty()) << d.problem().toStdString();
+    EXPECT_NEAR(d.room().width, 3000.5, 1e-9);
+    EXPECT_NEAR(d.room().depth, 2000.5, 1e-9);
+    d.findChild<QPlainTextEdit*>("roomOutline")->setPlainText(QStringLiteral("0, 0\n1, 2, 3"));
+    EXPECT_FALSE(d.problem().isEmpty());
     d.findChild<QPlainTextEdit*>("roomOutline")->setPlainText(QStringLiteral("0, 0\nabc"));
     EXPECT_FALSE(d.problem().isEmpty());
 }

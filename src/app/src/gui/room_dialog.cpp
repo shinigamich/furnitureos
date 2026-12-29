@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "room_dialog.hpp"
+#include "fos/app/parameter_rows.hpp"
 
 #include "fos/app/engine_text.hpp"
 #include "fos/app/room_edit.hpp"
@@ -254,19 +255,28 @@ RoomDialog::RoomDialog(const std::optional<project::RoomSettings>& room, QWidget
 std::optional<std::vector<geometry::Vec2>> RoomDialog::parseOutline(QString* error) const {
     std::vector<geometry::Vec2> pts;
     const QStringList lines = outline_->toPlainText().split(QLatin1Char('\n'), Qt::SkipEmptyParts);
-    static const QRegularExpression sep(QStringLiteral("[\\s;,]+"));
+    // "x, y", "x y" or "x; y"; with a semicolon or only a blank between the numbers a comma is the
+    // decimal comma ("3000,5; 2000"). A unit after a number is ignored.
+    static const QRegularExpression blanks(QStringLiteral("\\s+"));
+    static const QRegularExpression sep(QStringLiteral("[\\s,]+"));
+    static const QRegularExpression units(QString::fromUtf8("(?<=[\\d\\s])(mm|мм)(?=$|[\\s;,])"),
+                                          QRegularExpression::CaseInsensitiveOption);
     int n = 0;
     for (const QString& raw : lines) {
         ++n;
-        const QStringList parts = raw.trimmed().split(sep, Qt::SkipEmptyParts);
-        bool okx = false, oky = false;
-        const double x = parts.size() == 2 ? parts[0].toDouble(&okx) : 0.0;
-        const double y = parts.size() == 2 ? parts[1].toDouble(&oky) : 0.0;
-        if (!okx || !oky) {
+        const QString line = QString(raw).remove(units).trimmed();
+        QStringList parts = line.split(line.contains(QLatin1Char(';')) ? QRegularExpression(QStringLiteral(";")) : blanks,
+                                       Qt::SkipEmptyParts);
+        if (!line.contains(QLatin1Char(';')) &&
+            (parts.size() != 2 || parts[0].endsWith(QLatin1Char(',')) || parts[1].startsWith(QLatin1Char(','))))
+            parts = line.split(sep, Qt::SkipEmptyParts);
+        const auto x = parts.size() == 2 ? parsePlainNumber(parts[0]) : std::nullopt;
+        const auto y = parts.size() == 2 ? parsePlainNumber(parts[1]) : std::nullopt;
+        if (!x || !y) {
             if (error) *error = tr("Outline line %1 is not \"x, y\": %2").arg(n).arg(raw.trimmed());
             return std::nullopt;
         }
-        pts.push_back({x, y});
+        pts.push_back({*x, *y});
     }
     return pts;
 }
